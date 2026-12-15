@@ -134,6 +134,48 @@ Optional tracks are examined in the same way as required ones. The difference is
 
 The required tracks are necessary to pass the course, but they are not sufficient. Their exams, written exactly at the pass mark, give 36 points of the 60 needed. The rest comes from optional tracks and Capstone Projects. See "Routes to 60 points" below.
 
+### Course flow
+
+The whole course is one loop: a student chooses a track, works through it and chooses the next one. The boxes with double side borders stand for the detailed diagrams further down: [Exam flow](#exam-flow), [Rewrite flow](#rewrite-flow) and [Capstone Project flow](#capstone-project-flow). In the diagram these boxes are links.
+
+```{mermaid}
+flowchart TD
+    start(["I start the course"])
+    choose["I choose a track"]
+    study["I study the track: lecture notes, lectures, homework"]
+    hasexam{{"Does the track have an exam?"}}
+    exam[["I write the exam on the track: see Exam flow"]]
+    better{{"Do I want a better result?"}}
+    rewrite[["I write the exam again, as a free repeat or as a rewrite for Wolkov points: see Rewrite flow"]]
+    cap{{"Do I want to do the Capstone Project of the track?"}}
+    capstone[["I do the Capstone Project: see Capstone Project flow"]]
+    done["I finish the track"]
+    more{{"Do I take another track?"}}
+    finish(["I finish the course"])
+
+    start --> choose
+    choose --> study
+    study --> hasexam
+    hasexam -- no --> done
+    hasexam -- yes --> exam
+    exam --> better
+    better -- no --> cap
+    better -- yes --> rewrite
+    rewrite --> better
+    cap -- no --> done
+    cap -- yes --> capstone
+    capstone --> done
+    done --> more
+    more -- no --> finish
+    more -- yes --> choose
+
+    click exam href "#exam-flow"
+    click rewrite href "#rewrite-flow"
+    click capstone href "#capstone-project-flow"
+```
+
+This diagram uses only sequence, selection and iteration. Böhm and Jacopini showed in 1966 that this is always enough.
+
 ### Lectures
 
 There are 35 lectures: up to four a week in January and fewer afterwards. Two tracks often run in parallel, with lectures of one track alternating with lectures of the other. The last two weeks have no lectures and are left for the Capstone Projects and the last exam slot.
