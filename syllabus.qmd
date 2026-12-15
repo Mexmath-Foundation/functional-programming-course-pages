@@ -286,9 +286,8 @@ An exam slot missed for a reason outside the student's control costs no Wolkov p
 
 The diagram shows the way from the decision to write the exam on a track to its result.
 
-**Part 1: admission**
-
 ```{mermaid}
+%%| column: page-right
 flowchart TD
     start(["I want to write the exam on a track"])
     open{{"Are the lecture notes and the homework of the track published?"}}
@@ -299,25 +298,6 @@ flowchart TD
     later["I move this track to a later exam slot"]
     form{{"Have I filled in the exam form? *"}}
     noform["I am not admitted to the exam on this track"]
-    write["I write the exam"]
-
-    start --> open
-    open -- no --> notyet
-    open -- yes --> hw
-    hw -- no --> nohw
-    hw -- yes --> limit
-    limit -- no --> later
-    limit -- yes --> form
-    form -- no --> noform
-    form -- yes --> write
-```
-
-\* The form is needed so that a room of the right size can be booked.
-
-**Part 2: result**
-
-```{mermaid}
-flowchart TD
     write["I write the exam"]
     r60{{"Did I write the main part at 60% or more?"}}
     req{{"Is the track required?"}}
@@ -331,6 +311,15 @@ flowchart TD
     wp["Optional track on the first attempt: I also receive Wolkov points"]
     opt["My optional tasks are checked, if I attempted every task of the main part"]
 
+    start --> open
+    open -- no --> notyet
+    open -- yes --> hw
+    hw -- no --> nohw
+    hw -- yes --> limit
+    limit -- no --> later
+    limit -- yes --> form
+    form -- no --> noform
+    form -- yes --> write
     write --> r60
     r60 -- no --> req
     req -- no --> lost
@@ -344,6 +333,8 @@ flowchart TD
     r80 -- yes --> wp
     passed --> opt
 ```
+
+\* The form is needed so that a room of the right size can be booked.
 
 ### Free repeat of a required track
 
@@ -478,9 +469,8 @@ An exam is always a risk, and a rewrite does not make it safer. The backer has a
 
 The diagram shows the way from the decision to rewrite an exam to its result.
 
-**Part 1: fee, backer and admission**
-
 ```{mermaid}
+%%| column: page-right
 flowchart TD
     start(["I want to rewrite the exam on a track for Wolkov points"])
     fee{{"Do I have N Wolkov points of my own to pay the fee?"}}
@@ -492,6 +482,11 @@ flowchart TD
     form{{"Have I filled in the exam form? *"}}
     noform["I am not admitted to the exam on this track"]
     pay["I pay my fee of N points and my backer deposits N points of their own: 2N points in total. My fee is not returned"]
+    write["I write the exam again"]
+    res{{"Is the new result 60% or more and strictly better than my last result?"}}
+    bad["The new result counts, also if it is worse. My backer loses the deposit"]
+    marks["The pass mark of 60% and the Capstone Project mark of 80% apply to the new result"]
+    good["The new result counts. My backer gets the deposit back and a reward of M points"]
 
     start --> fee
     fee -- no --> nofee
@@ -502,21 +497,6 @@ flowchart TD
     limit -- yes --> form
     form -- no --> noform
     form -- yes --> pay
-```
-
-\* The form is needed so that a room of the right size can be booked.
-
-**Part 2: result**
-
-```{mermaid}
-flowchart TD
-    pay["I pay my fee of N points and my backer deposits N points of their own: 2N points in total. My fee is not returned"]
-    write["I write the exam again"]
-    res{{"Is the new result 60% or more and strictly better than my last result?"}}
-    bad["The new result counts, also if it is worse. My backer loses the deposit"]
-    marks["The pass mark of 60% and the Capstone Project mark of 80% apply to the new result"]
-    good["The new result counts. My backer gets the deposit back and a reward of M points"]
-
     pay --> write
     write --> res
     res -- no --> bad
@@ -524,6 +504,8 @@ flowchart TD
     res -- yes --> good
     good --> marks
 ```
+
+\* The form is needed so that a room of the right size can be booked.
 
 ### Backer flow
 
