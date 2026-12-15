@@ -292,24 +292,24 @@ The diagram shows the way from the decision to write the exam on a track to its 
 flowchart TD
     start(["I want to write the exam on a track"])
     open{{"Are the lecture notes and the homework of the track published?"}}
-    hw{{"Have I passed all homework of the track at 60% or more?"}}
-    limit{{"Will this be at most my second track at this exam slot?"}}
-    form{{"Have I filled in the exam form? *"}}
-    write["I write the exam"]
     notyet["The track is not open yet. I wait until it is published"]
+    hw{{"Have I passed all homework of the track at 60% or more?"}}
     nohw["I am not admitted to the exam on this track. I can still write the exam on another track"]
+    limit{{"Will this be at most my second track at this exam slot?"}}
     later["I move this track to a later exam slot"]
+    form{{"Have I filled in the exam form? *"}}
     noform["I am not admitted to the exam on this track"]
+    write["I write the exam"]
 
     start --> open
-    open -- yes --> hw
     open -- no --> notyet
-    hw -- yes --> limit
+    open -- yes --> hw
     hw -- no --> nohw
-    limit -- yes --> form
+    hw -- yes --> limit
     limit -- no --> later
-    form -- yes --> write
+    limit -- yes --> form
     form -- no --> noform
+    form -- yes --> write
 ```
 
 \* The form is needed so that a room of the right size can be booked.
@@ -320,29 +320,29 @@ flowchart TD
 flowchart TD
     write["I write the exam"]
     r60{{"Did I write the main part at 60% or more?"}}
-    passed["The track is passed and its points count"]
-    r80{{"Did I write the main part at 80% or more?"}}
-    opt["My optional tasks are checked, if I attempted every task of the main part"]
-    cap["I can work on the Capstone Project of the track, if the track has one"]
-    wp["Optional track on the first attempt: I also receive Wolkov points"]
-    better["I can rewrite the exam for Wolkov points to improve the result"]
     req{{"Is the track required?"}}
-    repeat["Not passed. My optional tasks are not checked. I have one free repeat at a later exam slot: it can only make the track passed, the points stay"]
     lost["Not passed. The points do not count and my optional tasks are not checked"]
     rewrite["I can rewrite the exam for Wolkov points"]
+    repeat["Not passed. My optional tasks are not checked. I have one free repeat at a later exam slot: it can only make the track passed, the points stay"]
+    passed["The track is passed and its points count"]
+    r80{{"Did I write the main part at 80% or more?"}}
+    better["I can rewrite the exam for Wolkov points to improve the result"]
+    cap["I can work on the Capstone Project of the track, if the track has one"]
+    wp["Optional track on the first attempt: I also receive Wolkov points"]
+    opt["My optional tasks are checked, if I attempted every task of the main part"]
 
     write --> r60
-    r60 -- yes --> passed
     r60 -- no --> req
+    req -- no --> lost
+    lost --> rewrite
+    req -- yes --> repeat
+    repeat --> rewrite
+    r60 -- yes --> passed
     passed --> r80
-    passed --> opt
+    r80 -- no --> better
     r80 -- yes --> cap
     r80 -- yes --> wp
-    r80 -- no --> better
-    req -- yes --> repeat
-    req -- no --> lost
-    repeat --> rewrite
-    lost --> rewrite
+    passed --> opt
 ```
 
 ### Free repeat of a required track
@@ -391,29 +391,29 @@ The diagram shows the way from the decision to do a Capstone Project to its poin
 flowchart TD
     start(["I want to do the Capstone Project of a track"])
     has{{"Is the track Turing machines, Untyped λ-calculus or Typed λ-calculus?"}}
+    none["This track has no Capstone Project. I choose one of the three"]
     r80{{"Did I write the main part of the exam on this track at 80% or more?"}}
-    team{{"Do I work in a team?"}}
+    not80["I cannot start yet. I write the exam first, or rewrite it for Wolkov points"]
+    team{{"Do I work alone?"}}
     all{{"Has every member of the team written the exam on this track at 80% or more?"}}
+    notall["The team cannot take the project yet. A member below 80% can rewrite the exam for Wolkov points"]
     lang["I choose one language for this project: Python or Lean 4. The same project is not graded in both"]
     build["I build the project to its requirements. Moderate use of AI tools is allowed"]
     defend["I defend the project in public"]
     points["I receive up to 20 academic points for a project in Lean 4, fewer for one in Python"]
-    none["This track has no Capstone Project. I choose one of the three"]
-    not80["I cannot start yet. I write the exam first, or rewrite it for Wolkov points"]
-    notall["The team cannot take the project yet. A member below 80% can rewrite the exam for Wolkov points"]
 
     start --> has
-    has -- yes --> r80
     has -- no --> none
-    r80 -- yes --> team
+    has -- yes --> r80
     r80 -- no --> not80
-    team -- no --> lang
-    team -- yes --> all
-    all -- yes --> lang
+    r80 -- yes --> team
+    team -- no --> all
     all -- no --> notall
+    all -- yes --> lang
     lang --> build
     build --> defend
     defend --> points
+    team -- yes --> lang
 ```
 
 ### Routes to 60 points
@@ -484,24 +484,24 @@ The diagram shows the way from the decision to rewrite an exam to its result.
 flowchart TD
     start(["I want to rewrite the exam on a track for Wolkov points"])
     fee{{"Do I have N Wolkov points of my own to pay the fee?"}}
-    backer{{"Has another student agreed to deposit N more Wolkov points for me, in addition to my fee?"}}
-    limit{{"Will this be at most my second track at this exam slot?"}}
-    form{{"Have I filled in the exam form? *"}}
-    pay["I pay my fee of N points and my backer deposits N points of their own: 2N points in total. My fee is not returned"]
     nofee["I cannot rewrite yet. I can earn points or receive a transfer from a coursemate"]
+    backer{{"Has another student agreed to deposit N more Wolkov points for me, in addition to my fee?"}}
     nobacker["I cannot rewrite. The deposit must come from another student, even if I have 2N points myself"]
+    limit{{"Will this be at most my second track at this exam slot?"}}
     later["I move the rewrite to a later exam slot"]
+    form{{"Have I filled in the exam form? *"}}
     noform["I am not admitted to the exam on this track"]
+    pay["I pay my fee of N points and my backer deposits N points of their own: 2N points in total. My fee is not returned"]
 
     start --> fee
-    fee -- yes --> backer
     fee -- no --> nofee
-    backer -- yes --> limit
+    fee -- yes --> backer
     backer -- no --> nobacker
-    limit -- yes --> form
+    backer -- yes --> limit
     limit -- no --> later
-    form -- yes --> pay
+    limit -- yes --> form
     form -- no --> noform
+    form -- yes --> pay
 ```
 
 \* The form is needed so that a room of the right size can be booked.
@@ -513,16 +513,16 @@ flowchart TD
     pay["I pay my fee of N points and my backer deposits N points of their own: 2N points in total. My fee is not returned"]
     write["I write the exam again"]
     res{{"Is the new result 60% or more and strictly better than my last result?"}}
-    good["The new result counts. My backer gets the deposit back and a reward of M points"]
     bad["The new result counts, also if it is worse. My backer loses the deposit"]
     marks["The pass mark of 60% and the Capstone Project mark of 80% apply to the new result"]
+    good["The new result counts. My backer gets the deposit back and a reward of M points"]
 
     pay --> write
     write --> res
-    res -- yes --> good
     res -- no --> bad
-    good --> marks
     bad --> marks
+    res -- yes --> good
+    good --> marks
 ```
 
 ### Backer flow
@@ -533,26 +533,26 @@ The same rewrite seen by the backer, the student who puts up the deposit.
 flowchart TD
     start(["I want to back a coursemate's rewrite with a deposit of Wolkov points"])
     own{{"Do I have N Wolkov points of my own for the deposit?"}}
+    noown["I cannot back the rewrite yet. I can earn points or receive a transfer from a coursemate"]
     fee{{"Does my coursemate have N points of their own to pay the fee?"}}
+    nofee["The rewrite cannot take place. My deposit does not replace the fee: 2N points are needed in total"]
     deposit["I deposit N points. They are held until the result of the rewrite"]
     help["I can help my coursemate prepare: my deposit depends on the result"]
     write["My coursemate writes the exam again"]
     res{{"Is the new result 60% or more and strictly better than the last result?"}}
-    good["I get my N points back and a reward of M points"]
     bad["I lose my deposit of N points"]
-    noown["I cannot back the rewrite yet. I can earn points or receive a transfer from a coursemate"]
-    nofee["The rewrite cannot take place. My deposit does not replace the fee: 2N points are needed in total"]
+    good["I get my N points back and a reward of M points"]
 
     start --> own
-    own -- yes --> fee
     own -- no --> noown
-    fee -- yes --> deposit
+    own -- yes --> fee
     fee -- no --> nofee
+    fee -- yes --> deposit
     deposit --> help
     help --> write
     write --> res
-    res -- yes --> good
     res -- no --> bad
+    res -- yes --> good
 ```
 
 ### How students can transfer Wolkov points
