@@ -1,0 +1,27 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "Functional Programming"
+  description: "Functional Programming: Yet Another Way of Thinking about Programming. Kyiv School of Economics, 2026/2027."
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: syllabus.qmd
+        text: Syllabus
+  page-footer:
+    center: "Kyiv School of Economics · Computer Science Department · 2026/2027"
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+    toc-depth: 3
+    toc-title: "On this page"
+    link-external-newwindow: true
+    include-after-body: diagrams.html
+    mermaid:
+      theme: neutral

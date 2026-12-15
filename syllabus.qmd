@@ -1,0 +1,581 @@
+---
+title: "Syllabus"
+subtitle: "Functional Programming: Yet Another Way of Thinking about Programming"
+date-modified: 2026-12-15
+date-format: "D MMMM YYYY"
+---
+
+**2026/2027, Spring Semester**  
+Computer Science Department
+
+::: {.callout-note title="Early version"}
+This syllabus is published early and is updated step by step. Items marked [\[TBD\]]{.tbd} are not decided yet.
+:::
+
+|                       |                                                                                                              |
+|-----------------------|--------------------------------------------------------------------------------------------------------------|
+| **Course faculty**    | Igor Wolkov, e-mail: [\[TBD\]]{.tbd}                                                        |
+| **Course assistants** | [\[TBD\]]{.tbd}                                                                             |
+| **Office hours**      | Weekly, in the evening, online. [\[TBD: day and time\]]{.tbd}                               |
+| **ECTS credits**      | 5 |
+| **Duration**          | 15 weeks, 4 January to 18 April 2027                                                                         |
+| **Language**          | [\[TBD: language of the lectures\]]{.tbd}. The lecture notes are written in English.        |
+| **Class hours**       | 35 lectures. There are no scheduled practice classes: practical work is moved to office hours. Exam slots are not included in this number.                                        |
+| **Course venue**      | KSE Dragon Capital Building, 3 Mykola Shpak Street, Kyiv, in the in-person weeks. Online in the other weeks. |
+
+: {.info-table tbl-colwidths="[22,78]"}
+
+## Overview
+
+### Background and course rationale
+
+A program is a text. What the program does when it runs is a different thing, and the distance between the two is the subject of this course.
+
+In the 1930s three definitions of a computable function appeared: Turing machines, recursive functions and the λ-calculus. They turned out to describe the same class of functions. The same decade brought the first limit: no program can decide, for every program, whether it halts. Rice's theorem extends this limit to every non-trivial property of what a program computes. No tool can check, in general, that a program does what it should.
+
+The course follows what programmers do about this limit. They test, and property-based testing is a disciplined way to choose the test cases. They use types, which reject some correct programs in exchange for guarantees about the programs they accept. They prove, and in Lean 4 a proof is a program that the type checker verifies. Algebraic data types, recursion and higher-order functions are the working tools throughout, first in Python and then in Lean 4.
+
+The course is not linear. It consists of eight tracks. Four of them contain required material. The others are optional: each student decides which tracks to take, in which order, and at which exam slot to write the exam on each track. Full lecture notes are published for every track, so a track can be studied before its lectures or without them.
+
+### Course aims
+
+- To present three models of computation and show that they agree.
+- To show where computation ends: the halting problem and Rice's theorem, and what they mean for testing, type checking and verification.
+- To teach the working tools of functional programming: algebraic data types, recursion and higher-order functions, in Python and in Lean 4.
+- To introduce types, from the simply typed λ-calculus to the dependent types of Lean 4, and proofs as programs.
+- To let each student go deeper in a direction they choose, up to a Capstone Project that is defended in public.
+
+### Prerequisites
+
+**Required:** programming in Python at the level of the first-year courses.
+
+**Recommended:** sets, functions and proof by induction from a discrete mathematics course. [\[TBD: check against the first-year programme\]]{.tbd}
+
+No earlier knowledge of functional programming, Lean or the theory of computation is expected.
+
+### Learning outcomes
+
+Every student who passes the course will be able to:
+
+- define data types as sums and products, and implement *map*, *flatMap*, *filter* and *fold* for them in Python and in Lean 4;
+- define a function by primitive recursion and by minimisation, and show that a given function is primitive recursive;
+- reduce λ-terms by hand, represent booleans, numerals and recursion in the untyped λ-calculus, and write an algorithm as a λ-term;
+- derive the type of a term in the simply typed λ-calculus, and explain what typing excludes and what it guarantees.
+
+Depending on the optional tracks they take, students will also be able to:
+
+- prove that the halting problem is undecidable, use reductions, and apply Rice's theorem to questions about testing and verification (Computability);
+- build a Turing machine for a given task and explain how a universal machine works (Turing machines);
+- read a typed term as a proof and a type as a proposition, and place a type system in Barendregt's cube (Typed λ-calculus, optional part);
+- write polymorphic programs with type classes in Lean 4 and prove their properties, including proofs by induction (Lean);
+- describe a small language, parse it and interpret it, with textX and in Lean 4 (Compilers);
+- design, build and defend in public a project that implements one of the models of computation (Capstone Project).
+
+### Learning materials
+
+1.  The lecture notes of the course, published on the course site. [\[TBD: link\]]{.tbd}
+2.  [Introduction to Lambda Calculus by Henk Barendregt and Erik Barendsen](https://www.cse.chalmers.se/research/group/logic/TypesSS05/Extra/geuvers.pdf)
+3.  [Lambda Calculi with Types by Henk Barendregt](https://home.ttic.edu/~dreyer/course/papers/barendregt.pdf)
+4.  [MIT OpenCourseWare 18.404J, Theory of Computation, Fall 2020](https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/pages/syllabus/): the part on computability theory
+5.  Types and Programming Languages by Benjamin C. Pierce: chapters 9 and 11
+6.  [Lean 4 Documentation](https://lean-lang.org/documentation/)
+7.  ["Propositions as Types" by Philip Wadler](https://www.youtube.com/watch?v=IOiZatlZtGU)
+8.  [The Algebra of Algebraic Data Types](https://www.youtube.com/watch?v=YScIPA8RbVE)
+9.  [Lambda Cube Unboxed](https://www.youtube.com/watch?v=UCzE15Hvs1E&list=PLNwzBl6BGLwOKBFVbvp-GFjAA_ESZ--q4)
+10. The textX documentation
+
+[\[TBD: extend the list with more resources\]]{.tbd}
+
+## Course Faculty
+
+**Igor Wolkov**
+
+I'm a software engineer and consultant with 14 years of experience in the industry, primarily focused on backend development.
+
+I lack the imagination to be a true mathematician, but I enjoy exploring the fundamentals of Category Theory and its applications in functional programming.
+
+**Teaching philosophy:** I firmly believe that my role as a lecturer is only a small part of the educational process. The true essence lies in the students' own investigations and their efforts to identify and resolve errors or issues. If you can complete all tasks on the first attempt, it means the complexity is too low to learn something new. While I am highly tolerant of mistakes, I am equally intolerant of cheating.
+
+### Teacher Assistants
+
+[\[TBD: names and office hours. At least one assistant holds office hours in person on campus.\]]{.tbd}
+
+## Questions about the Course
+
+Questions about the course structure, requirements, rules, schedule and deadlines are answered in this order:
+
+1.  Read the syllabus carefully.
+2.  Ask an AI tool to answer your question, and give it this syllabus.
+3.  Ask your coursemates.
+4.  Ask a course assistant.
+5.  Ask me, if you have done the previous four steps.
+
+[\[TBD: where to ask the assistants and the lecturer: the course chat or e-mail\]]{.tbd}
+
+## Course Structure
+
+### Tracks
+
+The course consists of three opening lectures and eight tracks. A track is a sequence of lectures on one subject with its own lecture notes and, for most tracks, its own homework and its own exam.
+
+| Track                | Lectures | Homework | Exam       | Capstone Project    | Status                                                                                                     |
+|----------------------|----------|----------|------------|---------------------|------------------------------------------------------------------------------------------------------------|
+| Opening lectures     | 3        | No       | No         | No                  | Not assessed                                                                                               |
+| Algebraic data types | 6        | Yes      | No         | No                  | Required                                                                                                   |
+| Recursive functions  | 3        | Yes      | Yes        | No                  | Required, except Kleene's normal form theorem                                                              |
+| Untyped λ-calculus   | 4        | Yes      | Yes        | Yes                 | Required                                                                                                   |
+| Typed λ-calculus     | 4        | Yes      | Yes        | Yes                 | The simply typed calculus is required. The Curry-Howard correspondence and Barendregt's cube are optional. |
+| Computability        | 3        | Yes      | Yes        | No                  | Optional                                                                                                   |
+| Turing machines      | 2        | Yes      | Yes        | Yes                 | Optional                                                                                                   |
+| Lean                 | 6        | Yes      | Yes        | Tools for a project | Optional                                                                                                   |
+| Compilers            | 4        | No       | No         | Tools for a project | Optional                                                                                                   |
+
+Optional tracks are examined in the same way as required ones. The difference is that a student chooses whether to take them.
+
+The required tracks are necessary to pass the course, but they are not sufficient. Their exams, written exactly at the pass mark, give 36 points of the 60 needed. The rest comes from optional tracks and Capstone Projects. See "Routes to 60 points" below.
+
+### Lectures
+
+There are 35 lectures: up to four a week in January and fewer afterwards. Two tracks often run in parallel, with lectures of one track alternating with lectures of the other. The last two weeks have no lectures and are left for the Capstone Projects and the last exam slot.
+
+About one week a month the lectures are given in person in Kyiv. In the other weeks they are online. All lectures are recorded. [\[TBD: days and times of the weekly slots\]]{.tbd}
+
+Attendance is not graded.
+
+### Lecture plan
+
+The plan can change during the semester. The current version is published on the course site. The plan lists lectures only: see "Practice classes and office hours" below.
+
+| Week | Dates | Format | Lecture | Exam |
+|---|---|---|---|---|
+| 1 | 4 to 10 January | In person | Introduction to the course | No exam |
+|  |  |  | Historical overview | No exam |
+|  |  |  | Thematic introduction: Rice's theorem informally | No exam |
+|  |  |  | Algebraic data types: kinds of types | No exam (homework of Algebraic data types) |
+| 2 | 11 to 17 January | Online | Computability 1: algorithms, decidable and enumerable sets | Computability |
+|  |  |  | Computability 2: the universal function, the diagonal argument, the halting problem | Computability |
+|  |  |  | Algebraic data types: sums, products, counting, numerals | No exam (homework of Algebraic data types) |
+|  |  |  | Algebraic data types: Option, List, map, flatMap, filter, fold | No exam (homework of Algebraic data types) |
+| 3 | 18 to 24 January | Online | Computability 3: reduction, Rice's theorem | Computability |
+|  |  |  | Property-based testing: the concept | No exam (homework of Algebraic data types) |
+|  |  |  | Lean 1: first programs and recursion | No exam (homework of Algebraic data types) |
+|  |  |  | Lean 2: inductive types | No exam (homework of Algebraic data types) |
+| 4 | 25 to 31 January | To be confirmed | Recursive functions 1: primitive recursion | Recursive functions |
+|  |  |  | Recursive functions 2: the Ackermann function, the μ operator, loops | Recursive functions |
+|  |  |  | Turing machines 1: the model, one traced machine, the Church-Turing thesis | Turing machines |
+|  |  |  | Turing machines 2: several tapes, the universal machine | Turing machines |
+| 5 | 1 to 7 February | Online | Recursive functions 3: Kleene's normal form theorem | Recursive functions (optional part) |
+| 6 | 8 to 14 February | In person | Untyped λ-calculus 1: terms and reduction | Untyped λ-calculus |
+|  |  |  | Untyped λ-calculus 2: programming | Untyped λ-calculus |
+| 7 | 15 to 21 February | Online | Untyped λ-calculus 3: recursion and definability | Untyped λ-calculus |
+|  |  |  | Untyped λ-calculus 4: the Church-Rosser theorem, reduction strategies, Scott's theorem | Untyped λ-calculus |
+| 8 | 22 to 28 February | In person | Simply typed λ-calculus 1: rules, type preservation, the price of types | Typed λ-calculus |
+|  |  |  | Simply typed λ-calculus 2: two styles, type inference, decision problems | Typed λ-calculus |
+| 9 | 1 to 7 March | Online | The Curry-Howard correspondence | Typed λ-calculus (optional part) |
+|  |  |  | Barendregt's cube | Typed λ-calculus (optional part) |
+| 10 | 8 to 14 March | Online | Polymorphism | Lean |
+|  |  |  | Type classes | Lean |
+|  |  |  | Type classes over type constructors: Functor, Monad | Lean |
+| 11 | 15 to 21 March | In person | Proofs 1: propositions as types in Lean | Lean |
+|  |  |  | Proofs 2: tactics | Lean |
+|  |  |  | Proofs 3: induction | Lean |
+| 12 | 22 to 28 March | Online | Compilers 1: from text to meaning | No exam (tools for Capstone Projects) |
+|  |  |  | Compilers 2: textX | No exam (tools for Capstone Projects) |
+| 13 | 29 March to 4 April | To be confirmed | Compilers 3: embedded languages in Lean | No exam (tools for Capstone Projects) |
+|  |  |  | Compilers 4: parsing in Lean, and proofs about a language processor | No exam (tools for Capstone Projects) |
+| 14 | 5 to 11 April |  | No lectures: Capstone Projects |  |
+| 15 | 12 to 18 April |  | No lectures: Capstone Projects |  |
+
+: {tbl-colwidths="[7,16,13,40,24]"}
+
+### Lecture notes
+
+Every lecture has full lecture notes on the course site, with cross-references between the tracks. The homework statement of a track is published together with its notes.
+
+A track opens for exams when its lecture notes and its homework statement are published. From that moment its exam can be written at any exam slot, whether or not the lectures of the track have taken place. [\[TBD: publication dates by track\]]{.tbd}
+
+### Homework
+
+::: {.callout-important title="Homework is required, and it gives no points"}
+A student is admitted to the exam on a track only after passing all homework of that track. Homework gets feedback only: no academic points are given for it. The reason is that there is no reliable way to check that homework was done by the student alone, without outside help, AI tools included. Points are given only for supervised work: the exams and the defended Capstone Projects.
+:::
+
+**Originality is not checked.** We do not check whether homework is the student's own work, because that cannot be checked. A student who wants to solve the homework with an AI tool is welcome to do so. The exam is written on paper and without tools, and it shows the real level.
+
+**Why homework has a bar of 60%.** A homework counts as passed at 60% or more. The bar is there so that an empty or token submission, handed in only to meet the condition, does not open the exam. The mark is used only for admission (see "Exams") and is not added to the course total.
+
+- Practical homework is written in Python or in Lean 4.
+- Python homework is tested with property-based tests.
+- The homework of Algebraic data types produces the student's own data structures. The interpreters written later, for Turing machines and for the λ-calculus, may use only these data structures.
+- Some homework is done on paper: proofs, reductions, definitions.
+
+[\[TBD: how homework is checked and scored; the cut-off before each exam slot; how the homework of Algebraic data types, which has no exam, is enforced\]]{.tbd}
+
+### Practice classes and office hours
+
+::: {.callout-important title="The schedule contains lectures only"}
+The course is not linear, and students are given all the materials they need: full lecture notes, homework statements and recordings of the lectures. For this reason there are no scheduled practice classes or seminars. Practical work is moved to the office hours held by the lecturer and the assistants, where the hard material can be discussed.
+:::
+
+Office hours are held every week: online in the evening by the lecturer, and in person on campus by a teaching assistant. Material left for self-study, such as algebraic data types in Python and the tools for property-based testing, is also discussed there. [\[TBD: schedule\]]{.tbd}
+
+### Course seminar
+
+About once a month the course holds a public seminar where students give talks. [\[TBD: dates, format, list of themes for talks, and whether Capstone Projects are defended there\]]{.tbd}
+
+## Grading Policy
+
+The course uses a 100-point scale. The course is passed from 60 points. More than 100 points can be collected. [\[TBD: how points above 100 are recorded, and the conversion to the KSE grade scale\]]{.tbd}
+
+| Activity                         | Academic points                                                            |
+|----------------------------------|----------------------------------------------------------------------------|
+| Exam on one track: the main part (theoretical and practical) | Up to 20 |
+| Optional tasks of an exam, where the track has them and the two conditions hold | Extra points, and Wolkov points [\[TBD: how many\]]{.tbd} |
+| Capstone Project in Lean 4       | Up to 20                                                                   |
+| Capstone Project in Python       | [\[TBD: between 10 and 15\]]{.tbd}                        |
+| Homework                         | None. Feedback only. Required for admission to the exam on its track. |
+
+Six tracks have an exam: Recursive functions, Untyped λ-calculus, Typed λ-calculus, Computability, Turing machines and Lean. Six exams at 100% give 120 points.
+
+### Pass marks
+
+| Result of the exam on a track | Points of 20 | What it means |
+|---|---|---|
+| 60% or more | 12 or more | The track is passed. |
+| 80% or more | 16 or more | The track opens its Capstone Project, if it has one. |
+| Below 60%, optional track | Fewer than 12 | The track is not passed and its points do not count. |
+| Below 60%, required track | Fewer than 12 | The track is not passed. See "Free repeat of a required track". |
+
+The marks are counted from the 20 points of the main part of the exam. Points for optional tasks do not count towards them.
+
+To pass the course a student has to pass the exams on the three required tracks, pass the required homework and collect at least 60 points.
+
+### Exams
+
+Exams are written in class, on paper, without any devices. They are held and supervised by the staff of the faculty office. An exam slot is a sitting at which a student writes the exams on the tracks they have chosen. There are four exam slots, in weeks 7, 10, 12 and 15. Additional exam slots can be announced during the semester.
+
+**The exam on a track has three parts.**
+
+1.  **Theoretical part**, where the track has one. Example: prove a statement about computable functions.
+2.  **Practical part.** The tasks are similar to the homework of the track, but they are not the same tasks. Examples: build a Turing machine; define a function by primitive recursion; reduce a λ-term; write an algorithm as a λ-term.
+3.  **Optional tasks**, where the track has them. These are harder tasks that give extra academic points and Wolkov points. They are checked only under the two conditions below.
+
+The theoretical and the practical part together are the **main part** of the exam. The main part gives up to 20 academic points. The marks of 60% and 80% are counted from these 20 points only. Points for the optional tasks are added on top and do not count towards the two marks. [\[TBD: how the 20 points are split between the two parts, and the points for the optional tasks\]]{.tbd}
+
+**When the optional tasks are checked.** The optional tasks of a student are checked only if both conditions hold:
+
+1.  The student attempted every task of the main part. An attempt is a written solution of the task; it may contain mistakes.
+2.  The student passed the main part, that is, wrote it at 60% or more.
+
+If either condition does not hold, the optional tasks are not checked at all and give no points.
+
+**Exam slots and admission.**
+
+- No track is tied to a particular exam slot. The exam on any open track can be written at any exam slot, required tracks included.
+- At one exam slot a student writes the exams on at most two tracks, and in addition at most one free repeat.
+- A student is admitted to the exam on a track only if all homework of that track is passed at 60% or more. On the day of an exam slot the faculty office has the list for each track. A student without the homework for one track can still write the exam on another track whose homework is passed.
+- A student registers for an exam slot by filling in the exam form. The form is needed so that a room of the right size can be booked. A student who has not filled in the form is not admitted. [\[TBD: link to the form and its deadline\]]{.tbd}
+
+The exam on the Lean track may be held in a computer room. [\[TBD: form of the Lean exam\]]{.tbd}
+
+By agreement with the academic director, a student who cannot come to Kyiv regularly can write two extended exams or one exam on the whole course in place of the four exam slots. [\[TBD: how the limit of two tracks per exam slot applies to these formats\]]{.tbd}
+
+An exam slot missed for a reason outside the student's control costs no Wolkov points. The reason has to be documented. [\[TBD: who confirms the reason, and the time limit for a claim\]]{.tbd}
+
+### Exam flow
+
+The diagram shows the way from the decision to write the exam on a track to its result.
+
+**Part 1: admission**
+
+```{mermaid}
+flowchart TD
+    start(["I want to write the exam on a track"])
+    open{{"Are the lecture notes and the homework of the track published?"}}
+    hw{{"Have I passed all homework of the track at 60% or more?"}}
+    limit{{"Will this be at most my second track at this exam slot?"}}
+    form{{"Have I filled in the exam form? *"}}
+    write["I write the exam"]
+    notyet["The track is not open yet. I wait until it is published"]
+    nohw["I am not admitted to the exam on this track. I can still write the exam on another track"]
+    later["I move this track to a later exam slot"]
+    noform["I am not admitted to the exam on this track"]
+
+    start --> open
+    open -- yes --> hw
+    open -- no --> notyet
+    hw -- yes --> limit
+    hw -- no --> nohw
+    limit -- yes --> form
+    limit -- no --> later
+    form -- yes --> write
+    form -- no --> noform
+```
+
+\* The form is needed so that a room of the right size can be booked.
+
+**Part 2: result**
+
+```{mermaid}
+flowchart TD
+    write["I write the exam"]
+    r60{{"Did I write the main part at 60% or more?"}}
+    passed["The track is passed and its points count"]
+    r80{{"Did I write the main part at 80% or more?"}}
+    opt["My optional tasks are checked, if I attempted every task of the main part"]
+    cap["I can work on the Capstone Project of the track, if the track has one"]
+    wp["Optional track on the first attempt: I also receive Wolkov points"]
+    better["I can rewrite the exam for Wolkov points to improve the result"]
+    req{{"Is the track required?"}}
+    repeat["Not passed. My optional tasks are not checked. I have one free repeat at a later exam slot: it can only make the track passed, the points stay"]
+    lost["Not passed. The points do not count and my optional tasks are not checked"]
+    rewrite["I can rewrite the exam for Wolkov points"]
+
+    write --> r60
+    r60 -- yes --> passed
+    r60 -- no --> req
+    passed --> r80
+    passed --> opt
+    r80 -- yes --> cap
+    r80 -- yes --> wp
+    r80 -- no --> better
+    req -- yes --> repeat
+    req -- no --> lost
+    repeat --> rewrite
+    lost --> rewrite
+```
+
+### Free repeat of a required track
+
+A student who writes the exam on a required track below 60% can write it once more, at any later exam slot, without Wolkov points.
+
+- The repeat can only change the status of the track to passed. The academic points stay those of the first attempt.
+- A free repeat does not take one of the two places of an exam slot. At most one free repeat can be written at one exam slot.
+
+The points lost on the first attempt are made up with optional tracks and Capstone Projects.
+
+### Rewrites
+
+The exam on any track can be rewritten for Wolkov points. A rewrite can change the result itself, upwards or downwards. The rules are in the section "Wolkov Points".
+
+### Capstone Projects
+
+A Capstone Project belongs to one of three tracks: Turing machines, Untyped λ-calculus or Typed λ-calculus. Each Capstone Project has its own description, which defines its requirements.
+
+- A student can take the project of a track only after writing the main part of the exam on that track at 80% or more.
+- In a team project every member of the team has to meet this condition.
+- For a given Capstone Project a student or a team chooses one language: Python or Lean 4. The same project cannot be delivered in both languages to get points for both: only one implementation of a project is graded.
+- A project gives up to 20 points for an implementation in Lean 4. The same implementation in Python gives fewer points.
+- Code is graded only in Capstone Projects.
+- Every project is defended in public.
+
+[\[TBD: list of projects and their requirements; team size; how many projects count for one student; dates of the defences\]]{.tbd}
+
+### Requirements for every Capstone Project
+
+Each project has its own description. Three requirements are the same for all three projects.
+
+1.  **Only your own data structures.** Every Capstone Project builds on the homework of the Algebraic data types track. A project may use only the data structures that the student implemented in that homework: `Numeral`, `Option`, `List`, `Tree`, `Either` and the others. The built-in collections of the language and collections from libraries are not allowed in their place.
+2.  **Input parsing only with the tools of the Compilers track.** A project does not have to read its input from text. If it does, for example to parse the rules of a Turing machine or to parse λ-terms, the parser is built with the tools taught in the Compilers track. A student who plans to add input parsing therefore needs the Compilers track.
+3.  **No ad hoc solutions.** A data structure written only for the project in place of the ones from the homework is not accepted. A parser put together by hand, for example from string operations or regular expressions, is not accepted either.
+
+::: {.callout-tip title="In short"}
+data structures come from your Algebraic data types homework, and input parsing, if the project has any, comes from the Compilers track. Nothing is improvised in their place.
+:::
+
+### Capstone Project flow
+
+The diagram shows the way from the decision to do a Capstone Project to its points.
+
+```{mermaid}
+flowchart TD
+    start(["I want to do the Capstone Project of a track"])
+    has{{"Is the track Turing machines, Untyped λ-calculus or Typed λ-calculus?"}}
+    r80{{"Did I write the main part of the exam on this track at 80% or more?"}}
+    team{{"Do I work in a team?"}}
+    all{{"Has every member of the team written the exam on this track at 80% or more?"}}
+    lang["I choose one language for this project: Python or Lean 4. The same project is not graded in both"]
+    build["I build the project to its requirements. Moderate use of AI tools is allowed"]
+    defend["I defend the project in public"]
+    points["I receive up to 20 academic points for a project in Lean 4, fewer for one in Python"]
+    none["This track has no Capstone Project. I choose one of the three"]
+    not80["I cannot start yet. I write the exam first, or rewrite it for Wolkov points"]
+    notall["The team cannot take the project yet. A member below 80% can rewrite the exam for Wolkov points"]
+
+    start --> has
+    has -- yes --> r80
+    has -- no --> none
+    r80 -- yes --> team
+    r80 -- no --> not80
+    team -- no --> lang
+    team -- yes --> all
+    all -- yes --> lang
+    all -- no --> notall
+    lang --> build
+    build --> defend
+    defend --> points
+```
+
+### Routes to 60 points
+
+The table shows the shortest routes for a student who writes every exam exactly at the pass mark.
+
+| Route | Points |
+|---|---|
+| Three required tracks at 12 | 36: not enough |
+| Three required tracks and two optional tracks at 12 | 60 |
+| Three required tracks at 12, one optional track at 16 and its Capstone Project at 10 | 62 |
+| Three required tracks at 20 | 60 |
+
+## Wolkov Points
+
+The idea of the points comes from [Harry Potter and the Methods of Rationality](https://hpmor.com/) by Eliezer Yudkowsky (chapter 16, Quirrell points).
+
+### Motivation
+
+Wolkov points reward activity beyond the standard programme. They are not academic points and are never converted into academic points, with or without a coefficient. They buy second attempts and flexibility. An academic point still comes only from a supervised result.
+
+Each student has an account where the points accumulate.
+
+The points are hard to earn on purpose. In earlier courses about half of the students did not earn enough for one rewrite. A rewrite is not something a student is owed.
+
+### How students can obtain Wolkov points
+
+Points are given only for activity that is observed.
+
+- The exam on an optional track written at 80% or more on the first attempt: the rewrite fee, that is, the rewriter's own part of one rewrite.
+- The optional tasks of an exam, where the track has them. [\[TBD: points\]]{.tbd}
+- A talk at the course seminar, on a theme from the published list. [\[TBD: points\]]{.tbd}
+- Situational incentives.
+
+Required tracks give no Wolkov points.
+
+### How students can use Wolkov points
+
+- Rewriting an exam. [\[TBD: the fee and the deposit\]]{.tbd}
+- Coffee with me, in a group or individually. [\[TBD: price\]]{.tbd}
+- Interrupting me for 15 minutes at any moment of the educational process, once during the course. [\[TBD: price\]]{.tbd}
+
+### Rewriting an exam
+
+A rewrite needs two students and 2N Wolkov points: the rewriter pays a fee of N points, and a backer, who is another student, puts up a deposit of N more points. The backer's reward is M points, and M is smaller than N. [\[TBD: N and M\]]{.tbd}
+
+| Who      | Puts in                           | If the new result is 60% or more and strictly better than the last one | Otherwise              |
+|----------|-----------------------------------|------------------------------------------------------------------------|------------------------|
+| Rewriter | A fee of N points, spent in any case | The new result counts.                                                 | The new result counts. |
+| Backer   | A deposit of N more points        | The deposit is returned, with a reward of M points.   | The deposit is lost.   |
+
+- A rewrite without a backer is not possible. The deposit cannot come from the rewriter, even with 2N points on the rewriter's account.
+- The last result always counts, also when it is worse than the earlier one.
+- An equal result loses the deposit.
+- A rewrite is written at a later exam slot and takes one of the two places of that slot.
+
+An exam is always a risk, and a rewrite does not make it safer. The backer has a reason to help the rewriter prepare.
+
+[\[TBD: how the rewriter pays the fee and how the backer makes the deposit, and how both are recorded: a form, e-mail or another way\]]{.tbd}
+
+### Rewrite flow
+
+The diagram shows the way from the decision to rewrite an exam to its result.
+
+**Part 1: fee, backer and admission**
+
+```{mermaid}
+flowchart TD
+    start(["I want to rewrite the exam on a track for Wolkov points"])
+    fee{{"Do I have N Wolkov points of my own to pay the fee?"}}
+    backer{{"Has another student agreed to deposit N more Wolkov points for me, in addition to my fee?"}}
+    limit{{"Will this be at most my second track at this exam slot?"}}
+    form{{"Have I filled in the exam form? *"}}
+    pay["I pay my fee of N points and my backer deposits N points of their own: 2N points in total. My fee is not returned"]
+    nofee["I cannot rewrite yet. I can earn points or receive a transfer from a coursemate"]
+    nobacker["I cannot rewrite. The deposit must come from another student, even if I have 2N points myself"]
+    later["I move the rewrite to a later exam slot"]
+    noform["I am not admitted to the exam on this track"]
+
+    start --> fee
+    fee -- yes --> backer
+    fee -- no --> nofee
+    backer -- yes --> limit
+    backer -- no --> nobacker
+    limit -- yes --> form
+    limit -- no --> later
+    form -- yes --> pay
+    form -- no --> noform
+```
+
+\* The form is needed so that a room of the right size can be booked.
+
+**Part 2: result**
+
+```{mermaid}
+flowchart TD
+    pay["I pay my fee of N points and my backer deposits N points of their own: 2N points in total. My fee is not returned"]
+    write["I write the exam again"]
+    res{{"Is the new result 60% or more and strictly better than my last result?"}}
+    good["The new result counts. My backer gets the deposit back and a reward of M points"]
+    bad["The new result counts, also if it is worse. My backer loses the deposit"]
+    marks["The pass mark of 60% and the Capstone Project mark of 80% apply to the new result"]
+
+    pay --> write
+    write --> res
+    res -- yes --> good
+    res -- no --> bad
+    good --> marks
+    bad --> marks
+```
+
+### Backer flow
+
+The same rewrite seen by the backer, the student who puts up the deposit.
+
+```{mermaid}
+flowchart TD
+    start(["I want to back a coursemate's rewrite with a deposit of Wolkov points"])
+    own{{"Do I have N Wolkov points of my own for the deposit?"}}
+    fee{{"Does my coursemate have N points of their own to pay the fee?"}}
+    deposit["I deposit N points. They are held until the result of the rewrite"]
+    help["I can help my coursemate prepare: my deposit depends on the result"]
+    write["My coursemate writes the exam again"]
+    res{{"Is the new result 60% or more and strictly better than the last result?"}}
+    good["I get my N points back and a reward of M points"]
+    bad["I lose my deposit of N points"]
+    noown["I cannot back the rewrite yet. I can earn points or receive a transfer from a coursemate"]
+    nofee["The rewrite cannot take place. My deposit does not replace the fee: 2N points are needed in total"]
+
+    start --> own
+    own -- yes --> fee
+    own -- no --> noown
+    fee -- yes --> deposit
+    fee -- no --> nofee
+    deposit --> help
+    help --> write
+    write --> res
+    res -- yes --> good
+    res -- no --> bad
+```
+
+### How students can transfer Wolkov points
+
+The points a student owns belong to the student. A student can transfer points to a coursemate with a 25% fee, rounded up to a whole point.
+
+| Sent | Fee | Received |
+|------|-----|----------|
+| 1    | 1   | 0        |
+| 2    | 1   | 1        |
+| 4    | 1   | 3        |
+| 8    | 2   | 6        |
+
+[\[TBD: how a student requests a transfer and how it is recorded: a form, e-mail or another way\]]{.tbd}
+
+## Academic Integrity Warning
+
+Academic integrity is highly valued by the KSE community and its vast majority of students. We do not tolerate plagiarism and cheating. Very competitive essence of the program calls for absolutely equal treatment of all students. Even a single case of violation of academic integrity is a serious misdemeanor which may lead to unjust redistribution of grades and, consequently, overall rankings, possible grants, fee reductions and other merit-based awards. The minimum penalty for a student caught cheating or plagiarizing during any practical task, a presentation or group and final projects will be a zero for this assignment with the consecutive decrease of the final course grade by at least one letter-grade. Repetitive violation of academic integrity may lead to the dismissal of the student from KSE. By enrolling in this course, students affirm that they are familiar with the KSE Code of Academic Integrity.
+
+### AI Tools usage policy
+
+1.  **Scope:** any generative AI tool: chat assistants, code assistants and agents.
+2.  **Study and homework:** AI tools can be used to study the material and to work on the homework. The originality of homework is not checked, because it cannot be checked, and for the same reason homework gives no academic points. The exam is written without tools and shows the real level.
+3.  **Exams:** AI tools and devices of any kind are prohibited.
+4.  **Capstone Projects:** moderate use of AI tools is allowed. Every member of a team answers questions about any part of the project at the defence. [\[TBD: what moderate use means, and how AI use is disclosed\]]{.tbd}
+5.  **Penalties for non-compliance:** the use of an AI tool or a device at an exam gives 0 points for that exam. [\[TBD: the consequence of a second violation, to agree with the faculty office\]]{.tbd}

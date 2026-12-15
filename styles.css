@@ -1,0 +1,33 @@
+/* Items of the syllabus that are not decided yet */
+.tbd {
+  background-color: #fff2cc;
+  padding: 0 0.2em;
+  border-radius: 2px;
+  font-weight: 500;
+}
+
+/* The course facts table at the top of the syllabus has no header row */
+.info-table thead {
+  display: none;
+}
+
+.info-table td:first-child {
+  white-space: nowrap;
+}
+
+table {
+  font-size: 0.93em;
+}
+
+/* Diagrams scroll sideways inside their own box when they are wider than the page (see diagrams.html) */
+.cell-output-display {
+  overflow-x: auto;
+}
+
+@media (max-width: 767.98px) {
+  /* Wide tables scroll inside their own box instead of widening the page */
+  main table.table {
+    display: block;
+    overflow-x: auto;
+  }
+}
