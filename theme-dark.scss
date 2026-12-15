@@ -1,0 +1,25 @@
+/*-- scss:defaults --*/
+
+$body-bg: #1b1b1f;
+$body-color: #e4e5ea;
+$accent: #9aa5ff;
+$primary: $accent;
+$link-color: $accent;
+$navbar-bg: #14162b;
+
+/*-- scss:rules --*/
+
+.tbd {
+  background-color: #5a4a12;
+  color: #ffeeb5;
+}
+
+// Diagrams are drawn for a light background: in dark mode they sit on a light card
+.cell-output-display svg[id^="mermaid"] {
+  border-radius: 0.75rem;
+  background-color: #f6f7fb;
+}
+
+main table.table {
+  color: $body-color;
+}

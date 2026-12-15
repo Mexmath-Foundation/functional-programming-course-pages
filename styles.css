@@ -1,10 +1,4 @@
-/* Items of the syllabus that are not decided yet */
-.tbd {
-  background-color: #fff2cc;
-  padding: 0 0.2em;
-  border-radius: 2px;
-  font-weight: 500;
-}
+/* Layout rules that do not depend on the colour theme. Colours and fonts are in theme.scss and theme-dark.scss */
 
 /* The course facts table at the top of the syllabus has no header row */
 .info-table thead {
@@ -13,10 +7,6 @@
 
 .info-table td:first-child {
   white-space: nowrap;
-}
-
-table {
-  font-size: 0.93em;
 }
 
 /* Diagrams scroll sideways inside their own box when they are wider than the page (see diagrams.html) */

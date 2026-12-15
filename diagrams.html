@@ -1,12 +1,12 @@
 <script>
-// Keep diagram text readable: never shrink a diagram below 80% of its natural size.
+// Keep diagram text readable: never shrink a diagram below 72% of its natural size.
 // A diagram wider than the page then scrolls sideways inside its own box.
 (function () {
   function fit() {
     document.querySelectorAll('.cell-output-display svg[id^="mermaid"]').forEach(function (svg) {
       var box = svg.viewBox && svg.viewBox.baseVal;
       if (box && box.width) {
-        svg.style.minWidth = Math.round(box.width * 0.8) + 'px';
+        svg.style.minWidth = Math.round(box.width * 0.72) + 'px';
       }
     });
   }

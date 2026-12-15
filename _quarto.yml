@@ -5,19 +5,38 @@ project:
 website:
   title: "Functional Programming"
   description: "Functional Programming: Yet Another Way of Thinking about Programming. Kyiv School of Economics, 2026/2027."
+  page-navigation: true
+  back-to-top-navigation: true
+  search:
+    location: navbar
+    type: textbox
   navbar:
+    title: "λ Functional Programming"
     left:
-      - href: index.qmd
-        text: Home
       - href: syllabus.qmd
         text: Syllabus
+  sidebar:
+    style: floating
+    contents:
+      - href: index.qmd
+        text: Welcome
+      - section: "Course"
+        contents:
+          - href: syllabus.qmd
+            text: Syllabus
   page-footer:
     center: "Kyiv School of Economics · Computer Science Department · 2026/2027"
 
 format:
   html:
-    theme: cosmo
+    theme:
+      light: [cosmo, theme.scss]
+      dark: [cosmo, theme.scss, theme-dark.scss]
     css: styles.css
+    grid:
+      sidebar-width: 240px
+      body-width: 860px
+      margin-width: 240px
     toc: true
     toc-depth: 3
     toc-title: "On this page"

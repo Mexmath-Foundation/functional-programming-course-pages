@@ -11,7 +11,9 @@ The site is built with [Quarto](https://quarto.org).
 | `_quarto.yml` | Site configuration: title, navigation, theme |
 | `index.qmd` | Home page |
 | `syllabus.qmd` | The syllabus. This file is its source |
-| `styles.css` | Small additions to the theme |
+| `theme.scss` | The look of the site: fonts, colours, menu, tables, home page banner |
+| `theme-dark.scss` | Colours of the dark mode |
+| `styles.css` | Layout rules that do not depend on the colour theme |
 | `diagrams.html` | A short script that keeps diagram text readable on small screens |
 | `publish-workflow.yml` | GitHub Actions workflow that builds and publishes the site. Not active until it is moved (see Publishing) |
 

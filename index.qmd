@@ -1,15 +1,58 @@
 ---
-title: "Functional Programming"
-subtitle: "Yet Another Way of Thinking about Programming"
+pagetitle: "Functional Programming"
 toc: false
+sidebar: false
+page-navigation: false
 ---
+
+::: {.hero}
+[λ]{.hero-mark}
+
+[Functional Programming]{.hero-title style="display:block"}
+
+[Yet Another Way of Thinking about Programming]{.hero-tagline}
+
+[Kyiv School of Economics · Spring semester 2026/2027 · 4 January to 18 April 2027]{.hero-facts style="display:block"}
+
+[Read the syllabus](syllabus.qmd){.btn}
+:::
 
 A program is a text. What the program does when it runs is a different thing, and the distance between the two is the subject of this course.
 
-The course is taught at the Kyiv School of Economics in the spring semester of 2026/2027, from 4 January to 18 April 2027. It is not linear: it consists of eight tracks, and each student decides which optional tracks to take, in which order, and when to write each exam.
+The course is not linear: it consists of eight tracks, and each student decides which optional tracks to take, in which order, and when to write each exam.
 
-## Start here
+::: {.grid .cards}
 
-- [Syllabus](syllabus.qmd): the tracks, the lecture plan, the exams, the grading rules, Capstone Projects and Wolkov points.
+::: {.g-col-12 .g-col-md-4}
+::: {.card}
+### Tracks
+
+Eight tracks and 35 lectures, from algebraic data types to λ-calculus, Turing machines and Lean.
+
+[Course structure](syllabus.qmd#course-structure)
+:::
+:::
+
+::: {.g-col-12 .g-col-md-4}
+::: {.card}
+### Exams and grading
+
+You write the exam on a track at the exam slot you choose. Pass marks, repeats and rewrites.
+
+[Grading policy](syllabus.qmd#grading-policy)
+:::
+:::
+
+::: {.g-col-12 .g-col-md-4}
+::: {.card}
+### Capstone Projects
+
+Three projects, open to students who write the exam on the track at 80% or more.
+
+[Capstone Projects](syllabus.qmd#capstone-projects)
+:::
+:::
+
+:::
 
 The lecture notes and the homework of each track will be published on this site.

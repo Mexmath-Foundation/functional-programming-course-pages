@@ -1,0 +1,242 @@
+/*-- scss:defaults --*/
+
+// Fonts: the reader's own system fonts, nothing is loaded from other sites
+$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif !default;
+$font-family-monospace: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace !default;
+$font-size-root: 17px !default;
+$headings-font-weight: 700 !default;
+$line-height-base: 1.65 !default;
+
+// Colours. Every value is a default, so that theme-dark.scss can replace it
+$accent: #4654d8 !default;
+$ink: #1c1e21 !default;
+$primary: $accent !default;
+$link-color: $accent !default;
+$body-color: $ink !default;
+$navbar-bg: #1b1f3b !default;
+$navbar-fg: #ffffff !default;
+$navbar-hl: #b9c1ff !default;
+$border-radius: 0.5rem !default;
+
+/*-- scss:rules --*/
+
+// Top bar
+.navbar {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+// Page title and headings
+h1.title {
+  font-size: 2.6rem;
+  letter-spacing: -0.02em;
+}
+
+.quarto-title .subtitle {
+  font-size: 1.25rem;
+  opacity: 0.75;
+}
+
+main h2 {
+  margin-top: 2.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgba($accent, 0.25);
+  font-size: 1.75rem;
+}
+
+main h3 {
+  margin-top: 2rem;
+  font-size: 1.3rem;
+}
+
+main a {
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Left menu
+.sidebar-navigation {
+  .sidebar-item-text.sidebar-link,
+  .sidebar-item a.sidebar-link {
+    border-radius: 0.4rem;
+    padding: 0.3rem 0.6rem;
+  }
+
+  .sidebar-item a.sidebar-link.active {
+    background-color: rgba($accent, 0.12);
+    font-weight: 600;
+  }
+
+  .sidebar-item-section > .sidebar-item-container .sidebar-item-text {
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    opacity: 0.7;
+  }
+}
+
+// "On this page"
+#TOC {
+  font-size: 0.86rem;
+
+  #toc-title {
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    opacity: 0.7;
+  }
+
+  .nav-link.active {
+    font-weight: 600;
+  }
+}
+
+// Inline code and code blocks
+main code:not(.sourceCode) {
+  padding: 0.12em 0.35em;
+  border-radius: 0.3rem;
+  background-color: rgba($accent, 0.09);
+  color: inherit;
+  font-size: 0.9em;
+}
+
+div.sourceCode {
+  border-radius: $border-radius;
+}
+
+// Tables
+main table.table {
+  font-size: 0.93em;
+
+  thead th {
+    background-color: rgba($accent, 0.08);
+    border-bottom: 2px solid rgba($accent, 0.35);
+    font-weight: 600;
+  }
+
+  td,
+  th {
+    padding: 0.55rem 0.75rem;
+  }
+}
+
+// Highlighted blocks
+.callout {
+  border-radius: $border-radius;
+}
+
+// Previous / next page, as two boxes at the bottom
+.page-navigation {
+  margin-top: 3rem;
+
+  .nav-page a {
+    display: inline-flex;
+    padding: 0.8rem 1.1rem;
+    border: 1px solid rgba($accent, 0.3);
+    border-radius: $border-radius;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      border-color: $accent;
+    }
+  }
+}
+
+// Items of the syllabus that are not decided yet
+.tbd {
+  background-color: #fff2cc;
+  padding: 0 0.25em;
+  border-radius: 0.25rem;
+  font-weight: 500;
+}
+
+// Home page
+.hero {
+  margin: 0.5rem 0 2.5rem;
+  padding: 3.25rem 2.25rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #1b1f3b 0%, #2f3aa3 60%, #4654d8 100%);
+  color: #ffffff;
+
+  .hero-mark {
+    font-size: 3.5rem;
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0.9;
+  }
+
+  .hero-title {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 2.6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .hero-tagline {
+    font-size: 1.3rem;
+    opacity: 0.88;
+  }
+
+  .hero-facts {
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    opacity: 0.8;
+  }
+
+  .btn {
+    margin-top: 1.5rem;
+    padding: 0.6rem 1.3rem;
+    border: none;
+    border-radius: $border-radius;
+    background-color: #ffffff;
+    color: #1b1f3b;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      background-color: #e4e7ff;
+      text-decoration: none;
+    }
+  }
+}
+
+.cards {
+  .card {
+    height: 100%;
+    padding: 1.25rem 1.25rem 0.5rem;
+    border: 1px solid rgba($accent, 0.25);
+    border-radius: 0.75rem;
+    background-color: transparent;
+
+    h3 {
+      margin-top: 0;
+      font-size: 1.15rem;
+    }
+
+    p {
+      font-size: 0.95rem;
+    }
+  }
+}
+
+@media (max-width: 767.98px) {
+  h1.title,
+  .hero .hero-title {
+    font-size: 2rem;
+  }
+
+  .hero {
+    padding: 2.25rem 1.5rem;
+  }
+}
