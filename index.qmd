@@ -6,8 +6,6 @@ page-navigation: false
 ---
 
 ::: {.hero}
-[λ]{.hero-mark}
-
 [Functional Programming]{.hero-title style="display:block"}
 
 [Yet Another Way of Thinking about Programming]{.hero-tagline}

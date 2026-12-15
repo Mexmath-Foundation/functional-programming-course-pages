@@ -11,7 +11,7 @@ website:
     location: navbar
     type: textbox
   navbar:
-    title: "λ Functional Programming"
+    title: "Functional Programming"
     left:
       - href: syllabus.qmd
         text: Syllabus
