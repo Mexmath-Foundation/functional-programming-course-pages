@@ -142,9 +142,25 @@ About one week a month the lectures are given in person in Kyiv. In the other we
 
 Attendance is not graded.
 
+### Practice classes and office hours
+
+::: {.callout-important title="There are no practice classes in this course"}
+The schedule contains lectures only. No dedicated practice classes or seminars are planned for this course. Instead, the lecturer and the teaching assistants hold office hours every week.
+:::
+
+**Why there are no practice classes.** The course is not linear: students take different tracks, in a different order and at different times. A practice class fixed to one week of the schedule would suit only a part of the group, so such classes are hard to schedule.
+
+**What students have instead.**
+
+- **All the materials.** Students are given all the theoretical and practical materials they need: full lecture notes, homework statements and recordings of the lectures.
+- **AI tools pointed at these materials.** Students are encouraged to study with an AI tool: give the tool the lecture notes and the homework statement of the track, and ask your questions against them. The rules are in "AI Tools usage policy".
+- **Office hours.** The lecturer and the teaching assistants hold office hours, where a student can ask any reasonable question.
+
+Office hours are held every week: online in the evening by the lecturer, and in person on campus by a teaching assistant. Material left for self-study, such as algebraic data types in Python and the tools for property-based testing, is also discussed there. [\[TBD: schedule\]]{.tbd}
+
 ### Lecture plan
 
-The plan can change during the semester. The current version is published on the course site. The plan lists lectures only: see "Practice classes and office hours" below.
+The plan can change during the semester. The current version is published on the course site. The plan lists lectures only: there are no practice classes, see "Practice classes and office hours" above.
 
 | Week | Dates | Format | Lecture | Exam |
 |---|---|---|---|---|
@@ -210,14 +226,6 @@ A student is admitted to the exam on a track only after passing all homework of 
 - Some homework is done on paper: proofs, reductions, definitions.
 
 [\[TBD: how homework is checked and scored; the cut-off before each exam slot; how the homework of Algebraic data types, which has no exam, is enforced\]]{.tbd}
-
-### Practice classes and office hours
-
-::: {.callout-important title="The schedule contains lectures only"}
-The course is not linear, and students are given all the materials they need: full lecture notes, homework statements and recordings of the lectures. For this reason there are no scheduled practice classes or seminars. Practical work is moved to the office hours held by the lecturer and the assistants, where the hard material can be discussed.
-:::
-
-Office hours are held every week: online in the evening by the lecturer, and in person on campus by a teaching assistant. Material left for self-study, such as algebraic data types in Python and the tools for property-based testing, is also discussed there. [\[TBD: schedule\]]{.tbd}
 
 ### Course seminar
 
