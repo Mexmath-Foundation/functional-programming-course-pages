@@ -21,3 +21,8 @@
     overflow-x: auto;
   }
 }
+
+/* Long words and links break instead of widening the page on a phone */
+main {
+  overflow-wrap: break-word;
+}
