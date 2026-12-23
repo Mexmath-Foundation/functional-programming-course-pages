@@ -1,0 +1,91 @@
+---
+title: "Name of the track"
+subtitle: "Track"
+---
+
+<!-- TEMPLATE: copy the folder _templates/track/ to tracks/<track>/ and fill it in.
+     Read CONTRIBUTING.md first. Delete every comment like this one, and every
+     section that does not apply to the track, before you open a pull request. -->
+
+::: {.track-card}
+
+|  |  |
+|---|---|
+| **Status** | [Draft]{.status .draft}: the track is being written and is not open for exams yet |
+| **Required** | [Required]{.label .required} or [Optional]{.label .optional}; say which parts if the track is partly required |
+| **Lectures** | Number of lectures |
+| **Homework** | Yes, with a link to [the homework](homework.qmd), or no |
+| **Exam** | Yes, up to 20 points for the main part, or no |
+| **Capstone Project** | Yes or no |
+| **Prerequisites** | Links to the tracks a student needs first, or "none" |
+| **Opens** | Links to the tracks and Capstone Projects this track opens |
+
+: {tbl-colwidths="[24,76]"}
+
+:::
+
+<!-- When the track is released, the Status row becomes:
+     | **Status** | [Released on 12 January 2027]{.status .release}: open for exams | -->
+
+## After this track you can
+
+<!-- The contract for the exam. One line per skill: an action a student performs on paper.
+     Each skill has a label and its own anchor, so that lectures can link to it. -->
+
+1. [Skill one, as an action: "reduce a λ-term to its normal form".]{#skill-one} [Required]{.label .required}
+2. [Skill two.]{#skill-two} [Required]{.label .required}
+3. [Skill three.]{#skill-three} [Optional]{.label .optional}
+
+## The question of this track
+
+<!-- A gentle introduction. One question or puzzle that a school student can follow,
+     and why it matters. No formal definitions here. The question is answered in
+     "Applications and where it goes next". -->
+
+## A short history
+
+<!-- Five to seven lines: who, when, what changed. Only what belongs to this track.
+     Link to the historical overview in intro/ for the whole story. -->
+
+## Lectures
+
+<!-- A lecture without a page yet is listed without a link. -->
+
+1. [Title of lecture 1](01-lecture.qmd) [Required]{.label .required}
+2. Title of lecture 2 [Optional]{.label .optional}
+
+## Homework
+
+<!-- One paragraph: what the student builds. Then the link. -->
+
+See [the homework of this track](homework.qmd). The rules for homework are in the [syllabus](../../syllabus.qmd#homework).
+
+## Capstone Project
+
+<!-- Only for tracks that have one. One paragraph and a link.
+     The rules are in the syllabus: link to them, do not restate them. -->
+
+## Applications and where it goes next
+
+<!-- What the fundamentals of the track are used for, in the course and outside it.
+     Answer the opening question here. -->
+
+## Summary and notation
+
+<!-- Definitions and notation of the track on one screen. -->
+
+| Notation | Meaning |
+|---|---|
+|  |  |
+
+## Common mistakes
+
+<!-- Mistakes students make often. For each: what is wrong and how to do it right. -->
+
+## Change log
+
+<!-- Starts at the release. One line per change: the date and what changed. -->
+
+## References
+
+<!-- Only sources from the "Learning materials" section of the syllabus. -->

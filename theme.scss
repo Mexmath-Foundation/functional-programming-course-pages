@@ -160,6 +160,63 @@ main table.table {
   font-weight: 500;
 }
 
+// Labels of the course materials (see CONTRIBUTING.md, section 5)
+.label,
+.status {
+  display: inline-block;
+  padding: 0.05em 0.55em;
+  border-radius: 999px;
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+
+.label.required {
+  background-color: rgba($accent, 0.14);
+  color: $accent;
+}
+
+.label.optional {
+  background-color: rgba(#6c757d, 0.16);
+  color: #55606b;
+}
+
+.status.draft {
+  background-color: #fff2cc;
+  color: #7a5c00;
+}
+
+.status.release {
+  background-color: #d8f1de;
+  color: #1d6b35;
+}
+
+// The card at the top of a track page
+.track-card {
+  margin: 1rem 0 2rem;
+  padding: 0.5rem 1rem 0;
+  border: 1px solid rgba($accent, 0.3);
+  border-radius: 0.75rem;
+
+  table.table {
+    margin-bottom: 0.5rem;
+
+    thead {
+      display: none;
+    }
+
+    td {
+      border: none;
+    }
+
+    td:first-child {
+      white-space: nowrap;
+    }
+  }
+}
+
 // Home page
 .hero {
   margin: 0.5rem 0 2.5rem;

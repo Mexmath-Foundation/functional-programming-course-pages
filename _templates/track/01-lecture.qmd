@@ -1,0 +1,47 @@
+---
+title: "Title of the lecture"
+subtitle: "Name of the track, lecture 1"
+---
+
+<!-- TEMPLATE: copy to tracks/<track>/NN-<short-name>.qmd. Read CONTRIBUTING.md, section 4.
+     Delete every comment like this one before you open a pull request. -->
+
+[Required]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+
+**Skills trained:** [skill one](index.qmd#skill-one), [skill two](index.qmd#skill-two).
+
+## Title of the first subtopic
+
+[Required]{.label .required}
+
+<!-- Motivation: why the next definition is needed. Two or three sentences, no heading. -->
+
+::: {.callout-note title="Definition: name of the notion" icon=false}
+The definition or the statement.
+:::
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** The problem.
+
+**Solution.** The full solution, step by step.
+:::
+
+<!-- "Try it" stays only if a widget exists for this subtopic. -->
+
+::: {.callout-caution title="Try it" icon=false}
+The widget.
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+The question.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+The answer, with the reasoning.
+:::
+:::
+
+## Title of the second subtopic
+
+[Optional]{.label .optional}
+
+<!-- The same block again: motivation, definition, worked example, try it, check yourself. -->
