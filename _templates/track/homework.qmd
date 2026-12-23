@@ -1,0 +1,32 @@
+---
+title: "Homework: name of the track"
+subtitle: "Name of the track"
+---
+
+<!-- TEMPLATE: the homework statement of the track. Read CONTRIBUTING.md.
+     Reference solutions and notes on checking do not belong in this repository.
+     Delete every comment like this one before you open a pull request. -->
+
+The rules for homework (it is required for the exam, it gives no points, the bar of 60%) are in the [syllabus](../../syllabus.qmd#homework).
+
+## What you build
+
+<!-- One paragraph: the result of the homework and what it is used for later in the course. -->
+
+## Tasks
+
+### Python
+
+1. Task one.
+
+### Lean 4
+
+1. Task one.
+
+## On paper
+
+<!-- Only if the track has paper homework: proofs, reductions, definitions. -->
+
+## How to hand it in
+
+[\[TBD: where and how the homework is handed in\]]{.tbd}

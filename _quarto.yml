@@ -1,10 +1,16 @@
 project:
   type: website
   output-dir: _site
+  # Only .qmd files are pages. Markdown files such as CONTRIBUTING.md are for GitHub, not for the site.
+  render:
+    - "**/*.qmd"
+    - "!_templates/"
 
 website:
   title: "Functional Programming"
   description: "Functional Programming: Yet Another Way of Thinking about Programming. Kyiv School of Economics, 2026/2027."
+  # Pages with draft: true are shown, with a "Draft" banner (see CONTRIBUTING.md, section 5)
+  draft-mode: visible
   page-navigation: true
   back-to-top-navigation: true
   search:
@@ -24,6 +30,9 @@ website:
         contents:
           - href: syllabus.qmd
             text: Syllabus
+      # Uncomment the next line when the first track is added: every folder in tracks/
+      # then appears in the menu by itself, with its lectures (see CONTRIBUTING.md, section 2).
+      # - auto: tracks
   page-footer:
     center: "Kyiv School of Economics · Computer Science Department · 2026/2027"
 

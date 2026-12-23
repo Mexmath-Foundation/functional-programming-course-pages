@@ -23,3 +23,18 @@ $navbar-bg: #14162b;
 main table.table {
   color: $body-color;
 }
+
+.label.optional {
+  background-color: rgba(#adb5bd, 0.2);
+  color: #c9ced4;
+}
+
+.status.draft {
+  background-color: #5a4a12;
+  color: #ffeeb5;
+}
+
+.status.release {
+  background-color: #1f4a2c;
+  color: #bfe8c9;
+}
