@@ -21,6 +21,8 @@ website:
     left:
       - href: syllabus.qmd
         text: Syllabus
+      - href: intro/02-historical-overview.qmd
+        text: "Proofs and computations"
   sidebar:
     style: floating
     contents:
