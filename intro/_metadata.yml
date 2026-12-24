@@ -1,0 +1,5 @@
+# Settings for every page of the opening lectures.
+#
+# draft: true  -> every page shows a "Draft" banner.
+# Remove the line below when the opening lectures are released.
+draft: true
