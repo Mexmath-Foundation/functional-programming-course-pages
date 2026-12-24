@@ -5,338 +5,884 @@ subtitle: "Opening lecture 2"
 
 No exam · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
 
-*This course keeps returning to two questions that sound too simple to need an answer. What is a calculation? What is a proof? It took about three hundred years to answer them, and the people who tried were stopped, again and again, by the same trick. This is their story, told through the few papers and people that changed its direction. Everything in it is taken from the sources listed at the end.*
+In November 2026 a proof of one of the best-known open problems in mathematics was released, and nobody had read it. Nobody could have. It was some seventeen million lines long, it was written in a programming language, and its author said openly that he had not yet mastered all the mathematics around it. Within a day, people who had every professional reason to be careful declared that it was correct.
 
-## A letter in June
+How can anyone trust a proof that no person has read? The easy answer is that a computer checked it, but that only moves the question. What must a proof be, if a machine that understands nothing can tell a good one from a bad one?
 
-Jena, June 1902. **Gottlob Frege** is fifty-three years old and almost nobody has read him.
+The answer has a history of about three hundred and fifty years. It runs through two questions that sound too simple to need asking. What is a proof? What is a computation? For most of that time they were asked separately. The story of this lecture is how they turned out to be one question. People tried to turn reasoning into calculation, had to say exactly what a proof is, and saw the first complete attempt break on a paradox. Repairing the damage produced formal systems, then theorems about what formal systems cannot do, and along the way, almost as a by-product, an exact definition of computation. In the end it appeared that proofs are programs, and that a small program can therefore check any of them. The tracks of this course grew out of moments in that story. So we leave November 2026 where it is and go back to the beginning.
 
-He has spent twenty-three years on one idea: that arithmetic needs no foundation outside pure logic. Numbers, he believes, can be defined, and every law about them proved, from a handful of logical rules. He has written three books to show it. The first was misunderstood, the second ignored. The third was noticed so little that his publisher refused to print its sequel, and Frege is paying for the second volume out of his own pocket. It is at the printer now. When it appears, the work of his life will be complete.
+## Let us calculate
 
-Then the post brings a letter from England. The writer is thirty, a man Frege has never met. He writes in German, he is polite, and he is full of praise: he has studied Frege's work and agrees with him on almost everything.
+Gottfried Wilhelm Leibniz was born in 1646 and died in 1716, and for much of the time between he carried a plan that he never finished. He imagined a universal language of symbols in which every piece of knowledge could be written down without ambiguity, and beside it a calculus, a set of rules for working with those symbols, which would show whether a statement was true. He had names for the two halves: *characteristica universalis* for the language and *calculus ratiocinator* for the rules. What he hoped for is clearest in a passage about philosophers. Once the language exists, he says, two philosophers who disagree will have no more need to argue than two accountants have. They will pick up their pens, sit down at the abacus, and say to each other: "calculemus", let us calculate.
 
-There is only one point, he adds, where he has met a difficulty.
+The promise contains the whole of our story. When two accountants disagree about a sum, neither needs to be wiser than the other. They go through the columns again, following rules that both accept, and the mistake shows itself. Nobody has to be trusted. Leibniz wanted this for every argument: a dispute settled by a procedure that does not depend on who carries it out.
 
-We will come back to that letter. To see what it destroyed, we have to go back more than two hundred years, to the moment somebody first said that thinking might be a kind of arithmetic.
+At the time hardly anybody could know of it. Leibniz wrote about the project copiously, but in notes and memoranda, and most of these stayed in the library in Hanover where he had worked. The wealth of his logical papers became accessible only with an edition of 1903. By then other people had had to find the way on their own.
 
-## The dream
+The first of them to matter for us was George Boole, the son of a shoemaker from Lincoln in England. He taught himself languages and advanced mathematics from books, and from the age of nineteen he ran a small school of his own. In 1847, still a schoolmaster, he published *The Mathematical Analysis of Logic*. A larger book, *The Laws of Thought*, followed in 1854, when he was professor of mathematics in Cork. By his widow's account he was told of Leibniz's anticipations of his work, and felt as if Leibniz had reached across the centuries to shake his hand.
 
-In 1651 Thomas Hobbes put it in one blunt sentence of *Leviathan*: "For 'reason,' in this sense, is nothing but 'reckoning.'"
+Boole's idea was to take ordinary algebra, the algebra of numbers, and let the letters stand for something else. Let $x$ stand for a class of things, say everything that is red, and $y$ for another, say everything that is round. Then the product $xy$ stands for what is in both, the red round things. Many familiar rules survive the change of meaning, but one appears that school algebra does not have. The things that are red and also red are simply the red things, so $x \cdot x = x$. Among ordinary numbers that equation holds only for $0$ and $1$.
 
-A young German took him literally. **Gottfried Wilhelm Leibniz** sketched, between about 1670 and 1690, a programme that was science fiction for its century. First, a universal language of symbols in which every idea could be written exactly. Second, rules of calculation for that language, so that an argument could be checked like a sum. If two philosophers disagreed, he wrote, they would no longer need to quarrel. They would sit down with their pens, as accountants do, and say to each other: *calculemus*. Let us calculate.
+With such laws Boole could take the kind of argument that logicians had studied since Aristotle, write its premises as equations, and obtain the conclusion by manipulating symbols. He was explicit about why this works. The validity of the process, he wrote at the start of the first book, does not depend on what the symbols mean but only on the laws by which they are combined. Once the premises have been written down, then, the thinking is over. What remains could be done by someone who has no idea what the letters stand for.
 
-He never published it. The programme stayed in his papers, and the dream went into a drawer for a century and a half.
+You use Boole's algebra every time you write a condition with `and`, `or` and `not`. It is also easy to see where it stops. It can say that all primes greater than two are odd, because that is a relation between classes. Try to say that for every number there is a larger one. The sentence contains an *every* and a *there is* whose order matters: if we exchange them, we claim that there is one number larger than all the others, which is false. Mathematics is made of such sentences. A calculus that could express them would need a deeper analysis of what a statement is. And it would need to know what numbers are, and what an *every* that runs over infinitely many of them can mean.
 
-The man who opened the subject again had never heard of the drawer. **George Boole** was a shoemaker's son from Lincoln, with no university degree, who taught himself mathematics while working as a schoolmaster. In 1847 he printed a pamphlet with a startling claim: logic is algebra. Write classes of things as letters, and the rules of correct reasoning become equations that you can solve. His book ***The Laws of Thought* (1854)** made the idea famous. Boole learned that Leibniz had been there before him only after that book was out.
+## The engine that was never built
 
-Keep this in mind. It is the first time in our story that one idea is found twice by people who did not know of each other. It will not be the last.
+While Boole was still a schoolmaster in Lincoln, somebody else in England had come to the same thought from the opposite side. Boole freed the symbols of algebra from numbers. Augusta Ada King, Countess of Lovelace, saw that a *machine* could be freed from numbers too.
 
-Boole's algebra could handle "all", "some" and "none". It could not yet say what a number is, or what makes a proof complete. For that, somebody first had to look straight at infinity.
+The machine was Charles Babbage's. Babbage, who had been professor of mathematics at Cambridge, first designed a Difference Engine, a device of brass wheels for computing mathematical tables. It could do one kind of calculation. Then he had a much more ambitious idea, the Analytical Engine. It was to have a store for numbers and a separate part, the mill, where the operations were carried out. What it did was to be prescribed by punched cards, which Babbage took over from the Jacquard loom, where they controlled the pattern of the cloth. And it could choose between different continuations, depending on the results so far. A memory, a processor, a program and an `if`: this is a general-purpose computer, made of cogwheels. Only parts of it were ever made.
 
-## Something from nothing
+Lovelace had met Babbage in 1833 and was soon fascinated by his machines. Later she studied advanced mathematics with Augustus De Morgan. In 1843 she published a translation of a French article on the Analytical Engine, and at Babbage's suggestion she added notes of her own. They became about three times as long as the article. The last of them explains step by step, in a large table with one loop inside another, how the engine would compute a sequence of numbers known as the Bernoulli numbers. Babbage told later that he had offered to do the algebra for this example himself, and that she sent it back to him because she had found a grave mistake in it.
 
-In 1873 **Georg Cantor** asked his friend Richard Dedekind a question that sounds empty. Take the whole numbers 1, 2, 3 and so on. Take all the points of a line. Both collections are infinite. Can they be paired off, one to one?
+She is often called the first programmer. The title does not fit well, since nobody spoke of programming at the time, and it hides what is most remarkable in the notes. Babbage's engine was meant for numbers. Lovelace asked what it really worked on. It carries out operations, she says, and an operation is any process that changes the relation of two or more things. It does not matter what the things are.
 
-Infinite is infinite, one would think. Eight days later Cantor had a proof that the answer is no: there are *more* points on a line than whole numbers. Infinity comes in sizes. **The paper of 1874** is usually taken as the birth of set theory, the language in which almost all of mathematics is written today.
+::: {.callout-important title="A machine for more than numbers"}
+The engine "might act upon other things besides number", Lovelace wrote in 1843, if the relations between those things can be expressed by operations that it is able to carry out. Her example was music: such an engine might compose pieces of any complexity.
+:::
 
-Three years later he proved something stranger: a square has exactly as many points as one of its sides. Waiting for Dedekind's verdict on the proof, he wrote the most famous sentence of his life, in French in the middle of a German letter: *je le vois, mais je ne le crois pas*. I see it, but I do not believe it.
+Today a computer works on texts, pictures and sounds, and we find it natural that all of them are numbers inside. In 1843 this was a leap. We shall see others make it again: Gödel will turn formulas into numbers, and Turing will turn machines into texts.
 
-This line is usually read as a man frightened by his own theorem. The historian Fernando Gouvêa went back to the letters, and the title of his article asks the right question: "Was Cantor Surprised?" His answer is no. Cantor was sure of the theorem. What he did not yet trust was the *proof*, until somebody else had checked it. Dedekind had already found a hole in the first version. A few days later he wrote back: this one holds.
+She also set a limit. "The Analytical Engine has no pretensions whatever to originate anything", she wrote. It can do whatever we know how to order it to perform. Keep this sentence in mind. We shall need it at the end.
 
-A mathematician who will not believe his own eyes until another person has checked every step. That is the subject of this whole lecture. At the end we will meet a mathematician who makes the same request of a machine.
+The engine was not built, and the thought had to wait. Meanwhile the question that Boole's algebra had left open, what numbers are and what one may say about all of them, became urgent. That happened in the 1870s.
 
-Two more results from these years shape everything that follows.
+## How many, and what is a number
 
-The first is a definition. In **1888 Dedekind**, and in **1889 Giuseppe Peano**, said what the natural numbers are, and they needed remarkably little: a first element, and a rule that gives every element a next one. From this alone come proof by induction and definition by recursion. If that sounds familiar, it should. It is the first inductive data type in history, long before the first programming language, and you will define it yourself in the track on algebraic data types.
+On 29 November 1873 Georg Cantor, a young mathematician in Halle, put a question in a letter to his older colleague Richard Dedekind. Take all the positive whole numbers, he wrote, and take all the positive real numbers, that is, all the points of a line. Can the two collections be matched, so that each member of one has exactly one partner in the other? He was inclined to think that they could not, but he could not find the reason.
 
-The second is a method. In a short paper of **1892 Cantor** introduced a new way to prove that something is missing from a list. Write the list. Walk down its diagonal. Change every entry you meet. What you get cannot be anywhere on the list. Remember this diagonal. It is the weapon that will be fired in every chapter that follows.
+The question makes sense because matching is a way to compare sizes without counting. If every seat in a hall is taken and nobody is standing, there are as many people as seats. Applied to infinite collections the method gives strange results. The even numbers can be matched with all the whole numbers, each number with its double, although they seem to be only half of them. One might suspect that all infinite collections are the same size. A few days after his letter Cantor could prove that they are not. There are, in an exact sense, more points on a line than there are whole numbers. The proof appeared in 1874, in the paper that is usually counted as the birth of the theory of infinite sets.
 
-## The letter
+Almost twenty years later, in a short paper of 1892, Cantor gave a second proof, and this is the one to remember, because its method will return throughout this lecture. Imagine an endless table. Each row is an endless sequence of zeros and ones, and there is a row for each whole number: row 0, row 1, row 2 and so on. Suppose someone claims that every possible sequence is somewhere in the table. We can always build one that is missing. Take a simple table as an example: row 0 is all zeros, row 1 starts with one 1, row 2 with two, and after its ones each row has only zeros.
 
-Now we can return to Jena, and to the man waiting for his book.
+```python
+# row 0:  0000...
+# row 1:  1000...
+# row 2:  1100...
+# row 3:  1110...
 
-In **1879** Frege had published a thin volume with an awkward title, ***Begriffsschrift***, "concept-script". It contains the first modern logic: not only "and", "or" and "not", as in Boole, but "for all" and "there exists", with exact rules for getting from one line of a proof to the next. For the first time one could write a proof in which nothing at all is left to intuition. Almost no one understood it.
+def digit(row, column):
+    if column < row:
+        return 1
+    else:
+        return 0
 
-In **1893** came the first volume of the great work, ***Grundgesetze der Arithmetik***, the Basic Laws of Arithmetic: a few logical laws, and arithmetic derived from them, line by line.
+def escaped(n):
+    if digit(n, n) == 0:
+        return 1
+    else:
+        return 0
+```
 
-One of those laws, the fifth, matters to us. In today's words it says roughly this: every property defines a collection. If you can state a condition, then the collection of all things that meet it exists. It seems too obvious to be a law. What else could a collection be?
+The function `digit` is the table: it tells us what stands in a given row and column. The function `escaped` is the new sequence: at position `n` it returns the opposite of what row `n` has there. These places, $(0, 0)$, $(1, 1)$, $(2, 2)$ and so on, form the diagonal of the table. Here they all hold $0$, so the new sequence is $1111\ldots$, ones for ever, and indeed no row looks like that.
 
-The Englishman was **Bertrand Russell**. In the spring of 1901 he had been thinking about Cantor's diagonal argument, and he noticed something. Some collections are members of themselves: the collection of all collections is a collection. Most are not: the collection of all teaspoons is not a teaspoon. So consider the collection of all collections that are *not* members of themselves.
+The argument needs no particular table. Could the new sequence be row 5? No: we made it differ from row 5 at position 5. In the same way every row is ruled out by its own place on the diagonal. Write any other rule into `digit`, and `escaped` will build a sequence missing from that table too.
 
-$$R = \{\, x \mid x \notin x \,\}$$
+In Cantor's hands this diagonal argument is a tool for building. He used it in the same paper to show that above every infinite size there is a larger one. In other hands it would become a weapon. Notice the step at its centre: row number `n` is asked about position `n`, its own number.
 
-Is $R$ a member of itself? If it is, then it fails its own condition, so it is not. If it is not, then it meets the condition, so it is. Either way we have a contradiction, and we reached it using nothing but the fifth law.
+A short detour, for the sake of one sentence. In June 1877 Cantor believed he had proved something that contradicted what geometers took for granted: that the points of a square can be matched with the points of one of its sides. He sent the proof to Dedekind. Dedekind found a gap in it within two days. Cantor admitted the gap by postcard and sent a different, more complicated proof, and then, when no answer came, he wrote again on 29 June. Until you have agreed with me, he told his friend, I can only say: "je le vois, mais je ne le crois pas". I see it, but I do not believe it. The phrase is often told as the story of a man amazed by his own theorem. Fernando Gouvêa, who retells the correspondence letter by letter, argues that this is a misunderstanding. Cantor was quite confident of the theorem. What he could not yet trust was the proof, which was complicated, and the previous one had been wrong. He needed someone else to check it. On 2 July Dedekind replied that he had examined it once more and found no gap. We shall meet this situation again, with a different kind of friend. Now back to the main road.
 
-Russell kept this to himself for about a year. Then, on **16 June 1902**, he wrote to Frege.
+While Cantor compared infinite collections, Dedekind asked what lies underneath them. What are the numbers $1, 2, 3$ and so on? His answer, published in 1888, was to describe not the numbers but their structure. There is a first element. There is an operation that leads from each element to the next one, its successor. Different elements have different successors, the first element is nobody's successor, and nothing else is in the collection except what is reached from the first element by taking successors. The last clause is what justifies proof by induction, and Dedekind showed that it also justifies something a programmer uses every day: defining a function on all numbers by saying what it does at the first one and how its value at the next number is obtained from its value at the previous one. He proved, too, that any two collections that fit the description have exactly the same shape.
 
-Frege replied on 22 June. Six days. He did not look for a way out and he did not defend himself. He saw at once what the letter meant. In the German of his reply he is *aufs Höchste überrascht und, fast möchte ich sagen, bestürzt*: surprised in the highest degree and, he would almost say, dismayed. In the same letter he draws the conclusion himself. The fifth law is false, and with it falls the ground on which he had meant to build arithmetic.
+A year later the Italian mathematician Giuseppe Peano published the same description as a short list of axioms in a new symbolic notation. The course returns to this moment twice. Definition by recursion is the starting point of the [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd} track. And if you write the description as code, a number is either zero or the successor of a number, you have written a recursive data type with two constructors. Such types belong to the [Algebraic data types](#tbd-track-algebraic-data-types){.tbd-link} [\[TBD: link to the track\]]{.tbd} track.
 
-The second volume was still at the printer. Frege did the only honest thing left. He added an afterword, and it opens with one of the saddest sentences in the history of science. In effect it says: hardly anything worse can happen to a scientific author than to see the foundation give way just as the building is finished. Then he explained Russell's argument to his own readers, and let the book be printed.
+So by 1889 mathematicians had a precise account of what numbers are. But it leaned on words such as *collection* and *every*, whose own rules nobody had settled. Dedekind had even felt obliged to prove that infinite collections exist, and to do it he appealed to the totality of all things that could be objects of his thought. If arithmetic was to stand on something firm, somebody had to say what the rules of reasoning are, and what a collection is allowed to be.
 
-The two men never met. The whole drama is a handful of letters sent by post. You can read the first two within five pages of one book, Jean van Heijenoort's collection *From Frege to Gödel*.
+## A script for pure thought
 
-What happened to Frege afterwards is often told as a collapse, and that is not true. He did not go mad, and he did not stop working. He tried to repair the fifth law and gave up the repair. He taught until he retired in 1918. He died in 1925, and the world of science hardly noticed. One more thing has to be said, because it is also documented: a diary from his last years shows a bitter man with ugly political opinions, hostile to democracy and to Jews. It does not cancel the letter of June 1902, and the letter does not cancel it.
+At the university of Jena another mathematician had been working on exactly this. Gottlob Frege published his first book in 1879. It is called *Begriffsschrift*, which means something like "concept script", and the subtitle promises a formula language of pure thought, modelled on that of arithmetic. In it Frege did what Boole's algebra could not. It gives logic a way to say *every*.
 
-The last word belongs to the man who wrote to him. Sixty years on, when the two letters were being prepared for print, Russell added a comment of his own. He said that he knew of nothing that could be set beside Frege's devotion to truth. Here was a man whose great work was all but finished and had brought him little recognition; he learns that its foundation is wrong, and he answers with interest, not with injury.
+His trick was to borrow the notion of a function from mathematics. In the sentence "$3$ is greater than $2$" we can leave a gap where the $3$ was. What remains, "… is greater than $2$", behaves like a function: put in a number and out comes a truth value, true for $5$ and false for $1$. Frege called such a thing a concept. To say that every number has some property is then to say that a certain function gives *true* for all arguments, and there can be one such *every* inside another.
 
-You may know this paradox as the story of the barber who shaves everyone who does not shave himself. Russell knew that story and rejected it. The barber only shows that no such barber exists. The fifth law is worse: it *proves* that the fatal collection exists.
+::: {.callout-important title="Logic can now say *every*"}
+The sentence that for every number there is a larger one can now be written so that the order of its parts is visible. In modern signs:
 
-A construction that talks about itself had broken the most careful system ever built. It was the first time. It would not be the last.
+$$\forall x\, \exists y\; (y > x) \qquad \text{and not} \qquad \exists y\, \forall x\; (y > x)$$
 
-## Two repairs and a promise
+Every programmer who has passed a predicate to `filter` or `all` has used a descendant of this idea.
+:::
 
-If "every property defines a collection" is false, what is true? In one year, **1908**, two answers appeared, and mathematics has lived with both ever since.
+The second achievement was as important. Frege's notation did not survive: it spread over the page in two dimensions, and nobody writes it today. What survived is his definition of a proof. A few formulas are laid down as basic laws. A rule says how to obtain a new formula from formulas already written. A proof is a sequence of formulas in which each one is a basic law or follows from earlier ones by the rule. Logicians still use essentially this definition.
 
-**Ernst Zermelo** gave a short list of axioms that say which collections exist. You may no longer create a collection out of thin air from a property. You may only carve a part out of a collection you already have. This became the set theory that working mathematicians use.
+Here is a complete example. The first two laws of the *Begriffsschrift*, in modern notation, with the arrow read as *implies*, and its rule, now called *modus ponens*, are these:
 
-Russell gave a different answer, and it is the one this course cares about: **types**. Sort everything into levels. Individuals are at the bottom. Collections of individuals are one level up, collections of those collections one level higher, and so on. A collection may only contain things from the level below. The question "is $R$ a member of itself?" can no longer even be written down. It is not false. It is a spelling mistake.
+$$
+\begin{array}{ll}
+\text{Law 1:} & A \to (B \to A) \\
+\text{Law 2:} & (A \to (B \to C)) \to ((A \to B) \to (A \to C)) \\
+\text{Rule:} & \text{from } X \to Y \text{ and } X \text{, obtain } Y
+\end{array}
+$$
 
-With Alfred North Whitehead, Russell then set out to rebuild mathematics on that basis. The result was ***Principia Mathematica* (1910 to 1913)**, three enormous volumes of symbols. The proposition from which 1 + 1 = 2 will follow appears on page 379 of the first volume, and when the proof is finally completed in the second, the authors add a dry remark: "The above proposition is occasionally useful." The publisher expected to lose money on the book, and the two authors paid fifty pounds each towards printing it. Ten years of work had earned them a loss.
+Any formulas may be put in the place of the letters. We prove that every statement implies itself, $A \to A$:
 
-Types looked like a dead end. They were heavy, and mathematicians preferred Zermelo's sets. We will see them come back.
+$$
+\begin{array}{lll}
+1. & A \to ((A \to A) \to A) & \text{Law 1} \\
+2. & (A \to ((A \to A) \to A)) \\
+&\quad \to ((A \to (A \to A)) \to (A \to A)) & \text{Law 2} \\
+3. & (A \to (A \to A)) \to (A \to A) & \text{Rule: 2, 1} \\
+4. & A \to (A \to A) & \text{Law 1} \\
+5. & A \to A & \text{Rule: 3, 4}
+\end{array}
+$$
 
-In the meantime the leading mathematician of the age made a promise. **David Hilbert** had declared in 1900 that "in mathematics there is no *ignorabimus*": there is nothing we shall never know. In the 1920s he turned this faith into a programme. Write all of mathematics as a formal system, a game played with strings of symbols according to fixed rules. Then prove, by reasoning so simple that nobody could doubt it, that the game can never produce a contradiction.
+Line 1 is Law 1 with $A \to A$ in the place of $B$, and line 4 is Law 1 with $A$ in the place of $B$. Line 2 is Law 2 with $A \to A$ in the place of $B$ and $A$ in the place of $C$.
 
-By **1928** three questions stood on the table. Is mathematics *consistent*, so that no contradiction can ever be derived? Is it *complete*, so that every true statement can be proved? And is it *decidable*: is there a mechanical procedure that takes any statement and tells us, in finitely many steps, whether it can be proved? This last one Hilbert called the *Entscheidungsproblem*, the decision problem. It is Leibniz's *calculemus*, stated at last as a precise mathematical question.
+Nobody doubted the result, and the proof does not make it clearer. But look at how you check it. In line 3, for example, you compare signs: line 2 has the form $X \to Y$, line 1 is exactly its $X$, and line 3 is exactly its $Y$. You need not know what the arrow means. Frege wanted this strictness because intuition lets us step over a gap without noticing. Here a gap cannot hide: each line is a permitted move or it is not.
 
-Hilbert expected three times yes.
+This is very close to Leibniz. One part of the old plan is missing: Frege's rules check a proof when somebody has found it, but they do not say how to find one.
 
-## Two days in Königsberg
+::: {.callout-important title="Checking a proof is not finding a proof"}
+This difference, between checking and finding, is the crack along which the whole subject later divides.
+:::
 
-Königsberg, September 1930. Two meetings are taking place in the same city in the same week.
+Frege wanted to use this machine to show what arithmetic is. Dedekind had described the numbers by their structure; Frege held that they could be defined out of pure logic, and that the laws of arithmetic would then need no other support. He explained the plan in ordinary prose in a book of 1884, *Die Grundlagen der Arithmetik*. The main work, *Grundgesetze der Arithmetik* (the basic laws of arithmetic), was to carry it out in symbols. The first volume appeared in 1893.
 
-At the smaller one, a conference on the philosophy of the exact sciences, the last session on **Sunday 7 September** is a round-table discussion. A quiet twenty-four-year-old from Vienna makes a remark. If mathematics is consistent, he says, then there are statements about numbers that are true and yet cannot be proved inside the formal system. His name is **Kurt Gödel**. By his own later account, only one person in the room grasped what he had said: John von Neumann.
+For this work he added something to his logic. To define numbers he needed to speak about collections as objects in their own right. To a concept such as *planet* belongs the collection of all things that fall under it, and this collection is treated as one more thing, about which further questions can be asked. Frege called it the extension of the concept. A principle in the new book, listed as Basic Law V, governed these objects: the extensions of two concepts are the same exactly when the same things fall under both. It sounds like nothing at all. But it carries a silent assumption: whatever property you can state, there is an object that collects everything with that property. That is a natural thing to believe, and a generous one, since it puts no condition on the property.
 
-On Monday 8 September, at the larger meeting, Hilbert gives a public lecture. He ends with the sentence that is carved today on his gravestone in Göttingen: *Wir müssen wissen, wir werden wissen*. We must know, we will know. A recording of him reading those closing words for the radio survives, and James T. Smith's article "David Hilbert's Radio Address" lets you hear it.
+With extensions in hand Frege could build the numbers out of nothing. A number, he observed, says how many things fall under a concept. So he took the number of a concept to be the collection of all collections that have as many members as it does: $2$ is what all pairs have in common. To begin, he needed a concept under which nothing falls, and logic alone supplies one: *not identical with itself*. Its number is $0$. Now there is one thing to count, namely $0$, and the concept *identical with* $0$ has the number $1$. Then there are two things, $0$ and $1$, and so it goes on. Each number counts the numbers before it, and nothing from outside logic is ever used.
 
-It is one of the great coincidences in the history of science, and it deserves to be told exactly. Hilbert was not in the room on Sunday. Nothing shows that anyone told him that week. He spoke his creed one day after it had been refuted in the same city, and he did not know.
+The form that is usual today is shorter, and it is not Frege's. John von Neumann published it in 1923. He took each number to be simply the set of the numbers before it:
 
-**Gödel's paper of 1931** contains two theorems. Take any formal system that is consistent, strong enough to do arithmetic, and has rules a machine could list. The first theorem says: there are statements about numbers that this system can neither prove nor refute. The second says: one of the things it cannot prove is its own consistency.
+$$
+\begin{aligned}
+0 &= \varnothing \quad \text{(the empty set)} \\
+1 &= \{0\} = \{\varnothing\} \\
+2 &= \{0, 1\} = \{\varnothing, \{\varnothing\}\} \\
+3 &= \{0, 1, 2\} \quad \text{and so on}
+\end{aligned}
+$$
 
-How can anyone prove such a thing? With the oldest trick in the book. "This sentence is false" is the ancient liar's paradox, and it has no stable answer. Gödel changed one word. He showed how to build, inside arithmetic itself, a statement that says in effect: *I am not provable in this system*. If the system could prove it, the system would be proving something false. So it cannot. And therefore the statement is true.
+It is easy to confuse the two constructions, since both start from nothing and make each number out of the earlier ones. But for Frege $1$ is not the set $\{0\}$ but the collection of *all* collections with one member. Both have the shape that Dedekind and Peano described: there is a zero, and there is a step from each number to its successor. Dedekind had said how numbers behave. Frege claimed to say what they are.
 
-Self-reference had destroyed Frege's system. Gödel used the same weapon under control, as a measuring instrument. To the question "complete?" the answer was now no. To the question "consistent?" the answer was one nobody had expected: perhaps, but mathematics cannot prove it about itself.
+The world did not hurry to find out. The first book had been neither widely understood nor well received, and the one of 1884 got little notice. The publisher in Jena had accepted the great work on a condition: the second volume would be printed if the first one was received well. It was hardly received at all. So Frege arranged for the second volume at his own expense. By the summer of 1902 it was in the press. One person had meanwhile begun to read him with real attention, and that reader had noticed something about collections.
 
-One warning, because this theorem is abused more than any other. It does not say that mathematics is inconsistent, or that truth is out of reach, or that anything goes. It says something precise about formal systems, and its proof is itself a piece of perfectly ordinary, perfectly certain mathematics.
+## One difficulty
 
-Gödel left Vienna for Princeton at the start of the war and became Einstein's regular walking companion. He died there in January 1978, of self-starvation.
+Bertrand Russell was writing a book about the principles of mathematics. In the summer of 1900 he had met Peano at a congress in Paris and had seen what a precise notation can do in an argument. In the spring of 1901 he was studying Cantor's proof that there is no largest infinite size. The result troubled him, for he believed that there is a collection of absolutely everything, and surely nothing could be larger than that. So he applied the diagonal argument to the collection of everything. What came out was not a mistake in Cantor.
 
-## What is a calculation?
+To see the difficulty we need the assumption of the last section in exact form. A *predicate* $\varphi[x]$ is a formula with a gap $x$. It states a property of $x$, for example "$x$ is a planet". In modern notation, $x \in S$ says that $x$ is a member of the collection $S$. The assumption is that for every predicate $\varphi$ there is exactly one collection $S$ such that
 
-One question was left: the decision problem. Is there a mechanical procedure that settles every mathematical question?
+$$\text{for all } x: \quad x \in S \iff \varphi[x]$$
 
-Notice the trap in it. To answer *yes*, you only have to show one procedure. To answer *no*, you have to prove something about *every possible procedure*, including all those nobody has thought of yet. And for that you need what nobody had: an exact definition of what a procedure, a calculation, is.
+In words: $S$ contains exactly those objects for which $\varphi$ is true. Today this is called naive, or unrestricted, comprehension, and the collection $S$ is written $\{x \mid \varphi[x]\}$. Frege did not write it in this way, and he did not list it among his basic laws. He proved it: in his system it is a theorem that follows from Basic Law V. The law also makes $S$ unique, since two collections with the same members are the same.
 
-Within a few months of each other, in two places, two people gave one.
+Notice what the formula allows. The predicate $\varphi$ may be any formula at all, and $x$ may be any object at all, including a collection, and including $S$ itself.
 
-In Princeton, **Alonzo Church** had designed a new system of logic. One small part of it was a notation for functions, written with the Greek letter λ. Its entire grammar is three lines long: variables, functions, and the application of a function to an argument. Could something so small express real arithmetic? For a while Church doubted that even "subtract one" could be defined in it. His student Stephen Kleene found the trick, as he told it later himself, while sitting in a dentist's office.
+Now choose the predicate. Most collections are not members of themselves: the collection of all spoons is not a spoon. So "$x$ is not a member of itself" is a perfectly good property. Take it as $\varphi[x]$, and call the collection that belongs to it $R$:
 
-Then the same students found something worse. Church's logic was inconsistent. The paradox had struck again, thirty years after Frege, and again through a construction that turns a system on itself. But this time something survived the wreck: the little notation for functions. Stripped of the logic around it, the **λ-calculus** turned out to be safe, and astonishingly powerful. In **1936** Church proposed that it captures exactly the functions that can be calculated at all, and he used it to prove that the decision problem has no solution.
+$$\text{for all } x: \quad x \in R \iff x \notin x$$
 
-Not everyone was convinced that this strange notation really captured *all* calculation. Gödel, of all people, found the proposal thoroughly unsatisfactory, as Church himself reported.
+This holds for all $x$, and $R$ is an object like any other. So put $R$ in the place of $x$:
 
-In Cambridge, a twenty-three-year-old who did not know of Church's work was attacking the same problem from the opposite side. **Alan Turing** did not ask what a function is. He asked what a person does when calculating with pencil and paper. Look at one symbol. Depending on what you see and on your state of mind, write a symbol, move one step, change your state of mind. That is all. Out of this picture he built an imaginary machine, and then a second, more remarkable one: a single machine that can read the description of any other machine and imitate it. Today we call that description a program.
+$$R \in R \iff R \notin R$$
 
-He finished in the spring of 1936, and learned at that moment that Church had got there just before him. His paper, **"On Computable Numbers, with an Application to the Entscheidungsproblem"**, was received on 28 May 1936. He added an appendix proving that his machines and Church's λ-calculus can compute exactly the same things.
+Is $R$ a member of itself? If it is, then it has the property that all members of $R$ have, and so it is not. If it is not, then it has exactly the property that qualifies for membership, and so it is. Each answer forces the other one. We used nothing but the assumption, one predicate and one substitution, so the fault can only lie in the assumption.
 
-And here is the reward. It was Turing's paper, and only Turing's, that convinced Gödel. A definition that follows what a human calculator actually does, step by step, could not have left anything out.
+::: {.callout-important title="Russell's paradox"}
+Every set theory that contains the unrestricted comprehension principle leads to a contradiction:
 
-So there were two definitions, as different as two definitions can be, and they agreed. A third, built from recursion by Gödel himself and others, agreed with both. When ideas that look nothing alike turn out to be the same idea, it usually means that somebody has found something real.
+$$\text{Let } R = \{x \mid x \notin x\}. \quad \text{Then } R \in R \iff R \notin R.$$
+:::
 
-Hilbert's third answer was no. There is no procedure that settles every mathematical question. And the proof, once again, used Cantor's diagonal: list all the machines, walk down the diagonal, and build the one problem that no machine on the list can solve.
+If you prefer code to collections, think of a collection as a function that answers *true* or *false* when it is given an object. Then $R$ is the function that takes a function `f` and returns `not f(f)`. What is `R(R)`? By definition it is `not R(R)`. In Python the call runs until the interpreter gives up. In logic there is no interpreter to give up. There is a statement that is true if and only if it is false.
 
-Three things in this chapter are told wrongly so often that you should know them. Turing never wrote about a "halting problem"; the name comes from Martin Davis, in the 1950s. Whether Turing's paper was the blueprint for the first real computers is disputed among historians: Davis's book *The Universal Computer* argues that it was, and Thomas Haigh that the engineers of 1945 found their own way. And there was a third man. Emil Post in New York described almost the same machine in the same year, and his notebooks show that as early as 1921 he had seen much of what Gödel and Church would later prove. He published none of it in time.
+Look at the shape of the argument and you will see Cantor's table. The rows are collections, the columns are the objects they may contain, and since collections are themselves objects, each row can be asked about itself. $R$ is the flipped diagonal. Cantor had concluded that the flipped diagonal is missing from the table. But Russell's table was supposed to contain everything, and the principle that every property defines a collection guaranteed that $R$ was in it.
 
-Turing went on to break codes in the war and to ask whether machines can think. In 1952 he was prosecuted for a relationship with a man. He died in 1954, at forty-one. He was pardoned in 2013, and his face is now on the fifty-pound note.
+About a year later Russell found the time to study Frege thoroughly. He had written to Peano about the contradiction and had received no answer. On 16 June 1902 he wrote to Jena, in German. The letter is short and respectful. He agrees with Frege in all essentials, he says, and finds in his work what one looks for in vain in other logicians. Then he continues:
 
-## The return of the types
+> Nur in einem Punkte ist mir eine Schwierigkeit begegnet.
+>
+> *Only at one point have I encountered a difficulty.*
+>
+> Bertrand Russell to Gottlob Frege, 16 June 1902
 
-The λ-calculus that survived had one wild feature: a function could be applied to itself. That is exactly what makes it powerful enough to express every computation. It is also exactly the door through which the paradox had come in.
+He describes the predicate of being a predicate that cannot be predicated of itself, and then the collection of all collections that do not belong to themselves, and concludes that in certain circumstances a definable collection does not form a whole. He regrets that the second volume has not yet come out, and hopes that it still will.
 
-In **1940** Church closed that door with an old key. He took Russell's types, the ones mathematicians had found too heavy, and attached them to the λ-calculus. In his paper **"A Formulation of the Simple Theory of Types"** every function says what kind of thing it accepts and what kind of thing it returns. A function applied to itself can no longer be written. It is a spelling mistake again.
+In ordinary life one contradiction in a large body of opinions is no disaster. In a formal system it is fatal. By the ordinary rules of logic, from a statement and its denial together any statement whatever can be derived. A system that proves one contradiction proves everything: that two and two are four, and that they are five. And the contradiction did not come from some careless passage at the edge of Frege's work. It came from Basic Law V.
 
-There was a price. In the typed calculus every computation is guaranteed to finish, and so there are computations it cannot express. Safety on one side, full power on the other. Every programming language you will ever use sits somewhere between those two poles, and now you know where the poles come from.
+Frege answered in six days. He began with thanks for an interesting letter and a list of the papers he was sending. Then he came to the point:
 
-Then came the slow surprise, the idea that gives this course its backbone.
+> Ihre Entdeckung des Widerspruchs hat mich auf's Höchste überrascht und, fast möchte ich sagen, bestürzt, weil dadurch der Grund, auf dem ich die Arithmetik sich aufzubauen dachte, in's Wanken geräth.
+>
+> *Your discovery of the contradiction has surprised me greatly and, I might almost say, dismayed me, because it shakes the ground on which I meant arithmetic to be built.*
+>
+> Gottlob Frege to Bertrand Russell, 22 June 1902
 
-In 1934 the logician Haskell Curry noticed a coincidence. The types of certain basic functions looked exactly like the axioms of logic. In **1969 William Howard** worked the coincidence out in full, in handwritten notes that he photocopied for a few colleagues and did not publish for eleven years. The coincidence was not a coincidence. A type is a statement. A program of that type is a proof of that statement. Running the program is simplifying the proof. This is the **Curry-Howard correspondence**, and Philip Wadler's article "Propositions as Types" is the best account of it that you can read today.
+A few lines later he writes that his Law V seems to be false. He also calls the discovery remarkable, and thinks that it may lead to a great advance in logic, unwelcome as it seems at first sight. The volume was in the press; he added an appendix, which begins by observing that hardly anything worse can happen to a scientific writer than to see a foundation of his building shaken when the work is finished, and that a letter from Bertrand Russell has put him in this position. Then he explains the paradox to his own readers, in the terms of his own system.
 
-Think about what this means. The two questions of this lecture, what is a calculation and what is a proof, had been chased for three centuries by different people in different rooms. They turned out to be one question.
+He tried to save the work by restricting the fifth law. The attempt was not successful. He went on teaching, and he published some further papers, but the plan on which he had spent the best part of his life had failed. He died in 1925.
 
-If proofs are programs, a computer can check them. In Eindhoven in the late 1960s **N. G. de Bruijn** built **Automath**, the first system in which mathematics was written so that a machine could verify every step. One of his co-workers translated an entire textbook into it, Landau's *Foundations of Analysis*, and the machine checked all of it.
+What exactly had gone wrong? It is tempting to say: self-reference, and to forbid it. But self-reference is everywhere, and mostly harmless. A function that calls itself is an ordinary function. What Frege's system allowed was more specific. It let one form a collection by looking over *all* objects, and then counted the new collection among the objects that had been looked over. Any repair would have to break that circle somewhere, while leaving enough of the system standing to do mathematics in it.
 
-And then, of course, the paradox struck one more time. In 1971 the Swedish logician Per Martin-Löf proposed a rich new theory of types as a foundation for all of this. It contained a type of all types. A year later Jean-Yves Girard showed that a paradox of the same family as Russell's could be rebuilt inside it. The repair was the one we have already seen twice: levels. Types live in a universe, that universe lives in a bigger one, and so on for ever. When you ask Lean for the type of `Type` and it answers `Type 1`, you are looking at the scar.
+## One trick, many paradoxes
 
-On these repaired foundations Thierry Coquand and Gérard Huet built the **Calculus of Constructions** in the 1980s. The proof assistants that descend from it are the tools of the last chapter.
+Before we come to the repairs, it is worth asking whether Russell's discovery was an accident of set theory. It was not. The same knot had been known for more than two thousand years, and it can be tied without any sets at all.
 
-## The machine checks the mathematician
+The Greeks knew it as the *liar*. Its discovery is often credited to Eubulides of Megara, who lived in the fourth century BC. Somebody says: "What I am saying now is false." Call this sentence $L$. If it is true, then things are as it says, and it is false. If it is false, then things are not as it says, and it is true:
 
-In 1976 two mathematicians announced a proof of the four colour theorem that depended on a computer working through an enormous number of cases. Many of their colleagues were unhappy. A proof is supposed to be something a person can read.
+$$L \text{ is true} \iff L \text{ is not true}$$
 
-In 1998 Thomas Hales announced a proof of a problem four hundred years old, Kepler's conjecture on the densest way to stack spheres. It came with 250 pages of text and a mass of computer code. Twelve referees worked on it for about four years, and then reported that they were 99 percent certain it was correct. They could not do better.
+A better-known version is told about Epimenides, a Cretan who is reputed to have said that all Cretans are always liars. As it stands this is not yet a paradox. The statement can simply be false, if some Cretan has once told the truth. The real knot needs a sentence that speaks about itself and about nothing else.
 
-Ninety-nine percent. In the one science whose whole point is certainty.
+A famous relative is much younger. In a village there is a barber who shaves all those villagers, and only those, who do not shave themselves. Does he shave himself? Let $b$ be the barber. Then
 
-Hales did not argue. He spent more than a decade, with a team, rewriting the whole proof in a form that a proof assistant could check line by line, and finished in 2014. His article "Formal Proof" explains why you can trust such a check: the part of the program that decides what counts as a correct step is tiny, a few hundred lines, small enough for people to read. By then the four colour theorem, too, had been checked completely by a proof assistant.
+$$\text{for all villagers } x: \quad b \text{ shaves } x \iff x \text{ does not shave } x$$
 
-In 2013 Leonardo de Moura started a new proof assistant called **Lean**. Around it grew a library of formalised mathematics, mathlib, which today holds more than three hundred thousand theorems. Lean is the tool of the last track of this course.
+Put $b$ in the place of $x$, and the barber shaves himself if and only if he does not. The story is often told as Russell's paradox in everyday clothes. Russell himself did not agree. Somebody had suggested this form to him, he said in a lecture of 1918, but it was not a valid one: here the contradiction is not very difficult to solve. We shall see the solution in a moment.
 
-And in December 2020 a scene took place that is the mirror image of the one we started with.
+The third example is made of words. Some adjectives describe themselves: "short" is a short word, and "English" is an English word. Others do not: "long" is not long, and "German" is not German. Call the words of the second kind *heterological*. Is the word "heterological" heterological? It is if and only if it is not. Kurt Grelling and Leonard Nelson published this paradox in 1908, in a paper that already tried to bring the known paradoxes under one form.
 
-**Peter Scholze** is one of the leading mathematicians of his generation. He had proved a theorem that he considered possibly his most important, and its proof was so intricate that he was not sure of it. He did not wait for a letter. He wrote one himself, in public, asking the Lean community to check his proof, and saying plainly that being almost certain was not enough for him. Six months later the hard core of the argument had been verified. The proof was right.
+That form is not hard to see. Each time there is a relation between two things of the same kind, and somebody claims that one of these things, call it $y$, is related to exactly those that are not related to themselves.
 
-Frege learned from a letter that his foundation did not hold. Scholze asked a machine whether his did, and was relieved. Between those two letters lies the whole story of this lecture.
+| Paradox | $F(y, x)$ means | The impossible $y$ |
+|---|---|---|
+| Russell | $x$ is a member of $y$ | the collection $R$ |
+| The barber | $y$ shaves $x$ | the barber |
+| Grelling | $y$ describes $x$ | the word "heterological" |
 
-## The loop closes
+Once this is said, we need only one argument for all of them.
 
-One thread is still loose, and it closes the story where it began: with Russell's paradox.
+::: {.callout-important title="One theorem behind the paradoxes"}
+Let $F$ be any relation between things of one kind. There is no $y$ such that
 
-In **1937** the American philosopher **Willard Van Orman Quine** proposed a third repair, in a paper called **"New Foundations for Mathematical Logic"**. His idea was mischievous. Keep Russell's rule about levels, but only as a test on how a formula is spelled: a condition is allowed if its variables *could* be given levels. Then throw the levels away. The result is a set theory in which the paradoxical collection cannot be formed, and yet there is a set of all sets.
+$$\text{for all } x: \quad F(y, x) \iff \text{not } F(x, x)$$
 
-Is that theory consistent? Nobody knew. The question stayed open for eighty-seven years.
+*Proof.* If there were such a $y$, put $y$ in the place of $x$. Then $F(y, y) \iff \text{not } F(y, y)$, which is impossible.
+:::
 
-From 2010 the mathematician Randall Holmes said that he had a proof. It was so intricate that, in the words of the paper that finally appeared, the earlier versions were "difficult to read, insanely involved". Nobody could check it with confidence.
+This is Cantor's diagonal once more. Write the relation as a table, with $F(y, x)$ in row $y$ and column $x$. The right side of the formula is the flipped diagonal, and the theorem says that the flipped diagonal is never a row of the table. The liar fits the pattern a little less directly, since it has a sentence that speaks about itself in the place of a relation. In 1969 the mathematician William Lawvere described one scheme that covers Cantor's theorem, Russell's paradox and several results that we have not met yet. Whenever something in this lecture turns out to be impossible, look for this table.
 
-In 2022 a group of students in Cambridge began to write the proof in Lean. In **April 2024** one of them, **Sky Wilshaw**, then a master's student, finished it. The machine accepted every step. The paper "NF is Consistent" now carries two names, Holmes and Wilshaw.
+Notice that the theorem itself is not a paradox. It is a plain truth of logic: such a $y$ does not exist. For the barber that is the whole solution. There is no such village, and nobody is troubled, because nobody had promised us one. Russell's collection is a different matter, for Frege's system does promise it. In it one can *prove* that for every property there is a collection, and therefore that $R$ exists. One theorem says that $R$ is there, and another says that it cannot be.
 
-Look at the shape of this. In 1902 a paradox about collections that contain themselves destroys Frege's system. Russell repairs it with types. Quine keeps the test and erases the types, and for most of a century nobody can tell whether that is safe. The answer comes from a program whose own foundation descends, through Church, Howard, Martin-Löf and Coquand, from Russell's types.
+So we know what a repair has to do. Either the system must no longer prove that $R$ exists, or it must no longer be possible to write down the question whether $R$ is a member of itself. Both ways were taken.
 
-Leibniz hoped for a machine that would find every proof. That machine cannot exist; Gödel, Church and Turing showed it. What we have is more modest and still astonishing: a machine that can *check* any proof we give it. Leibniz would not have been disappointed for long. He would have sat down and said: *calculemus*.
+## Two repairs
 
-## The story in twelve moments
+Two repairs were published in the same year, 1908, and both are still in use. The first came from Ernst Zermelo in Göttingen, who had noticed a similar contradiction himself, perhaps before Russell. His solution was to be less generous. In Frege's system a property is enough to call a collection into being. In Zermelo's axioms a property can only *separate*: given a set that you already have, you may pick out those of its members that have the property, and they form a set. You may no longer say "the set of all things that are red". You may say "the set of all things in this box that are red".
 
-- **About 1680, Leibniz**: the dream of a language in which reasoning is calculation.
-- **1854, Boole, *The Laws of Thought***: logic becomes algebra.
-- **1874 and 1892, Cantor**: sets, the sizes of infinity, and the diagonal method.
-- **1879 and 1893, Frege, *Begriffsschrift* and *Grundgesetze***: the first complete formal logic, and arithmetic built on it.
-- **1888 and 1889, Dedekind and Peano**: the natural numbers defined by a first element and a successor.
-- **16 June 1902, Russell's letter to Frege**: the paradox.
-- **1908, Zermelo and Russell**: two repairs, axioms for sets and the theory of types.
-- **1931, Gödel**: incompleteness; no formal system for arithmetic proves all truths, or its own consistency.
-- **1936, Church and Turing**: the λ-calculus and the Turing machine; calculation defined, and the decision problem answered with no.
-- **1940, Church**: types return, attached to the λ-calculus.
-- **1969, Howard, after Curry**: propositions are types and proofs are programs.
-- **2013 and 2024, Lean**: a proof assistant in everyday use, and the consistency of Quine's New Foundations (1937) settled by machine.
+::: {.callout-important title="The axiom of separation"}
+For every set $M$ and every predicate $\varphi$ there is a set $S$ such that
 
-## Where the story continues in this course
+$$\text{for all } x: \quad x \in S \iff x \in M \ \text{ and } \ \varphi[x]$$
 
-Each track of the course picks up one thread of this story. The track on computability starts from the decision problem and from the diagonal argument, and asks what no program can do. The tracks on recursive functions and on Turing machines take two of the definitions of 1936 and let you work with them by hand. The track on the untyped λ-calculus takes the third, Church's, the one that survived the wreck of his logic. The track on the typed λ-calculus is the return of the types, and it ends at the correspondence between proofs and programs. Algebraic data types begin with Dedekind's and Peano's numbers. And the track on Lean puts the last chapter into your hands: you will write proofs that a machine checks.
+We write $S = \{x \in M \mid \varphi[x]\}$.
+:::
 
-The next lecture takes the weapon of this story, the construction that turns a system on itself, and shows what it means for every program you will ever write.
+Compare this with the unrestricted principle. The only new part is "$x \in M$ and": the set $M$ has to be there first. Zermelo also required the property to be *definite*, so that it is settled for each member of $M$ whether it has the property or not.
+
+Run Russell's argument against this rule. Take any set $M$ and separate from it those members that are not members of themselves: $R = \{x \in M \mid x \notin x\}$. Now put $R$ in the place of $x$, as before:
+
+$$R \in R \iff R \in M \ \text{ and } \ R \notin R$$
+
+If $R$ were in $M$, the first condition would hold, and we would have the old contradiction. So $R \notin M$. Then the right side is false, $R$ is not a member of itself, and no contradiction arises. The paradox has turned into a harmless theorem: for every set there is something outside it, and so there is no set of everything. His axioms became the basis of the modern theory of sets.
+
+Russell's own repair was of a different kind, and it is the one that leads to this course. He located the error not in what exists but in what can be said. Sort all objects into levels, which he called types. At the bottom are individuals. On the next level are collections of individuals. Above them are collections of collections of individuals, and so on upwards. A collection may only contain things from the level directly below its own. Then the question whether a collection is a member of itself is answered neither with yes nor with no. It cannot be asked. The sentence breaks the rules of the language. We would say that it does not type-check.
+
+This is where types come from. They did not enter the world as a convenience for programmers. They entered it as the repair of a paradox, and their purpose was to make certain sentences unsayable. The price is the one you know from every strictly typed language: along with the dangerous sentences you lose some innocent ones. There is no longer one number $3$ but one on every level, since a collection of three individuals and a collection of three collections live on different floors. Russell's actual system was more complicated than this sketch, and needed a special axiom to undo the damage that the complications caused. In the 1920s others pointed out that the simple levels are enough.
+
+With this repaired logic Russell and Alfred North Whitehead set out to do what Frege had failed to do. *Principia Mathematica* appeared in three large volumes between 1910 and 1913. It is one of the most influential books on logic, and it is famous for one detail. On page 379 of the first volume there is a proposition from which, the authors remark, it will follow that one and one are two, once addition has been defined. Addition is defined in the second volume, where the proof is completed on page 86. They add a dry comment: "The above proposition is occasionally useful."
+
+It was never in doubt, of course, that one and one are two. The point was to find out what it depends on. The length is the honest price of leaving nothing out. *Principia* showed that a large part of mathematics really can be written in a formal language. It also showed what this costs a human being. Each step is trivial, and there is no end of them. People are bad at exactly this kind of work. They get bored and skip, and see what ought to be there. For a long time this looked like a fact about formal proof. It was only a fact about us.
+
+There was a more pressing worry. Zermelo and Russell had blocked the known paradoxes, but nobody had shown that no others were waiting. One can check a million consequences of a system and find no contradiction, and the next one may contain it. David Hilbert thought he knew a way.
+
+## Mathematics looks at itself
+
+Hilbert, who taught in Göttingen, had believed for a long time that every mathematical question can be settled. In a lecture at the International Congress in Paris in 1900 he set out problems for the coming century, and he gave his listeners this encouragement: "in mathematics there is no ignorabimus", no *we shall not know*. The second problem on his list was to prove that the axioms of arithmetic never lead to a contradiction. Two years later Russell's letter showed what was at stake. Hilbert said in a lecture of 1925 that the effect of the paradox, when it became known, had been catastrophic. But he had no intention of giving up Cantor's theory of the infinite. He called it a paradise, and declared that nobody would drive mathematicians out of it.
+
+His way of defending it, worked out in the 1920s with his assistant Paul Bernays and others, begins with a change of view. Take a formal system in Frege's sense, with its axioms and rules, and for a while forget what the formulas mean. What is left? Rows of signs on paper, and rules that say which rows may be written under which. It is like a game. There is a starting position, there are legal moves, and a proof is a record of a game in which every move was legal. Hilbert did not think that mathematics is only a game. The picture is a method. While the formulas speak about infinite collections, about which one can be mistaken, the *proofs* are finite objects. Each is a finite row of finite rows of signs. And finite objects can be studied by reasoning that no one doubts, the kind with which we see that three strokes and two strokes make as many as two and three.
+
+So mathematics could become the object of a second, much more modest kind of mathematics. To say that a system is free from contradiction is to say that no legal game ends in a certain position, for example in the formula that says that zero equals one. This is a statement about rows of signs. It resembles the statement that a bishop which starts on a white square will never reach a black one. To prove that, you find a property that holds at the start and that no legal move can destroy. If someone found such an argument for the formal system of all mathematics, the infinite would be safe, and it would have been made safe by finite means.
+
+::: {.callout-important title="Reasoning about a program without running it"}
+If you have ever argued that a program can never reach a certain state, without running it, you have made the same change of view.
+:::
+
+Three questions can be asked of any formal system, and Hilbert's school asked all of them. They will stay with us for the rest of the course, so here they are as exact definitions. Let $S$ be a formal system. We write $S \vdash \varphi$ for "$S$ proves the statement $\varphi$", and $\neg\varphi$ for the denial of $\varphi$.
+
+::: {.callout-important title="Three questions about a formal system"}
+**Is it consistent?** $S$ is *consistent* if it is free from contradictions: there is no statement $\varphi$ such that
+
+$$S \vdash \varphi \quad \text{and} \quad S \vdash \neg\varphi$$
+
+**Is it complete?** $S$ is *complete* if it settles every question that its language can express: for every statement $\varphi$,
+
+$$S \vdash \varphi \quad \text{or} \quad S \vdash \neg\varphi$$
+
+**Is it decidable?** $S$ is *decidable* if there is a mechanical procedure that takes any statement $\varphi$ and, after finitely many steps, answers correctly
+
+$$\text{yes, if } S \vdash \varphi, \qquad \text{no, if } S \nvdash \varphi$$
+:::
+
+The three are easy to mix up. Consistency says that $S$ never proves too much, and completeness says that it never proves too little. Decidability is not about what $S$ proves but about us: whether we can always find out. The third question got a German name that is still in use, the *Entscheidungsproblem*, which means simply the decision problem. Hilbert and Wilhelm Ackermann stated it in a textbook in 1928. It goes far beyond Frege, whose rules allow us to check a proof. A decision procedure would make it unnecessary to look for one. One of Hilbert's collaborators had compared it with the philosophers' stone. This was Leibniz's plan in full.
+
+By the end of the 1920s it seemed to be a matter of time. There were decision procedures for simpler fragments of logic, and proofs of consistency for limited systems. In 1929 a doctoral student in Vienna answered one of the open questions in the way that Hilbert had hoped. He showed that the rules of basic logic are sufficient: every formula that is true under all interpretations can be derived by them. This result is called the completeness theorem, but the word has another meaning there than in the box above. It says that logic proves every *logical truth*. It does not say that a system of axioms settles every statement in its language. The student's name was Kurt Gödel.
+
+## The sentence that speaks about itself
+
+In September 1930 two meetings were held in the city of Königsberg. The first was a small conference on the philosophy of the exact sciences, from the 5th to the 7th. On its first day John von Neumann presented Hilbert's programme. On the last day there was a round table on the foundations of mathematics, and in the course of it Gödel, who was twenty-four, made a remark. If classical mathematics is free from contradictions, he said, then one can give examples of statements that are true as to their content and cannot be proved in its formal system. Everyone passed over the remark except von Neumann, who spoke with him privately afterwards.
+
+On the next day, 8 September, the larger meeting took place, the yearly assembly of German scientists and physicians. Hilbert spoke there, and he ended with the conviction of his life. "Wir müssen wissen, wir werden wissen": we must know, we shall know. He repeated the end of the speech for the radio, and the recording survives. The sources for this lecture do not say whether he had heard of the remark made the day before.
+
+How can one prove that something cannot be proved? The liar of the Greeks gives the key. "This sentence is false" has no stable answer, and the same pattern destroyed Frege's system. Gödel changed one word. Consider the sentence: "This sentence cannot be proved in the system $S$." Suppose that $S$ proves it. Then what it says is wrong, and $S$ has proved something false. If $S$ proves no falsehoods, this cannot happen, and so the sentence is not provable in $S$. But that is exactly what the sentence says. So it is true.
+
+::: {.callout-important title="True is not the same as provable"}
+There is no contradiction this time, because being true and being provable are two different things.
+:::
+
+The difficulty is to say this inside mathematics. A system of arithmetic speaks about numbers. It has no words for *sentence* or *provable*, let alone for *this*. Gödel's solution will not seem strange to you, for you know that everything in a computer is a number. He gave a number to every sign, combined these into a number for each formula, and combined those into a number for each proof, in such a way that one can always go back mechanically from the number to what it encodes. Now a statement about formulas becomes a statement about numbers. "This row of formulas is a proof of that formula" turns into an arithmetical relation between two numbers, complicated but perfectly definite. To define this relation he used functions built up step by step by the kind of recursion that Dedekind had justified. The Recursive functions track studies them under the name of primitive recursive functions.
+
+So arithmetic can speak about its own proofs, in code. The last step makes a formula speak about itself, and here Cantor's diagonal returns. Take formulas with one gap in them, numbered $0, 1, 2$ and so on, and consider what happens when a formula is applied to its own number. Out of this Gödel constructed a sentence of arithmetic that holds if and only if the sentence with a certain code number is not provable, and the code number is its own. No word like *this* occurs in it. It refers to itself in the way in which a program can print its own source code: not by pointing, but by containing a description from which it can be rebuilt. You may know the exercise of writing such a program: it is called a *quine*, after the philosopher Willard Van Orman Quine, whom we shall meet later in this lecture.
+
+The conclusion is known as the first incompleteness theorem, and here *complete* has the meaning it had in our three questions about a formal system.
+
+::: {.callout-important title="Gödel's first incompleteness theorem"}
+In modern form it says that any consistent formal system $S$ in which a certain amount of arithmetic can be carried out contains statements $\varphi$ that it can neither prove nor refute:
+
+$$S \nvdash \varphi \quad \text{and} \quad S \nvdash \neg\varphi$$
+
+Adding the missing statement as a new axiom does not help, because the new system has a missing statement of its own. No list of axioms that a machine could recognise will do.
+:::
+
+In November von Neumann wrote to Gödel. He had found a remarkable consequence. "The system is consistent" is itself a statement about proofs, so it can be coded as a statement of arithmetic. And this statement, he had discovered, can never be proved in the system, if the system is consistent. Gödel already knew. His own paper, with both theorems, had gone to the journal, and it was printed in January 1931. Von Neumann left the discovery to him.
+
+::: {.callout-important title="Gödel's second incompleteness theorem"}
+Let $S$ be a consistent formal system in which a certain amount of arithmetic can be carried out, and let $\mathrm{Con}(S)$ be the statement of arithmetic that says, in code, "$S$ is consistent". Then $S$ cannot prove it:
+
+$$S \nvdash \mathrm{Con}(S)$$
+
+A system can be free from contradictions, but it cannot establish this by its own means.
+:::
+
+This second theorem struck Hilbert's programme at its centre. He had wanted to establish that the whole of mathematics is safe by using a small and unquestionable part of it. Now it appeared that even the whole is not enough to establish its own safety, so a small part of it could hardly do so. The theorems are often credited with more. Gödel did not show that mathematics is inconsistent. His theorem assumes consistency. Nor did he show that there are truths which can never be proved: what one system cannot prove, another may. In 1936 Gerhard Gentzen proved that the usual axioms of arithmetic are consistent, by means that go beyond those axioms, as they must.
+
+The third of Hilbert's questions was still open. Even if some statements can be neither proved nor refuted, there might be a mechanical procedure that recognises which statements are provable. To answer *yes* it would be enough to present one. To answer *no* one would have to show that among all possible procedures none does the work. But what is a procedure? People had been calculating for thousands of years, and nobody had needed to say.
+
+## Counting down to zero
+
+There was a candidate. One kind of procedure had been in use for a long time, and Dedekind had justified it in 1888: to define a function on all numbers, say what it does at zero, and say how to get from each number to the next. Addition is the simplest example. Everything about it is contained in two lines:
+
+$$x + 0 = x, \qquad x + (y + 1) = (x + y) + 1$$
+
+To calculate $5 + 3$ we go down from $3$ to $2$, to $1$ and to $0$, and then collect the results on the way back. Multiplication can be defined from addition in the same manner, and powers from multiplication.
+
+How far does this reach? In 1923 Thoralf Skolem published a paper that was devoted to nothing else. He showed that with such definitions alone one gets subtraction, divisibility, the greatest common divisor, the prime numbers, and most of elementary arithmetic. He did not need the words *for all* and *there is*, which had caused so much trouble. Whatever he defined could simply be calculated. Eight years later Gödel used functions of the same kind to let arithmetic speak about its own proofs.
+
+::: {.callout-important title="Primitive recursion"}
+A function $f$ is defined by *primitive recursion* from two functions $g$ and $h$ that we already have, if
+
+$$f(0, x) = g(x), \qquad f(n + 1, x) = h(n, f(n, x), x)$$
+
+The *primitive recursive functions* are those that can be built from zero, the successor and the choice of an argument, by putting functions into one another and by primitive recursion.
+:::
+
+A programmer knows this under another name. It is a `for` loop. The value at $0$ is the starting value, $h$ is the body of the loop, and $n$ is the number of turns. The important point is that this number is fixed before the loop begins. Such a program can be slow, but it always comes to an end.
+
+```python
+def add(x, y):
+    result = x
+    for i in range(y):       # exactly y turns
+        result = result + 1
+    return result
+```
+
+The name *primitive recursive* comes from Rózsa Péter in Budapest, whose papers turned the study of these functions into a theory. She had no permanent post and lived by giving private lessons. Discouraged by finding that her first results were already known, she had even left mathematics for a time and written poetry. A friend pointed her to Gödel's paper. In 1932 she spoke about recursive functions at the International Congress in Zürich, and in the following years she showed that many recursions that look more complicated can be reduced to the simple one. In 1939 new laws in Hungary forbade Jews to teach, and in 1944 she was sent to the ghetto in Budapest. She survived, and obtained her first regular post in 1945, eighteen years after her degree. Her *Rekursive Funktionen* of 1951 was the first book devoted to the subject.
+
+Are these functions all that can be calculated? Hilbert already suspected that they are not, and in 1928 Ackermann proved it. He found a function that anyone can calculate and that is not primitive recursive. The short version that is usual today was given by Péter in 1935:
+
+$$
+\begin{array}{l}
+\pi(0, n) = n + 1 \\
+\pi(m + 1, 0) = \pi(m, 1) \\
+\pi(m + 1, n + 1) = \pi(m, \pi(m + 1, n))
+\end{array}
+$$
+
+It looks harmless, and the calculation always comes to an end, because in every step either $m$ becomes smaller, or $m$ stays the same and $n$ becomes smaller. But the recursion now runs over two numbers at once, and the values grow faster than any primitive recursive function can: $\pi(3, 3)$ is $61$, and $\pi(4, 3)$ is $2^{2^{65536}} - 3$. No arrangement of `for` loops can keep up.
+
+One could add this new kind of recursion to the list of permitted definitions. Would the list then be complete? Here Cantor's diagonal comes back, and this time it shows something about programs. Suppose we have any list of functions $f_0, f_1, f_2$ and so on, such that all of them always give a result, and such that we can calculate $f_n(x)$ whenever $n$ and $x$ are given. Then define
+
+$$d(n) = f_n(n) + 1$$
+
+This function can certainly be calculated: find the $n$-th function, apply it to $n$, and add one. But it is not in the list, because it differs from $f_n$ at $n$. So the patch does not help, and no other patch will.
+
+::: {.callout-important title="Why some programs must run for ever"}
+If a procedure can produce the programs of a list one after another, and all of them come to an end, then some function that can be calculated is missing from the list. So a language in which every computable function can be written must also allow programs that never stop.
+:::
+
+The way out was to add something that is allowed to fail: a search. Try $0$, then $1$, then $2$, and stop at the first number that has the property you want. If there is no such number, the search goes on for ever. It is written with the Greek letter $\mu$, and in a program it is a `while` loop. Nobody has to say in advance how many turns it will take.
+
+```python
+def root(x):
+    y = 0
+    while y * y != x:        # the number of turns is not fixed in advance
+        y = y + 1
+    return y
+```
+
+Ask this program for the root of $9$ and it answers $3$. Ask it for the root of $2$ and you will wait for ever. The functions that can be built with primitive recursion and search are called *partial recursive*, partial because for some arguments they may give no result. In 1934 Gödel had already described a wider class of recursive functions in another way, by systems of equations. When only those that always give a result are counted, the two descriptions meet in the same class.
+
+One might expect that complicated functions need many searches, one inside another. In 1936 Stephen Kleene, whom we shall meet again in a moment, proved that this is not so.
+
+::: {.callout-important title="Kleene's normal form theorem"}
+There are two fixed primitive recursive tools, a function $U$ and a relation $T$, such that every partial recursive function $f$ can be written, with a suitable number $e$, as
+
+$$f(x) = U(\mu s.\ T(e, x, s))$$
+
+In the language of programs: any number of `for` loops and a single `while` are always enough.
+:::
+
+The idea behind the formula is worth more than the formula. The number $e$ is the text of a program in code. The number $s$ is the code of a complete record of a calculation, every step written down. $T(e, x, s)$ asks whether $s$ is a correct record of the program $e$ at work on the input $x$, and $U$ reads the result from the end of the record. To check a given record takes only `for` loops, since it lies before us and has a definite length. To *find* the record takes the `while`. It is the same crack that we saw with Frege, between checking a proof and finding one, and now it runs through the middle of computation itself.
+
+The Recursive functions track tells this story in full. But one doubt remained. The first definition had turned out to be too narrow. How could anyone be sure that the second was not?
+
+## What a computation is
+
+In 1936 the question what a procedure is was answered twice, on two sides of the Atlantic. At Princeton Alonzo Church had been trying to build a new foundation for logic. His basic notion was not the collection but the function, and he invented a notation for functions that is now part of most programming languages. The function that takes $x$ and returns $x + 1$ is written with the Greek letter lambda, as $\lambda x.\, x + 1$, and to apply it to $3$ one replaces the $x$ in the body by $3$. Church published his system in the early 1930s, and set his students to work on it. Two of them, Stephen Kleene and Barkley Rosser, developed it so thoroughly that they proved it inconsistent. The paradox had struck again, for a familiar reason: the system allowed a function to be applied to itself. But when the logic was thrown away, something survived. It was the pure mechanism of defining functions and applying them, the λ-calculus.
+
+The calculus is almost absurdly small. There are variables, functions and application, and in essence one rule: to apply a function, replace its variable by the argument. There are no numbers. But a number can be represented by what it does. Two becomes the function that takes any function `f` and applies it twice, and three applies it three times. Addition is then easy, but subtraction was not. Church had almost convinced himself that the predecessor, the function that leads from three back to two, could not be defined at all. Kleene found the solution in early 1932 at the dentist's. After that, one calculable function after another turned out to be definable. Church drew a bold conclusion. He proposed that this is what *calculable* means.
+
+::: {.callout-important title="Church's proposal"}
+A function can be calculated if and only if it can be defined in the λ-calculus.
+:::
+
+Gödel, who was then in Princeton, thought the proposal thoroughly unsatisfactory. He had a definition of his own, based on systems of recursive equations, and he did not trust that one either. When Kleene and the others proved that the two definitions describe exactly the same functions, he was still not convinced. That two proposals agree does not show that nothing has been forgotten by both. Church now took the recursive functions as his definition. With it he proved that there are problems which no calculation can solve, and concluded in 1936 that the decision problem is one of them. But everything rested on the claim that the definition was the right one.
+
+The missing argument came from Cambridge. Alan Turing was twenty-two when he heard, in the lectures of Max Newman in 1935, about Gödel's theorem and the open decision problem. He worked alone on it for about a year, and in April 1936 he gave Newman a manuscript. Church, as it turned out, had been slightly quicker. But where Church offered a definition, Turing asked a question: what does a person actually do when calculating?
+
+In 1936 the word *computer* meant a human being who computes. Turing imagines one with squared paper, like a child's exercise book, and removes everything that is not essential. A strip of squares will do. Only finitely many different symbols are needed, for if there were infinitely many, some would be too similar to tell apart. The person sees only a few squares at a time and has only finitely many states of mind that matter for the work. In one step the person can change a symbol, look at a neighbouring square and pass into another state of mind, and what happens is determined by the state of mind and the symbols in view. Now nothing is left in the description that needs a person. A device with a finite table of rules will do as well: in state $A$, if you see a $1$, erase it, move right and go into state $B$. This is what we call a Turing machine, a name that Church gave it in a review of the paper.
+
+Here is a complete one. Its strip contains a row of ones, and we want to know whether their number is even. The machine has two working states, *even* and *odd*. It starts in *even* on the first square. Each time it sees a $1$ it moves right and changes to the other state. When it sees an empty square, it writes *yes* if it is in the state *even* and *no* if it is in *odd*. That is a program with two states and four rules. The claim is that every calculation, however long, dissolves into steps of this kind. It cannot be proved, because it connects an exact notion with an everyday one. But Turing's analysis gives a reason to believe it, and it convinced the most sceptical judge there was. "But I was completely convinced only by Turing's paper", Gödel wrote many years afterwards. In an appendix dated August 1936 Turing outlined a proof that his machines compute just what can be defined in Church's λ-calculus. With the recursive functions that made three definitions, and all three draw the same boundary. The claim that this is the boundary of what can be computed at all is known as the Church–Turing thesis.
+
+A table of rules is a finite text, so it can be written on a strip of paper. From this Turing drew his most famous idea. There is a single machine which, when it is given the table of any other machine on its strip, does what that other machine would do. It looks up the rule that applies, carries it out on another part of the strip, and goes back for the next. Nothing mysterious happens here: following a table is itself a mechanical procedure, and so it has a table of its own. Today we call such a thing an interpreter. The [Compilers](#tbd-track-compilers){.tbd-link} [\[TBD: link to the track\]]{.tbd} track is about building such programs for small languages of your own. One machine is enough for all computations. Only the text that it is given changes.
+
+And at once we have the boundary. A program is a text, and a text can be the input of a program. So a program can be given its own text to work on. Interpreters and compilers do such things every day, and nothing is wrong with it. But it lets the diagonal in.
+
+Some programs stop, and some run for ever. It would be very useful to know in advance which is which. Running the program and waiting is no answer: if it stops, we shall see it, but if it has not stopped after a year, we still do not know. So suppose that somebody has written a better tool, a function `halts`. We give it any program `p` and any input `x`, and it always answers correctly, after finitely many steps, whether `p` stops on `x`. We do not ask how it works. We only use it to write one more program.
+
+```python
+def halts(p, x):
+    ...               # suppose: True if p(x) stops, False if p(x) runs for ever
+
+def trouble(p):
+    if halts(p, p):   # would p stop, if it were given itself?
+        while True:   # then run for ever
+            pass
+    else:
+        return        # otherwise stop at once
+```
+
+The program `trouble` takes a program `p`, asks what `p` would do with itself as input, and does the opposite. Now give `trouble` to itself. What does `trouble(trouble)` do? There are only two possibilities.
+
+Suppose it stops. Then `halts(trouble, trouble)` has answered `True`, and `trouble` has gone into the endless loop. So it does not stop. Suppose, on the other hand, that it runs for ever. Then `halts(trouble, trouble)` has answered `False`, and `trouble` has returned at once. So it stops. Each case leads to its opposite, and therefore `trouble` cannot exist. But look at how it is made: an `if`, a loop and a `return`, all of them harmless. The only doubtful part is `halts`. So it is `halts` that cannot exist.
+
+::: {.callout-important title="The halting problem"}
+There is no program that takes any program $p$ and any input $x$ and always answers correctly whether $p$ stops on $x$.
+:::
+
+You have seen this argument before. Take the table with a row for each program and a column for each input, and write into it whether the program stops on that input. The program `trouble` is the flipped diagonal. In the language of our theorem about paradoxes, let $F(p, x)$ mean "$p$ stops on $x$". Then we would have
+
+$$\text{for all } x: \quad F(\text{trouble}, x) \iff \text{not } F(x, x)$$
+
+and the theorem says that there is no such `trouble`. It is the barber once more, and this time he is a program.
+
+Turing's own paper does not speak of halting. His machines were meant to go on for ever, printing the digits of a number, and he showed that no machine can tell whether another will ever print a given symbol. From this he derived the answer to Hilbert's third question. For any machine one can write down a logical formula that is provable exactly if the machine prints the symbol at some time. A procedure for deciding which formulas are provable would then tell us which machines print the symbol, and that is impossible.
+
+::: {.callout-important title="The answer to Hilbert's third question"}
+The *Entscheidungsproblem* has no solution: there is no mechanical procedure that decides, for every formula of basic logic, whether it can be proved. No calculation can replace the search for proofs.
+:::
+
+One more detour, because there was a third man. Emil Post, who taught in New York, published in the same year a short paper about a worker in a row of boxes. The worker can mark a box, erase the mark, step to the right or the left, and see whether the box is marked. It is almost exactly Turing's machine, though Post had written it without knowing Turing's work. And it was not his first thought on the matter. In 1920 and 1921, as a young man at Princeton, he had anticipated both the incompleteness of formal systems and the existence of undecidable problems, ten years before Gödel. He felt that his discovery needed an analysis of everything a mind can do in such a process, he was ill for long periods, and he did not publish. What he wrote in 1941 about his early results was rejected, on the ground that one cannot turn back the clock. It was printed in 1965, after his death. With that we return to the main road.
+
+The theory of 1936 was about paper. The design that von Neumann described in 1945, with the program held in the same memory as the data, became the model for the first generation of modern computers, and in June 1948 the first general-purpose electronic machine of this kind ran its first program in Manchester. How much of this came from Turing's universal machine is disputed. Martin Davis and Jack Copeland see it as the source of the idea. Thomas Haigh and Mark Priestley, who found that von Neumann knew Turing's paper well in 1945, see no evidence that he took the design from it. Turing himself was arrested in 1952 for a relationship with a man and made to undergo hormone treatment; he died two years later, most probably by his own hand.
+
+## Two more roads
+
+Church, Turing and the recursive functions are the three models that this course studies. They are not the only ones. Two more deserve a place in the story, one that came earlier than all of them and one that came later.
+
+The earlier one was found by Moses Schönfinkel. He was born in 1888 in Katerynoslav, today's Dnipro. He wanted to study in Kyiv, was told that his home town belonged to another district, and went to Odesa instead. In 1914 he came to Göttingen, and there, on 7 December 1920, he gave a talk to the mathematical society about the building blocks of logic. It was printed in 1924. He asked how few basic notions one can live with, and he set out to remove something that seems indispensable, the variables.
+
+His first step is now part of every functional language. A function of two arguments is not needed, he saw, if functions may return functions. Take addition. Instead of giving it two numbers at once, give it the first one, and let it return a new function that waits for the second.
+
+```python
+def add(x):
+    return lambda y: x + y
+
+add(5)(3)                # add(5) is a function: "add 5 to whatever comes"
+```
+
+Frege had noticed this possibility in 1893, but it was Schönfinkel who built on it. The step is usually called *currying*, after Haskell Curry, who made much use of it later. The name *Schönfinkelisation* has been proposed too, and it would be fairer. You will use it from the first lecture on the λ-calculus, where every function has exactly one argument.
+
+Then came the surprise. If functions may be given to functions, then all the variables can be removed, and two fixed building blocks are enough to put together everything else.
+
+::: {.callout-important title="Combinatory logic"}
+There are two basic functions, called *combinators*, and nothing else but application:
+
+$$K\,x\,y = x \qquad\qquad S\,f\,g\,x = f\,x\,(g\,x)$$
+
+$K$ keeps its first argument and forgets the second. $S$ gives $x$ to both $f$ and $g$, and applies the first result to the second. Every function that can be calculated can be written with $S$ and $K$ alone.
+:::
+
+Even the function that returns its argument unchanged need not be added. It is $S\,K\,K$, as you can check by following the two rules:
+
+$$S\,K\,K\,x = K\,x\,(K\,x) = x$$
+
+Keep this small calculation in mind. It will return when we come to types, and you may be surprised by whom it brings along. That such a tiny language can express every computation was not known in 1924, because nobody had yet said what a computation is. Schönfinkel published only one other paper, together with Bernays. In 1924 he went to Moscow, he fell ill, and he is said to have died there in the early 1940s. Curry, who had been thinking along the same lines, found the paper in the library at Princeton in 1927, and combinatory logic became his life's work.
+
+The later road was opened in the Soviet Union by Andrei Markov. In 1947 he and Emil Post proved, independently of each other, that a certain question of algebra, asked long before in quite another context, cannot be decided by any procedure. For such work Markov developed a model of his own, in which there are neither numbers nor functions nor a strip with a moving head. There is only a text and a list of replacements.
+
+::: {.callout-important title="Markov algorithms"}
+A *Markov algorithm* is an ordered list of rules of the form $u \to v$, where $u$ and $v$ are pieces of text. In each step, take the first rule in the list whose left side occurs in the text, and replace the leftmost occurrence of $u$ by $v$. Then start again from the top of the list. Stop when no rule fits, or when a rule that is marked as final has been used.
+:::
+
+It is *find and replace*, repeated. A single rule is already a program. Take the rule $ba \to ab$ and the text $bbab$:
+
+$$bbab \;\Rightarrow\; babb \;\Rightarrow\; abbb$$
+
+No rule fits any more, and the letters are sorted. Another program with one rule adds: write numbers as rows of strokes and let the rule delete the plus sign, and $111{+}11$ becomes $11111$. One would not expect much more from such a toy. Yet every Turing machine can be imitated by a list of replacements.
+
+## One and the same notion
+
+It is time to put the models next to each other.
+
+| Model | Who and when | One step of a computation | A programmer would say |
+|---|---|---|---|
+| Partial recursive functions | Gödel 1934, Kleene 1936 | go down to the previous number, or try the next one | `for` and `while` |
+| λ-calculus | Church, 1930s | replace the variable by the argument | anonymous functions |
+| Turing machines | Turing 1936 | read a square, write, move | a processor and its memory |
+| Combinatory logic | Schönfinkel 1924, Curry | apply $S$ or $K$ | functions without variables |
+| Markov algorithms | Markov, around 1950 | replace a piece of text | find and replace |
+
+They have hardly anything in common. One speaks about numbers, one about functions, one about a person with a pencil, one about two strange building blocks, one about text. They were made in different countries, for different purposes, by people some of whom did not know of the others. Nobody adjusted them to each other. And yet:
+
+::: {.callout-important title="Five models, one notion"}
+Partial recursive functions, the λ-calculus, Turing machines, combinatory logic and Markov algorithms compute exactly the same functions. What one of them can do, all of them can do, and what one of them cannot do, none of them can.
+:::
+
+This is not a belief but a theorem, or rather a collection of theorems. For any two of the models there is a translation that turns every program of the first into a program of the second. Your favourite programming language belongs in the same table, if we give it as much memory as it asks for. What cannot be proved is only the last step, the Church–Turing thesis, that this common notion is what we always meant by *calculate*.
+
+It could have been otherwise. We have seen how it is with proofs. Gödel had shown that no formal system catches everything: whatever system we choose, the diagonal leads out of it, to a statement that it does not settle. What can be proved depends on the system. One would expect the same for computation, a richer language always reaching further. But there the diagonal fails. Whoever tries it on a list of *all* programs arrives at a program that is already in the list and that merely runs for ever. We met the reason earlier: the search that may never stop. In a lecture of 1946 Gödel, who had doubted for so long, named what had happened. For the first time, he said, an important notion had been given a definition that does not depend on the formalism chosen, and he called it "a kind of miracle".
+
+It is hard to disagree with him. Five roads, and at the end of each of them the same place. It looks less like an invention than like a discovery, as if the notion had been there all the time, a fact about the world like the prime numbers or the speed of light. One should be careful with such words. The theorems say nothing about how fast a computation is, for in this the models differ very much, and they do not prove that nature contains nothing beyond them. But whoever has built one of these models with their own hands and then, inside it, another, will know what Gödel meant.
+
+## What no tool can tell
+
+If all these models have the same power, they also have the same limits. We know one of them: no program can tell, for every program, whether it stops. One might hope that this is a special misfortune, and that other questions about programs are easier. Does this program always return zero? Does it ever print a password? Does it do the same as that other program? These are the questions a programmer really has.
+
+Take the first one, and suppose that somebody has written a tool `always_zero` that answers it correctly for every program. Then we can use it for something it was not made for. Given any program `p` and any input `x`, we build a new program:
+
+```python
+def make(p, x):
+    def q(y):
+        p(x)          # first run p on x, and forget the result
+        return 0      # we get here only if p(x) has stopped
+    return q
+```
+
+What does the new program `q` do? If `p` stops on `x`, then `q` returns $0$ for every input. If `p` runs for ever on `x`, then `q` never returns anything. So `always_zero(make(p, x))` answers *yes* exactly if `p` stops on `x`. We would have solved the halting problem. Therefore there is no such tool.
+
+Nothing in this argument depends on the zero. Any other behaviour could stand in its place. Henry Gordon Rice saw this in his doctoral dissertation of 1951 and published it in 1953.
+
+::: {.callout-important title="Rice's theorem"}
+Let a property of programs depend only on what a program computes, not on how it is written. If some programs have the property and others do not, then no program can decide, for every program, whether it has the property.
+:::
+
+It is worth reading the conditions with care. The theorem is about behaviour, not about the text. Whether a program is longer than a hundred lines, or contains a `while`, can of course be decided: one looks. Whether it stops within a thousand steps can be decided too: one runs it for a thousand steps. And the theorem does not say that the question has no answer for a particular program. Often you can see the answer at a glance. What does not exist is one tool that is right about all of them.
+
+For programmers this is perhaps the most important theorem in this lecture. The tool that everybody would like to have, which reads any program and says whether it is correct, will never be written. A tool that checks programs cannot be automatic, never wrong, and willing to accept every correct program, all at the same time. One of the three has to be given up, and each choice gives us a different art.
+
+| We give up | We get | In this course |
+|---|---|---|
+| certainty | tests: they find mistakes, but cannot show that there are none | property-based testing |
+| accepting every correct program | types: whole classes of errors are excluded, and some good programs with them | [Typed λ-calculus](#tbd-track-typed-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} |
+| automation | proofs: a program can be shown to be correct, but somebody has to find the proof | [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} |
+
+The whole course can be read as these three answers to one theorem. The next opening lecture will start from it.
+
+Three tracks of this course begin here. [Computability](#tbd-track-computability){.tbd-link} [\[TBD: link to the track\]]{.tbd} is about the boundary, [Turing machines](#tbd-track-turing-machines){.tbd-link} [\[TBD: link to the track\]]{.tbd} about the model on the strip, and [Untyped λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} about Church's three constructions, from which you will build numbers, conditions and recursion with your own hands. But Church had set out to find a logic and had ended up with a programming language. He still wanted the logic.
+
+## A type is a statement
+
+What had made Church's system inconsistent was the freedom to apply anything to anything, a function to itself included. In the calculus that remained, which asserts nothing, this freedom no longer produces contradictions. It produces something else. Consider the function that takes $x$ and applies $x$ to $x$, and apply it to itself:
+
+$$(\lambda x.\, x\,x)\,(\lambda x.\, x\,x)$$
+
+To evaluate this we replace the variable in the first function by the argument, and we obtain the same expression again. The evaluation goes round for ever.
+
+::: {.callout-important title="From paradox to endless loop"}
+It is Russell's paradox without the word *not*: what was a contradiction in logic has become an infinite loop in computation.
+:::
+
+In 1940 Church published the repair, and it was Russell's. Every expression gets a type. There are some basic types, and for any two types $A$ and $B$ there is the type $A \to B$ of functions that take an $A$ and return a $B$. A function of type $A \to B$ may be applied only to an argument of type $A$. Now try to give a type to the $x$ in $x\,x$. As the argument it has some type $A$. As the function it must have a type $A \to B$. These would have to be the same type, and they never are, since the second contains the first as a part. Self-application cannot be written. In this system, the simply typed λ-calculus, every calculation comes to an end. That is a splendid property if you want a logic, but it has a cost. A language in which every program stops cannot express every computable function. The untyped calculus describes computation in general, the typed one a well-behaved part of it. The Typed λ-calculus track starts from this trade.
+
+And now comes the discovery on which everything later in this lecture depends. It was made slowly, by several people. In 1934 Haskell Curry, whom we met as the heir of Schönfinkel's combinators, observed something odd about the types of functions. If you read the arrow in $A \to B$ as *implies*, then the type of every function that could be built in his system was a statement that could be proved in logic.
+
+Look at the two building blocks. $K$ takes an $A$, then a $B$, and returns the $A$. Its type is $A \to (B \to A)$. The type of $S$ is a little longer:
+
+$$K : A \to (B \to A) \qquad S : (A \to (B \to C)) \to ((A \to B) \to (A \to C))$$
+
+You have seen both formulas before. They are Law 1 and Law 2 of Frege's *Begriffsschrift*, sign by sign. Frege's rule, which obtains $Y$ from $X \to Y$ and $X$, is the application of a function to an argument. And the proof of $A \to A$ in five lines, which we checked without asking what it means, uses Law 2 once and Law 1 twice. Written as a program it is $S\,K\,K$, the function that returns its argument unchanged. In 1879 Frege had written down the types of two programs, long before there was anything to run them on.
+
+::: {.callout-important title="A proof from Frege's laws is a program"}
+Our proof of $A \to A$ from Frege's first two laws and the program $S\,K\,K$ are the same object. In Lean it looks like this:
+
+```lean
+theorem K (A B : Prop) : A → (B → A) := fun a _ => a
+theorem S (A B C : Prop) : (A → (B → C)) → ((A → B) → (A → C)) :=
+  fun f g a => f a (g a)
+
+theorem self (A : Prop) : A → A := S A (A → A) A (K A (A → A)) (K A A)
+```
+:::
+
+In 1969 William Howard worked out the idea in full. He did not publish it. The notes were photocopied and passed from hand to hand, and they were printed only in 1980, in a volume in honour of Curry. In the Netherlands Nicolaas de Bruijn had meanwhile come to it largely on his own, as we shall see, for a practical reason.
+
+The idea is this. To prove that $A$ implies $B$ you show how a proof of $A$ could be turned into a proof of $B$. A proof of an implication is a method that turns proofs into proofs. But a thing that takes an $A$ and returns a $B$ is a function of type $A \to B$. Suppose now that you have a proof of "$A$ implies $B$" and also a proof of $A$. In logic you may conclude $B$: this is Frege's rule, *modus ponens*. In programming you have a function and an argument of the right type, and you call the function. It is the same act. Here it is in Lean:
+
+```lean
+theorem use_it (A B : Prop) (h : A → B) (a : A) : B := h a
+```
+
+As logic it says that if $A$ implies $B$, and $A$ holds, then $B$ holds. As a program it takes a function `h` and a value `a`, and returns `h` applied to `a`. Neither reading is a metaphor. The part after `:=` is the proof, and it is a function call.
+
+The dictionary goes on. A proof of "$A$ and $B$" is a proof of $A$ together with a proof of $B$, so it is a pair. A proof of "$A$ or $B$" is a proof of one of them, with a mark that says which, so it is what a programmer calls a tagged union. You will meet these two constructions in the Algebraic data types track. Howard also saw how to treat *for all* and *there is*, for which one needs types that depend on values. And the correspondence reaches the third level, where it is most surprising. If a proof contains a detour, a general lemma that is proved and then used just once, it can be simplified by putting the special case directly in its place. In the program that corresponds to this proof, the same step is the evaluation of a function call. To simplify a proof is to run a program.
+
+The computer scientist Philip Wadler, whose essay "Propositions as Types" is the best thing to read next, finds a mystery here. One system was designed in the 1930s to describe how mathematicians reason. The other was designed in the same years, for another purpose, to describe functions. After thirty years it turned out that they were essentially the same. And this went on happening: logicians and computer scientists kept finding the same type systems independently of each other.
+
+Our two questions have now met. What is a proof? It is a program. What does it prove? Its type. And so there is a new answer to the question how one checks a proof. Whether a program does what you hoped may be very hard to say. But whether it has the type that it claims to have is something a compiler tells you, and it does not have to be clever to do it. It compares, at every function call, the type that is expected with the type that is given. So checking a proof is type-checking. No machine can decide which statements are provable. But the other half of Leibniz's plan, the accountants going over the columns, was suddenly within reach.
+
+## A small judge
+
+De Bruijn was a successful mathematician in Eindhoven, fifty years old, when he turned to an unusual question. He had once had to check a very involved proof, and had written all the steps on a large sheet of paper, with lines to show which assumption was in force where. Could one write mathematics in such a way that a machine could do this work? In 1967 and 1968 he designed a language for it called Automath. A statement in it is a type, a proof is an expression, and the computer checks that the expression has the type. In the following decade one of his collaborators translated a whole textbook, Landau's *Grundlagen*, into it.
+
+The idea needed a richer theory of types than Church's, one in which all of mathematics could be stated. The Swedish logician Per Martin-Löf began to publish one in 1971, and his first version contained a pleasant simplification: there was a type of all types. Jean-Yves Girard showed that the system was inconsistent, by building inside it a paradox about the collection of all well-orderings that is a relative of Russell's. The repair was once more a ladder. There is a type of ordinary types; it belongs to a larger type, and that one to a larger one still, without a top. You can see the ladder in Lean, where `#check` asks for the type of an expression:
+
+```lean
+#check 3        -- 3 : Nat
+#check Nat      -- Nat : Type
+#check Type     -- Type : Type 1
+#check Type 1   -- Type 1 : Type 2
+```
+
+A beginner may wonder what these numbers are for. They are the trace of the repair. Without them `Type` would have to belong to itself, and Girard's paradox would come back. The number is a scar: the wound has healed, but you can still see where it was.
+
+On this ground Thierry Coquand and Gérard Huet began in 1984 to build a system called the Calculus of Constructions, and out of it came the proof assistant Coq, which is now called Rocq. A proof assistant is a program in which one writes a proof with the help of the machine, somewhat as one writes code in a good editor. It may be large and complicated, and offer search, automation and shortcuts. What makes it trustworthy is a principle about how it is built. All of these conveniences only produce a proof object, a complete expression in the language of types. Then a separate and much smaller part of the program, the kernel, checks that expression from the beginning, step by step, against the rules. The helpers may contain mistakes, but then the kernel rejects what they produce. Only a mistake in the kernel itself could let a false theorem through.
+
+How small can a kernel be? Thomas Hales, whom we shall meet in a moment, described one in 2008. The kernel of HOL Light, a system from a neighbouring tradition with the same architecture, takes fewer than five hundred lines of code. Five hundred lines can be read by a person. Hales wished to see them printed on a poster and taught to students as the bedrock of mathematics. A T-shirt, he added in a footnote, had already been made. And the same few hundred lines judge every proof, whether it is ten lines long or ten million. Creating a proof may take genius, luck, or a warehouse of computers. Judging it takes only patience, and the tedium of *Principia* does not trouble a machine.
+
+Did mathematics need such a judge? Two episodes convinced people that it might. In 1976 Kenneth Appel and Wolfgang Haken proved that four colours are enough to colour any map so that neighbouring countries have different colours. Their argument reduced it to an enormous number of cases, and a computer went through them. No person could do the same. Some mathematicians had hoped for a proof that would explain why the theorem is true. Others doubted for a sober reason: programs contain mistakes. A simpler computer proof of 1995 removed most of the doubt, and in the following century Georges Gonthier wrote a proof based on it entirely in Coq, about sixty thousand lines, the mathematics and the calculations together. Before, one had to trust programs written for that purpose. Now a general checker, not made for this problem, had gone through every step of the whole.
+
+The second episode is about the friend who checks. In 1998 Hales and a collaborator proved a conjecture made by Kepler in 1611: that equal balls cannot be packed more densely than in the familiar pile of cannonballs. The proof consisted of some three hundred pages of text and about forty thousand lines of computer code. The *Annals of Mathematics*, a leading journal, gave it to a panel of twelve referees. They worked for four years. They checked many statements in it, and each time they found that the claim was right. At last the editor wrote to Hales that they had not been able to certify the proof and would not be able to do so in the future, because they had run out of energy. By one account they were ninety-nine per cent certain. To Hales's knowledge they had never examined the code carefully.
+
+Nobody was to blame. What had given way was the method itself, the one that Cantor relied on when he wrote to Dedekind: a careful friend reads the argument and says yes. That method has a limit, and the limit is the size of a human being. Hales drew the consequence. He started a project to write out the proof formally, down to the axioms. More than twenty people took part, and it was completed in 2014, with the two proof assistants HOL Light and Isabelle as judges.
+
+The meaning of *certain* had shifted. For Frege a proof was certain because every step in it was evident to a thinking mind. For Hales it was certain because every step had been compared with a rule by a program small enough to be examined itself. We no longer look at the proof but at the judge. So far, though, this had been a matter for special cases, for proofs with monstrous calculations inside. Mathematicians who worked with ideas could still think that it was none of their business.
+
+## Mathematicians ask to be checked
+
+Lean was begun in 2013 by Leonardo de Moura, then at Microsoft Research; since 2023 a non-profit organisation has been responsible for its development. It is a functional programming language and a proof assistant, and after the last two sections you can see that these are not two products glued together. Its logic is a version of the Calculus of Constructions, with an endless ladder of types above types, and its core is a kernel that checks proof objects. The Lean track of the course is about both sides of it. You will first write programs and then prove things about them, and the language will hardly change.
+
+What made Lean attractive to mathematicians was less the language than what they built with it. A formal proof cannot begin with "as is well known". Everything it uses must itself have been proved formally, back to the axioms. In about 2017 a community of volunteers began to collect this preparation in one shared library, mathlib. On 24 December 2026 its statistics page counted more than three hundred thousand theorems by 772 contributors.
+
+The scene that made other mathematicians take notice came from an unexpected side. Peter Scholze is one of the most widely respected mathematicians in the world. In 2019, in joint work with Dustin Clausen, he had found a proof so intricate that he could barely hold it in his mind at once, and a whole new theory depended on it. He thought that nobody else had dared to look at the details. On 5 December 2020 he published a challenge to the people who work with proof assistants, and asked them to check it. This may be his most important theorem, he wrote, and for something of such fundamental importance "being 99.9% sure is not enough". He mentioned that he had been able to persuade people of wrong arguments before.
+
+Here again, as in Cantor's letter, is someone who sees the proof and does not quite dare to believe it. A group of volunteers, led by Johan Commelin, divided the argument into pieces and formalised them one after another, while Scholze answered their questions. After half a year the part he had worried about was verified, and he wrote that he had no remaining doubts. The whole theorem was finished on 14 July 2022. But something else had happened on the way. Forced to state every step exactly, the group simplified a part of the argument, and Scholze says that he himself came to understand only then what makes the proof work. The machine had been asked for a verdict, and had helped to produce an insight.
+
+The last detour goes back to Russell, by way of a philosopher whose name you have already met. We owe Willard Van Orman Quine's place among programmers to a book, Douglas Hofstadter's *Gödel, Escher, Bach: An Eternal Golden Braid* of 1979. There *to quine* a phrase means to write it after its own quotation, so that it speaks about itself. The programs that print themselves took their name from there. The book follows self-reference through logic, pictures and music, and if you liked Gödel's sentence, you should read it. But Quine himself was a philosopher and logician. In 1937 he had proposed a set theory that uses types only as a test on the grammar of a formula, and then lets one forget them. It avoids the known paradoxes and even allows a set of everything. But was it consistent? For more than eighty years nobody knew. Randall Holmes had been working on a proof since 2010, and by his own account the drafts were so involved that each new version was likely to bring in new mistakes. A group of students in Cambridge began to formalise the argument in Lean in the summer of 2022. One of them, Sky Wilshaw, carried on, corrected details, reorganised a good deal of it, and in April 2024 presented the finished verification. A question raised in the wake of Russell's types had been settled by a program whose own logic descends from them. The formal proof, its authors say, is still very hard to read. With that remark we return to the main road.
+
+In all of these cases the roles were clear. People had the ideas, and people wrote the formal proofs, with much labour. The machine was the referee. But a judge of this kind has a property that we have not used yet. It does not care who is speaking. It would treat a proof from an unreliable source exactly as it treats one from Scholze.
+
+## The machine as prover
+
+The wish to have machines find proofs, and not only check them, is nearly as old as the electronic computer. In 1956 Allen Newell and Herbert Simon described a program that searched for proofs in symbolic logic. We know from Church and Turing that no such program can succeed always. It may still succeed often. But at each point of a proof there are very many legal moves, and nearly all of them lead nowhere. What the rules do not contain is a sense of which move is promising.
+
+A language model is a program that has acquired something like this sense from a vast quantity of text. Ask it for a proof, and it will produce one that looks right. Often it is right. Sometimes it is wrong in a way that is hard to notice. But put the pieces of this lecture together. If the model writes its proof in Lean, every attempt goes to the kernel. A bad proof is rejected, and the model can try again. A good proof is accepted, and then it does not matter how unreliable the author was. A prover that may be wrong, joined to a judge that is small and strict, gives results that one can rely on.
+
+In July 2024 Google DeepMind showed that this works at the level of gifted school students. Its system AlphaProof, which combines a language model with a method learned from playing games, wrote proofs in Lean, and together with a second program for geometry solved four of the six problems of that year's International Mathematical Olympiad. That is the standard of a silver medal. People still had to translate the problems by hand. A year later another system of the same company reached the gold-medal standard in ordinary language, without Lean. After that things moved so quickly that any account has to carry a date. This one describes the state at the end of December 2026. Several kinds of results have been announced, and it is worth taking them apart.
+
+The first kind is the formal version of a proof that people already had. Fermat's Last Theorem was proved by Andrew Wiles in 1995, with help from Richard Taylor. Kevin Buzzard, in London, was leading a project of several years to formalise a proof. On 4 September 2026 the company Anthropic announced that a group of agents based on its model Claude, set to work by the researcher Tianyi Peng, had produced a complete proof in Lean in eleven days. It has about thirteen million lines. Buzzard compiled it, had the statement compared mechanically with a trusted one, and confirmed that it checks out. He also said plainly that mathematically it told us essentially nothing, because the proof follows an exposition from the 1990s and hardly any expert had doubted the theorem. What it showed was how much existing mathematics can now be formalised by machines.
+
+The second kind is new, and people can read it. On 20 May 2026 a model from OpenAI refuted Paul Erdős's unit distance conjecture, a statement in geometry. The argument takes a deep theorem of number theory from the 1960s and uses it to build a counterexample. Mathematicians were shown the argument before it was announced. They read it, and said that they believed it. Here human understanding came first, and the complete formal proof in Lean followed some weeks later.
+
+Between this kind and the next stands a case that calls for care. On 8 September 2026 OpenAI announced that a system of about ten thousand cooperating agents had settled a famous question about the equations that describe the motion of fluids, in the version where a smooth external force acts on the fluid: the speed can grow beyond all bounds in finite time. There was a long manuscript, and there was a proof in Lean. A month later three mathematicians compared the two and reported that they do not correspond. They accept that the formal proof establishes the theorem, and several kernels agree. But whoever reads the manuscript in the belief that the machine has vouched for it is mistaken. The kernel has checked the text it was given, and nothing else. This question, too, is on the list of seven problems for which the Clay Mathematics Institute offers a million dollars each, and the institute said that it had apparently been settled.
+
+The third kind is the one with which we began. The Riemann hypothesis, stated in 1859, says where the zeros of a certain function lie, and it governs how regularly the prime numbers are spread among all the others. It is on the same list. On 20 November 2026 Levent Alpöge, a mathematician at Anthropic, released a proof that he had found together with Claude, for the original hypothesis and for a well-known generalisation. He released it as a Lean library of about seventeen million lines, with a note of four pages. He wrote that he was presenting a complete argument before he had mastered the mathematics that surrounds it, and that at the end the model had far outpaced him.
+
+Here Lovelace's sentence comes back. The kernel is still a machine of her kind: it does what we know how to order it to perform, and nothing else. The prover is harder to describe. Alpöge writes that he guided it to the right setting, and that some of what followed was beyond his own expertise. So nobody ordered every step. Did the machine originate something? One study compared fifty-eight steps of this proof with earlier mathematics, and found for each of them at least one technique that was already in the literature. Some will take this as proof that she was right. Others will ask how many proofs by human beings would pass the same test. This lecture cannot decide the question. But it is worth noticing that she asked it before there was a single computer in the world.
+
+What happened after the release is this lecture in a single day. Dozens of people compiled the library on their own machines. On 21 November the organisations responsible for Lean and for mathlib declared in a joint statement that they had full confidence in the proof of the original hypothesis, and they gave reasons which you are now able to follow. The statement of the hypothesis was not the author's. It is part of mathlib and had been examined by experts, and two independent tools confirmed that the theorem proved was that one and not something resembling it. The proof was accepted by Lean's own kernel and by several others, written in different languages. That matters, since a kernel is a program too, and Buzzard reports that mistakes have been found in Lean's and corrected. For two of the checkers there is a formal proof, relative to set theory, that they cannot accept a false theorem. Andrew Sutherland at MIT and Michael Rubinstein in Waterloo ran checks of their own, both with the help of Claude, and found that the proof assumes nothing beyond Lean's three standard axioms.
+
+That list does not ask who the author is. It asks whether the statement is the right one, whether every step is legal, and whether the judge can be trusted. The first is a question about meaning, and only people can answer it. The other two rest on the chain we have followed. A proof is a finite object made of legal steps: that is Frege. The language in which it is written excludes the paradox because it is divided into types: that is Russell. The types belong to a calculus of functions: that is Church. The functions are the proofs, and to check them is to check types: that is Curry, Howard and de Bruijn. The checker is small enough to be examined and rewritten by anyone who doubts it.
+
+But *checked* is not *understood*. The people involved have been the first to say so. Five days after the release a much shorter version appeared, about seventy-six thousand lines in its compact edition, made by Luke Sernau and colleagues at Anthropic, again with Claude. The page that presents it says: "No mathematician has read it through, and no paper comes with it." Rubinstein has written long guides to the argument with the help of three language models. He describes them as work in progress, and their central theorems still rest on the formal proof. William Banks, in an exposition of December 2026, says that the kernel certifies the argument and does not reveal the ideas in it. Another mathematician, Baiying Liu, has posted what he calls a complete written proof that does not appeal to the Lean version. None of the sources for this lecture reports that a journal has accepted an account of the proof, and the Clay institute still lists the problem as active.
+
+Even this is no longer the latest news. On 19 December 2026 OpenAI released a proof, again with a formal version, of a third problem on the list, the conjecture of Birch and Swinnerton-Dyer about certain cubic equations, in the form in which it is a prize problem. The formal version passed Sutherland's checks on the following day. On 23 December the Clay institute called the two releases comparable in importance. It also spoke of an arduous journey still ahead, towards "the required state of rigorous human understanding".
+
+Not everyone looks forward to the journey. Some mathematicians have joined an association that wants to protect mathematics as a human endeavour. Scholze, who once asked a machine to check him, is a member, and has said that he will not use such systems. Buzzard, who has spent years teaching mathematics to computers, is excited and says so, and yet the doctoral students he will train from 2027 on are to learn above all how to understand and to explain. There are two things that we used to get from a proof, certainty and insight, and we got them together for so long that one word was enough for both.
+
+## What a proof is for
+
+We began with two questions, and both have exact answers. A computation is what Turing's machine does, or Church's calculus, or a recursive function, and it has limits that no progress will remove. A proof is a program, the statement that it proves is its type, and a judge that understands nothing can tell whether the two belong together. Leibniz asked for a way to settle disputes in which nobody has to be trusted. For the question whether a formal proof is correct, we have it.
+
+One can trust a proof that no person has read because the trust does not lie in the proof, nor in its author. It lies in a statement that people have read with care, in a few rules that have been studied and repaired for decades, and in several small programs that anyone may examine.
+
+What the history does not settle is what a proof is for. Cantor wanted Dedekind to tell him that he was right. But we still read Cantor's argument, although nobody doubts the theorem, because once you have seen the diagonal you see it everywhere, in Russell and Gödel and Turing, and you can do something with it yourself. Nobody can yet do that with seventeen million lines. If a theorem can be certain before it is understood, then certainty was only one half of what we wanted, and the other half has to be worked for separately. Perhaps machines will help with that too. In this course it is the half that you have to supply. There will be moments when a program accepts a proof of yours and you do not know why it works. That will mean that you are right. It is then a good idea to go back and find out why.
+
+All this concerns not only mathematics. A program, too, can come with a proof that it does what it should, and the same small judge can check it. Here is a rule from a bank, written in Lean: nobody may take more money out of an account than there is in it.
+
+```lean
+def withdraw (balance amount : Nat) (h : amount ≤ balance) : Nat :=
+  balance - amount
+```
+
+The third argument `h` is a proof that the amount is not larger than the balance. A programmer, or a language model, can call this function only by supplying such a proof. Code that breaks the rule does not fail at night on a server. It does not compile. This does not contradict Rice's theorem. Nobody asks the judge to find out by itself whether the program is correct. The proof is delivered with the program, and the judge only checks it.
+
+Languages built on this idea are being designed for the age of generated code. In December 2026 Anthropic published Rattle, a language for fast system programs in the style of Rust. Its functions carry contracts, which say what must hold before and after a call, and the contracts are proved in a proof assistant made for the purpose. Its authors write that they consider such proofs critical when language models write most code. They also call it a research preview, list known holes in it, and warn against using it in production. And one limit applies to all languages of this kind, Lean included: the judge can confirm that a program follows its specification, but not that the specification says what we meant.
+
+::: {.callout-note title="A personal opinion of the lecturer, Igor Wolkov" icon=false}
+If I may, I would like to say where I think this leads. I believe that the future of program generation will not be based on languages like Python, but on languages like Lean.
+
+If you can formalise your business domain with mathematics, then generated code can be *proved* to follow its invariants and constraints. The programs become safer, because whole classes of errors can no longer occur.
+
+This is my own view and not an established result. You are welcome to disagree with it.
+:::
 
 ## Sources and references
 
-This text was prepared from the sources below, grouped by chapter. A longer research report, with the status of every anecdote and the full list of what was consulted, is kept with the course materials.
+Every source below was opened for this lecture on 24 December 2026, except the books and papers that are marked as recommended or not consulted. The list follows the order of the text.
 
-Three books are named in the text because they are the best places to read further:
+Leibniz and Boole:
 
-- Martin Davis, *The Universal Computer: The Road from Leibniz to Turing* (3rd edition, 2018). The story from Leibniz to Turing, one person per chapter.
-- Jean van Heijenoort (ed.), *From Frege to Gödel: A Source Book in Mathematical Logic, 1879–1931* (Harvard University Press, 1967). The original papers in English, with Russell's letter, Frege's reply and Russell's later comment on pages 124 to 128.
-- Philip Wadler, "Propositions as Types", *Communications of the ACM* 58(12), 2015. Proofs as programs, told by a computer scientist.
+- V. Peckhaus, [Leibniz's Influence on 19th Century Logic](https://plato.stanford.edu/entries/leibniz-logic-influence/), Stanford Encyclopedia of Philosophy.
+- W. Lenzen, [Leibniz: Logic](https://iep.utm.edu/leib-log/), Internet Encyclopedia of Philosophy.
+- C. Benzmüller, [Universal Reasoning, Rational Argumentation and Human-Machine Interaction](https://arxiv.org/abs/1703.09620), 2017.
+- [George Boole](https://plato.stanford.edu/entries/boole/), Stanford Encyclopedia of Philosophy.
 
-**On the quotations.** The words of Hobbes are from *Leviathan*, chapter 5, in the modernised text of the Standard Ebooks edition. Leibniz's *calculemus*, Cantor's French sentence and the German of Frege's reply are given in the original, and the English next to them is ours. Hilbert's sentence of 1900 is from Mary Winston Newson's translation (1902); his motto of 1930 is given in German with the translation of James T. Smith. The remark from *Principia Mathematica* follows proposition ∗110.643 in volume II (page 86 of the first edition). The words about the earlier proofs of the consistency of New Foundations are from section 1.1 of the paper by Holmes and Wilshaw. Frege's afterword and Russell's comment of 1962 are retold in our own words, not quoted. [\[TBD: check every quotation and page number against the printed editions\]]{.tbd}
+Babbage and Lovelace:
 
-### The dream
+- L. F. Menabrea, [Sketch of the Analytical Engine Invented by Charles Babbage](https://www.fourmilab.ch/babbage/sketch.html), with notes by the translator, Ada Augusta, Countess of Lovelace, 1843.
+- J. J. O'Connor and E. F. Robertson, [Augusta Ada King, Countess of Lovelace](https://mathshistory.st-andrews.ac.uk/Biographies/Lovelace/), MacTutor.
+- T. J. Misa, [Comment on "Was Ada Lovelace Actually the First Programmer?"](https://arxiv.org/abs/2402.00749), 2022.
 
-- Thomas Hobbes. [*Leviathan*, ch. 5 (Standard Ebooks edition)](https://standardebooks.org/ebooks/thomas-hobbes/leviathan/text/chapter-5) (1651).
-- Lenzen. ["Leibniz: Logic", Internet Encyclopedia of Philosophy](https://iep.utm.edu/leib-log).
-- Peckhaus. ["Leibniz's Influence on 19th Century Logic", SEP](https://plato.stanford.edu/entries/leibniz-logic-influence/) (rev. 2024).
-- J. J. O'Connor and E. F. Robertson. ["Gottfried Wilhelm von Leibniz", MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Leibniz.html).
-- Jackson (with Burris). ["George Boole", SEP](https://plato.stanford.edu/entries/boole/) (rev. 2026).
-- J. J. O'Connor and E. F. Robertson. ["George Boole", MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Boole).
+Cantor, Dedekind and Peano:
 
-### Something from nothing
+- F. Q. Gouvêa, [Was Cantor Surprised?](https://www.nku.edu/~longa/classes/mat115/days/resources/Infinity/AMM-March11_Cantor.pdf), *American Mathematical Monthly* 118, 2011.
+- J. Ferreirós, [The Early Development of Set Theory](https://plato.stanford.edu/entries/settheory-early/), Stanford Encyclopedia of Philosophy.
+- E. Reck, [Dedekind's Contributions to the Foundations of Mathematics](https://plato.stanford.edu/entries/dedekind-foundations/), Stanford Encyclopedia of Philosophy.
+- J. J. O'Connor and E. F. Robertson, [Giuseppe Peano](https://mathshistory.st-andrews.ac.uk/Biographies/Peano), MacTutor.
+- H. C. Kennedy, [Peano](https://mathshistory.st-andrews.ac.uk/DSB/Peano.pdf), *Dictionary of Scientific Biography*.
 
-- Ferreirós. ["The Early Development of Set Theory", SEP](https://plato.stanford.edu/entries/settheory-early/) (rev. 2025).
-- Gouvêa. ["Was Cantor Surprised?", *American Mathematical Monthly* 118, 198–209](https://www.nku.edu/~longa/classes/mat115/days/resources/Infinity/AMM-March11_Cantor.pdf) (2011).
-- J. J. O'Connor and E. F. Robertson. ["Georg Cantor", MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Cantor/).
-- Dauben. ["Georg Cantor and the Battle for Transfinite Set Theory"](https://lru.praxis.dk/Lru/microsites/hem/ekstramaterialevedlixflyt/28_Dauben_GEORG_CANTOR_AND_THE_BATTLE_FOR_TRANSFINITE_SET.pdf).
-- Reck. ["Dedekind's Contributions to the Foundations of Mathematics", SEP](https://plato.stanford.edu/entries/dedekind-foundations/) (rev. 2025).
-- Richard Dedekind, trans. W. W. Beman (ed. D. Joyce). ["The Nature and Meaning of Numbers"](https://mathcs.clarku.edu/~djoyce/numbers/dedekind.pdf) (1901).
-- J. J. O'Connor and E. F. Robertson. ["Giuseppe Peano", MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Peano).
+Frege, Russell and the repairs:
 
-### The letter
+- E. N. Zalta, [Gottlob Frege](https://plato.stanford.edu/entries/frege/), Stanford Encyclopedia of Philosophy.
+- [Frege's Logic](https://plato.stanford.edu/entries/frege-logic/), Stanford Encyclopedia of Philosophy.
+- E. N. Zalta, [Frege's Theorem and Foundations for Arithmetic](https://plato.stanford.edu/entries/frege-theorem/), Stanford Encyclopedia of Philosophy.
+- K. C. Klement, [Gottlob Frege](https://iep.utm.edu/frege/), Internet Encyclopedia of Philosophy.
+- R. L. Mendelsohn, [*The Philosophy of Gottlob Frege*, excerpt](https://assets.cambridge.org/052183/6697/excerpt/0521836697_excerpt.htm), Cambridge University Press, 2005.
+- B. Russell, [letter to Frege, 16 June 1902](https://bracers.mcmaster.ca/53946), Bertrand Russell Archives, record 53946.
+- G. Frege and B. Russell, [letters of 16 and 22 June 1902](https://www.hs-augsburg.de/~harsch/germanica/Chronologie/19Jh/Frege/fre_brif.html), in German, Bibliotheca Augustana.
+- [Chronological list of Frege's correspondence](https://ocf.berkeley.edu/~brianwc/frege/letters.html).
+- MacTutor, [16 June](https://mathshistory.st-andrews.ac.uk/Miscellaneous/messages/06-16) and [the appendix to Frege's *Grundgesetze*](https://mathshistory.st-andrews.ac.uk/Bookpages/Frege10.html).
+- [Russell's Paradox](https://plato.stanford.edu/entries/russell-paradox/), Stanford Encyclopedia of Philosophy.
+- T. Bolander, [Self-Reference and Paradox](https://plato.stanford.edu/entries/self-reference/), Stanford Encyclopedia of Philosophy.
+- [Liar Paradox](https://plato.stanford.edu/entries/liar-paradox/) and [Paradoxes and Contemporary Logic](https://plato.stanford.edu/entries/paradoxes-contemporary-logic/), Stanford Encyclopedia of Philosophy.
+- B. Russell, [The Philosophy of Logical Atomism](https://users.drew.edu/~jlenz/br-logical-atomism7.html), 1918–1919, lecture 7.
+- N. S. Yanofsky, [A Universal Approach to Self-Referential Paradoxes, Incompleteness and Fixed Points](https://arxiv.org/abs/math/0305282), 2003.
+- M. Hallett, [Zermelo's Axiomatization of Set Theory](https://plato.stanford.edu/entries/zermelo-set-theory/), Stanford Encyclopedia of Philosophy.
+- T. Coquand, [Type Theory](https://plato.stanford.edu/entries/type-theory/), Stanford Encyclopedia of Philosophy.
+- [Principia Mathematica](https://plato.stanford.edu/entries/principia-mathematica/), Stanford Encyclopedia of Philosophy.
+- Rauner Library, Dartmouth, [Occasionally Useful](https://raunerlibrary.blogspot.com/2012/10/occasionally-useful.html), 2012.
 
-- Deutsch, Marshall and Irvine. ["Russell's Paradox", SEP (current entry and Winter 2017 archive)](https://plato.stanford.edu/entries/russell-paradox/) (rev. 2026; 2017). [Link 2](https://plato.stanford.edu/archives/win2017/entries/russell-paradox/).
-- Zalta. ["Gottlob Frege", SEP](https://plato.stanford.edu/entries/frege/) (rev. 2026).
-- Stanford Encyclopedia of Philosophy. ["Frege's Logic", supplement on the period after the paradox](https://plato.stanford.edu/entries/frege-logic/supp-after.html).
-- Klement. ["Gottlob Frege (1848–1925)", Internet Encyclopedia of Philosophy](https://iep.utm.edu/?p=2712).
-- Peckhaus. ["Frege", *Complete Dictionary of Scientific Biography*](https://mathshistory.st-andrews.ac.uk/DSB/Frege.pdf) (2008).
-- Mendelsohn. [*The Philosophy of Gottlob Frege* (Cambridge UP), excerpt](https://assets.cambridge.org/052183/6697/excerpt/0521836697_excerpt.htm).
-- Michael Dummett. ["Frege and Analytical Philosophy", *London Review of Books* 2(18)](https://www.lrb.co.uk/the-paper/v02/n18/michael-dummett/frege-and-analytical-philosophy) (1980).
-- Bertrand Russell Archives, McMaster University. [BRACERS records 53946 (letter to Frege) and 58014 (letter to van Heijenoort)](https://bracers.mcmaster.ca/53946). [Link 2](https://bracers.mcmaster.ca/58014).
-- Müller-Stach. ["Wahrheit, Beweis, Gedanke, Identität", arXiv:1805.05419](https://arxiv.org/pdf/1805.05419) (2018).
-- MacTutor. ["Mathematicians of the day: 16 June"; Frege quotations; Frege book page](https://mathshistory.st-andrews.ac.uk/Miscellaneous/messages/06-16). [Link 2](https://mathshistory.st-andrews.ac.uk/Biographies/Frege/quotations/). [Link 3](https://mathshistory.st-andrews.ac.uk/Bookpages/Frege10.html).
-- B. Rang and W. Thomas. ["Zermelo's discovery of the 'Russell paradox'", *Historia Mathematica* 8 (abstract and record)](https://core.ac.uk/works/17848487) (1981). [Link 2](https://portal.mardi4nfdi.de/wiki/Item:Q1151389).
+Hilbert and Gödel:
 
-### Two repairs and a promise
+- D. Hilbert, [Mathematical Problems](https://mathshistory.st-andrews.ac.uk/Extras/Hilbert_Problems_speech/), 1900, translated by M. W. Newson.
+- D. Hilbert, [On the Infinite](https://lawrencecpaulson.github.io/papers/on-the-infinite.pdf), 1925, translated by E. Putnam and G. J. Massey.
+- R. Zach, [Hilbert's Program](https://plato.stanford.edu/entries/hilbert-program/), Stanford Encyclopedia of Philosophy.
+- B. J. Copeland, [The Rise and Fall of the Entscheidungsproblem](https://plato.stanford.edu/entries/church-turing/decision-problem.html), Stanford Encyclopedia of Philosophy.
+- J. Kennedy, [Kurt Gödel](https://plato.stanford.edu/entries/goedel/), Stanford Encyclopedia of Philosophy.
+- P. Raatikainen, [Gödel's Incompleteness Theorems](https://plato.stanford.edu/entries/goedel-incompleteness/), Stanford Encyclopedia of Philosophy.
+- G. Formica, [Almost von Neumann, Definitely Gödel](https://sites.units.it/episteme/L&PS_Vol9No1/L&PS_Vol9No1_2011_12_Formica.pdf), *L&PS* 9, 2011.
+- [Quine (computing)](https://en.wikipedia.org/wiki/Quine_(computing)), Wikipedia, for the origin of the name.
+- J. T. Smith, [David Hilbert's Radio Address](https://old.maa.org/node/326610), MAA Convergence, 2014, and an [earlier version with the German text](https://www.cs.auckland.ac.nz/~cristian/talks/more/incompl_talk/HilbertRadio.pdf), 2004.
 
-- Michael Hallett. ["Zermelo's Axiomatization of Set Theory", SEP (Winter 2022 and Fall 2026 archives)](https://plato.stanford.edu/archives/win2022/entries/zermelo-set-theory/) (2013). [Link 2](https://plato.stanford.edu/archives/fall2026/entries/zermelo-set-theory/).
-- Thierry Coquand. ["Type Theory", SEP (current entry and Summer 2022 archive)](https://plato.stanford.edu/ENTRIES/type-theory/) (2006). [Link 2](https://plato.stanford.edu/archives/sum2022/entries/type-theory/).
-- Andrew D. Irvine. ["Principia Mathematica", SEP](https://plato.stanford.edu/entries/principia-mathematica/) (rev. 2026).
-- A. N. Whitehead and Bertrand Russell. [*Principia Mathematica*, vol. 1 (Project Gutenberg); page scans (University of Michigan)](https://gutenberg.org/cache/epub/78050/pg78050-images.html) (1910). [Link 2](https://quod.lib.umich.edu/u/umhistmath/aat3201.0001.001/84?view=image).
-- Rauner Special Collections Library, Dartmouth. ["Occasionally Useful"](https://raunerlibrary.blogspot.com/2012/10/occasionally-useful.html) (2012).
-- McMaster University. ["Dear Bertie" letters project](https://dearbertie.mcmaster.ca/node/15) (Whitehead to Russell, 30 October 1909).
-- Bertrand Russell. [*The Autobiography of Bertrand Russell*, vol. 1, ch. 6 (hosted English text)](https://russell-j.com/wp/?p=632) (1967). [Link 2](https://russell-j.com/beginner/AB16-140.HTM).
-- Richard Zach. ["Hilbert's Program", SEP](https://plato.stanford.edu/entries/hilbert-program/).
-- David Hilbert, trans. Mary Winston Newson. ["Mathematical Problems" (MacTutor text)](https://mathshistory.st-andrews.ac.uk/Extras/Hilbert_Problems_speech/) (1900; trans. 1902).
-- B. Jack Copeland. ["The Rise and Fall of the Entscheidungsproblem", supplement to "The Church-Turing Thesis", SEP](https://plato.stanford.edu/entries/church-turing/decision-problem.html).
+Church, Turing, Post and the first computers:
 
-### Two days in Königsberg
+- S. C. Kleene, [Origins of Recursive Function Theory](https://courses.fit.cvut.cz/MI-VYC/kleene-origins.pdf), *Annals of the History of Computing* 3, 1981.
+- J. B. Rosser, [Highlights of the History of the Lambda-Calculus](https://lawrencecpaulson.github.io/papers/Rosser-Lambda-Calculus.pdf), *Annals of the History of Computing* 6, 1984.
+- R. I. Soare, [Computability and Recursion](https://logic.amu.edu.pl/images/f/fa/Soarecr.pdf), *Bulletin of Symbolic Logic* 2, 1996.
+- K. Bimbó, [Combinatory Logic](https://plato.stanford.edu/entries/logic-combinatory/), Stanford Encyclopedia of Philosophy.
+- S. Wolfram, [Where Did Combinators Come From? Hunting the Story of Moses Schönfinkel](https://writings.stephenwolfram.com/2020/12/where-did-combinators-come-from-hunting-the-story-of-moses-schonfinkel/), 2020.
+- [Currying](https://en.wikipedia.org/wiki/Currying), Wikipedia, for the origin of the names.
+- B. J. Copeland, [The Church–Turing Thesis](https://plato.stanford.edu/entries/church-turing/), Stanford Encyclopedia of Philosophy, for the equivalence of the models.
+- J. Nievergelt, [Equivalence of TMs, PMs and Markov Algorithms](https://www.jn.inf.ethz.ch/education/script/chapter8.pdf), lecture notes, ETH Zurich, 2004.
+- Chen Yuanmi, [Markov Algorithm](https://www.irif.fr/~carton/Enseignement/Complexite/ENS/Redaction/2007-2008/yuanmi.chen.pdf), course paper, École normale supérieure, 2007: a short introduction with examples and a proof of the equivalence.
+- A. Al-Gburi and B. Shekh, [Markov Algorithm](https://cs.wmich.edu/~elise/courses/cs6800/Markov-Algorithms.pdf), slides, Western Michigan University, 2014: worked examples, sorting among them.
+- [Recursive Functions](https://plato.stanford.edu/entries/recursive-functions/), Stanford Encyclopedia of Philosophy; section 3.2 has Rice's theorem with a full proof.
+- Open Logic Project, [Rice's Theorem](https://builds.openlogicproject.org/content/computability/computability-theory/rices-theorem.pdf), 2026: two pages, with a proof and examples of what the theorem covers and what it does not.
+- [Rice's theorem](https://en.wikipedia.org/wiki/Rice%27s_theorem), Wikipedia, for the dissertation of 1951 and the consequences for software.
+- J. J. O'Connor and E. F. Robertson, [Rózsa Péter](https://mathshistory.st-andrews.ac.uk/Biographies/Peter/), MacTutor.
+- A. M. Turing, [On Computable Numbers, with an Application to the Entscheidungsproblem](https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf), 1936.
+- A. Hodges, [Alan Turing](https://plato.stanford.edu/entries/turing/), Stanford Encyclopedia of Philosophy.
+- L. De Mol, [Turing Machines](https://plato.stanford.edu/entries/turing-machine/), Stanford Encyclopedia of Philosophy.
+- J. D. Hamkins and T. Nenu, [Did Turing Prove the Undecidability of the Halting Problem?](https://arxiv.org/abs/2407.00680), 2024.
+- A. Urquhart, [Emil Post](https://sites.ualberta.ca/~francisp/Phil428.526/UrquhartPost.pdf), *Handbook of the History of Logic*, vol. 5.
+- B. J. Copeland, [The Modern History of Computing](https://plato.stanford.edu/entries/computing-history/), Stanford Encyclopedia of Philosophy.
+- T. Haigh and M. Priestley, [Von Neumann Thought Turing's Universal Machine was "Simple and Neat"](https://cacm.acm.org/opinion/von-neumann-thought-turings-universal-machine-was-simple-and-neat), *Communications of the ACM*, 2020.
 
-- Juliette Kennedy. ["Kurt Gödel", SEP, with the supplement "Did the Incompleteness Theorems Refute Hilbert's Program?"](https://plato.stanford.edu/entries/goedel/). [Link 2](https://plato.stanford.edu/entries/goedel/incompleteness-hilbert.html).
-- Panu Raatikainen. ["Gödel's Incompleteness Theorems", SEP](https://plato.stanford.edu/entries/goedel-incompleteness/).
-- James T. Smith. ["David Hilbert's Radio Address", MAA Convergence (introduction, translation page, slogan page, single-page export)](https://old.maa.org/node/326610) (2014). [Link 2](https://old.maa.org/node/334041). [Link 3](https://old.maa.org/node/334042). [Link 4](https://maa.org/book/export/html/326610).
-- Giambattista Formica. ["Almost von Neumann, Definitely Gödel: The Second Incompleteness Theorem's Early Story", *L&PS* 9(1), 151–158](https://sites.units.it/episteme/L&PS_Vol9No1/L&PS_Vol9No1_2011_12_Formica.pdf) (2011).
-- J. J. O'Connor and E. F. Robertson. ["Kurt Gödel", MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Godel/).
-- Institute for Advanced Study. ["Kurt Gödel: Life, Work, and Legacy"; "Kurt Gödel and the Institute"](https://www.ias.edu/kurt-godel-life-work-and-legacy). [Link 2](https://www.ias.edu/kurt-g%C3%B6del-and-institute).
-- Don Vestal. [MAA review of Franzén, *Gödel's Theorem: An Incomplete Guide to Its Use and Abuse*](https://old.maa.org/node/108095) (2005).
+To read more about combinatory logic and Markov algorithms (recommended books, not consulted for this lecture):
 
-### What is a calculation?
+- R. M. Smullyan, *To Mock a Mockingbird*, 1985: combinatory logic as a collection of puzzles about birds.
+- M. Schönfinkel, "On the Building Blocks of Mathematical Logic", 1924, in J. van Heijenoort (ed.), *From Frege to Gödel*, Harvard University Press, 1967.
+- J. R. Hindley and J. P. Seldin, *Lambda-Calculus and Combinators: An Introduction*, Cambridge University Press, 2008.
+- E. Mendelson, *Introduction to Mathematical Logic*: the chapter on computability treats Markov algorithms.
 
-- A. M. Turing. ["On Computable Numbers, with an Application to the Entscheidungsproblem", *Proc. London Math. Soc.* (2) 42, 230–265 (scan)](https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf) (1936).
-- S. C. Kleene. ["Origins of recursive function theory", *Annals of the History of Computing* 3(1), 52–67](https://courses.fit.cvut.cz/MI-VYC/kleene-origins.pdf) (1981).
-- J. B. Rosser. ["Highlights of the history of the lambda-calculus", *Annals of the History of Computing* 6(4), 337–349](https://lawrencecpaulson.github.io/papers/Rosser-Lambda-Calculus.pdf) (1984).
-- B. Jack Copeland. ["The Church-Turing Thesis", SEP (Summer 2023 archive)](https://plato.stanford.edu/archives/sum2023/entries/church-turing/) (2017 text).
-- Andrew Hodges. ["Alan Turing", SEP](https://plato.stanford.edu/entries/turing/) (rev. 2013).
-- Liesbeth De Mol. ["Turing Machines", SEP (Winter 2023 archive)](https://plato.stanford.edu/archives/win2023/entries/turing-machine/) (2018).
-- S. Steinert-Threlkeld. ["Lambda Calculi", Internet Encyclopedia of Philosophy](https://iep.utm.edu/lambda-calculi/).
-- R. I. Soare. ["Computability and recursion", *Bulletin of Symbolic Logic* 2(3), 284–321](https://logic.amu.edu.pl/images/f/fa/Soarecr.pdf) (1996).
-- W. Sieg. ["On Computability", in Irvine (ed.), *Philosophy of Mathematics* (Elsevier)](https://www.cmu.edu/dietrich/philosophy/docs/seig/On%20Computability.pdf) (2009).
-- Alasdair Urquhart. ["Emil Post", in Gabbay and Woods (eds.), *Handbook of the History of Logic*, vol. 5](https://sites.ualberta.ca/~francisp/Phil428.526/UrquhartPost.pdf) (2008/2009).
-- J. D. Hamkins and T. Nenu. ["Did Turing prove the undecidability of the halting problem?", arXiv:2407.00680 (2024 (v3 2025))](https://arxiv.org/html/2407.00680v3). [Link 2](https://arxiv.org/pdf/2407.00680).
-- T. Haigh and M. Priestley. ["Von Neumann thought Turing's universal machine was 'simple and neat'", *Communications of the ACM*](https://cacm.acm.org/opinion/von-neumann-thought-turings-universal-machine-was-simple-and-neat) (2020).
-- Thomas Haigh. ["Actually, Turing Didn't Invent the Computer" (draft of the CACM column of January 2014)](https://www.sigcis.org/files/ws2013Haigh.pdf) (2013/2014).
-- UK Ministry of Justice. ["Royal pardon for WW2 code-breaker Dr Alan Turing"](https://www.gov.uk/government/news/royal-pardon-for-ww2-code-breaker-dr-alan-turing) (2013).
-- Bank of England. ["The new £50 note unveiled"](https://www.bankofengland.co.uk/news/2021/march/the-new-50-note-unveiled) (2021).
-- Andrew Hodges. ["Turing, Alan Mathison", *Oxford Dictionary of National Biography* (author's copy); Turing bibliography](https://www.turing.org.uk/publications/dnb.html). [Link 2](https://www.turing.org.uk/sources/biblio4.html).
-- Martin Davis. [*The Universal Computer: The Road from Leibniz to Turing*, 3rd ed. (publisher's page; preview of the Introduction)](https://www.routledge.com/The-Universal-Computer-The-Road-from-Leibniz-to-Turing-Third-Edition/Davis/p/book/9781138502086) (2018). [Link 2](https://oreilly.com/library/view/the-universal-computer/9781351384810/xhtml/10_Introduction.xhtml).
+The original paper on Rice's theorem (not consulted, since the journal's page could not be opened):
 
-### The return of the types
+- H. G. Rice, "Classes of Recursively Enumerable Sets and Their Decision Problems", *Transactions of the American Mathematical Society* 74, 1953.
 
-- Peter Andrews. ["Church's Type Theory", SEP (Fall 2018 archive)](https://plato.stanford.edu/archives/fall2018/entries/type-theory-church/) (rev. 2014).
-- Philip Wadler. ["Propositions as Types", *Communications of the ACM* 58(12) (preprint v10, CACM page, author's PDF)](https://homepage.cs.uiowa.edu/~jgmorrs/eecs762f19/papers/wadler-ch.pdf) (2015). [Link 2](https://cacm.acm.org/magazines/2015/12/194626-propositions-as-types/abstract). [Link 3](https://homepages.inf.ed.ac.uk/wadler/papers/propositions-as-types/propositions-as-types.pdf).
-- John Harrison, Josef Urban and Freek Wiedijk. ["History of Interactive Theorem Proving"](https://www.cl.cam.ac.uk/~jrh13/papers/joerg.pdf).
-- L. S. van Benthem Jutting. [*Checking Landau's "Grundlagen" in the Automath system* (thesis record)](https://research.tue.nl/p/en/research-outputs/checking-landaus-grundlagen-in-the-automath-system) (1977).
-- Erik Palmgren. ["Intuitionistic Type Theory", SEP](https://plato.stanford.edu/entries/type-theory-intuitionistic/) (rev. 2024).
-- Rocq project. [Paper page for Coquand and Huet, "The Calculus of Constructions" (1988); "The Rocq Prover – New identity and website"](https://rocq-prover.org/papers/the-calculus-of-constructions) (1988; 2024). [Link 2](https://discourse.rocq-prover.org/t/the-rocq-prover-new-identity-and-website/2502).
+Types, proofs as programs, proof assistants:
 
-### The machine checks the mathematician
+- P. Wadler, [Propositions as Types](https://homepages.inf.ed.ac.uk/wadler/papers/propositions-as-types/propositions-as-types.pdf), 2014 version of the paper in *Communications of the ACM* 58, 2015.
+- [Church's Type Theory](https://plato.stanford.edu/entries/type-theory-church/), Stanford Encyclopedia of Philosophy.
+- [Intuitionistic Type Theory](https://plato.stanford.edu/entries/type-theory-intuitionistic/), Stanford Encyclopedia of Philosophy.
+- J. Harrison, J. Urban and F. Wiedijk, [History of Interactive Theorem Proving](https://www.cl.cam.ac.uk/~jrh13/papers/joerg.pdf).
+- G. Gonthier, [A Computer-Checked Proof of the Four Colour Theorem](https://www.cl.cam.ac.uk/~lp15/Pages/4colproof.pdf).
+- T. C. Hales, [Formal Proof](https://cse-robotics.engr.tamu.edu/dshell/cs625/Hales-Formal_Proof.pdf), *Notices of the AMS* 55, 2008.
+- T. Hales and others, [A Formal Proof of the Kepler Conjecture](https://arxiv.org/abs/1501.02155), 2015.
 
-- Georges Gonthier. ["A computer-checked proof of the Four Colour Theorem"](https://www.cl.cam.ac.uk/~lp15/Pages/4colproof.pdf).
-- Thomas C. Hales. ["Formal Proof", *Notices of the AMS* 55(11), 1370–1380](https://cse-robotics.engr.tamu.edu/dshell/cs625/Hales-Formal_Proof.pdf) (2008).
-- *Nature*. [News feature on the refereeing of the Kepler proof](https://dx.doi.org/10.1038%2F424012a) (2003).
-- Lean FRO; Lean project. ["About" pages; release notes for Lean 4.0.0; community blog post on the first official Lean 4 release](https://lean-lang.org/fro/about/) (2023–2026). [Link 2](https://lean-lang.org/about). [Link 3](https://lean-lang.org/doc/reference/stable/releases/v4.0.0/). [Link 4](https://leanprover-community.github.io/blog/posts/first-lean-release).
-- Mathlib community. [Mathlib statistics](https://mathlib.org/mathlib_stats.html) (retrieved 2026).
-- Peter Scholze. ["Liquid tensor experiment"; "Half a year of the Liquid Tensor Experiment" (mirror)](https://www.ma.imperial.ac.uk/%7Ebuzzard/xena/pdfs/liquid_tensor_experiment.pdf) (2020; 2021). [Link 2](https://hn.jakechampion.name/reader/https://xenaproject.wordpress.com/2021/06/05/half-a-year-of-the-liquid-tensor-experiment-amazing-developments).
-- Lean community. ["Completion of the Liquid Tensor Experiment"](https://leanprover-community.github.io/blog/posts/lte-final) (2022).
-- Kevin Hartnett. ["Proof Assistant Makes Jump to Big-League Math"; "How Terry Tao Became an Evangelist for AI in Math", Quanta Magazine](https://quantamagazine.org/lean-computer-program-confirms-peter-scholze-proof-20210728) (2021; 2026). [Link 2](https://quantamagazine.org/how-terry-tao-became-an-evangelist-for-ai-in-math-20260608).
+Lean and the working mathematician:
 
-### The loop closes
+- Lean FRO, [About](https://lean-lang.org/fro/about/); *The Lean Language Reference*, [Elaboration and Compilation](https://lean-lang.org/doc/reference/latest/Elaboration-and-Compilation/); *Theorem Proving in Lean 4*, [Dependent Type Theory](https://lean-lang.org/theorem_proving_in_lean4/Dependent-Type-Theory/).
+- [Mathlib statistics](https://mathlib.org/mathlib_stats.html).
+- P. Scholze, [Liquid Tensor Experiment](https://www.ma.imperial.ac.uk/%7Ebuzzard/xena/pdfs/liquid_tensor_experiment.pdf), 2020, and [Half a Year of the Liquid Tensor Experiment](https://xenaproject.wordpress.com/2021/06/05/half-a-year-of-the-liquid-tensor-experiment-amazing-developments/), 2021.
+- Mathlib community, [Completion of the Liquid Tensor Experiment](https://leanprover-community.github.io/blog/posts/lte-final), 2022.
+- K. Hartnett, [Proof Assistant Makes Jump to Big-League Math](https://www.quantamagazine.org/lean-computer-program-confirms-peter-scholze-proof-20210728/), *Quanta Magazine*, 2021.
+- D. R. Hofstadter, *Gödel, Escher, Bach: An Eternal Golden Braid*, Basic Books, 1979. Recommended reading; not consulted directly for this lecture.
+- D. Madore, [Quines (self-replicating programs)](http://www.madore.org/~david/computers/quine.html), and [Quine](https://en.wiktionary.org/wiki/quine), Wiktionary, for the origin of the word.
+- T. Forster, [Quine's New Foundations](https://plato.stanford.edu/entries/quine-nf/), Stanford Encyclopedia of Philosophy.
+- M. R. Holmes and S. Wilshaw, [New Foundations is Consistent](https://arxiv.org/abs/1503.01406), version of 2025.
+- S. Wilshaw, [New Foundations is Consistent: an Exposition and Formal Verification](https://zeramorphic.github.io/con-nf-paper/main.l.pdf), 2024.
 
-- Thomas Forster. ["Quine's New Foundations", SEP](https://plato.stanford.edu/ENTRIES/quine-nf) (rev. 2025).
-- M. Randall Holmes and Sky Wilshaw. ["NF is Consistent", arXiv:1503.01406 (abstract page; v23)](https://arxiv.org/abs/1503.01406) (2015; v23 2025). [Link 2](https://arxiv.org/html/1503.01406v23).
-- Sky Wilshaw. ["New Foundations is consistent: an exposition and formal verification"](https://zeramorphic.github.io/con-nf-paper/main.l.pdf) (2024).
-- Sky Wilshaw, Yaël Dillies, Peter LeFanu Lumsdaine et al. [con-nf project: blueprint and package page](https://leanprover-community.github.io/con-nf/blueprint/sect0002.html) (2022–2024). [Link 2](https://leanprover-community.github.io/con-nf/blueprint/sect0033.html). [Link 3](https://reservoir.lean-lang.org/@leanprover-community/ConNF).
-- Peter Smith. ["NF really is consistent" (syndicated copy of the Logic Matters post)](https://www.goodreads.com/author_blog_posts/24697934-nf-really-is-consistent) (2024).
+Machines as provers:
 
+- E. Jiang and others, [From Solvers to Research: LLM-Driven Formal Mathematics at the Research Frontier](https://arxiv.org/abs/2607.07779), version of 9 December 2026.
+- Google DeepMind, [AI achieves silver-medal standard](https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level), 2024, and [the gold-medal standard](https://deepmind.google/discover/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad), 2025.
+- Anthropic, [Formalizing Fermat's Last Theorem](https://www.anthropic.com/research/formalizing-fermats-last-theorem), 4 September 2026.
+- K. Buzzard, [Xena Project](https://xenaproject.wordpress.com/), posts of 20 July, 4 September, 1 October, 12 November and 22 December 2026.
+- OpenAI, [On the Navier–Stokes Millennium Prize Problem](https://openai.com/index/navier-stokes-solution/), 8 September 2026.
+- A. Bastounis, F. Circelli and A. C. Hansen, [Navier–Stokes Lost in Translation](https://arxiv.org/abs/2610.08144), October 2026.
+- L. Alpöge, [note on the Riemann hypothesis](https://alpo.ge/remark.pdf), November 2026.
+- Lean FRO and Mathlib Initiative, [Lean Verification of the Riemann Hypothesis](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/), 21 November 2026.
+- A. Sutherland, [verification files for the Riemann hypothesis](https://math.mit.edu/~drew/grh/) and [for the results on elliptic curves](https://math.mit.edu/~drew/openai-bsd/), 2026.
+- M. Rubinstein, [Alpöge/Claude proof of the Generalized Riemann Hypothesis](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/), 2026.
+- L. Askianakis, [Recombining Earlier Mathematics in an AI-Assisted Proof](https://arxiv.org/abs/2612.00887), December 2026.
+- L. Sernau, [GRH for Dirichlet L-functions, in Lean 4](https://github.com/lsernau/grh-lean), 2026.
+- W. D. Banks, [The Alpöge–Claude Proof of the Riemann Hypothesis](https://arxiv.org/abs/2612.09198), December 2026.
+- B. Liu, [On a Complete Written Proof of the Generalized Riemann Hypothesis for Dirichlet L-Functions](https://arxiv.org/abs/2611.38136), version of 1 December 2026.
+- OpenAI, [The Birch and Swinnerton-Dyer rank conjecture](https://github.com/openai/math/blob/main/lean/docs/386.md), December 2026.
+- Anthropic, [Rattle](https://github.com/anthropics/rattle), README of the repository, December 2026, and [LLMs Are Making Formal Software Verification Feasible at a Much Larger Scale](https://www.anthropic.com/research/formal-verification), 22 October 2026.
+- Clay Mathematics Institute, [Riemann Hypothesis](https://www.claymath.org/millennium/riemann-hypothesis/) and [Millennium Prize Problems Update](https://www.claymath.org/news/millennium-prize-problems-update-2/), 23 December 2026.
+
+The quotations come from these places. Leibniz's *calculemus* is given by Benzmüller after Gerhardt's edition of 1890. Lovelace's sentences are from her Notes A and G of 1843. Cantor's French sentence is from Gouvêa. The sentences from the letters of Russell and Frege are given in the original German, as printed by the Bibliotheca Augustana, and the translations are ours; Russell's was also compared with the transcription of the Russell Archives. The remark on one and one is from *Principia Mathematica*, volume II, page 86, as reproduced by the Rauner Library. *Ignorabimus* is from Newson's translation of Hilbert's Paris lecture, and Hilbert's motto of 1930 from Smith's transcription. Gödel's sentence on Turing is from a letter to G. Kreisel of 1 May 1968, quoted by Soare, and his *kind of miracle* is from a lecture of 1946, also quoted by Soare. Scholze's words are from his post of 2020, the sentence on the short proof is from the page of Sernau's repository, and the closing phrase of the Clay Mathematics Institute is from its statement of 23 December 2026. Frege's appendix is paraphrased. None of the quotations has yet been compared with a printed edition.
