@@ -65,9 +65,9 @@ Start from `_templates/track/01-lecture.qmd`. At the top: the label, the estimat
 
 1. **Motivation.** Why the next definition is needed. Two or three sentences.
 2. **Definition** or statement, in a "Definition" box, ending with a `*Source: ...*` line naming the exact section, definition or theorem number.
-3. **Worked example.** A problem with its full solution, shown at once.
+3. **Worked example.** A problem with its full solution, shown at once, ending with a `*Source: ...*` line (the exact example/exercise, or `Course notes` citing the definition or theorem it applies).
 4. **Try it.** An interactive widget, when one exists for the subtopic.
-5. **Check yourself.** A question with the answer hidden until the reader opens it.
+5. **Check yourself.** A question with the answer hidden until the reader opens it, ending with a `*Source: ...*` line (the exact example/exercise, or `Course notes` citing the definition or theorem it applies).
 
 Not every subtopic needs all five. A subtopic with a definition and no worked example is not finished.
 
