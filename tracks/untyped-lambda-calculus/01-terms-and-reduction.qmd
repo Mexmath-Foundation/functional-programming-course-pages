@@ -7,4 +7,336 @@ subtitle: "Untyped λ-calculus, lecture 1"
 
 **Skills trained:** [\[TBD: links to skills on the track page\]]{.tbd}
 
-[\[TBD: lecture outline and subtopics\]]{.tbd}
+In this lecture we define the syntax of the untyped λ-calculus and the rules for evaluating terms. Every later result in the track—programming with pure functions, recursion, and confluence—builds directly on these definitions.
+
+## λ-terms and notation conventions
+
+[Required]{.label .required}
+
+To study functions in their purest form, we strip away numbers, booleans, and built-in operators until only three ingredients remain: variables, function construction (abstraction), and applying one expression to another (application). Writing every pair of parentheses explicitly quickly becomes unreadable, so we pair the formal grammar with a few strict shorthand conventions. Because the calculus is untyped, any term may be applied to any other term, including itself.
+
+::: {.callout-note title="Definition: λ-terms and notation conventions" icon=false}
+Fix an infinite set of variables $V = \{x, y, z, \ldots\}$. The set $\Lambda$ of **λ-terms** is defined inductively by three rules:
+
+1. **Variable:** if $x \in V$, then $x \in \Lambda$.
+2. **Application:** if $M, N \in \Lambda$, then $(M N) \in \Lambda$.
+3. **Abstraction:** if $x \in V$ and $M \in \Lambda$, then $(\lambda x.\, M) \in \Lambda$.
+
+Nothing else belongs to $\Lambda$. We write $M \equiv N$ for **syntactical identity** (the same term, up to renaming bound variables once we introduce $\alpha$-conversion below).
+
+A **subterm** of a term is defined inductively:
+
+- $\mathrm{Sub}(x) = \{x\}$;
+- $\mathrm{Sub}((M N)) = \mathrm{Sub}(M) \cup \mathrm{Sub}(N) \cup \{(M N)\}$;
+- $\mathrm{Sub}((\lambda x.\, M)) = \mathrm{Sub}(M) \cup \{(\lambda x.\, M)\}$.
+
+Here the union keeps multiple occurrences (a multiset), and the binding variable immediately after $\lambda$ does not count as a subterm.
+
+To omit clutter, we use four shorthand conventions:
+
+1. **Outermost parentheses** may be dropped: $M N$ stands for $(M N)$ and $\lambda x.\, M$ for $(\lambda x.\, M)$.
+2. **Application is left-associative:** $M_1 M_2 \cdots M_n$ stands for $(\cdots ((M_1 M_2) M_3) \cdots M_n)$.
+3. **Application binds tighter than abstraction:** $\lambda x.\, M N$ stands for $(\lambda x.\, (M N))$, never $((\lambda x.\, M) N)$. The body of an abstraction extends as far to the right as possible.
+4. **Iterated abstraction is right-associative (currying):** $\lambda x_1 x_2 \cdots x_n.\, M$ stands for $(\lambda x_1.\, (\lambda x_2.\, (\cdots (\lambda x_n.\, M) \cdots)))$.
+:::
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Restore all omitted parentheses in $\lambda x y.\, x (y z) w$ and identify its top-level construct.
+
+**Solution.**
+
+1. Expand the multi-variable abstraction right-associatively:
+   $$\lambda x.\, (\lambda y.\, x (y z) w)$$
+2. Inside the body $x (y z) w$, application associates to the left, so the subterm $(y z)$ is applied to $x$ first, and the result is applied to $w$:
+   $$x (y z) w \equiv ((x (y z)) w)$$
+3. Application binds tighter than abstraction, so the entire body stays inside $\lambda y$, which stays inside $\lambda x$:
+   $$\lambda x y.\, x (y z) w \equiv (\lambda x.\, (\lambda y.\, ((x (y z)) w)))$$
+
+The top-level construct is an **abstraction** over $x$ (whose body is an abstraction over $y$).
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Compare the terms $\lambda x.\, x y$ and $(\lambda x.\, x) y$. Restore all parentheses in both and state whether they are the same λ-term.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+- $\lambda x.\, x y \equiv (\lambda x.\, (x y))$: the top-level construct is an **abstraction** over $x$, whose body is the application $(x y)$.
+- $(\lambda x.\, x) y \equiv ((\lambda x.\, x) y)$: the top-level construct is an **application**, whose left part is the abstraction $(\lambda x.\, x)$ and whose right part is the variable $y$.
+
+They are different λ-terms because application binds tighter than abstraction, so the parentheses around $(\lambda x.\, x)$ change the structure completely.
+:::
+:::
+
+## Free and bound variables
+
+[Required]{.label .required}
+
+An abstraction $\lambda x.\, M$ turns the variable $x$ into a local parameter inside $M$, much like a function parameter in Python or the integration variable in $\int_a^b f(x, y)\,dx$. Before we can safely rename parameters or substitute arguments, we must distinguish which variable occurrences are governed by a $\lambda$ and which ones refer to something outside the term.
+
+::: {.callout-note title="Definition: free variables, bound variables, and combinators" icon=false}
+In a λ-term, every occurrence of a variable is of one of three kinds:
+
+- a **binding occurrence** sits immediately after a $\lambda$ (the $x$ in $\lambda x.\, M$);
+- a **bound occurrence** lies inside the body of an enclosing $\lambda$ that binds the same variable name;
+- a **free occurrence** is not bound by any enclosing $\lambda$.
+
+Formally, the set $\mathrm{FV}(M)$ of **free variables** of $M$ is defined inductively:
+
+$$\begin{aligned}
+\mathrm{FV}(x) &= \{x\}, \\
+\mathrm{FV}(M N) &= \mathrm{FV}(M) \cup \mathrm{FV}(N), \\
+\mathrm{FV}(\lambda x.\, M) &= \mathrm{FV}(M) \setminus \{x\}.
+\end{aligned}$$
+
+A term $M$ is called **closed**, or a **combinator**, if $\mathrm{FV}(M) = \emptyset$. The set of all closed λ-terms is denoted $\Lambda^0$.
+:::
+
+Notice that the same variable name can occur both free and bound inside one term: $\mathrm{FV}(M)$ records whether the variable has *at least one* free occurrence somewhere in $M$.
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Compute $\mathrm{FV}((\lambda x.\, x y)(\lambda y.\, y z))$ using the inductive definition, and classify every occurrence of $y$ in the term.
+
+**Solution.** Split the top-level application into its two parts:
+
+- Left side:
+  $$\mathrm{FV}(\lambda x.\, x y) = (\mathrm{FV}(x) \cup \mathrm{FV}(y)) \setminus \{x\} = \{x, y\} \setminus \{x\} = \{y\}.$$
+- Right side:
+  $$\mathrm{FV}(\lambda y.\, y z) = (\mathrm{FV}(y) \cup \mathrm{FV}(z)) \setminus \{y\} = \{y, z\} \setminus \{y\} = \{z\}.$$
+- Whole term:
+  $$\mathrm{FV}((\lambda x.\, x y)(\lambda y.\, y z)) = \{y\} \cup \{z\} = \{y, z\}.$$
+
+The term contains three occurrences of $y$:
+
+1. The $y$ in $x y$ is **free** (it is not under any $\lambda y$).
+2. The $y$ directly after the second $\lambda$ is a **binding occurrence**.
+3. The $y$ in $y z$ is **bound** by that $\lambda y$.
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Which of the following terms are combinators (closed λ-terms)? For any term that is not closed, list its free variables.
+
+1. $\lambda x y.\, y x$
+2. $\lambda x.\, x (\lambda y.\, y z)$
+3. $(\lambda x.\, x x)(\lambda y.\, y)$
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. **Closed (combinator).** $\mathrm{FV}(\lambda x.\, (\lambda y.\, y x)) = ((\{y, x\} \setminus \{y\}) \setminus \{x\}) = \{x\} \setminus \{x\} = \emptyset$.
+2. **Not closed.** $\mathrm{FV}(\lambda x.\, x (\lambda y.\, y z)) = (\{x\} \cup (\{y, z\} \setminus \{y\})) \setminus \{x\} = \{x, z\} \setminus \{x\} = \{z\}$.
+3. **Closed (combinator).** $\mathrm{FV}((\lambda x.\, x x)(\lambda y.\, y)) = (\{x\} \setminus \{x\}) \cup (\{y\} \setminus \{y\}) = \emptyset \cup \emptyset = \emptyset$.
+:::
+:::
+
+## α-conversion and the Barendregt convention
+
+[Required]{.label .required}
+
+The function $\lambda x.\, x$ and the function $\lambda u.\, u$ do exactly the same thing: both return their input unchanged. The name chosen for a bound parameter should not change the meaning of a term, provided renaming does not accidentally change which $\lambda$ binds which variable.
+
+::: {.callout-note title="Definition: α-conversion and the Barendregt convention" icon=false}
+Write $M_{x \to y}$ for the result of replacing every free occurrence of $x$ in $M$ with $y$.
+
+The relation of **$\alpha$-conversion** (or **$\alpha$-equivalence**), written $=_\alpha$, is the smallest relation satisfying:
+
+1. **Renaming:** $\lambda x.\, M =_\alpha \lambda y.\, M_{x \to y}$, provided that $y \notin \mathrm{FV}(M)$ and $y$ is not a binding variable in $M$.
+2. **Compatibility:** if $M =_\alpha N$, then $M L =_\alpha N L$, $L M =_\alpha L N$, and $\lambda z.\, M =_\alpha \lambda z.\, N$ for every variable $z$.
+3. **Equivalence:** $=_\alpha$ is reflexive ($M =_\alpha M$), symmetric ($M =_\alpha N \Rightarrow N =_\alpha M$), and transitive ($L =_\alpha M$ and $M =_\alpha N \Rightarrow L =_\alpha N$).
+
+From now on we **identify $\alpha$-equivalent terms**: when we write $M \equiv N$, we mean that $M$ and $N$ are syntactically identical modulo $\alpha$-equivalence (for instance, $\lambda x.\, x \equiv \lambda u.\, u$).
+
+**Barendregt variable convention.** In any term (or finite collection of terms in a proof or calculation), we rename bound variables so that all binding variables are distinct from one another and distinct from all free variables.
+:::
+
+Both side conditions in the renaming rule prevent **variable capture**: requiring $y \notin \mathrm{FV}(M)$ stops the new $\lambda y$ from capturing an existing free $y$ inside $M$, and requiring that $y$ is not a binding variable in $M$ stops an inner $\lambda y$ from capturing the newly renamed $y$.
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Determine whether $\lambda x.\, \lambda y.\, x z$ is $\alpha$-equivalent to each of the following terms, and justify your answer:
+
+1. $\lambda u.\, \lambda y.\, u z$
+2. $\lambda z.\, \lambda y.\, z z$
+3. $\lambda y.\, \lambda y.\, y z$
+
+**Solution.** For the body $M \equiv \lambda y.\, x z$, we have $\mathrm{FV}(M) = \{x, z\}$ and the only binding variable in $M$ is $y$.
+
+1. **Yes ($\lambda x.\, \lambda y.\, x z =_\alpha \lambda u.\, \lambda y.\, u z$).** The variable $u$ is neither in $\mathrm{FV}(M)$ nor a binding variable in $M$, and replacing the free $x$ in $M$ with $u$ gives $\lambda y.\, u z$.
+2. **No ($\lambda x.\, \lambda y.\, x z \neq_\alpha \lambda z.\, \lambda y.\, z z$).** Here $z \in \mathrm{FV}(M)$, so renaming $x$ to $z$ violates the first condition: the originally free variable $z$ is captured by the new outer $\lambda z$.
+3. **No ($\lambda x.\, \lambda y.\, x z \neq_\alpha \lambda y.\, \lambda y.\, y z$).** Here $y$ is already a binding variable in $M$, so renaming $x$ to $y$ violates the second condition: the renamed variable becomes captured by the inner $\lambda y$.
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Rewrite the term $(\lambda x.\, x (\lambda x.\, x y)) x$ into an $\alpha$-equivalent term that satisfies the Barendregt variable convention.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+First identify the scope of each binding and free occurrence:
+
+- The trailing $x$ and the variable $y$ are **free**.
+- The outer $\lambda x$ binds only the first $x$ in its body (the inner $\lambda x$ shadows $x$ inside $x y$).
+- The inner $\lambda x$ binds the $x$ inside $x y$.
+
+Rename the outer binding variable to $u$ and the inner binding variable to $v$ (both distinct from each other and from the free variables $x, y$):
+$$(\lambda u.\, u (\lambda v.\, v y)) x.$$
+(Any other pair of distinct fresh variable names is equally valid.)
+:::
+:::
+
+## Capture-avoiding substitution
+
+[Required]{.label .required}
+
+Evaluating a function call $(\lambda x.\, M) N$ means replacing every free occurrence of the parameter $x$ in $M$ with the argument $N$. Doing that naively with plain text replacement can break the term by letting a $\lambda$ inside $M$ capture a free variable of $N$. Capture-avoiding substitution fixes this using $\alpha$-renaming whenever needed.
+
+::: {.callout-note title="Definition: capture-avoiding substitution" icon=false}
+For $M, N \in \Lambda$ and $x \in V$, the **substitution** $M[x := N]$ ("$M$ with $N$ substituted for every free occurrence of $x$") is defined inductively on $M$:
+
+1. **Same variable:** $x[x := N] \equiv N$.
+2. **Different variable:** $y[x := N] \equiv y$, if $y \not\equiv x$.
+3. **Application:** $(P Q)[x := N] \equiv (P[x := N])(Q[x := N])$.
+4. **Abstraction:** $(\lambda y.\, P)[x := N] \equiv \lambda z.\, (P_{y \to z}[x := N])$, where $\lambda z.\, P_{y \to z}$ is an $\alpha$-variant of $\lambda y.\, P$ chosen so that $z \notin \mathrm{FV}(N)$ (and if $x \equiv y$, no free occurrences of $x$ exist in $\lambda y.\, P$, so the term stays $\alpha$-equivalent to $\lambda y.\, P$).
+:::
+
+Notice two useful facts:
+
+- **Under the Barendregt convention**, every binding variable $y$ in $M$ is already chosen distinct from $x$ and from every variable in $\mathrm{FV}(N)$, so clause 4 simplifies to $(\lambda y.\, P)[x := N] \equiv \lambda y.\, (P[x := N])$.
+- **Sequential substitutions are order-sensitive.** The notation $M[x := N][y := L]$ means $(M[x := N])[y := L]$: first substitute $N$ for $x$, then substitute $L$ for $y$ in the result. Swapping the order can give a different term—for example,
+  $$x[x := y][y := x] \equiv y[y := x] \equiv x, \qquad\text{whereas}\qquad x[y := x][x := y] \equiv x[x := y] \equiv y.$$
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Compute $(\lambda y.\, x y)[x := y z]$ carefully, showing how variable capture is avoided.
+
+**Solution.** First check whether the binding variable $y$ appears free in the substituted term $N \equiv y z$. Since $\mathrm{FV}(y z) = \{y, z\}$, we have $y \in \mathrm{FV}(y z)$. Pushing the substitution straight under $\lambda y$ would wrongly produce $\lambda y.\, (y z) y$, capturing the free $y$ of $y z$.
+
+Instead, apply clause 4: choose a fresh variable $w \notin \mathrm{FV}(y z)$ (and $w \not\equiv x$) and $\alpha$-rename $\lambda y.\, x y$ to $\lambda w.\, x w$. Now substitute:
+$$\begin{aligned}
+(\lambda y.\, x y)[x := y z]
+&\equiv (\lambda w.\, x w)[x := y z] \\
+&\equiv \lambda w.\, (x w)[x := y z] \\
+&\equiv \lambda w.\, (x[x := y z])(w[x := y z]) \\
+&\equiv \lambda w.\, (y z) w \\
+&\equiv \lambda w.\, y z w.
+\end{aligned}$$
+The $y$ from $y z$ stays free, while the bound parameter is now $w$.
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Compute the following substitutions:
+
+1. $(\lambda x.\, x y)[x := z]$
+2. $(\lambda y.\, x y)[x := \lambda z.\, z y]$
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $\lambda x.\, x y$ (up to $\alpha$-equivalence). Here $x$ is bound by $\lambda x$, so $\lambda x.\, x y$ has no free occurrence of $x$. Formally, rename $x$ to a fresh $u$: $(\lambda u.\, u y)[x := z] \equiv \lambda u.\, (u[x := z])(y[x := z]) \equiv \lambda u.\, u y \equiv \lambda x.\, x y$.
+2. $\lambda w.\, (\lambda z.\, z y) w$ (for any fresh variable $w \notin \{y, z\}$). Since $\mathrm{FV}(\lambda z.\, z y) = \{y\}$ contains $y$, we must first rename the binding variable $y$ to a fresh $w$:
+   $$(\lambda y.\, x y)[x := \lambda z.\, z y] \equiv (\lambda w.\, x w)[x := \lambda z.\, z y] \equiv \lambda w.\, (\lambda z.\, z y) w.$$
+:::
+:::
+
+## β-reduction and β-conversion
+
+[Required]{.label .required}
+
+With capture-avoiding substitution in place, we can formalize computation itself. Applying an abstraction $\lambda x.\, M$ to an argument $N$ simplifies to $M[x := N]$. Because that rule has a clear direction—from a function application to its result—we study it first as a directed **reduction** relation, and then as a symmetric **conversion** (equality) relation.
+
+::: {.callout-note title="Definition: β-reduction and β-conversion" icon=false}
+A term of the form $(\lambda x.\, M) N$ is called a **$\beta$-redex** (reducible expression), and $M[x := N]$ is called its **contractum**.
+
+1. **One-step $\beta$-reduction** ($\to_\beta$) is the smallest relation on $\Lambda$ such that:
+   - **Basis:** $(\lambda x.\, M) N \to_\beta M[x := N]$.
+   - **Compatibility:** if $M \to_\beta N$, then $M L \to_\beta N L$, $L M \to_\beta L N$, and $\lambda x.\, M \to_\beta \lambda x.\, N$ for all $L \in \Lambda$ and $x \in V$.
+
+   In words, $P \to_\beta Q$ means $Q$ is obtained from $P$ by replacing exactly one $\beta$-redex subterm with its contractum.
+
+2. **Multi-step $\beta$-reduction** ($\twoheadrightarrow_\beta$) is the reflexive-transitive closure of $\to_\beta$: $M \twoheadrightarrow_\beta N$ iff there exist $n \ge 0$ and terms $M_0, \ldots, M_n$ with $M_0 \equiv M$, $M_n \equiv N$, and $M_i \to_\beta M_{i+1}$ for all $0 \le i < n$.
+
+3. **$\beta$-conversion** ($=_\beta$) is the equivalence closure of $\to_\beta$: $M =_\beta N$ iff there exist $n \ge 0$ and terms $M_0, \ldots, M_n$ with $M_0 \equiv M$, $M_n \equiv N$, and for each $0 \le i < n$, either $M_i \to_\beta M_{i+1}$ or $M_{i+1} \to_\beta M_i$.
+:::
+
+Notice that compatibility allows us to reduce a redex anywhere inside a term, even underneath a $\lambda$. By convention we name four frequently used combinators:
+
+$$\begin{aligned}
+I &\equiv \lambda x.\, x, \\
+K &\equiv \lambda u v.\, u, \\
+K_* &\equiv \lambda u v.\, v, \\
+S &\equiv \lambda f g z.\, f z (g z).
+\end{aligned}$$
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Show step by step that $S K K x \twoheadrightarrow_\beta x$.
+
+**Solution.** Expand $S \equiv \lambda f g z.\, f z (g z)$ and apply one $\beta$-reduction step at a time (the substituted variable is noted on the right):
+$$\begin{aligned}
+S K K x
+&\equiv (\lambda f.\, \lambda g.\, \lambda z.\, f z (g z))\, K\, K\, x \\
+&\to_\beta (\lambda g.\, \lambda z.\, K z (g z))\, K\, x && \text{(substitute } f := K\text{)} \\
+&\to_\beta (\lambda z.\, K z (K z))\, x && \text{(substitute } g := K\text{)} \\
+&\to_\beta K x (K x) && \text{(substitute } z := x\text{)} \\
+&\equiv (\lambda u.\, \lambda v.\, u)\, x\, (K x) && \text{(expand outer } K\text{)} \\
+&\to_\beta (\lambda v.\, x)\, (K x) && \text{(substitute } u := x\text{)} \\
+&\to_\beta x && \text{(substitute } v := K x\text{)}.
+\end{aligned}$$
+Hence $S K K x \twoheadrightarrow_\beta x$ (in five one-step reductions), so $S K K$ behaves just like the identity combinator $I$ when applied to any term $x$.
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+The term $(\lambda x.\, (\lambda y.\, y x) a) b$ contains two $\beta$-redexes. Write down both possible one-step $\beta$-reductions from this term, and show that each result reduces to $a b$ in one more step.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+The two redexes are the outer application $(\lambda x.\, (\lambda y.\, y x) a) b$ and the inner application $(\lambda y.\, y x) a$.
+
+- **Outer redex first:**
+  $$(\lambda x.\, (\lambda y.\, y x) a) b \to_\beta (\lambda y.\, y b) a \to_\beta a b.$$
+- **Inner redex first** (using compatibility under $\lambda x$ and application):
+  $$(\lambda x.\, (\lambda y.\, y x) a) b \to_\beta (\lambda x.\, a x) b \to_\beta a b.$$
+
+Both paths arrive at the same term $a b$ (and notice that the two intermediate terms $(\lambda y.\, y b) a$ and $(\lambda x.\, a x) b$ are distinct, showing that one-step $\beta$-reduction is not deterministic, while the final outcome agrees).
+:::
+:::
+
+## β-normal forms and non-termination
+
+[Required]{.label .required}
+
+Think of a reduction sequence as running a program: each $\to_\beta$ step simplifies one subexpression. A computation finishes when there are no redexes left to simplify. Unlike ordinary arithmetic, however, some λ-terms can be reduced forever—and some can either finish or loop depending on which redex you pick next.
+
+::: {.callout-note title="Definition: β-normal form and reduction paths" icon=false}
+1. A λ-term $M$ is in **$\beta$-normal form** ($\beta$-nf) if $M$ contains no $\beta$-redex as a subterm.
+2. A λ-term $M$ **has a $\beta$-normal form** (is **$\beta$-normalizing**) if there exists a term $N$ in $\beta$-nf such that $M =_\beta N$.
+3. A **finite reduction path** from $M$ is a sequence $M \equiv N_0 \to_\beta N_1 \to_\beta \cdots \to_\beta N_n$ ($n \ge 0$). An **infinite reduction path** from $M$ is an infinite sequence $M \equiv N_0 \to_\beta N_1 \to_\beta N_2 \to_\beta \cdots$.
+:::
+
+If $M$ is already in $\beta$-nf, no step $M \to_\beta N$ applies, so $M \twoheadrightarrow_\beta N$ immediately implies $M \equiv N$. (The converse fails: a term may reduce only to itself while still containing a redex, as shown below.)
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Define $\omega \equiv \lambda x.\, x x$ and $\Omega \equiv \omega \omega$. Show that:
+
+1. $\Omega$ has no $\beta$-normal form.
+2. The term $K y \Omega$ (where $K \equiv \lambda u v.\, u$) has $\beta$-normal form $y$, yet also admits an infinite reduction path.
+
+**Solution.**
+
+1. Look at the redexes in $\Omega \equiv (\lambda x.\, x x)(\lambda x.\, x x)$. The subterms $\lambda x.\, x x$, $x x$, and $x$ contain no redexes; the only $\beta$-redex is $\Omega$ itself. Contracting it gives:
+   $$\Omega \equiv (\lambda x.\, x x)\, \omega \to_\beta (x x)[x := \omega] \equiv \omega \omega \equiv \Omega.$$
+   Every one-step reduction from $\Omega$ yields $\Omega$ again, so no sequence of steps $\Omega \twoheadrightarrow_\beta N$ can ever reach a $\beta$-nf. (In [lecture 4](04-church-rosser-strategies-scott.qmd), the Church-Rosser theorem shows that if $\Omega =_\beta N$ with $N$ in $\beta$-nf then $\Omega \twoheadrightarrow_\beta N$, completing the proof that $\Omega$ has no $\beta$-normal form.)
+
+2. Expand $K$: $K y \Omega \equiv (\lambda u.\, \lambda v.\, u)\, y\, \Omega$.
+   - **Terminating path (outermost redex first):**
+     $$K y \Omega \to_\beta (\lambda v.\, y)\, \Omega \to_\beta y[v := \Omega] \equiv y.$$
+     Since $y$ is a variable, it contains no redexes and is in $\beta$-nf. Thus $K y \Omega$ has $\beta$-nf $y$.
+   - **Infinite path (inner redex $\Omega$ every time):**
+     $$K y \Omega \to_\beta K y \Omega \to_\beta K y \Omega \to_\beta \cdots$$
+     (and even after reducing $K y$, one can keep contracting $\Omega$ forever inside $(\lambda v.\, y)\, \Omega \to_\beta (\lambda v.\, y)\, \Omega \to_\beta \cdots$).
+:::
+
+The fact that one term can have both a terminating path and a looping path raises two key questions: can a term ever have *two different* $\beta$-normal forms, and is there a fixed order of choosing redexes that always finds a $\beta$-normal form when one exists? Before we answer both in [The Church-Rosser theorem, reduction strategies, Scott's theorem](04-church-rosser-strategies-scott.qmd), we will first put these rules to work in [Programming](02-programming.qmd) to encode booleans, pairs, and numbers using nothing but λ-terms.
+
+::: {.callout-warning title="Check yourself" icon=false}
+Define $\Delta \equiv \lambda x.\, x x x$. Trace the first two one-step $\beta$-reductions from $\Delta \Delta$ and explain why $\Delta \Delta$ has no $\beta$-normal form.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Remember that application is left-associative, so $\Delta \Delta \Delta \equiv ((\Delta \Delta) \Delta)$ and $\Delta \Delta \Delta \Delta \equiv (((\Delta \Delta) \Delta) \Delta)$.
+
+1. The only redex in $\Delta \Delta \equiv (\lambda x.\, x x x)\, \Delta$ is the whole term:
+   $$\Delta \Delta \to_\beta (x x x)[x := \Delta] \equiv \Delta \Delta \Delta.$$
+2. In $((\Delta \Delta) \Delta)$, the outer application has $(\Delta \Delta)$ on its left—which is an application, not an abstraction—so the only redex is the inner $(\Delta \Delta)$:
+   $$(\Delta \Delta) \Delta \to_\beta (\Delta \Delta \Delta) \Delta \equiv \Delta \Delta \Delta \Delta.$$
+
+In general, every term $\Delta^n$ ($n \ge 2$, left-associated) has a unique redex—its leftmost pair $(\Delta \Delta)$—and reduces to $\Delta^{n+1}$. Because the unique reduction path grows strictly longer forever and always retains a redex, $\Delta \Delta$ can never reduce to a $\beta$-normal form (and by the Church-Rosser theorem in lecture 4, it has no $\beta$-normal form).
+:::
+:::
