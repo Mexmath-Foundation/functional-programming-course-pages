@@ -7,4 +7,370 @@ subtitle: "Untyped λ-calculus, lecture 2"
 
 **Skills trained:** [\[TBD: links to skills on the track page\]]{.tbd}
 
-[\[TBD: lecture outline and subtopics\]]{.tbd}
+In [Terms and reduction](01-terms-and-reduction.qmd) we built a language containing only variables, abstraction, and application. Here we show that this tiny language needs no built-in data types: booleans, conditionals, pairs, natural numbers, and arithmetic can all be represented purely as λ-terms.
+
+## Church booleans and conditionals
+
+[Required]{.label .required}
+
+A boolean has only one job in a program: choosing between two branches in an `if ... then ... else ...` expression. In the λ-calculus, we represent each truth value directly as the function that makes that choice.
+
+::: {.callout-note title="Definition: Church booleans and logical combinators" icon=false}
+Define the **booleans** using the combinators $K$ and $K_*$ from lecture 1:
+
+$$\begin{aligned}
+\mathrm{true} &\equiv K \equiv \lambda x y.\, x, \\
+\mathrm{false} &\equiv K_* \equiv \lambda x y.\, y.
+\end{aligned}$$
+
+Given a boolean $B$ and two terms $P, Q$, the **conditional** expression "if $B$ then $P$ else $Q$" is simply the application
+
+$$B P Q.$$
+
+Indeed, $\mathrm{true}\, P\, Q \twoheadrightarrow_\beta P$ and $\mathrm{false}\, P\, Q \twoheadrightarrow_\beta Q$. Using this conditional, we define the standard boolean connectives:
+
+$$\begin{aligned}
+\mathrm{not} &\equiv \lambda b.\, b\,\mathrm{false}\,\mathrm{true}, \\
+\mathrm{and} &\equiv \lambda p q.\, p q\,\mathrm{false}, \\
+\mathrm{or} &\equiv \lambda p q.\, p\,\mathrm{true}\,q.
+\end{aligned}$$
+:::
+
+Notice how $\mathrm{and}$ works: if $p$ is $\mathrm{true}$, it returns $q$; if $p$ is $\mathrm{false}$, it ignores $q$ and returns $\mathrm{false}$. Similarly, $\mathrm{or}$ returns $\mathrm{true}$ when $p$ is $\mathrm{true}$ and returns $q$ when $p$ is $\mathrm{false}$.
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Verify by step-by-step $\beta$-reduction that $\mathrm{and}\,\mathrm{true}\,\mathrm{false} \twoheadrightarrow_\beta \mathrm{false}$ and $\mathrm{and}\,\mathrm{true}\,\mathrm{true} \twoheadrightarrow_\beta \mathrm{true}$.
+
+**Solution.**
+
+1. For $\mathrm{and}\,\mathrm{true}\,\mathrm{false}$:
+   $$\begin{aligned}
+   \mathrm{and}\,\mathrm{true}\,\mathrm{false}
+   &\equiv (\lambda p q.\, p q\,\mathrm{false})\,\mathrm{true}\,\mathrm{false} \\
+   &\to_\beta (\lambda q.\, \mathrm{true}\,q\,\mathrm{false})\,\mathrm{false} \\
+   &\to_\beta \mathrm{true}\,\mathrm{false}\,\mathrm{false} \\
+   &\equiv (\lambda x y.\, x)\,\mathrm{false}\,\mathrm{false} \\
+   &\to_\beta (\lambda y.\, \mathrm{false})\,\mathrm{false} \\
+   &\to_\beta \mathrm{false}.
+   \end{aligned}$$
+
+2. For $\mathrm{and}\,\mathrm{true}\,\mathrm{true}$:
+   $$\begin{aligned}
+   \mathrm{and}\,\mathrm{true}\,\mathrm{true}
+   &\equiv (\lambda p q.\, p q\,\mathrm{false})\,\mathrm{true}\,\mathrm{true} \\
+   &\to_\beta (\lambda q.\, \mathrm{true}\,q\,\mathrm{false})\,\mathrm{true} \\
+   &\to_\beta \mathrm{true}\,\mathrm{true}\,\mathrm{false} \\
+   &\equiv (\lambda x y.\, x)\,\mathrm{true}\,\mathrm{false} \\
+   &\to_\beta (\lambda y.\, \mathrm{true})\,\mathrm{false} \\
+   &\to_\beta \mathrm{true}.
+   \end{aligned}$$
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+1. Reduce $\mathrm{not}\,\mathrm{false}$ to $\mathrm{true}$ step by step.
+2. Define exclusive or as $\mathrm{xor} \equiv \lambda p q.\, p\,(\mathrm{not}\,q)\,q$ and verify that $\mathrm{xor}\,\mathrm{true}\,\mathrm{true} \twoheadrightarrow_\beta \mathrm{false}$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $$\mathrm{not}\,\mathrm{false} \equiv (\lambda b.\, b\,\mathrm{false}\,\mathrm{true})\,\mathrm{false} \to_\beta \mathrm{false}\,\mathrm{false}\,\mathrm{true} \equiv (\lambda x y.\, y)\,\mathrm{false}\,\mathrm{true} \to_\beta (\lambda y.\, y)\,\mathrm{true} \to_\beta \mathrm{true}.$$
+2. $$\begin{aligned}
+   \mathrm{xor}\,\mathrm{true}\,\mathrm{true}
+   &\equiv (\lambda p q.\, p\,(\mathrm{not}\,q)\,q)\,\mathrm{true}\,\mathrm{true} \\
+   &\to_\beta (\lambda q.\, \mathrm{true}\,(\mathrm{not}\,q)\,q)\,\mathrm{true} \\
+   &\to_\beta \mathrm{true}\,(\mathrm{not}\,\mathrm{true})\,\mathrm{true} \\
+   &\to_\beta (\lambda y.\, \mathrm{not}\,\mathrm{true})\,\mathrm{true} \\
+   &\to_\beta \mathrm{not}\,\mathrm{true} \\
+   &\to_\beta \mathrm{true}\,\mathrm{false}\,\mathrm{true} \\
+   &\to_\beta (\lambda y.\, \mathrm{false})\,\mathrm{true} \\
+   &\to_\beta \mathrm{false}.
+   \end{aligned}$$
+:::
+:::
+
+## Ordered pairs
+
+[Required]{.label .required}
+
+Once we can choose between two values using $\mathrm{true}$ and $\mathrm{false}$, we can package two terms into a single value—an ordered pair—by storing them inside a function that waits for a boolean selector. Pairs will be essential both for stepping backward on numerals and for solving mutually recursive equations.
+
+::: {.callout-note title="Definition: ordered pairs and projections" icon=false}
+For any $M, N \in \Lambda$, their **ordered pair** is the term
+
+$$[M, N] \equiv \lambda z.\, z M N.$$
+
+Equivalently, $\mathrm{pair} \equiv \lambda x y z.\, z x y$ builds a pair from two arguments: $\mathrm{pair}\, M\, N \twoheadrightarrow_\beta [M, N]$.
+
+The **first and second projections** are:
+
+$$\begin{aligned}
+\mathrm{fst} &\equiv \lambda p.\, p\,\mathrm{true}, \\
+\mathrm{snd} &\equiv \lambda p.\, p\,\mathrm{false}.
+\end{aligned}$$
+
+They satisfy $\mathrm{fst}\,[M, N] \twoheadrightarrow_\beta M$ and $\mathrm{snd}\,[M, N] \twoheadrightarrow_\beta N$.
+:::
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Define $\mathrm{swap} \equiv \lambda p.\, [\mathrm{snd}\, p,\, \mathrm{fst}\, p]$ and reduce $\mathrm{fst}\,(\mathrm{swap}\,[a, b])$ to $b$.
+
+**Solution.**
+
+$$\begin{aligned}
+\mathrm{fst}\,(\mathrm{swap}\,[a, b])
+&\to_\beta \mathrm{fst}\,[\mathrm{snd}\,[a, b],\, \mathrm{fst}\,[a, b]] \\
+&\to_\beta [\mathrm{snd}\,[a, b],\, \mathrm{fst}\,[a, b]]\,\mathrm{true} \\
+&\equiv (\lambda z.\, z\,(\mathrm{snd}\,[a, b])\,(\mathrm{fst}\,[a, b]))\,\mathrm{true} \\
+&\to_\beta \mathrm{true}\,(\mathrm{snd}\,[a, b])\,(\mathrm{fst}\,[a, b]) \\
+&\to_\beta (\lambda y.\, \mathrm{snd}\,[a, b])\,(\mathrm{fst}\,[a, b]) \\
+&\to_\beta \mathrm{snd}\,[a, b] \\
+&\to_\beta [a, b]\,\mathrm{false} \\
+&\equiv (\lambda z.\, z a b)\,\mathrm{false} \\
+&\to_\beta \mathrm{false}\, a\, b \\
+&\to_\beta (\lambda y.\, y)\, b \\
+&\to_\beta b.
+\end{aligned}$$
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Pairs can be nested to build tuples or lists. Reduce $\mathrm{fst}\,(\mathrm{snd}\,[a, [b, c]])$ step by step.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+First apply $\mathrm{snd}$ to the outer pair $[a, [b, c]]$:
+$$\mathrm{snd}\,[a, [b, c]] \to_\beta [a, [b, c]]\,\mathrm{false} \to_\beta \mathrm{false}\, a\, [b, c] \to_\beta (\lambda y.\, y)\,[b, c] \to_\beta [b, c].$$
+
+Now apply $\mathrm{fst}$ to the result:
+$$\mathrm{fst}\,[b, c] \to_\beta [b, c]\,\mathrm{true} \to_\beta \mathrm{true}\, b\, c \to_\beta (\lambda y.\, b)\, c \to_\beta b.$$
+
+Thus $\mathrm{fst}\,(\mathrm{snd}\,[a, [b, c]]) \twoheadrightarrow_\beta b$.
+:::
+:::
+
+## Church numerals
+
+[Required]{.label .required}
+
+How do you represent a natural number $n$ when you only have functions? Alonzo Church's answer is to represent $n$ by the higher-order action "apply a function $f$ to a starting value $x$ exactly $n$ times".
+
+::: {.callout-note title="Definition: Church numerals, successor, and zero-test" icon=false}
+For any $F, M \in \Lambda$ and $n \in \mathbb{N}$, define **iterated application** $F^n(M)$ inductively:
+
+$$\begin{aligned}
+F^0(M) &\equiv M, \\
+F^{n+1}(M) &\equiv F(F^n(M)).
+\end{aligned}$$
+
+The **$n$-th Church numeral** $c_n$ is the combinator
+
+$$c_n \equiv \lambda f x.\, f^n(x).$$
+
+For example:
+
+$$\begin{aligned}
+c_0 &\equiv \lambda f x.\, x, \\
+c_1 &\equiv \lambda f x.\, f x, \\
+c_2 &\equiv \lambda f x.\, f (f x), \\
+c_3 &\equiv \lambda f x.\, f (f (f x)).
+\end{aligned}$$
+
+Define the **successor** and **zero-test** combinators on Church numerals:
+
+$$\begin{aligned}
+S^+_c &\equiv \lambda n f x.\, f (n f x), \\
+\mathrm{Zero}_c &\equiv \lambda n.\, n (K\,\mathrm{false})\,\mathrm{true}.
+\end{aligned}$$
+:::
+
+Look at $\mathrm{Zero}_c c_n$: it passes the constant function $K\,\mathrm{false}$ (which ignores its input and returns $\mathrm{false}$) and the starting value $\mathrm{true}$. If $f$ is applied zero times, $\mathrm{true}$ comes back; if $f$ is applied at least once, the outermost application of $K\,\mathrm{false}$ throws away the rest and returns $\mathrm{false}$.
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Show step by step that $S^+_c c_2 \twoheadrightarrow_\beta c_3$.
+
+**Solution.** Rename the bound variables of $c_2$ to $g, y$ to avoid clashing with $f, x$:
+
+$$\begin{aligned}
+S^+_c c_2
+&\equiv (\lambda n f x.\, f (n f x))\, c_2 \\
+&\to_\beta \lambda f x.\, f (c_2 f x) \\
+&\equiv \lambda f x.\, f ((\lambda g y.\, g(g y))\, f\, x) \\
+&\to_\beta \lambda f x.\, f ((\lambda y.\, f(f y))\, x) \\
+&\to_\beta \lambda f x.\, f (f(f x)) \\
+&\equiv c_3.
+\end{aligned}$$
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Verify that $\mathrm{Zero}_c c_0 \twoheadrightarrow_\beta \mathrm{true}$ and $\mathrm{Zero}_c c_2 \twoheadrightarrow_\beta \mathrm{false}$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. For $c_0 \equiv \lambda f x.\, x$:
+   $$\begin{aligned}
+   \mathrm{Zero}_c c_0
+   &\to_\beta c_0 (K\,\mathrm{false})\,\mathrm{true} \\
+   &\equiv (\lambda f x.\, x)\,(K\,\mathrm{false})\,\mathrm{true} \\
+   &\to_\beta (\lambda x.\, x)\,\mathrm{true} \\
+   &\to_\beta \mathrm{true}.
+   \end{aligned}$$
+
+2. For $c_2 \equiv \lambda f x.\, f(f x)$, note that $K\,\mathrm{false} \equiv (\lambda u v.\, u)\,\mathrm{false} \to_\beta \lambda v.\, \mathrm{false}$:
+   $$\begin{aligned}
+   \mathrm{Zero}_c c_2
+   &\to_\beta c_2 (K\,\mathrm{false})\,\mathrm{true} \\
+   &\equiv (\lambda f x.\, f(f x))\,(K\,\mathrm{false})\,\mathrm{true} \\
+   &\to_\beta (\lambda x.\, (K\,\mathrm{false})\,((K\,\mathrm{false})\, x))\,\mathrm{true} \\
+   &\to_\beta (K\,\mathrm{false})\,((K\,\mathrm{false})\,\mathrm{true}) \\
+   &\to_\beta (\lambda v.\, \mathrm{false})\,((K\,\mathrm{false})\,\mathrm{true}) \\
+   &\to_\beta \mathrm{false}.
+   \end{aligned}$$
+:::
+:::
+
+## Arithmetic on Church numerals
+
+[Required]{.label .required}
+
+Because $c_n$ already means "iterate a function $n$ times", addition, multiplication, and exponentiation fall out directly without writing a single loop or recursive call.
+
+::: {.callout-note title="Definition: addition, multiplication, and exponentiation" icon=false}
+Define on Church numerals:
+
+$$\begin{aligned}
+A_+ &\equiv \lambda m n f x.\, m f (n f x), \\
+A_* &\equiv \lambda m n f.\, m (n f), \\
+A_{\mathrm{exp}} &\equiv \lambda m n.\, n m.
+\end{aligned}$$
+
+For all $m, n \in \mathbb{N}$:
+
+- $A_+ c_m c_n =_\beta c_{m+n}$ (apply $f$ first $n$ times to $x$, then $m$ more times);
+- $A_* c_m c_n =_\beta c_{m \cdot n}$ (apply the "$n$-fold application of $f$" operation $m$ times);
+- $A_{\mathrm{exp}} c_m c_n =_\beta c_{m^n}$ for every $n > 0$.
+
+For the edge case $n = 0$, $A_{\mathrm{exp}} c_m c_0 \twoheadrightarrow_\beta c_0 c_m \equiv (\lambda f x.\, x)\, c_m \to_\beta \lambda x.\, x \equiv I$. As bare terms $I \not\equiv c_1 \equiv \lambda f x.\, f x$, though for any arguments $g$ and $a$, both $I g a$ and $c_1 g a$ reduce to $g a$.
+:::
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Reduce $A_+ c_1 c_2$ step by step to $c_3$.
+
+**Solution.**
+
+$$\begin{aligned}
+A_+ c_1 c_2
+&\equiv (\lambda m n f x.\, m f (n f x))\, c_1\, c_2 \\
+&\to_\beta (\lambda n f x.\, c_1 f (n f x))\, c_2 \\
+&\to_\beta \lambda f x.\, c_1 f (c_2 f x) \\
+&\equiv \lambda f x.\, c_1 f ((\lambda g y.\, g(g y))\, f\, x) \\
+&\to_\beta \lambda f x.\, c_1 f ((\lambda y.\, f(f y))\, x) \\
+&\to_\beta \lambda f x.\, c_1 f (f(f x)) \\
+&\equiv \lambda f x.\, (\lambda h z.\, h z)\, f\, (f(f x)) \\
+&\to_\beta \lambda f x.\, (\lambda z.\, f z)\, (f(f x)) \\
+&\to_\beta \lambda f x.\, f(f(f x)) \\
+&\equiv c_3.
+\end{aligned}$$
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Reduce $A_* c_2 c_2$ step by step to $c_4$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+$$\begin{aligned}
+A_* c_2 c_2
+&\equiv (\lambda m n f.\, m (n f))\, c_2\, c_2 \\
+&\to_\beta (\lambda n f.\, c_2 (n f))\, c_2 \\
+&\to_\beta \lambda f.\, c_2 (c_2 f) \\
+&\equiv \lambda f.\, (\lambda g x.\, g(g x))\,(c_2 f) \\
+&\to_\beta \lambda f x.\, (c_2 f)\,((c_2 f)\, x).
+\end{aligned}$$
+
+Since $c_2 f \equiv (\lambda h y.\, h(h y))\, f \to_\beta \lambda y.\, f(f y)$, reducing the inner application gives $(c_2 f)\, x \to_\beta f(f x)$ and reducing the outer application gives:
+
+$$\begin{aligned}
+\lambda f x.\, (c_2 f)\,((c_2 f)\, x)
+&\twoheadrightarrow_\beta \lambda f x.\, (\lambda y.\, f(f y))\,(f(f x)) \\
+&\to_\beta \lambda f x.\, f(f(f(f x))) \\
+&\equiv c_4.
+\end{aligned}$$
+:::
+:::
+
+## Predecessor and Barendregt numerals
+
+[Required]{.label .required}
+
+Addition and multiplication are effortless on Church numerals, but subtraction by $1$ (the predecessor function) is trickier: given $c_n$, which iterates a function $n$ times, how do we iterate only $n - 1$ times? One clean solution uses ordered pairs as a sliding window. An even simpler alternative—due to Barendregt—encodes each natural number directly as a nested pair, making predecessor and zero-test one-step projections.
+
+::: {.callout-note title="Definition: predecessor on Church numerals and Barendregt numerals" icon=false}
+**Predecessor on Church numerals.** Define the stepping combinator $\Phi$ and predecessor $P^-_c$:
+
+$$\begin{aligned}
+\Phi &\equiv \lambda p.\, [\mathrm{snd}\, p,\, S^+_c(\mathrm{snd}\, p)], \\
+P^-_c &\equiv \lambda n.\, \mathrm{fst}\,(n\,\Phi\,[c_0, c_0]).
+\end{aligned}$$
+
+Starting from $[c_0, c_0]$, applying $\Phi$ repeatedly produces $[c_0, c_1]$, then $[c_1, c_2]$, and after $n \ge 1$ steps produces $[c_{n-1}, c_n]$. Taking $\mathrm{fst}$ extracts $c_{n-1}$ (and for $n = 0$, it returns $c_0$).
+
+**Barendregt numerals.** For each $n \in \mathbb{N}$, define $\ulcorner n \urcorner$ inductively:
+
+$$\begin{aligned}
+\ulcorner 0 \urcorner &\equiv I, \\
+\ulcorner n + 1 \urcorner &\equiv [\mathrm{false},\, \ulcorner n \urcorner].
+\end{aligned}$$
+
+The corresponding **successor**, **predecessor**, and **zero-test** combinators are:
+
+$$\begin{aligned}
+S^+ &\equiv \lambda x.\, [\mathrm{false},\, x], \\
+P^- &\equiv \lambda x.\, x\,\mathrm{false}, \\
+\mathrm{Zero} &\equiv \lambda x.\, x\,\mathrm{true}.
+\end{aligned}$$
+
+They satisfy $S^+ \ulcorner n \urcorner \twoheadrightarrow_\beta \ulcorner n + 1 \urcorner$, $P^- \ulcorner n + 1 \urcorner \twoheadrightarrow_\beta \ulcorner n \urcorner$, $\mathrm{Zero}\,\ulcorner 0 \urcorner \twoheadrightarrow_\beta \mathrm{true}$, and $\mathrm{Zero}\,\ulcorner n + 1 \urcorner \twoheadrightarrow_\beta \mathrm{false}$.
+:::
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Using Barendregt numerals, verify step by step that $P^-\,\ulcorner 2 \urcorner \twoheadrightarrow_\beta \ulcorner 1 \urcorner$, $\mathrm{Zero}\,\ulcorner 2 \urcorner \twoheadrightarrow_\beta \mathrm{false}$, and $\mathrm{Zero}\,\ulcorner 0 \urcorner \twoheadrightarrow_\beta \mathrm{true}$.
+
+**Solution.** Recall $\ulcorner 0 \urcorner \equiv I$ and $\ulcorner 2 \urcorner \equiv [\mathrm{false}, \ulcorner 1 \urcorner]$.
+
+1. Predecessor of $\ulcorner 2 \urcorner$:
+   $$\begin{aligned}
+   P^-\,\ulcorner 2 \urcorner
+   &\equiv (\lambda x.\, x\,\mathrm{false})\,[\mathrm{false}, \ulcorner 1 \urcorner] \\
+   &\to_\beta [\mathrm{false}, \ulcorner 1 \urcorner]\,\mathrm{false} \\
+   &\to_\beta \mathrm{false}\,\mathrm{false}\,\ulcorner 1 \urcorner \\
+   &\to_\beta (\lambda y.\, y)\,\ulcorner 1 \urcorner \\
+   &\to_\beta \ulcorner 1 \urcorner.
+   \end{aligned}$$
+
+2. Zero-test on $\ulcorner 2 \urcorner$:
+   $$\begin{aligned}
+   \mathrm{Zero}\,\ulcorner 2 \urcorner
+   &\equiv (\lambda x.\, x\,\mathrm{true})\,[\mathrm{false}, \ulcorner 1 \urcorner] \\
+   &\to_\beta [\mathrm{false}, \ulcorner 1 \urcorner]\,\mathrm{true} \\
+   &\to_\beta \mathrm{true}\,\mathrm{false}\,\ulcorner 1 \urcorner \\
+   &\to_\beta (\lambda y.\, \mathrm{false})\,\ulcorner 1 \urcorner \\
+   &\to_\beta \mathrm{false}.
+   \end{aligned}$$
+
+3. Zero-test on $\ulcorner 0 \urcorner$:
+   $$\mathrm{Zero}\,\ulcorner 0 \urcorner \equiv (\lambda x.\, x\,\mathrm{true})\, I \to_\beta I\,\mathrm{true} \to_\beta \mathrm{true}.$$
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Trace the pair-stepping predecessor $P^-_c c_2$ starting from $[c_0, c_0]$ to confirm that it reduces to $c_1$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+By definition, $P^-_c c_2 \to_\beta \mathrm{fst}\,(c_2\,\Phi\,[c_0, c_0]) \twoheadrightarrow_\beta \mathrm{fst}\,(\Phi\,(\Phi\,[c_0, c_0]))$.
+
+1. First application of $\Phi$:
+   $$\Phi\,[c_0, c_0] \to_\beta [\mathrm{snd}\,[c_0, c_0],\, S^+_c(\mathrm{snd}\,[c_0, c_0])] \twoheadrightarrow_\beta [c_0,\, S^+_c c_0] \twoheadrightarrow_\beta [c_0, c_1].$$
+
+2. Second application of $\Phi$:
+   $$\Phi\,[c_0, c_1] \to_\beta [\mathrm{snd}\,[c_0, c_1],\, S^+_c(\mathrm{snd}\,[c_0, c_1])] \twoheadrightarrow_\beta [c_1,\, S^+_c c_1] \twoheadrightarrow_\beta [c_1, c_2].$$
+
+3. Project the first component:
+   $$\mathrm{fst}\,[c_1, c_2] \twoheadrightarrow_\beta c_1.$$
+
+(Note that for $n = 0$, $P^-_c c_0 \twoheadrightarrow_\beta \mathrm{fst}\,[c_0, c_0] \twoheadrightarrow_\beta c_0$.)
+:::
+:::
+
+We now have booleans, pairs, and numerals in the untyped λ-calculus. What we are still missing is a way for a term to call itself recursively—without giving it a name. That is the subject of [Recursion and definability](03-recursion-and-definability.qmd).

@@ -7,4 +7,296 @@ subtitle: "Untyped λ-calculus, lecture 3"
 
 **Skills trained:** [\[TBD: links to skills on the track page\]]{.tbd}
 
-[\[TBD: lecture outline and subtopics\]]{.tbd}
+In [Programming](02-programming.qmd) we encoded booleans, pairs, and numerals as λ-terms, yet λ-abstractions are anonymous: a term cannot refer to itself by name. In this lecture we overcome that limitation using fixed-point combinators, and then prove Kleene's theorem showing that every recursive function can be represented in the untyped λ-calculus.
+
+## The fixed-point theorem and fixed-point combinators
+
+[Required]{.label .required}
+
+To solve a recursive equation such as $G =_\beta F G$ inside a language with no named definitions, we need a way to find a **fixed point** of any given term $F$. Remarkably, because self-application is legal in the untyped λ-calculus, *every* term $F \in \Lambda$ has a fixed point—and we can even write a single closed combinator that computes one for any input $F$.
+
+::: {.callout-note title="Theorem: Fixed-Point Theorem and fixed-point combinators" icon=false}
+For every $F \in \Lambda$, there exists $X \in \Lambda$ such that $F X =_\beta X$.
+
+Two famous closed combinators produce fixed points uniformly:
+
+1. **Curry's fixed-point combinator $Y$:**
+   $$Y \equiv \lambda f.\, (\lambda x.\, f(x x))(\lambda x.\, f(x x)).$$
+   For every $F \in \Lambda$, $Y F =_\beta F(Y F)$.
+
+2. **Turing's fixed-point combinator $\Theta$:**
+   Let $A \equiv \lambda x y.\, y(x x y)$ and set
+   $$\Theta \equiv A A.$$
+   For every $F \in \Lambda$, we have the stronger *directed reduction*
+   $$\Theta F \twoheadrightarrow_\beta F(\Theta F).$$
+:::
+
+Notice the subtle difference between $Y$ and $\Theta$: with $Y$, the two terms $Y F$ and $F(Y F)$ are $\beta$-convertible (they share a common reduct) rather than reducing directly from one to the other. With $\Theta$, the left-hand side reduces directly to the right-hand side in two steps.
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.**
+
+1. Verify that $Y F =_\beta F(Y F)$ and $\Theta F \twoheadrightarrow_\beta F(\Theta F)$ for any $F \in \Lambda$.
+2. Find a closed λ-term $G$ such that $G x =_\beta x G x$ for every $x \in \Lambda$.
+
+**Solution.**
+
+1. For $Y$, write $W_F \equiv \lambda x.\, F(x x)$. Then:
+   $$Y F \to_\beta W_F W_F \equiv (\lambda x.\, F(x x))\, W_F \to_\beta F(W_F W_F).$$
+   On the other side, by compatibility from $Y F \to_\beta W_F W_F$, we have
+   $$F(Y F) \to_\beta F(W_F W_F).$$
+   Therefore $Y F \twoheadrightarrow_\beta F(W_F W_F) \leftarrow_\beta F(Y F)$, so $Y F =_\beta F(Y F)$.
+
+   For $\Theta \equiv A A$ with $A \equiv \lambda x y.\, y(x x y)$:
+   $$\Theta F \equiv (\lambda x y.\, y(x x y))\, A\, F \to_\beta (\lambda y.\, y(A A y))\, F \to_\beta F(A A F) \equiv F(\Theta F).$$
+
+2. Rewrite the desired equation by abstracting over $x$ and pulling $G$ out as an argument:
+   $$G x =_\beta x G x \iff G =_\beta \lambda x.\, x G x =_\beta (\lambda g x.\, x g x)\, G.$$
+   Let $H \equiv \lambda g x.\, x g x$ and take $G \equiv Y H$. Then $G =_\beta H G$, so:
+   $$G x =_\beta H G x \equiv (\lambda g z.\, z g z)\, G\, x \twoheadrightarrow_\beta x G x.$$
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Construct a closed term $E$ (sometimes called an "eater") such that $E x =_\beta E$ for every term $x$. Use $\Theta$ and verify the reduction $E x \twoheadrightarrow_\beta E$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+We want $E =_\beta \lambda x.\, E =_\beta (\lambda e x.\, e)\, E \equiv K E$. Set $E \equiv \Theta K$. Then:
+
+$$\begin{aligned}
+E x
+&\equiv \Theta K x \\
+&\twoheadrightarrow_\beta K (\Theta K) x \\
+&\equiv (\lambda u v.\, u)\, E\, x \\
+&\to_\beta (\lambda v.\, E)\, x \\
+&\to_\beta E.
+\end{aligned}$$
+
+So $E x \twoheadrightarrow_\beta E$ (and in particular $E x =_\beta E$) for every term $x$.
+:::
+:::
+
+## Recursive functions via fixed points
+
+[Required]{.label .required}
+
+With $\Theta$ (or $Y$), writing a recursive function in the untyped λ-calculus follows one recipe: pretend the function already has a parameter name $f$ for itself, wrap the body in $\lambda f$, and pass the result to $\Theta$.
+
+::: {.callout-note title="Definition: solving recursive equations" icon=false}
+Suppose we want a term $F$ satisfying a recursive specification
+
+$$F \vec{x} =_\beta B(F, \vec{x}),$$
+
+where $B(F, \vec{x})$ is a λ-term containing $F$ and variables $\vec{x}$. Define the **functional** (a function taking the recursive call $f$ as an extra first argument):
+
+$$H \equiv \lambda f \vec{x}.\, B(f, \vec{x}).$$
+
+Setting $F \equiv \Theta H$ gives
+
+$$F \vec{x} \equiv \Theta H \vec{x} \twoheadrightarrow_\beta H(\Theta H)\vec{x} \equiv H F \vec{x} \twoheadrightarrow_\beta B(F, \vec{x}).$$
+
+(Using $Y H$ yields the same equation up to $=_\beta$.)
+:::
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Define addition $\mathrm{Add}$ on Barendregt numerals via recursion on the first argument, and trace $\mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 1 \urcorner \twoheadrightarrow_\beta \ulcorner 3 \urcorner$.
+
+**Solution.** We want $\mathrm{Add}\, x\, y$ to return $y$ when $x$ is $\ulcorner 0 \urcorner$, and $S^+(\mathrm{Add}\,(P^- x)\, y)$ otherwise:
+
+$$\mathrm{Add} \equiv \Theta\, H_{\mathrm{add}}, \qquad\text{where}\qquad H_{\mathrm{add}} \equiv \lambda f x y.\, \mathrm{Zero}\, x\, y\, (S^+(f(P^- x) y)).$$
+
+Recall from lecture 2 that $\mathrm{Zero}\,\ulcorner 0 \urcorner \twoheadrightarrow_\beta \mathrm{true}$, $\mathrm{Zero}\,\ulcorner n+1 \urcorner \twoheadrightarrow_\beta \mathrm{false}$, $P^-\,\ulcorner n+1 \urcorner \twoheadrightarrow_\beta \ulcorner n \urcorner$, and $S^+\,\ulcorner n \urcorner \twoheadrightarrow_\beta \ulcorner n+1 \urcorner$. Now trace $\mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 1 \urcorner$:
+
+$$\begin{aligned}
+\mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 1 \urcorner
+&\twoheadrightarrow_\beta H_{\mathrm{add}}\,\mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 1 \urcorner \\
+&\twoheadrightarrow_\beta \mathrm{Zero}\,\ulcorner 2 \urcorner\,\ulcorner 1 \urcorner\,(S^+(\mathrm{Add}\,(P^-\,\ulcorner 2 \urcorner)\,\ulcorner 1 \urcorner)) \\
+&\twoheadrightarrow_\beta \mathrm{false}\,\ulcorner 1 \urcorner\,(S^+(\mathrm{Add}\,(P^-\,\ulcorner 2 \urcorner)\,\ulcorner 1 \urcorner)) \\
+&\twoheadrightarrow_\beta S^+(\mathrm{Add}\,(P^-\,\ulcorner 2 \urcorner)\,\ulcorner 1 \urcorner) \\
+&\twoheadrightarrow_\beta S^+(\mathrm{Add}\,\ulcorner 1 \urcorner\,\ulcorner 1 \urcorner).
+\end{aligned}$$
+
+Unfold $\mathrm{Add}\,\ulcorner 1 \urcorner\,\ulcorner 1 \urcorner$ the same way:
+
+$$\mathrm{Add}\,\ulcorner 1 \urcorner\,\ulcorner 1 \urcorner \twoheadrightarrow_\beta \mathrm{Zero}\,\ulcorner 1 \urcorner\,\ulcorner 1 \urcorner\,(S^+(\mathrm{Add}\,(P^-\,\ulcorner 1 \urcorner)\,\ulcorner 1 \urcorner)) \twoheadrightarrow_\beta S^+(\mathrm{Add}\,\ulcorner 0 \urcorner\,\ulcorner 1 \urcorner).$$
+
+Finally, the base case $\mathrm{Add}\,\ulcorner 0 \urcorner\,\ulcorner 1 \urcorner$:
+
+$$\mathrm{Add}\,\ulcorner 0 \urcorner\,\ulcorner 1 \urcorner \twoheadrightarrow_\beta \mathrm{Zero}\,\ulcorner 0 \urcorner\,\ulcorner 1 \urcorner\,(S^+(\mathrm{Add}\,(P^-\,\ulcorner 0 \urcorner)\,\ulcorner 1 \urcorner)) \twoheadrightarrow_\beta \mathrm{true}\,\ulcorner 1 \urcorner\,(\cdots) \twoheadrightarrow_\beta \ulcorner 1 \urcorner.$$
+
+Putting the steps together:
+
+$$\mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 1 \urcorner \twoheadrightarrow_\beta S^+(S^+\,\ulcorner 1 \urcorner) \twoheadrightarrow_\beta S^+\,\ulcorner 2 \urcorner \twoheadrightarrow_\beta \ulcorner 3 \urcorner.$$
+:::
+
+Notice the crucial role of reduction order: in the base case we discard the recursive branch $S^+(\mathrm{Add}\,(P^-\,\ulcorner 0 \urcorner)\,\ulcorner 1 \urcorner)$ without evaluating it. Evaluating that branch eagerly would loop forever—a point we return to in [The Church-Rosser theorem, reduction strategies, Scott's theorem](04-church-rosser-strategies-scott.qmd).
+
+::: {.callout-warning title="Check yourself" icon=false}
+Write a combinator $\mathrm{Mult}$ for multiplication on Barendregt numerals using $\Theta$, $\mathrm{Add}$, $\mathrm{Zero}$, $P^-$, and $\ulcorner 0 \urcorner$. Trace $\mathrm{Mult}\,\ulcorner 1 \urcorner\,\ulcorner 2 \urcorner \twoheadrightarrow_\beta \ulcorner 2 \urcorner$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Multiplication satisfies $0 \cdot y = 0$ and $(k + 1) \cdot y = y + k \cdot y$:
+
+$$\mathrm{Mult} \equiv \Theta\,(\lambda f x y.\, \mathrm{Zero}\, x\,\ulcorner 0 \urcorner\,(\mathrm{Add}\, y\,(f(P^- x) y))).$$
+
+Trace $\mathrm{Mult}\,\ulcorner 1 \urcorner\,\ulcorner 2 \urcorner$:
+
+$$\begin{aligned}
+\mathrm{Mult}\,\ulcorner 1 \urcorner\,\ulcorner 2 \urcorner
+&\twoheadrightarrow_\beta \mathrm{Zero}\,\ulcorner 1 \urcorner\,\ulcorner 0 \urcorner\,(\mathrm{Add}\,\ulcorner 2 \urcorner\,(\mathrm{Mult}\,(P^-\,\ulcorner 1 \urcorner)\,\ulcorner 2 \urcorner)) \\
+&\twoheadrightarrow_\beta \mathrm{Add}\,\ulcorner 2 \urcorner\,(\mathrm{Mult}\,\ulcorner 0 \urcorner\,\ulcorner 2 \urcorner) \\
+&\twoheadrightarrow_\beta \mathrm{Add}\,\ulcorner 2 \urcorner\,(\mathrm{Zero}\,\ulcorner 0 \urcorner\,\ulcorner 0 \urcorner\,(\cdots)) \\
+&\twoheadrightarrow_\beta \mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 0 \urcorner \\
+&\twoheadrightarrow_\beta S^+(\mathrm{Add}\,\ulcorner 1 \urcorner\,\ulcorner 0 \urcorner) \\
+&\twoheadrightarrow_\beta S^+(S^+(\mathrm{Add}\,\ulcorner 0 \urcorner\,\ulcorner 0 \urcorner)) \\
+&\twoheadrightarrow_\beta S^+(S^+\,\ulcorner 0 \urcorner) \\
+&\twoheadrightarrow_\beta \ulcorner 2 \urcorner.
+\end{aligned}$$
+:::
+:::
+
+## λ-definability, initial functions, and composition
+
+[Required]{.label .required}
+
+Now we make precise what it means for a λ-term to compute a numeric function $\phi : \mathbb{N}^p \to \mathbb{N}$. Once that definition is fixed, we show that the building blocks of recursive functions—the initial functions and composition—are immediately representable.
+
+::: {.callout-note title="Definition: λ-definability, initial functions, and composition" icon=false}
+A $p$-ary numeric function $\phi : \mathbb{N}^p \to \mathbb{N}$ is **λ-definable** (with respect to Barendregt numerals) if there exists a closed λ-term $F \in \Lambda^0$ such that for all $n_1, \ldots, n_p \in \mathbb{N}$,
+
+$$F\,\ulcorner n_1 \urcorner \cdots \ulcorner n_p \urcorner =_\beta \ulcorner \phi(n_1, \ldots, n_p) \urcorner.$$
+
+1. **Initial functions** are all λ-definable:
+   - **Zero** $Z(n) = 0$: represented by $Z \equiv \lambda x.\, \ulcorner 0 \urcorner$.
+   - **Successor** $S^+(n) = n + 1$: represented by $S^+ \equiv \lambda x.\, [\mathrm{false},\, x]$.
+   - **Projections** $U^n_i(x_1, \ldots, x_n) = x_i$ ($1 \le i \le n$): represented by $U^n_i \equiv \lambda x_1 \cdots x_n.\, x_i$.
+
+2. **Closure under composition:** if $\chi$ (arity $m$) and $\psi_1, \ldots, \psi_m$ (arity $p$) are λ-defined by combinators $G$ and $H_1, \ldots, H_m$, then
+   $$\phi(\vec{n}) = \chi(\psi_1(\vec{n}), \ldots, \psi_m(\vec{n}))$$
+   is λ-defined by
+   $$F \equiv \lambda x_1 \cdots x_p.\, G (H_1 x_1 \cdots x_p) \cdots (H_m x_1 \cdots x_p).$$
+:::
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** λ-define the binary function $\phi(x, y) = y + 2$ using composition from $S^+$ and $U^2_2$, and verify the result on $(5, 3)$.
+
+**Solution.** Express $\phi$ as a composition of initial functions:
+
+$$\phi(x, y) = S^+(S^+(U^2_2(x, y))).$$
+
+Applying the composition rule twice gives the combinator:
+
+$$F \equiv \lambda x y.\, S^+(S^+(U^2_2 x y)).$$
+
+Verify on $\ulcorner 5 \urcorner$ and $\ulcorner 3 \urcorner$:
+
+$$\begin{aligned}
+F\,\ulcorner 5 \urcorner\,\ulcorner 3 \urcorner
+&\to_\beta (\lambda y.\, S^+(S^+(U^2_2\,\ulcorner 5 \urcorner\, y)))\,\ulcorner 3 \urcorner \\
+&\to_\beta S^+(S^+(U^2_2\,\ulcorner 5 \urcorner\,\ulcorner 3 \urcorner)) \\
+&\twoheadrightarrow_\beta S^+(S^+\,\ulcorner 3 \urcorner) \\
+&\twoheadrightarrow_\beta S^+\,\ulcorner 4 \urcorner \\
+&\twoheadrightarrow_\beta \ulcorner 5 \urcorner.
+\end{aligned}$$
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Write down the combinators for the projection $U^3_2$ and the zero function $Z$, and verify that $U^3_2\,\ulcorner 4 \urcorner\,\ulcorner 7 \urcorner\,\ulcorner 1 \urcorner \twoheadrightarrow_\beta \ulcorner 7 \urcorner$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+$$U^3_2 \equiv \lambda x_1 x_2 x_3.\, x_2, \qquad Z \equiv \lambda x.\, \ulcorner 0 \urcorner.$$
+
+Reduction:
+
+$$U^3_2\,\ulcorner 4 \urcorner\,\ulcorner 7 \urcorner\,\ulcorner 1 \urcorner \to_\beta (\lambda x_2 x_3.\, x_2)\,\ulcorner 7 \urcorner\,\ulcorner 1 \urcorner \to_\beta (\lambda x_3.\, \ulcorner 7 \urcorner)\,\ulcorner 1 \urcorner \to_\beta \ulcorner 7 \urcorner.$$
+:::
+:::
+
+## Primitive recursion, minimization, and Kleene's theorem
+
+[Required]{.label .required}
+
+To capture the entire class of computable (recursive) functions—introduced in the Recursive functions track ([\[TBD: link to Recursive functions track\]]{.tbd})—we only need two more closure properties: primitive recursion and minimization ($\mu$-recursion). Both translate directly into fixed-point definitions using $\Theta$.
+
+::: {.callout-note title="Theorem: primitive recursion, minimization, and Kleene's theorem" icon=false}
+1. **Closure under primitive recursion.** Suppose $\phi$ is defined by
+   $$\begin{aligned}
+   \phi(0, \vec{n}) &= \chi(\vec{n}), \\
+   \phi(k + 1, \vec{n}) &= \psi(\phi(k, \vec{n}), k, \vec{n}),
+   \end{aligned}$$
+   where $\chi, \psi$ are λ-defined by $G, H$. Then $\phi$ is λ-defined by
+   $$F \equiv \Theta\,(\lambda f x \vec{y}.\, \mathrm{Zero}\, x\,(G \vec{y})\,(H(f(P^- x)\vec{y})(P^- x)\vec{y})).$$
+
+2. **Closure under minimization.** Suppose $\chi$ is λ-defined by $G$, satisfies $\forall \vec{n}\, \exists m\, \chi(\vec{n}, m) = 0$, and $\phi$ is defined by
+   $$\phi(\vec{n}) = \mu m[\chi(\vec{n}, m) = 0]$$
+   (the least natural number $m$ such that $\chi(\vec{n}, m) = 0$). Define a search helper
+   $$H \equiv \Theta\,(\lambda h \vec{x} y.\, \mathrm{Zero}\,(G \vec{x} y)\, y\,(h \vec{x} (S^+ y))).$$
+   Then $\phi$ is λ-defined by $F \equiv \lambda \vec{x}.\, H \vec{x}\,\ulcorner 0 \urcorner$.
+
+3. **Kleene's theorem (1936).** Every recursive function is λ-definable (with respect to Barendregt numerals).
+
+The same theorem holds for **Church numerals** via the translator combinators $T \equiv \lambda x.\, x S^+\,\ulcorner 0 \urcorner$ and $T^{-1} \equiv \Theta\,(\lambda r x.\, \mathrm{Zero}\, x\, c_0\,(S^+_c(r(P^- x))))$, which satisfy $T c_n =_\beta \ulcorner n \urcorner$ and $T^{-1}\,\ulcorner n \urcorner =_\beta c_n$ for every $n \in \mathbb{N}$: if $F$ λ-defines a binary $\phi$ on Barendregt numerals, then $\lambda x y.\, T^{-1}(F(T x)(T y))$ λ-defines $\phi$ on Church numerals.
+:::
+
+The converse holds as well (every λ-definable total numeric function is recursive, and likewise for partial functions), though we omit that proof here.
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Let $G$ be a combinator representing a 1-argument function that returns $\ulcorner 1 \urcorner$ on $\ulcorner 0 \urcorner$ and $\ulcorner 1 \urcorner$, and returns $\ulcorner 0 \urcorner$ on $\ulcorner 2 \urcorner$. Trace the minimization helper
+
+$$H \equiv \Theta\,(\lambda h y.\, \mathrm{Zero}\,(G y)\, y\,(h (S^+ y)))$$
+
+starting at $H\,\ulcorner 0 \urcorner$ to show that it reaches $\ulcorner 2 \urcorner$.
+
+**Solution.**
+
+1. Test $y = \ulcorner 0 \urcorner$:
+   $$\begin{aligned}
+   H\,\ulcorner 0 \urcorner
+   &\twoheadrightarrow_\beta \mathrm{Zero}\,(G\,\ulcorner 0 \urcorner)\,\ulcorner 0 \urcorner\,(H(S^+\,\ulcorner 0 \urcorner)) \\
+   &\twoheadrightarrow_\beta \mathrm{Zero}\,\ulcorner 1 \urcorner\,\ulcorner 0 \urcorner\,(H\,\ulcorner 1 \urcorner) \\
+   &\twoheadrightarrow_\beta \mathrm{false}\,\ulcorner 0 \urcorner\,(H\,\ulcorner 1 \urcorner) \\
+   &\twoheadrightarrow_\beta H\,\ulcorner 1 \urcorner.
+   \end{aligned}$$
+
+2. Test $y = \ulcorner 1 \urcorner$:
+   $$\begin{aligned}
+   H\,\ulcorner 1 \urcorner
+   &\twoheadrightarrow_\beta \mathrm{Zero}\,(G\,\ulcorner 1 \urcorner)\,\ulcorner 1 \urcorner\,(H(S^+\,\ulcorner 1 \urcorner)) \\
+   &\twoheadrightarrow_\beta \mathrm{Zero}\,\ulcorner 1 \urcorner\,\ulcorner 1 \urcorner\,(H\,\ulcorner 2 \urcorner) \\
+   &\twoheadrightarrow_\beta \mathrm{false}\,\ulcorner 1 \urcorner\,(H\,\ulcorner 2 \urcorner) \\
+   &\twoheadrightarrow_\beta H\,\ulcorner 2 \urcorner.
+   \end{aligned}$$
+
+3. Test $y = \ulcorner 2 \urcorner$:
+   $$\begin{aligned}
+   H\,\ulcorner 2 \urcorner
+   &\twoheadrightarrow_\beta \mathrm{Zero}\,(G\,\ulcorner 2 \urcorner)\,\ulcorner 2 \urcorner\,(H(S^+\,\ulcorner 2 \urcorner)) \\
+   &\twoheadrightarrow_\beta \mathrm{Zero}\,\ulcorner 0 \urcorner\,\ulcorner 2 \urcorner\,(H\,\ulcorner 3 \urcorner) \\
+   &\twoheadrightarrow_\beta \mathrm{true}\,\ulcorner 2 \urcorner\,(H\,\ulcorner 3 \urcorner) \\
+   &\twoheadrightarrow_\beta \ulcorner 2 \urcorner.
+   \end{aligned}$$
+
+Hence $H\,\ulcorner 0 \urcorner \twoheadrightarrow_\beta \ulcorner 2 \urcorner$, finding the least $m$ with $G\,\ulcorner m \urcorner =_\beta \ulcorner 0 \urcorner$.
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Verify that $T c_2 \twoheadrightarrow_\beta \ulcorner 2 \urcorner$ for $T \equiv \lambda x.\, x S^+\,\ulcorner 0 \urcorner$, and briefly explain why $T c_n \twoheadrightarrow_\beta \ulcorner n \urcorner$ holds for every $n \in \mathbb{N}$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+For $n = 2$:
+
+$$\begin{aligned}
+T c_2
+&\equiv (\lambda x.\, x S^+\,\ulcorner 0 \urcorner)\, c_2 \\
+&\to_\beta c_2 S^+\,\ulcorner 0 \urcorner \\
+&\equiv (\lambda f y.\, f(f y))\, S^+\,\ulcorner 0 \urcorner \\
+&\to_\beta (\lambda y.\, S^+(S^+ y))\,\ulcorner 0 \urcorner \\
+&\to_\beta S^+(S^+\,\ulcorner 0 \urcorner) \\
+&\twoheadrightarrow_\beta S^+\,\ulcorner 1 \urcorner \\
+&\twoheadrightarrow_\beta \ulcorner 2 \urcorner.
+\end{aligned}$$
+
+In general, $T c_n \to_\beta c_n S^+\,\ulcorner 0 \urcorner \twoheadrightarrow_\beta (S^+)^n(\ulcorner 0 \urcorner)$. Since $S^+\,\ulcorner k \urcorner \twoheadrightarrow_\beta \ulcorner k + 1 \urcorner$ for every $k$, a straightforward induction on $n$ shows $(S^+)^n(\ulcorner 0 \urcorner) \twoheadrightarrow_\beta \ulcorner n \urcorner$.
+:::
+:::
+
+In both our $\mathrm{Add}$ and minimization traces, we relied on discarding unused branches rather than evaluating them—and we have not yet proved that two different reduction paths from the same term can never produce different answers. We settle those questions in [The Church-Rosser theorem, reduction strategies, Scott's theorem](04-church-rosser-strategies-scott.qmd).

@@ -7,4 +7,186 @@ subtitle: "Untyped λ-calculus, lecture 4"
 
 **Skills trained:** [\[TBD: links to skills on the track page\]]{.tbd}
 
-[\[TBD: lecture outline and subtopics\]]{.tbd}
+We have seen that the untyped λ-calculus can compute every recursive function, yet one term can contain many redexes and even have both finishing and looping reduction paths. In this final lecture of the track we prove that normal forms are always unique, identify a reduction strategy guaranteed to find them, and show that no λ-term can decide any non-trivial behavioral property of λ-terms.
+
+## The Church-Rosser theorem and its consequences
+
+[Required]{.label .required}
+
+If a term $M$ can be reduced along two different paths to $N_1$ and $N_2$, it would be disastrous if those paths led to incompatible outcomes. The Church-Rosser theorem (also called **confluence**) guarantees that the two paths can always be brought back together to a common reduct $N_3$.
+
+::: {.callout-note title="Theorem: Church-Rosser theorem (confluence)" icon=false}
+Suppose $M \twoheadrightarrow_\beta N_1$ and $M \twoheadrightarrow_\beta N_2$. Then there exists a term $N_3 \in \Lambda$ such that $N_1 \twoheadrightarrow_\beta N_3$ and $N_2 \twoheadrightarrow_\beta N_3$.
+:::
+
+**Proof idea (Strip Lemma and diagram chase).** Proving confluence directly is tricky because contracting one redex can duplicate or erase another redex inside it. The standard proof (in Barendregt and Barendsen, chapter 4) first establishes the **Strip Lemma**: if $M \to_\beta N_1$ (one step, contracting a single redex $R$) and $M \twoheadrightarrow_\beta N_2$ (many steps), then there exists $N_3$ with $N_1 \twoheadrightarrow_\beta N_3$ and $N_2 \twoheadrightarrow_\beta N_3$. One tracks every copy ("residual") of $R$ during $M \twoheadrightarrow_\beta N_2$ by underlining $R$ and then contracting all remaining underlined copies simultaneously. Once the Strip Lemma is proved, the full Church-Rosser theorem follows by tiling the diagram step by step along $M \equiv M_0 \to_\beta M_1 \to_\beta \cdots \to_\beta M_k \equiv N_1$:
+
+```{mermaid}
+flowchart LR
+    M["M"] --> M1["M1"]
+    M1 --> N1["N1"]
+    M --> N2["N2"]
+    M1 --> P["..."]
+    N2 --> P
+    N1 --> N3["N3"]
+    P --> N3
+```
+
+The Church-Rosser theorem yields four foundational corollaries:
+
+1. **Common reduct for $=_\beta$:** if $M =_\beta N$, then there exists $L \in \Lambda$ such that $M \twoheadrightarrow_\beta L$ and $N \twoheadrightarrow_\beta L$. *(By induction on the length of the $\to_\beta / \leftarrow_\beta$ chain joining $M$ and $N$, applying Church-Rosser whenever arrows diverge.)*
+2. **Reachability of $\beta$-nf:** if $M =_\beta N$ and $N$ is in $\beta$-nf, then $M \twoheadrightarrow_\beta N$. *(By Corollary 1, $M \twoheadrightarrow_\beta L$ and $N \twoheadrightarrow_\beta L$ for some $L$. Since $N$ is in $\beta$-nf, $N \twoheadrightarrow_\beta L$ forces $L \equiv N$, so $M \twoheadrightarrow_\beta N$.)*
+3. **Uniqueness of $\beta$-nf:** every λ-term has at most one $\beta$-normal form (up to $\alpha$-equivalence). *(If $N_1$ and $N_2$ are both $\beta$-nfs with $M =_\beta N_1$ and $M =_\beta N_2$, then $N_1 =_\beta N_2$. By Corollary 1, $N_1 \twoheadrightarrow_\beta L$ and $N_2 \twoheadrightarrow_\beta L$ for some $L$; since both are in $\beta$-nf, $N_1 \equiv L \equiv N_2$.)*
+4. **Syntactic consistency:** not all terms are $\beta$-convertible; in particular, $\mathrm{true} \neq_\beta \mathrm{false}$. *(Both $\mathrm{true} \equiv \lambda x y.\, x$ and $\mathrm{false} \equiv \lambda x y.\, y$ are distinct $\beta$-normal forms, so Corollary 3 rules out $\mathrm{true} =_\beta \mathrm{false}$.)*
+
+*(Note that Corollary 2 also finishes our lecture 1 argument that $\Omega$ and $\Delta \Delta$ have no $\beta$-normal form: since $\Omega$ only reduces to itself, Corollary 2 rules out $\Omega =_\beta N$ for any $\beta$-nf $N$.)*
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.**
+
+1. Prove that $K \neq_\beta K_*$.
+2. Show that $K I \Omega =_\beta I I$ by finding a common reduct.
+
+**Solution.**
+
+1. Recall $K \equiv \lambda u v.\, u$ and $K_* \equiv \lambda u v.\, v$. Neither term contains any $\beta$-redex, so both are in $\beta$-normal form. They are not $\alpha$-equivalent (one binds its body to the first parameter, the other to the second), so $K \not\equiv K_*$. By uniqueness of $\beta$-normal forms (Corollary 3), if $K =_\beta K_*$ then $K \equiv K_*$, a contradiction. Therefore $K \neq_\beta K_*$.
+
+2. Reduce both terms to $I$:
+   - $K I \Omega \equiv (\lambda u v.\, u)\, I\, \Omega \to_\beta (\lambda v.\, I)\,\Omega \to_\beta I$.
+   - $I I \equiv (\lambda x.\, x)\, I \to_\beta I$.
+
+   Thus $K I \Omega \twoheadrightarrow_\beta I \leftarrow_\beta I I$, which directly witnesses $K I \Omega =_\beta I I$.
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Prove using the Church-Rosser theorem that if $M \twoheadrightarrow_\beta N$ with $N$ in $\beta$-nf, and $M \to_\beta M'$, then $M' \twoheadrightarrow_\beta N$ (in other words, taking a single reduction step never loses the ability to reach the normal form).
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Since $M \to_\beta M'$ implies $M \twoheadrightarrow_\beta M'$, we have both $M \twoheadrightarrow_\beta N$ and $M \twoheadrightarrow_\beta M'$. By the Church-Rosser theorem, there exists a term $L$ such that $N \twoheadrightarrow_\beta L$ and $M' \twoheadrightarrow_\beta L$. Because $N$ is in $\beta$-nf, no reduction step applies to $N$, so $N \twoheadrightarrow_\beta L$ implies $L \equiv N$. Therefore $M' \twoheadrightarrow_\beta N$.
+:::
+:::
+
+## Normalization and reduction strategies
+
+[Required]{.label .required}
+
+Uniqueness tells us that *if* we reach a $\beta$-normal form, we got the right answer—regardless of order. It does *not* tell us that every order of evaluation actually terminates. To pick redexes systematically, we distinguish terms that *can* terminate from those that *always* terminate, and compare two classic evaluation strategies.
+
+::: {.callout-note title="Definition: normalization and reduction strategies" icon=false}
+1. A term $M$ is **weakly normalizing (WN)** if there exists a $\beta$-nf $N$ such that $M \twoheadrightarrow_\beta N$ (equivalently, by Corollary 2, $M$ has a $\beta$-nf).
+2. A term $M$ is **strongly normalizing (SN)** if there is no infinite reduction path starting from $M$.
+
+Every strongly normalizing term is weakly normalizing, because every reduction path must terminate in a $\beta$-nf; the converse is false.
+
+Two standard **reduction strategies** (rules for choosing the next redex to contract):
+
+- **Normal-order (leftmost-outermost) reduction:** always contract the leftmost redex (the one whose opening parenthesis or $\lambda$ appears furthest to the left).
+- **Applicative-order (eager) reduction:** evaluate the argument of a function application to its normal form before contracting the outer redex.
+
+**Normalization Theorem.** If a term $M$ has a $\beta$-normal form, then repeatedly contracting the leftmost redex (normal-order reduction) is guaranteed to reach that $\beta$-normal form.
+:::
+
+We omit the proof of the Normalization Theorem (see Barendregt and Barendsen, section 4.22, citing Barendregt 1984). Notice its practical strength: normal-order reduction is **complete**—if a term has any normal form at all, normal-order finds it—and conversely, if the leftmost reduction path runs forever, the term has *no* normal form. By contrast, applicative-order reduction can diverge even on terms that have a normal form.
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.**
+
+1. Compare normal-order and applicative-order reduction on $K I \Omega$.
+2. Use the Normalization Theorem to prove that $K \Omega I$ has no $\beta$-normal form.
+
+**Solution.**
+
+1. Expand $K I \Omega \equiv (\lambda u v.\, u)\, I\, \Omega$.
+   - **Normal-order (leftmost-outermost):**
+     $$(\lambda u v.\, u)\, I\, \Omega \to_\beta (\lambda v.\, I)\,\Omega \to_\beta I.$$
+     It finishes in two steps at the $\beta$-nf $I$, discarding $\Omega$ without ever evaluating it.
+   - **Applicative-order (eager):** before applying $(\lambda v.\, I)$ to $\Omega$, it insists on reducing the argument $\Omega \equiv (\lambda x.\, x x)(\lambda x.\, x x)$ first. Since $\Omega \to_\beta \Omega \to_\beta \cdots$, applicative-order loops forever and never reaches $I$.
+
+2. Trace the leftmost redex in $K \Omega I \equiv (\lambda u v.\, u)\,\Omega\, I$:
+   $$(\lambda u v.\, u)\,\Omega\, I \to_\beta (\lambda v.\, \Omega)\, I \to_\beta \Omega \to_\beta \Omega \to_\beta \cdots.$$
+   Every step contracts the unique leftmost redex, producing an infinite path. By the Normalization Theorem, if $K \Omega I$ had a $\beta$-normal form, this leftmost path would have reached it. Therefore $K \Omega I$ has no $\beta$-normal form.
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Classify each of the following terms as **SN** (strongly normalizing), **WN but not SN**, or **not WN**. Justify each answer.
+
+1. $I (I x)$
+2. $(\lambda u.\, y)\,\Omega$
+3. $\Omega$
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. **SN.** There are only two redexes, and both paths finish in two steps:
+   - Outer first: $I (I x) \to_\beta I x \to_\beta x$.
+   - Inner first: $I (I x) \to_\beta I x \to_\beta x$.
+   No infinite path exists.
+2. **WN, not SN.** Contracting the outer redex reaches the $\beta$-nf $y$ in one step (so it is WN), while repeatedly contracting $\Omega$ yields an infinite path $(\lambda u.\, y)\,\Omega \to_\beta (\lambda u.\, y)\,\Omega \to_\beta \cdots$ (so it is not SN).
+3. **Not WN.** The only redex in $\Omega$ is $\Omega$ itself, reducing to $\Omega$ forever; no path reaches a $\beta$-nf.
+:::
+:::
+
+## Scott's theorem
+
+[Required]{.label .required}
+
+In the Computability track ([\[TBD: link to Computability track\]]{.tbd}), Rice's theorem states that no algorithm can decide a non-trivial property of the *behavior* of a program. Scott's theorem is the exact counterpart for the untyped λ-calculus: no λ-term can inspect the encoded syntax of another λ-term and decide any non-trivial property that respects $\beta$-conversion.
+
+::: {.callout-note title="Theorem: Scott's theorem" icon=false}
+Fix an effective encoding (Gödel numbering) assigning each λ-term $M$ a numeral $\ulcorner M \urcorner$. Call a subset $\mathcal{A} \subseteq \Lambda$ **$\lambda$-decidable** if there exists a combinator $F \in \Lambda^0$ such that for every $M \in \Lambda$:
+
+$$F\,\ulcorner M \urcorner =_\beta \begin{cases} \mathrm{true} & \text{if } M \in \mathcal{A}, \\ \mathrm{false} & \text{if } M \notin \mathcal{A}. \end{cases}$$
+
+A set $\mathcal{A} \subseteq \Lambda$ is:
+
+- **non-trivial** if $\mathcal{A} \neq \emptyset$ and $\mathcal{A} \neq \Lambda$;
+- **closed under $\beta$-conversion** if $M \in \mathcal{A}$ and $M =_\beta N$ together imply $N \in \mathcal{A}$.
+
+**Scott's Theorem.** No non-trivial set $\mathcal{A} \subseteq \Lambda$ that is closed under $\beta$-conversion is $\lambda$-decidable.
+
+*(Exact bibliographic citation and proof of the Second Fixed-Point Theorem used below: [\[TBD: source reference for Scott's theorem and the Second Fixed-Point Theorem\]]{.tbd}.)*
+:::
+
+**Proof.** Assume the **Second Fixed-Point Theorem**: for every term $G \in \Lambda$, there exists a term $X \in \Lambda$ such that $X =_\beta G\,\ulcorner X \urcorner$.
+
+Suppose for contradiction that a combinator $F$ λ-decides a non-trivial set $\mathcal{A}$ that is closed under $=_\beta$. Because $\mathcal{A}$ is non-trivial, pick some $A \in \mathcal{A}$ and some $B \notin \mathcal{A}$. Define
+
+$$G \equiv \lambda x.\, F x B A.$$
+
+By the Second Fixed-Point Theorem, there exists $X \in \Lambda$ such that
+
+$$X =_\beta G\,\ulcorner X \urcorner =_\beta F\,\ulcorner X \urcorner\, B\, A.$$
+
+Now examine the two possibilities for $X$:
+
+- If $X \in \mathcal{A}$, then $F\,\ulcorner X \urcorner =_\beta \mathrm{true}$, so $X =_\beta \mathrm{true}\, B\, A =_\beta B$. Since $\mathcal{A}$ is closed under $=_\beta$ and $X \in \mathcal{A}$, this forces $B \in \mathcal{A}$, contradicting $B \notin \mathcal{A}$.
+- If $X \notin \mathcal{A}$, then $F\,\ulcorner X \urcorner =_\beta \mathrm{false}$, so $X =_\beta \mathrm{false}\, B\, A =_\beta A$. Since $\mathcal{A}$ is closed under $=_\beta$ and $A \in \mathcal{A}$, this forces $X \in \mathcal{A}$, contradicting $X \notin \mathcal{A}$.
+
+Both cases fail, so no such decider $F$ exists. $\square$
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Use Scott's theorem to prove that the set of normalizing terms
+$$\mathcal{N} = \{M \in \Lambda \mid M \text{ has a } \beta\text{-normal form}\}$$
+is not λ-decidable.
+
+**Solution.** Check the two hypotheses of Scott's theorem:
+
+1. **Non-trivial:**
+   - $\mathcal{N} \neq \emptyset$ because $I \equiv \lambda x.\, x$ is already in $\beta$-nf, so $I \in \mathcal{N}$.
+   - $\mathcal{N} \neq \Lambda$ because $\Omega$ has no $\beta$-nf, so $\Omega \notin \mathcal{N}$.
+
+2. **Closed under $\beta$-conversion:** suppose $M \in \mathcal{N}$ and $M =_\beta M'$. Because $M \in \mathcal{N}$, there exists a term $N$ in $\beta$-nf with $M =_\beta N$. By symmetry and transitivity of $=_\beta$, we have $M' =_\beta M =_\beta N$, so $M'$ also has the $\beta$-nf $N$. Thus $M' \in \mathcal{N}$.
+
+By Scott's theorem, $\mathcal{N}$ is not λ-decidable.
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Explain why Scott's theorem does **not** apply to the set
+$$\mathcal{S} = \{M \in \Lambda \mid \text{the variable } x \text{ occurs syntactically in } M\}.$$
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+$\mathcal{S}$ is **not closed under $\beta$-conversion**. For example, consider $M \equiv K I x$ (writing $I \equiv \lambda y.\, y$ so that $I$ does not contain $x$). Then $x$ occurs in $M$, so $M \in \mathcal{S}$. However,
+
+$$K I x \equiv (\lambda u v.\, u)\, I\, x \to_\beta (\lambda v.\, I)\, x \to_\beta I,$$
+
+so $K I x =_\beta I$, yet $I \notin \mathcal{S}$. (Syntactic properties like "contains the letter $x$" can easily be checked by inspecting the encoding $\ulcorner M \urcorner$; Scott's theorem forbids deciding *semantic* properties preserved by $=_\beta$.)
+:::
+:::
