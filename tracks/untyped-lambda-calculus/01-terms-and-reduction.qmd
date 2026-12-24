@@ -38,6 +38,8 @@ To omit clutter, we use four shorthand conventions:
 2. **Application is left-associative:** $M_1 M_2 \cdots M_n$ stands for $(\cdots ((M_1 M_2) M_3) \cdots M_n)$.
 3. **Application binds tighter than abstraction:** $\lambda x.\, M N$ stands for $(\lambda x.\, (M N))$, never $((\lambda x.\, M) N)$. The body of an abstraction extends as far to the right as possible.
 4. **Iterated abstraction is right-associative (currying):** $\lambda x_1 x_2 \cdots x_n.\, M$ stands for $(\lambda x_1.\, (\lambda x_2.\, (\cdots (\lambda x_n.\, M) \cdots)))$.
+
+*Source: Barendregt & Barendsen, Def. 2.1 and Conv. 2.3; Nederpelt & Geuvers, Def. 1.3.2, Def. 1.3.5, and Not. 1.3.10.*
 :::
 
 ::: {.callout-tip title="Worked example" icon=false}
@@ -88,6 +90,8 @@ $$\begin{aligned}
 \end{aligned}$$
 
 A term $M$ is called **closed**, or a **combinator**, if $\mathrm{FV}(M) = \emptyset$. The set of all closed λ-terms is denoted $\Lambda^0$.
+
+*Source: Barendregt & Barendsen, Def. 2.4(i)–(ii); Nederpelt & Geuvers, Def. 1.4.1 and Def. 1.4.3.*
 :::
 
 Notice that the same variable name can occur both free and bound inside one term: $\mathrm{FV}(M)$ records whether the variable has *at least one* free occurrence somewhere in $M$.
@@ -143,6 +147,8 @@ The relation of **$\alpha$-conversion** (or **$\alpha$-equivalence**), written $
 From now on we **identify $\alpha$-equivalent terms**: when we write $M \equiv N$, we mean that $M$ and $N$ are syntactically identical modulo $\alpha$-equivalence (for instance, $\lambda x.\, x \equiv \lambda u.\, u$).
 
 **Barendregt variable convention.** In any term (or finite collection of terms in a proof or calculation), we rename bound variables so that all binding variables are distinct from one another and distinct from all free variables.
+
+*Source: Barendregt & Barendsen, Conv. 2.3(ii), Conv. 2.6, and Rem. 2.8; Nederpelt & Geuvers, Def. 1.5.1–1.5.2, Conv. 1.7.2, and Conv. 1.7.4.*
 :::
 
 Both side conditions in the renaming rule prevent **variable capture**: requiring $y \notin \mathrm{FV}(M)$ stops the new $\lambda y$ from capturing an existing free $y$ inside $M$, and requiring that $y$ is not a binding variable in $M$ stops an inner $\lambda y$ from capturing the newly renamed $y$.
@@ -190,6 +196,8 @@ For $M, N \in \Lambda$ and $x \in V$, the **substitution** $M[x := N]$ ("$M$ wit
 2. **Different variable:** $y[x := N] \equiv y$, if $y \not\equiv x$.
 3. **Application:** $(P Q)[x := N] \equiv (P[x := N])(Q[x := N])$.
 4. **Abstraction:** $(\lambda y.\, P)[x := N] \equiv \lambda z.\, (P_{y \to z}[x := N])$, where $\lambda z.\, P_{y \to z}$ is an $\alpha$-variant of $\lambda y.\, P$ chosen so that $z \notin \mathrm{FV}(N)$ (and if $x \equiv y$, no free occurrences of $x$ exist in $\lambda y.\, P$, so the term stays $\alpha$-equivalent to $\lambda y.\, P$).
+
+*Source: Barendregt & Barendsen, Def. 2.4(iii); Nederpelt & Geuvers, Def. 1.6.1 and Lem. 1.6.5.*
 :::
 
 Notice two useful facts:
@@ -246,6 +254,8 @@ A term of the form $(\lambda x.\, M) N$ is called a **$\beta$-redex** (reducible
 2. **Multi-step $\beta$-reduction** ($\twoheadrightarrow_\beta$) is the reflexive-transitive closure of $\to_\beta$: $M \twoheadrightarrow_\beta N$ iff there exist $n \ge 0$ and terms $M_0, \ldots, M_n$ with $M_0 \equiv M$, $M_n \equiv N$, and $M_i \to_\beta M_{i+1}$ for all $0 \le i < n$.
 
 3. **$\beta$-conversion** ($=_\beta$) is the equivalence closure of $\to_\beta$: $M =_\beta N$ iff there exist $n \ge 0$ and terms $M_0, \ldots, M_n$ with $M_0 \equiv M$, $M_n \equiv N$, and for each $0 \le i < n$, either $M_i \to_\beta M_{i+1}$ or $M_{i+1} \to_\beta M_i$.
+
+*Source: Barendregt & Barendsen, Def. 2.7, Ex. 2.10, and Def. 4.1–4.2; Nederpelt & Geuvers, Def. 1.8.1, Def. 1.8.3, and Def. 1.8.5.*
 :::
 
 Notice that compatibility allows us to reduce a redex anywhere inside a term, even underneath a $\lambda$. By convention we name four frequently used combinators:
@@ -299,6 +309,8 @@ Think of a reduction sequence as running a program: each $\to_\beta$ step simpli
 1. A λ-term $M$ is in **$\beta$-normal form** ($\beta$-nf) if $M$ contains no $\beta$-redex as a subterm.
 2. A λ-term $M$ **has a $\beta$-normal form** (is **$\beta$-normalizing**) if there exists a term $N$ in $\beta$-nf such that $M =_\beta N$.
 3. A **finite reduction path** from $M$ is a sequence $M \equiv N_0 \to_\beta N_1 \to_\beta \cdots \to_\beta N_n$ ($n \ge 0$). An **infinite reduction path** from $M$ is an infinite sequence $M \equiv N_0 \to_\beta N_1 \to_\beta N_2 \to_\beta \cdots$.
+
+*Source: Barendregt & Barendsen, Ex. 4.3, Def. 4.6, and Lem. 4.8; Nederpelt & Geuvers, Def. 1.9.1, Lem. 1.9.2, Ex. 1.9.3, and Def. 1.9.5.*
 :::
 
 If $M$ is already in $\beta$-nf, no step $M \to_\beta N$ applies, so $M \twoheadrightarrow_\beta N$ immediately implies $M \equiv N$. (The converse fails: a term may reduce only to itself while still containing a redex, as shown below.)
@@ -340,3 +352,8 @@ Remember that application is left-associative, so $\Delta \Delta \Delta \equiv (
 In general, every term $\Delta^n$ ($n \ge 2$, left-associated) has a unique redex—its leftmost pair $(\Delta \Delta)$—and reduces to $\Delta^{n+1}$. Because the unique reduction path grows strictly longer forever and always retains a redex, $\Delta \Delta$ can never reduce to a $\beta$-normal form (and by the Church-Rosser theorem in lecture 4, it has no $\beta$-normal form).
 :::
 :::
+
+## Sources
+
+- Barendregt & Barendsen, *Introduction to Lambda Calculus*, sections 1, 2.1–2.10, and 4.1–4.8 (see [track references](index.qmd#references)).
+- Nederpelt & Geuvers, *Type Theory and Formal Proof: An Introduction*, sections 1.3–1.9 (see [track references](index.qmd#references)).

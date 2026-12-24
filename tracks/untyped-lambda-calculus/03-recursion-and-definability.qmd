@@ -29,6 +29,8 @@ Two famous closed combinators produce fixed points uniformly:
    $$\Theta \equiv A A.$$
    For every $F \in \Lambda$, we have the stronger *directed reduction*
    $$\Theta F \twoheadrightarrow_\beta F(\Theta F).$$
+
+*Source: Barendregt & Barendsen, Thm. 2.12, Def. 4.24, and Prop. 4.25; Nederpelt & Geuvers, Thm. 1.10.1.*
 :::
 
 Notice the subtle difference between $Y$ and $\Theta$: with $Y$, the two terms $Y F$ and $F(Y F)$ are $\beta$-convertible (they share a common reduct) rather than reducing directly from one to the other. With $\Theta$, the left-hand side reduces directly to the right-hand side in two steps.
@@ -95,6 +97,8 @@ Setting $F \equiv \Theta H$ gives
 $$F \vec{x} \equiv \Theta H \vec{x} \twoheadrightarrow_\beta H(\Theta H)\vec{x} \equiv H F \vec{x} \twoheadrightarrow_\beta B(F, \vec{x}).$$
 
 (Using $Y H$ yields the same equation up to $=_\beta$.)
+
+*Source: Barendregt & Barendsen, Ex. 2.13 and section 3; Nederpelt & Geuvers, §1.10 and Ex. 1.10.3.*
 :::
 
 ::: {.callout-tip title="Worked example" icon=false}
@@ -174,6 +178,8 @@ $$F\,\ulcorner n_1 \urcorner \cdots \ulcorner n_p \urcorner =_\beta \ulcorner \p
    $$\phi(\vec{n}) = \chi(\psi_1(\vec{n}), \ldots, \psi_m(\vec{n}))$$
    is λ-defined by
    $$F \equiv \lambda x_1 \cdots x_p.\, G (H_1 x_1 \cdots x_p) \cdots (H_m x_1 \cdots x_p).$$
+
+*Source: Barendregt & Barendsen, Def. 3.5–3.7(i) and Lem. 3.9–3.10.*
 :::
 
 ::: {.callout-tip title="Worked example" icon=false}
@@ -235,6 +241,8 @@ To capture the entire class of computable (recursive) functions—introduced in 
 3. **Kleene's theorem (1936).** Every recursive function is λ-definable (with respect to Barendregt numerals).
 
 The same theorem holds for **Church numerals** via the translator combinators $T \equiv \lambda x.\, x S^+\,\ulcorner 0 \urcorner$ and $T^{-1} \equiv \Theta\,(\lambda r x.\, \mathrm{Zero}\, x\, c_0\,(S^+_c(r(P^- x))))$, which satisfy $T c_n =_\beta \ulcorner n \urcorner$ and $T^{-1}\,\ulcorner n \urcorner =_\beta c_n$ for every $n \in \mathbb{N}$: if $F$ λ-defines a binary $\phi$ on Barendregt numerals, then $\lambda x y.\, T^{-1}(F(T x)(T y))$ λ-defines $\phi$ on Church numerals.
+
+*Source: Barendregt & Barendsen, Def. 3.7–3.8, Lem. 3.11–3.12, Thm. 3.13–3.14, Prop. 3.15, and Cor. 3.16.*
 :::
 
 The converse holds as well (every λ-definable total numeric function is recursive, and likewise for partial functions), though we omit that proof here.
@@ -300,3 +308,8 @@ In general, $T c_n \to_\beta c_n S^+\,\ulcorner 0 \urcorner \twoheadrightarrow_\
 :::
 
 In both our $\mathrm{Add}$ and minimization traces, we relied on discarding unused branches rather than evaluating them—and we have not yet proved that two different reduction paths from the same term can never produce different answers. We settle those questions in [The Church-Rosser theorem, reduction strategies, Scott's theorem](04-church-rosser-strategies-scott.qmd).
+
+## Sources
+
+- Barendregt & Barendsen, *Introduction to Lambda Calculus*, sections 2.12–2.13, 3.5–3.16, and 4.24–4.25 (see [track references](index.qmd#references)).
+- Nederpelt & Geuvers, *Type Theory and Formal Proof: An Introduction*, section 1.10 (see [track references](index.qmd#references)).

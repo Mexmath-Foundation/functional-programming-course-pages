@@ -17,6 +17,8 @@ If a term $M$ can be reduced along two different paths to $N_1$ and $N_2$, it wo
 
 ::: {.callout-note title="Theorem: Church-Rosser theorem (confluence)" icon=false}
 Suppose $M \twoheadrightarrow_\beta N_1$ and $M \twoheadrightarrow_\beta N_2$. Then there exists a term $N_3 \in \Lambda$ such that $N_1 \twoheadrightarrow_\beta N_3$ and $N_2 \twoheadrightarrow_\beta N_3$.
+
+*Source: Barendregt & Barendsen, Thm. 4.9, Cor. 4.10–4.12, and Lem. 4.18–4.19; Nederpelt & Geuvers, Thm. 1.9.8, Cor. 1.9.9, and Lem. 1.9.10.*
 :::
 
 **Proof idea (Strip Lemma and diagram chase).** Proving confluence directly is tricky because contracting one redex can duplicate or erase another redex inside it. The standard proof (in Barendregt and Barendsen, chapter 4) first establishes the **Strip Lemma**: if $M \to_\beta N_1$ (one step, contracting a single redex $R$) and $M \twoheadrightarrow_\beta N_2$ (many steps), then there exists $N_3$ with $N_1 \twoheadrightarrow_\beta N_3$ and $N_2 \twoheadrightarrow_\beta N_3$. One tracks every copy ("residual") of $R$ during $M \twoheadrightarrow_\beta N_2$ by underlining $R$ and then contracting all remaining underlined copies simultaneously. Once the Strip Lemma is proved, the full Church-Rosser theorem follows by tiling the diagram step by step along $M \equiv M_0 \to_\beta M_1 \to_\beta \cdots \to_\beta M_k \equiv N_1$:
@@ -84,6 +86,8 @@ Two standard **reduction strategies** (rules for choosing the next redex to cont
 - **Applicative-order (eager) reduction:** evaluate the argument of a function application to its normal form before contracting the outer redex.
 
 **Normalization Theorem.** If a term $M$ has a $\beta$-normal form, then repeatedly contracting the leftmost redex (normal-order reduction) is guaranteed to reach that $\beta$-normal form.
+
+*Source: Nederpelt & Geuvers, Def. 1.9.6 and Ex. 1.9.7; Barendregt & Barendsen, Thm. 4.22 and Ex. 4.23.*
 :::
 
 We omit the proof of the Normalization Theorem (see Barendregt and Barendsen, section 4.22, citing Barendregt 1984). Notice its practical strength: normal-order reduction is **complete**—if a term has any normal form at all, normal-order finds it—and conversely, if the leftmost reduction path runs forever, the term has *no* normal form. By contrast, applicative-order reduction can diverge even on terms that have a normal form.
@@ -142,7 +146,7 @@ A set $\mathcal{A} \subseteq \Lambda$ is:
 
 **Scott's Theorem.** No non-trivial set $\mathcal{A} \subseteq \Lambda$ that is closed under $\beta$-conversion is $\lambda$-decidable.
 
-*(Exact bibliographic citation and proof of the Second Fixed-Point Theorem used below: [\[TBD: source reference for Scott's theorem and the Second Fixed-Point Theorem\]]{.tbd}.)*
+*Source: [\[TBD: source reference for Scott's theorem and the Second Fixed-Point Theorem\]]{.tbd}.*
 :::
 
 **Proof.** Assume the **Second Fixed-Point Theorem**: for every term $G \in \Lambda$, there exists a term $X \in \Lambda$ such that $X =_\beta G\,\ulcorner X \urcorner$.
@@ -190,3 +194,9 @@ $$K I x \equiv (\lambda u v.\, u)\, I\, x \to_\beta (\lambda v.\, I)\, x \to_\be
 so $K I x =_\beta I$, yet $I \notin \mathcal{S}$. (Syntactic properties like "contains the letter $x$" can easily be checked by inspecting the encoding $\ulcorner M \urcorner$; Scott's theorem forbids deciding *semantic* properties preserved by $=_\beta$.)
 :::
 :::
+
+## Sources
+
+- Barendregt & Barendsen, *Introduction to Lambda Calculus*, sections 4.9–4.19 and 4.22–4.23 (see [track references](index.qmd#references)).
+- Nederpelt & Geuvers, *Type Theory and Formal Proof: An Introduction*, section 1.9 (see [track references](index.qmd#references)).
+- Scott's theorem and the Second Fixed-Point Theorem: [\[TBD: source reference\]]{.tbd}.

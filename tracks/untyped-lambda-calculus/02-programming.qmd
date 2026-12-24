@@ -34,6 +34,8 @@ $$\begin{aligned}
 \mathrm{and} &\equiv \lambda p q.\, p q\,\mathrm{false}, \\
 \mathrm{or} &\equiv \lambda p q.\, p\,\mathrm{true}\,q.
 \end{aligned}$$
+
+*Source: Barendregt & Barendsen, Def. 3.1 (logical connectives follow directly from the conditional).*
 :::
 
 Notice how $\mathrm{and}$ works: if $p$ is $\mathrm{true}$, it returns $q$; if $p$ is $\mathrm{false}$, it ignores $q$ and returns $\mathrm{false}$. Similarly, $\mathrm{or}$ returns $\mathrm{true}$ when $p$ is $\mathrm{true}$ and returns $q$ when $p$ is $\mathrm{false}$.
@@ -107,6 +109,8 @@ $$\begin{aligned}
 \end{aligned}$$
 
 They satisfy $\mathrm{fst}\,[M, N] \twoheadrightarrow_\beta M$ and $\mathrm{snd}\,[M, N] \twoheadrightarrow_\beta N$.
+
+*Source: Barendregt & Barendsen, Def. 3.2.*
 :::
 
 ::: {.callout-tip title="Worked example" icon=false}
@@ -177,6 +181,8 @@ $$\begin{aligned}
 S^+_c &\equiv \lambda n f x.\, f (n f x), \\
 \mathrm{Zero}_c &\equiv \lambda n.\, n (K\,\mathrm{false})\,\mathrm{true}.
 \end{aligned}$$
+
+*Source: Barendregt & Barendsen, Def. 2.14 and Thm. 3.14.*
 :::
 
 Look at $\mathrm{Zero}_c c_n$: it passes the constant function $K\,\mathrm{false}$ (which ignores its input and returns $\mathrm{false}$) and the starting value $\mathrm{true}$. If $f$ is applied zero times, $\mathrm{true}$ comes back; if $f$ is applied at least once, the outermost application of $K\,\mathrm{false}$ throws away the rest and returns $\mathrm{false}$.
@@ -245,6 +251,8 @@ For all $m, n \in \mathbb{N}$:
 - $A_{\mathrm{exp}} c_m c_n =_\beta c_{m^n}$ for every $n > 0$.
 
 For the edge case $n = 0$, $A_{\mathrm{exp}} c_m c_0 \twoheadrightarrow_\beta c_0 c_m \equiv (\lambda f x.\, x)\, c_m \to_\beta \lambda x.\, x \equiv I$. As bare terms $I \not\equiv c_1 \equiv \lambda f x.\, f x$, though for any arguments $g$ and $a$, both $I g a$ and $c_1 g a$ reduce to $g a$.
+
+*Source: Barendregt & Barendsen, Prop. 2.15 and Lem. 2.16.*
 :::
 
 ::: {.callout-tip title="Worked example" icon=false}
@@ -323,6 +331,8 @@ P^- &\equiv \lambda x.\, x\,\mathrm{false}, \\
 \end{aligned}$$
 
 They satisfy $S^+ \ulcorner n \urcorner \twoheadrightarrow_\beta \ulcorner n + 1 \urcorner$, $P^- \ulcorner n + 1 \urcorner \twoheadrightarrow_\beta \ulcorner n \urcorner$, $\mathrm{Zero}\,\ulcorner 0 \urcorner \twoheadrightarrow_\beta \mathrm{true}$, and $\mathrm{Zero}\,\ulcorner n + 1 \urcorner \twoheadrightarrow_\beta \mathrm{false}$.
+
+*Source: Barendregt & Barendsen, Def. 3.3 and Lem. 3.4 (Barendregt numerals); the pair-stepping predecessor uses pairs from Def. 3.2 and Church numerals from Def. 2.14.*
 :::
 
 ::: {.callout-tip title="Worked example" icon=false}
@@ -374,3 +384,8 @@ By definition, $P^-_c c_2 \to_\beta \mathrm{fst}\,(c_2\,\Phi\,[c_0, c_0]) \twohe
 :::
 
 We now have booleans, pairs, and numerals in the untyped λ-calculus. What we are still missing is a way for a term to call itself recursively—without giving it a name. That is the subject of [Recursion and definability](03-recursion-and-definability.qmd).
+
+## Sources
+
+- Barendregt & Barendsen, *Introduction to Lambda Calculus*, sections 2.14–2.16, 3.1–3.4, and 3.14 (see [track references](index.qmd#references)).
+- Nederpelt & Geuvers, *Type Theory and Formal Proof: An Introduction*, section 1.10 (see [track references](index.qmd#references)).
