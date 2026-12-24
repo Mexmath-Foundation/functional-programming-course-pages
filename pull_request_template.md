@@ -17,7 +17,7 @@
 - [ ] Every skill in "After this track you can" is trained by a subtopic, or the gap is listed below.
 - [ ] Worked examples have full solutions; "check yourself" answers are hidden; I solved and verified each of them.
 - [ ] Dates, names and statements are checked against a source that I opened. Nothing is copied from a book or a paper except marked quotes.
-- [ ] Every lecture page ends with "Sources and references", and it lists only sources I opened. Sources that are new to the course are named below.
+- [ ] Every lecture page ends with "Sources and references" listing only sources I opened (new sources named below), and every definition or statement box includes a `*Source: ...*` line with exact section, definition or theorem numbers.
 - [ ] No exam task, no homework solution and no internal note is in this pull request.
 - [ ] In diagrams, "yes" is on the right.
 - [ ] `quarto render` finishes without errors, and I read the pages in the preview (light and dark, desktop and phone width).

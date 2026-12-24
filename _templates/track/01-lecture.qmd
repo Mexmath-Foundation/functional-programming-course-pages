@@ -18,6 +18,8 @@ subtitle: "Name of the track, lecture 1"
 
 ::: {.callout-note title="Definition: name of the notion" icon=false}
 The definition or the statement.
+
+*Source: Author, Def. X.Y.*
 :::
 
 ::: {.callout-tip title="Worked example" icon=false}

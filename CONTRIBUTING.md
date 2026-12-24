@@ -64,7 +64,7 @@ Compilers (no homework, no exam) and Algebraic data types (no exam) use the shor
 Start from `_templates/track/01-lecture.qmd`. At the top: the label, the estimated time, the link to the recording and the skills the lecture trains. Then the subtopics. Each subtopic repeats one block:
 
 1. **Motivation.** Why the next definition is needed. Two or three sentences.
-2. **Definition** or statement, in a "Definition" box.
+2. **Definition** or statement, in a "Definition" box, ending with a `*Source: ...*` line naming the exact section, definition or theorem number.
 3. **Worked example.** A problem with its full solution, shown at once.
 4. **Try it.** An interactive widget, when one exists for the subtopic.
 5. **Check yourself.** A question with the answer hidden until the reader opens it.
