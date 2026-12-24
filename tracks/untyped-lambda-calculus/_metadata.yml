@@ -1,0 +1,6 @@
+# Settings for every page of this track.
+#
+# draft: true  -> the track is a draft: every page shows a "Draft" banner,
+#                 and the track is not open for exams.
+# To release the track, remove the line below (see CONTRIBUTING.md, section 8).
+draft: true

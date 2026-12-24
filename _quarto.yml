@@ -42,7 +42,7 @@ website:
             text: "Rice's theorem, informally"
       # Uncomment the next line when the first track is added: every folder in tracks/
       # then appears in the menu by itself, with its lectures (see CONTRIBUTING.md, section 2).
-      # - auto: tracks
+      - auto: tracks
   page-footer:
     center: "Igor Wolkov<br>Kyiv School of Economics · Computer Science Department · 2026/2027"
 
