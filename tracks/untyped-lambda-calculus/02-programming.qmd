@@ -1,0 +1,10 @@
+---
+title: "Programming"
+subtitle: "Untyped λ-calculus, lecture 2"
+---
+
+[Required]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+
+**Skills trained:** [\[TBD: links to skills on the track page\]]{.tbd}
+
+[\[TBD: lecture outline and subtopics\]]{.tbd}

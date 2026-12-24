@@ -32,10 +32,10 @@ Imagine stripping a programming language down to almost nothing: no built-in num
 
 ## Lectures
 
-1. Terms and reduction [Required]{.label .required}
-2. Programming [Required]{.label .required}
-3. Recursion and definability [Required]{.label .required}
-4. The Church-Rosser theorem, reduction strategies, Scott's theorem [Required]{.label .required}
+1. [Terms and reduction](01-terms-and-reduction.qmd) [Required]{.label .required}
+2. [Programming](02-programming.qmd) [Required]{.label .required}
+3. [Recursion and definability](03-recursion-and-definability.qmd) [Required]{.label .required}
+4. [The Church-Rosser theorem, reduction strategies, Scott's theorem](04-church-rosser-strategies-scott.qmd) [Required]{.label .required}
 
 ## Homework
 
@@ -52,3 +52,5 @@ The answer to the opening question is yes: functions alone are enough to encode 
 ## References
 
 - [Introduction to Lambda Calculus](https://www.cse.chalmers.se/research/group/logic/TypesSS05/Extra/geuvers.pdf) by Henk Barendregt and Erik Barendsen
+- [Lambda Calculi with Types](https://home.ttic.edu/~dreyer/course/papers/barendregt.pdf) by Henk Barendregt
+- Type Theory and Formal Proof: An Introduction by Rob Nederpelt and Herman Geuvers
