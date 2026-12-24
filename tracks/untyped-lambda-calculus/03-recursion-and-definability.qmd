@@ -56,6 +56,8 @@ Notice the subtle difference between $Y$ and $\Theta$: with $Y$, the two terms $
    $$G x =_\beta x G x \iff G =_\beta \lambda x.\, x G x =_\beta (\lambda g x.\, x g x)\, G.$$
    Let $H \equiv \lambda g x.\, x g x$ and take $G \equiv Y H$. Then $G =_\beta H G$, so:
    $$G x =_\beta H G x \equiv (\lambda g z.\, z g z)\, G\, x \twoheadrightarrow_\beta x G x.$$
+
+*Source: Adapted from Barendregt & Barendsen, Thm. 2.12 and Prop. 4.25; Nederpelt & Geuvers, §1.10 and Ex. 1.10.3(1).*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -75,6 +77,8 @@ E x
 
 So $E x \twoheadrightarrow_\beta E$ (and in particular $E x =_\beta E$) for every term $x$.
 :::
+
+*Source: Adapted from Barendregt & Barendsen, Exercise 2.10(i) and Prop. 4.25.*
 :::
 
 ## Recursive functions via fixed points
@@ -130,6 +134,8 @@ $$\mathrm{Add}\,\ulcorner 0 \urcorner\,\ulcorner 1 \urcorner \twoheadrightarrow_
 Putting the steps together:
 
 $$\mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 1 \urcorner \twoheadrightarrow_\beta S^+(S^+\,\ulcorner 1 \urcorner) \twoheadrightarrow_\beta S^+\,\ulcorner 2 \urcorner \twoheadrightarrow_\beta \ulcorner 3 \urcorner.$$
+
+*Source: Adapted from Barendregt & Barendsen, §3 (Add, p. 19).*
 :::
 
 Notice the crucial role of reduction order: in the base case we discard the recursive branch $S^+(\mathrm{Add}\,(P^-\,\ulcorner 0 \urcorner)\,\ulcorner 1 \urcorner)$ without evaluating it. Evaluating that branch eagerly would loop forever—a point we return to in [The Church-Rosser theorem, reduction strategies, Scott's theorem](04-church-rosser-strategies-scott.qmd).
@@ -156,6 +162,8 @@ $$\begin{aligned}
 &\twoheadrightarrow_\beta \ulcorner 2 \urcorner.
 \end{aligned}$$
 :::
+
+*Source: Adapted from Barendregt & Barendsen, Exercise 3.1(i).*
 :::
 
 ## λ-definability, initial functions, and composition
@@ -203,6 +211,8 @@ F\,\ulcorner 5 \urcorner\,\ulcorner 3 \urcorner
 &\twoheadrightarrow_\beta S^+\,\ulcorner 4 \urcorner \\
 &\twoheadrightarrow_\beta \ulcorner 5 \urcorner.
 \end{aligned}$$
+
+*Source: Course notes (applying Barendregt & Barendsen, Lem. 3.9 and Lem. 3.10).*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -215,6 +225,8 @@ Reduction:
 
 $$U^3_2\,\ulcorner 4 \urcorner\,\ulcorner 7 \urcorner\,\ulcorner 1 \urcorner \to_\beta (\lambda x_2 x_3.\, x_2)\,\ulcorner 7 \urcorner\,\ulcorner 1 \urcorner \to_\beta (\lambda x_3.\, \ulcorner 7 \urcorner)\,\ulcorner 1 \urcorner \to_\beta \ulcorner 7 \urcorner.$$
 :::
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 3.6 and Lem. 3.9).*
 :::
 
 ## Primitive recursion, minimization, and Kleene's theorem
@@ -284,6 +296,8 @@ starting at $H\,\ulcorner 0 \urcorner$ to show that it reaches $\ulcorner 2 \urc
    \end{aligned}$$
 
 Hence $H\,\ulcorner 0 \urcorner \twoheadrightarrow_\beta \ulcorner 2 \urcorner$, finding the least $m$ with $G\,\ulcorner m \urcorner =_\beta \ulcorner 0 \urcorner$.
+
+*Source: Course notes (applying Barendregt & Barendsen, Lem. 3.12).*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -305,6 +319,8 @@ T c_2
 
 In general, $T c_n \to_\beta c_n S^+\,\ulcorner 0 \urcorner \twoheadrightarrow_\beta (S^+)^n(\ulcorner 0 \urcorner)$. Since $S^+\,\ulcorner k \urcorner \twoheadrightarrow_\beta \ulcorner k + 1 \urcorner$ for every $k$, a straightforward induction on $n$ shows $(S^+)^n(\ulcorner 0 \urcorner) \twoheadrightarrow_\beta \ulcorner n \urcorner$.
 :::
+
+*Source: Course notes (applying Barendregt & Barendsen, Prop. 3.15).*
 :::
 
 In both our $\mathrm{Add}$ and minimization traces, we relied on discarding unused branches rather than evaluating them—and we have not yet proved that two different reduction paths from the same term can never produce different answers. We settle those questions in [The Church-Rosser theorem, reduction strategies, Scott's theorem](04-church-rosser-strategies-scott.qmd).

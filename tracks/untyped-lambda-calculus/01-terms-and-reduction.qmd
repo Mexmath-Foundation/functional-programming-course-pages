@@ -55,6 +55,8 @@ To omit clutter, we use four shorthand conventions:
    $$\lambda x y.\, x (y z) w \equiv (\lambda x.\, (\lambda y.\, ((x (y z)) w)))$$
 
 The top-level construct is an **abstraction** over $x$ (whose body is an abstraction over $y$).
+
+*Source: Course notes (applying Barendregt & Barendsen, Conv. 2.3; Nederpelt & Geuvers, Not. 1.3.10).*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -66,6 +68,8 @@ Compare the terms $\lambda x.\, x y$ and $(\lambda x.\, x) y$. Restore all paren
 
 They are different λ-terms because application binds tighter than abstraction, so the parentheses around $(\lambda x.\, x)$ change the structure completely.
 :::
+
+*Source: Adapted from Barendregt & Barendsen, Conv. 2.3 (p. 10), and Nederpelt & Geuvers, Not. 1.3.10.*
 :::
 
 ## Free and bound variables
@@ -113,6 +117,8 @@ The term contains three occurrences of $y$:
 1. The $y$ in $x y$ is **free** (it is not under any $\lambda y$).
 2. The $y$ directly after the second $\lambda$ is a **binding occurrence**.
 3. The $y$ in $y z$ is **bound** by that $\lambda y$.
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.4(i); Nederpelt & Geuvers, Def. 1.4.1).*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -127,6 +133,8 @@ Which of the following terms are combinators (closed λ-terms)? For any term tha
 2. **Not closed.** $\mathrm{FV}(\lambda x.\, x (\lambda y.\, y z)) = (\{x\} \cup (\{y, z\} \setminus \{y\})) \setminus \{x\} = \{x, z\} \setminus \{x\} = \{z\}$.
 3. **Closed (combinator).** $\mathrm{FV}((\lambda x.\, x x)(\lambda y.\, y)) = (\{x\} \setminus \{x\}) \cup (\{y\} \setminus \{y\}) = \emptyset \cup \emptyset = \emptyset$.
 :::
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.4(ii); Nederpelt & Geuvers, Def. 1.4.3).*
 :::
 
 ## α-conversion and the Barendregt convention
@@ -165,6 +173,8 @@ Both side conditions in the renaming rule prevent **variable capture**: requirin
 1. **Yes ($\lambda x.\, \lambda y.\, x z =_\alpha \lambda u.\, \lambda y.\, u z$).** The variable $u$ is neither in $\mathrm{FV}(M)$ nor a binding variable in $M$, and replacing the free $x$ in $M$ with $u$ gives $\lambda y.\, u z$.
 2. **No ($\lambda x.\, \lambda y.\, x z \neq_\alpha \lambda z.\, \lambda y.\, z z$).** Here $z \in \mathrm{FV}(M)$, so renaming $x$ to $z$ violates the first condition: the originally free variable $z$ is captured by the new outer $\lambda z$.
 3. **No ($\lambda x.\, \lambda y.\, x z \neq_\alpha \lambda y.\, \lambda y.\, y z$).** Here $y$ is already a binding variable in $M$, so renaming $x$ to $y$ violates the second condition: the renamed variable becomes captured by the inner $\lambda y$.
+
+*Source: Adapted from Nederpelt & Geuvers, §1.5 and Ex. 1.5.3.*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -181,6 +191,8 @@ Rename the outer binding variable to $u$ and the inner binding variable to $v$ (
 $$(\lambda u.\, u (\lambda v.\, v y)) x.$$
 (Any other pair of distinct fresh variable names is equally valid.)
 :::
+
+*Source: Course notes (applying Nederpelt & Geuvers, Conv. 1.7.4).*
 :::
 
 ## Capture-avoiding substitution
@@ -221,6 +233,8 @@ $$\begin{aligned}
 &\equiv \lambda w.\, y z w.
 \end{aligned}$$
 The $y$ from $y z$ stays free, while the bound parameter is now $w$.
+
+*Source: Adapted from Nederpelt & Geuvers, Ex. 1.6.4(1).*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -234,6 +248,8 @@ Compute the following substitutions:
 2. $\lambda w.\, (\lambda z.\, z y) w$ (for any fresh variable $w \notin \{y, z\}$). Since $\mathrm{FV}(\lambda z.\, z y) = \{y\}$ contains $y$, we must first rename the binding variable $y$ to a fresh $w$:
    $$(\lambda y.\, x y)[x := \lambda z.\, z y] \equiv (\lambda w.\, x w)[x := \lambda z.\, z y] \equiv \lambda w.\, (\lambda z.\, z y) w.$$
 :::
+
+*Source: Course notes (applying Nederpelt & Geuvers, Def. 1.6.1 and Ex. 1.6.4).*
 :::
 
 ## β-reduction and β-conversion
@@ -282,6 +298,8 @@ S K K x
 &\to_\beta x && \text{(substitute } v := K x\text{)}.
 \end{aligned}$$
 Hence $S K K x \twoheadrightarrow_\beta x$ (in five one-step reductions), so $S K K$ behaves just like the identity combinator $I$ when applied to any term $x$.
+
+*Source: Adapted from Barendregt & Barendsen, Ex. 2.10 and Exercise 2.7(ii).*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -297,6 +315,8 @@ The two redexes are the outer application $(\lambda x.\, (\lambda y.\, y x) a) b
 
 Both paths arrive at the same term $a b$ (and notice that the two intermediate terms $(\lambda y.\, y b) a$ and $(\lambda x.\, a x) b$ are distinct, showing that one-step $\beta$-reduction is not deterministic, while the final outcome agrees).
 :::
+
+*Source: Adapted from Nederpelt & Geuvers, Ex. 1.8.2(2).*
 :::
 
 ## β-normal forms and non-termination
@@ -334,6 +354,8 @@ If $M$ is already in $\beta$-nf, no step $M \to_\beta N$ applies, so $M \twohead
    - **Infinite path (inner redex $\Omega$ every time):**
      $$K y \Omega \to_\beta K y \Omega \to_\beta K y \Omega \to_\beta \cdots$$
      (and even after reducing $K y$, one can keep contracting $\Omega$ forever inside $(\lambda v.\, y)\, \Omega \to_\beta (\lambda v.\, y)\, \Omega \to_\beta \cdots$).
+
+*Source: Adapted from Barendregt & Barendsen, Ex. 4.3; Nederpelt & Geuvers, Ex. 1.9.3(2), (4).*
 :::
 
 The fact that one term can have both a terminating path and a looping path raises two key questions: can a term ever have *two different* $\beta$-normal forms, and is there a fixed order of choosing redexes that always finds a $\beta$-normal form when one exists? Before we answer both in [The Church-Rosser theorem, reduction strategies, Scott's theorem](04-church-rosser-strategies-scott.qmd), we will first put these rules to work in [Programming](02-programming.qmd) to encode booleans, pairs, and numbers using nothing but λ-terms.
@@ -351,6 +373,8 @@ Remember that application is left-associative, so $\Delta \Delta \Delta \equiv (
 
 In general, every term $\Delta^n$ ($n \ge 2$, left-associated) has a unique redex—its leftmost pair $(\Delta \Delta)$—and reduces to $\Delta^{n+1}$. Because the unique reduction path grows strictly longer forever and always retains a redex, $\Delta \Delta$ can never reduce to a $\beta$-normal form (and by the Church-Rosser theorem in lecture 4, it has no $\beta$-normal form).
 :::
+
+*Source: Adapted from Nederpelt & Geuvers, Ex. 1.9.3(3).*
 :::
 
 ## Sources

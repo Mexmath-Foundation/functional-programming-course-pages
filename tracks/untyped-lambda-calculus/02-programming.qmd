@@ -66,6 +66,8 @@ Notice how $\mathrm{and}$ works: if $p$ is $\mathrm{true}$, it returns $q$; if $
    &\to_\beta (\lambda y.\, \mathrm{true})\,\mathrm{false} \\
    &\to_\beta \mathrm{true}.
    \end{aligned}$$
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 3.1).*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -86,6 +88,8 @@ Notice how $\mathrm{and}$ works: if $p$ is $\mathrm{true}$, it returns $q$; if $
    &\to_\beta \mathrm{false}.
    \end{aligned}$$
 :::
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 3.1).*
 :::
 
 ## Ordered pairs
@@ -132,6 +136,8 @@ $$\begin{aligned}
 &\to_\beta (\lambda y.\, y)\, b \\
 &\to_\beta b.
 \end{aligned}$$
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 3.2).*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -146,6 +152,8 @@ $$\mathrm{fst}\,[b, c] \to_\beta [b, c]\,\mathrm{true} \to_\beta \mathrm{true}\,
 
 Thus $\mathrm{fst}\,(\mathrm{snd}\,[a, [b, c]]) \twoheadrightarrow_\beta b$.
 :::
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 3.2).*
 :::
 
 ## Church numerals
@@ -201,6 +209,8 @@ S^+_c c_2
 &\to_\beta \lambda f x.\, f (f(f x)) \\
 &\equiv c_3.
 \end{aligned}$$
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.14 and Thm. 3.14).*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -227,6 +237,8 @@ Verify that $\mathrm{Zero}_c c_0 \twoheadrightarrow_\beta \mathrm{true}$ and $\m
    &\to_\beta \mathrm{false}.
    \end{aligned}$$
 :::
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.14 and Thm. 3.14).*
 :::
 
 ## Arithmetic on Church numerals
@@ -273,6 +285,8 @@ A_+ c_1 c_2
 &\to_\beta \lambda f x.\, f(f(f x)) \\
 &\equiv c_3.
 \end{aligned}$$
+
+*Source: Course notes (applying Barendregt & Barendsen, Prop. 2.15(i) and Exercise 2.4).*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -297,6 +311,8 @@ $$\begin{aligned}
 &\equiv c_4.
 \end{aligned}$$
 :::
+
+*Source: Course notes (applying Barendregt & Barendsen, Prop. 2.15(ii) and Exercise 2.4).*
 :::
 
 ## Predecessor and Barendregt numerals
@@ -362,6 +378,8 @@ They satisfy $S^+ \ulcorner n \urcorner \twoheadrightarrow_\beta \ulcorner n + 1
 
 3. Zero-test on $\ulcorner 0 \urcorner$:
    $$\mathrm{Zero}\,\ulcorner 0 \urcorner \equiv (\lambda x.\, x\,\mathrm{true})\, I \to_\beta I\,\mathrm{true} \to_\beta \mathrm{true}.$$
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 3.3 and Lem. 3.4).*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -381,6 +399,8 @@ By definition, $P^-_c c_2 \to_\beta \mathrm{fst}\,(c_2\,\Phi\,[c_0, c_0]) \twohe
 
 (Note that for $n = 0$, $P^-_c c_0 \twoheadrightarrow_\beta \mathrm{fst}\,[c_0, c_0] \twoheadrightarrow_\beta c_0$.)
 :::
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.14 and Def. 3.2).*
 :::
 
 We now have booleans, pairs, and numerals in the untyped λ-calculus. What we are still missing is a way for a term to call itself recursively—without giving it a name. That is the subject of [Recursion and definability](03-recursion-and-definability.qmd).

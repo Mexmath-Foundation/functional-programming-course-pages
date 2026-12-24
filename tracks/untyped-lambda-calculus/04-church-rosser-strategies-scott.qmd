@@ -58,6 +58,8 @@ The Church-Rosser theorem yields four foundational corollaries:
    - $I I \equiv (\lambda x.\, x)\, I \to_\beta I$.
 
    Thus $K I \Omega \twoheadrightarrow_\beta I \leftarrow_\beta I I$, which directly witnesses $K I \Omega =_\beta I I$.
+
+*Source: Adapted from Barendregt & Barendsen, Ex. 4.4 and §4.12(i).*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -66,6 +68,8 @@ Prove using the Church-Rosser theorem that if $M \twoheadrightarrow_\beta N$ wit
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 Since $M \to_\beta M'$ implies $M \twoheadrightarrow_\beta M'$, we have both $M \twoheadrightarrow_\beta N$ and $M \twoheadrightarrow_\beta M'$. By the Church-Rosser theorem, there exists a term $L$ such that $N \twoheadrightarrow_\beta L$ and $M' \twoheadrightarrow_\beta L$. Because $N$ is in $\beta$-nf, no reduction step applies to $N$, so $N \twoheadrightarrow_\beta L$ implies $L \equiv N$. Therefore $M' \twoheadrightarrow_\beta N$.
 :::
+
+*Source: Course notes (applying Barendregt & Barendsen, Thm. 4.9 and Lem. 4.8; Nederpelt & Geuvers, Thm. 1.9.8 and Lem. 1.9.2).*
 :::
 
 ## Normalization and reduction strategies
@@ -109,6 +113,8 @@ We omit the proof of the Normalization Theorem (see Barendregt and Barendsen, se
 2. Trace the leftmost redex in $K \Omega I \equiv (\lambda u v.\, u)\,\Omega\, I$:
    $$(\lambda u v.\, u)\,\Omega\, I \to_\beta (\lambda v.\, \Omega)\, I \to_\beta \Omega \to_\beta \Omega \to_\beta \cdots.$$
    Every step contracts the unique leftmost redex, producing an infinite path. By the Normalization Theorem, if $K \Omega I$ had a $\beta$-normal form, this leftmost path would have reached it. Therefore $K \Omega I$ has no $\beta$-normal form.
+
+*Source: Adapted from Barendregt & Barendsen, §4.22 and Ex. 4.23.*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -126,6 +132,8 @@ Classify each of the following terms as **SN** (strongly normalizing), **WN but 
 2. **WN, not SN.** Contracting the outer redex reaches the $\beta$-nf $y$ in one step (so it is WN), while repeatedly contracting $\Omega$ yields an infinite path $(\lambda u.\, y)\,\Omega \to_\beta (\lambda u.\, y)\,\Omega \to_\beta \cdots$ (so it is not SN).
 3. **Not WN.** The only redex in $\Omega$ is $\Omega$ itself, reducing to $\Omega$ forever; no path reaches a $\beta$-nf.
 :::
+
+*Source: Adapted from Barendregt & Barendsen, Ex. 4.21, and Nederpelt & Geuvers, Ex. 1.9.7.*
 :::
 
 ## Scott's theorem
@@ -180,6 +188,8 @@ is not λ-decidable.
 2. **Closed under $\beta$-conversion:** suppose $M \in \mathcal{N}$ and $M =_\beta M'$. Because $M \in \mathcal{N}$, there exists a term $N$ in $\beta$-nf with $M =_\beta N$. By symmetry and transitivity of $=_\beta$, we have $M' =_\beta M =_\beta N$, so $M'$ also has the $\beta$-nf $N$. Thus $M' \in \mathcal{N}$.
 
 By Scott's theorem, $\mathcal{N}$ is not λ-decidable.
+
+*Source: Course notes (applying Scott's theorem; [\[TBD: source reference for Scott's theorem\]]{.tbd}).*
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -193,6 +203,8 @@ $$K I x \equiv (\lambda u v.\, u)\, I\, x \to_\beta (\lambda v.\, I)\, x \to_\be
 
 so $K I x =_\beta I$, yet $I \notin \mathcal{S}$. (Syntactic properties like "contains the letter $x$" can easily be checked by inspecting the encoding $\ulcorner M \urcorner$; Scott's theorem forbids deciding *semantic* properties preserved by $=_\beta$.)
 :::
+
+*Source: Course notes (applying Scott's theorem).*
 :::
 
 ## Sources
