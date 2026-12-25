@@ -530,7 +530,16 @@ The remarkable thing is that we need not go on trying. Whatever checker you plug
 There is no program that, given any program, always answers and is always right about whether that program stops.
 :::
 
-You know the argument from the previous lecture, where the question was whether a program $p$ stops on an input $x$, and where `trouble` was given to itself. It is the same problem in another dress, because a program together with its input is again a program that needs no input. The present form is due to Strachey, the same Strachey as before. It appeared in 1965 as a letter to *The Computer Journal* with the title "An impossible program". That such a program cannot exist was well known among programmers, the letter says, but Strachey had never seen a proof in print. Alan Turing had once explained one in a railway carriage, on the way to a conference in 1953, and Strachey, by the letter's own confession, promptly forgot the details. What remained was an uneasy feeling that the proof must be long or complicated. It fits into five lines.
+You have seen this argument before. In the previous lecture the checker had two arguments: `halts(p, x)` told whether the program $p$ stops on the input $x$. Today it has only one: `halts(program)` tells whether a program without input stops. This is not a different problem. If we fix the program and its input, for example `collatz` and $27$, we get a program that needs no input any more:
+
+```python
+def collatz_27():
+    return collatz(27)
+```
+
+So a perfect checker for programs without input would also answer every question of the form "does $p$ stop on $x$?". We have just seen that there is no such checker.
+
+The short version with `paradox` comes from Christopher Strachey, whom we met when we spoke about pure functions. It was printed in 1965 in *The Computer Journal*, as a letter to the editor with the title "An impossible program". The letter tells a little story. Programmers all knew that a perfect halting checker is impossible, but Strachey had never seen a proof in print. Alan Turing had once explained a proof to Strachey, in a railway carriage in 1953, when they were on the way to a conference. Strachey soon forgot the details, and was left with the feeling that the proof must be long or complicated. In fact it is only a few lines long, and so Strachey wrote it down for everybody.
 
 Who found it first is a more complicated matter than one usually hears. Turing's paper of 1936 does not contain the word *halt*. His machines are meant to run for ever, and he proved the impossibility of deciding other things about them, for example whether a machine will ever print a certain symbol. The argument as we tell it today is in a book by Stephen Kleene of 1952, and the name *halting problem* comes from Martin Davis, who used it in print in 1958. The full story of the argument belongs to the lecture "Computability 2".
 
