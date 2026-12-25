@@ -222,7 +222,7 @@ Failing test case: test_same_as_reference(
 
 There it is. For the list `[0, 0]` our function returns `[0]`. The comparison `x < first` throws away the numbers that are equal to `first`, and so does `x > first`. Every number that occurs twice comes out once. Perhaps you saw it on the first reading. But none of our three hand-written tests had a repeated number, and nothing in them would ever have told us.
 
-Lean 4, the language that we shall use later in this course, has such a tool as well. It is a library called Plausible. Suppose that we have written the same wrong function in Lean, under the name `mySort`. We state that it agrees with the sorting function of Lean's own library, `mergeSort`, and ask Plausible to look for a counterexample:
+Lean 4, the language that we shall use later in this course, has such a tool as well. It is a library called Plausible. Suppose that we have written the same wrong function in Lean 4, under the name `mySort`. We state that it agrees with the sorting function of Lean 4's own library, `mergeSort`, and ask Plausible to look for a counterexample:
 
 ```lean
 import Plausible
@@ -239,7 +239,7 @@ xs := [2, 2]
 issue: [2] = [2, 2] does not hold
 ```
 
-There is an interesting difference, though. In Lean the line after `example` is a mathematical statement, and the place after `by` is where its *proof* belongs. So testing and proving start from the same sentence. One can first let Plausible attack it, and begin to look for a proof only when no counterexample turns up. And Lean does not confuse the two. If we test a true statement, such as $a + b = b + a$, Plausible reports that it is unable to find a counterexample, and Lean adds a warning that the declaration uses `sorry`. This is its word for a proof that is still missing. A hundred green cases, and the statement remains unproved.
+There is an interesting difference, though. In Lean 4 the line after `example` is a mathematical statement, and the place after `by` is where its *proof* belongs. So testing and proving start from the same sentence. One can first let Plausible attack it, and begin to look for a proof only when no counterexample turns up. And Lean 4 does not confuse the two. If we test a true statement, such as $a + b = b + a$, Plausible reports that it is unable to find a counterexample, and Lean 4 adds a warning that the declaration uses `sorry`. This is its word for a proof that is still missing. A hundred green cases, and the statement remains unproved.
 
 Generated tests are a real gain, in either language, and I hope you will make a habit of them. Two honest remarks have to be added, though.
 
@@ -363,7 +363,7 @@ def shout(s: str) -> str:
 shout(5)
 ```
 
-Python itself would find the mistake only when it came to the last line and crashed. The type checker mypy reports it without running anything: the function expects a `str` and is given an `int`. And if mypy has no complaint, that is a statement of a new kind. It does not say that no such error occurred in the runs we tried. It says that none will occur, for any input. (With a reservation: Python's annotations are optional, and mypy lets you switch the checks off for parts of a program. In a language that is typed throughout, such as Lean, the statement is much stronger.) In 1978 Robin Milner proved a theorem of this sort for a small functional language and put it into a phrase that programmers still quote:
+Python itself would find the mistake only when it came to the last line and crashed. The type checker mypy reports it without running anything: the function expects a `str` and is given an `int`. And if mypy has no complaint, that is a statement of a new kind. It does not say that no such error occurred in the runs we tried. It says that none will occur, for any input. (With a reservation: Python's annotations are optional, and mypy lets you switch the checks off for parts of a program. In a language that is typed throughout, such as Lean 4, the statement is much stronger.) In 1978 Robin Milner proved a theorem of this sort for a small functional language and put it into a phrase that programmers still quote:
 
 > Well-type\[d\] programs cannot "go wrong".
 >
@@ -458,25 +458,27 @@ It is worth putting the two ideas of this act side by side, because both are abo
 
 ### Honest types
 
-Pure functions and types become much stronger when they are combined. In Python a function can print, write to a file or change a global variable, and its type does not mention it. In Lean, the language you will learn in this course, the type has to say so.
+Pure functions and types become much stronger when they are combined. In Python a function can print, write to a file or change a global variable, and its type does not mention it. In Lean 4, the language you will learn in this course, the type has to say so.
 
 ```lean
-def double (n : Nat) : Nat := n + n
+def double : Nat → Nat :=
+  fun n => n + n
 
-def doubleLoudly (n : Nat) : IO Nat := do
+def doubleLoudly : Nat → IO Nat := fun n => do
   IO.println s!"twice {n} is {double n}"
   pure (double n)
 ```
 
-Do not worry about the notation. Read the two types. `Nat → Nat` says: give me a natural number and I give you a natural number. Nothing else will happen, and for the same number you will always get the same answer. `Nat → IO Nat` says: give me a natural number and I give you a *program with effects*, which, when it is run, delivers a natural number. The letters `IO` stand for input and output. They are a warning sign, and they cannot be left out. Suppose we try to hide the printing inside a function that claims to be pure:
+Each definition has three parts: a name, a type after the colon, and the function itself after `:=`. The words `fun n => n + n` are Lean 4's way of writing Python's `lambda n: n + n`. Do not worry about the rest of the notation. Look only at the two types. The type of `double` is `Nat → Nat`. It says: give me a natural number and I give you a natural number. Nothing else will happen, and for the same number you will always get the same answer. The type of `doubleLoudly` is `Nat → IO Nat`. It says: give me a natural number and I give you a *program with effects*, which, when it is run, delivers a natural number. The letters `IO` stand for input and output. They are a warning sign, and they cannot be left out. Suppose we try to hide the printing inside a function that claims to be pure:
 
 ```lean
-def sneaky (n : Nat) : Nat := doubleLoudly n + 1
+def sneaky : Nat → Nat :=
+  fun n => doubleLoudly n + 1
 ```
 
-Lean refuses to compile it. There is no way to add $1$ to a program with effects as if it were a number. (Lean has a few emergency exits, for debugging and for code that is marked as `partial` or `unsafe`. We leave them aside today.)
+Lean 4 refuses to compile it. There is no way to add $1$ to a program with effects as if it were a number. (Lean 4 has a few emergency exits, for debugging and for code that is marked as `partial` or `unsafe`. We leave them aside today.)
 
-You may wonder how anything useful can be written like this. Real programs read files and talk to networks. They do so in Lean too, and the way it works is one of the finest ideas in functional programming. The effects are wrapped up in types, and the wrapped programs can be stored, passed around and combined like any other values. These wrappers are called *monads*. The idea came into programming from the work of Eugenio Moggi on the meaning of programming languages, and Philip Wadler showed how to structure functional programs with it. We shall reach it late in the course, in the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track. Until then one sentence is enough. Functional programming does not forbid effects. As the textbook *Functional Programming in Lean* puts it, it only asks programs to be honest about which effects they use.
+You may wonder how anything useful can be written like this. Real programs read files and talk to networks. They do so in Lean 4 too, and the way it works is one of the finest ideas in functional programming. The effects are wrapped up in types, and the wrapped programs can be stored, passed around and combined like any other values. These wrappers are called *monads*. The idea came into programming from the work of Eugenio Moggi on the meaning of programming languages, and Philip Wadler showed how to structure functional programs with it. We shall reach it late in the course, in the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track. Until then one sentence is enough. Functional programming does not forbid effects. As the textbook *Functional Programming in Lean* puts it, it only asks programs to be honest about which effects they use.
 
 ### The castle
 
@@ -630,10 +632,10 @@ Here is a larger collection. For each property the table gives one program that 
 | Property of behaviour | Has it | Does not have it | Does the program that never answers have it? | Where we meet it |
 |---|---|---|---|---|
 | Returns $0$ on every input | `lambda x: 0` | `lambda x: x` | no | the previous lecture |
-| Stops on every input | `lambda n: n + 1` | `forever` | no | recursive functions, Lean |
+| Stops on every input | `lambda n: n + 1` | `forever` | no | recursive functions, Lean 4 |
 | Returns an ordered list for every list of numbers | `sorted` | `lambda xs: xs` | no | property-based testing |
 | Does the same as a given reference solution | the reference itself | any wrong solution | no, if the reference always answers | every homework in the world |
-| Is commutative: `f(a, b) == f(b, a)` | addition | subtraction | yes | property-based testing, proofs in Lean |
+| Is commutative: `f(a, b) == f(b, a)` | addition | subtraction | yes | property-based testing, proofs in Lean 4 |
 | Is idempotent: `f(f(x)) == f(x)` | `abs` | `lambda x: x + 1` | yes | property-based testing |
 | Never raises an exception | `lambda x: x` | `lambda x: 1 // x` | yes | `Option` in algebraic data types |
 | Whenever it returns, the result is an `int` | `len` | `str` | yes | what a type checker approximates |
@@ -720,7 +722,7 @@ def make(p, x):
 
 If $p$ stops on $x$, then $q$ prints something and is not pure. If $p$ runs for ever on $x$, the line with `print` is never reached, $q$ has no effect at all, and we count it as pure. Whoever can tell whether $q$ ever has an effect can tell whether $p$ stops.
 
-Now compare this with Lean. There we can see at once whether a function may have effects: we read its type. `Nat → Nat` or `Nat → IO Nat`, that is a question about the *text*. The theorem has not been defeated. Lean has moved the question from the third column to the first. The price is the usual one. A function of type `Nat → IO Nat` that in fact never does anything still has to wear its warning sign.
+Now compare this with Lean 4. There we can see at once whether a function may have effects: we read its type. `Nat → Nat` or `Nat → IO Nat`, that is a question about the *text*. The theorem has not been defeated. Lean 4 has moved the question from the third column to the first. The price is the usual one. A function of type `Nat → IO Nat` that in fact never does anything still has to wear its warning sign.
 :::
 
 This last step deserves to be remembered, since it is the secret of much of what follows. We cannot decide the question about behaviour. But we can design a language in which the programmer has to write down the answer, in a form that can be checked by looking.
@@ -749,7 +751,7 @@ The third row needs a word of explanation, for proofs seem to have a problem of 
 
 There is one more possibility, and it is a bold one. The theorem speaks about languages in which everything that can be computed can be written. What if we use a language in which *less* can be written? In a language in which every program stops, the question whether a program stops is answered before it is asked.
 
-Lean is such a language in its normal state. It accepts a recursive function only if it can see that the recursion comes to an end.
+Lean 4 is such a language in its normal state. It accepts a recursive function only if it can see that the recursion comes to an end.
 
 ```lean
 def sumTo : Nat → Nat
@@ -760,13 +762,13 @@ def sumTo : Nat → Nat
 This is accepted. Each call works on a smaller number, and below $0$ there is nothing. Now the same function, written as one would in Python:
 
 ```lean
-def sumTo' (n : Nat) : Nat :=
+def sumTo' : Nat → Nat := fun n =>
   if n == 0 then 0 else n + sumTo' (n - 1)
 ```
 
-This one is rejected, with the message `failed to prove termination`. It computes the same values as the first, and it stops as reliably. Lean does not see it. The test `n == 0` produces a Boolean value, and the automatic check cannot turn that into the fact that $n - 1$ is smaller than $n$. (Write `n = 0`, which in Lean is a statement about numbers, and the function is accepted.) The Lean reference is quite open about such cases. Its rules for simple recursion look at the form of the text, so there are harmless functions that they do not accept, and this is "a fundamental consequence of the analysis being fully automatic". Now you know which theorem is speaking there.
+This one is rejected, with the message `failed to prove termination`. It computes the same values as the first, and it stops as reliably. Lean 4 does not see it. The test `n == 0` produces a Boolean value, and the automatic check cannot turn that into the fact that $n - 1$ is smaller than $n$. (Write `n = 0`, which in Lean 4 is a statement about numbers, and the function is accepted.) The Lean 4 reference is quite open about such cases. Its rules for simple recursion look at the form of the text, so there are harmless functions that they do not accept, and this is "a fundamental consequence of the analysis being fully automatic". Now you know which theorem is speaking there.
 
-The function of Collatz is rejected as well, and here nobody can help, since nobody knows a proof. If we want to run it nevertheless, we have to mark it with the word `partial`. Then Lean lets us use it as a program, but it will not let us reason about it as if it were certain to give an answer. It has good reason to be so strict. A function that runs for ever could pretend to return anything, even a proof of a false statement.
+The function of Collatz is rejected as well, and here nobody can help, since nobody knows a proof. If we want to run it nevertheless, we have to mark it with the word `partial`. Then Lean 4 lets us use it as a program, but it will not let us reason about it as if it were certain to give an answer. It has good reason to be so strict. A function that runs for ever could pretend to return anything, even a proof of a false statement.
 
 This way out has its price too, and the price is again a theorem. David Turner stated it in 2004 in a paper that recommends such languages.
 
@@ -816,7 +818,7 @@ We began with a function that sorts, and with the wish to know whether it is rig
 
 (Why is `xs[1:]` needed now, when `xs` was good enough before? Think about what happens without it. You will find that you have written a relative of `forever`.)
 
-Is it right now? You can test it, and a hundred random lists will tell you that it probably is. You can give it types, and be sure that a list of numbers comes out. You can write it in Lean and prove that the result is always ordered and contains the same numbers as before, and then you will know. What you cannot do is to buy a machine that would have told you, for this and every other program, without your help.
+Is it right now? You can test it, and a hundred random lists will tell you that it probably is. You can give it types, and be sure that a list of numbers comes out. You can write it in Lean 4 and prove that the result is always ordered and contains the same numbers as before, and then you will know. What you cannot do is to buy a machine that would have told you, for this and every other program, without your help.
 
 As for the four programs, we still know that the first one stops and the second does not. About the third and the fourth we know as much as we did at the beginning. But we now know why no one could sell us the answer. The castle was made of sand. The tools that we picked up while building it are real, each of them is a way of living with one theorem, and the rest of the course is about learning to use them.
 
