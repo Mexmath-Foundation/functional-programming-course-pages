@@ -37,7 +37,7 @@ Produce course pages that follow `CONTRIBUTING.md` exactly, on a branch that a p
 4. Give each subtopic its label. It must agree with the label of the skill it trains.
 5. Solve every worked example and every "check yourself" question yourself and verify the result. For code, run it. For a reduction or a proof, check each step.
 6. Add the lecture to the "Lectures" list of the track page.
-7. Add the sources you used to "References" on the track page.
+7. Fill in "Sources and references" at the end of the lecture page: every source you used, each one opened and read by you. Tell the person which of them are new to the course.
 
 ## Task: fix a page
 

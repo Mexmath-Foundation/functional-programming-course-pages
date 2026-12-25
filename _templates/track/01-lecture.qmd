@@ -45,3 +45,10 @@ The answer, with the reasoning.
 [Optional]{.label .optional}
 
 <!-- The same block again: motivation, definition, worked example, try it, check yourself. -->
+
+## Sources and references
+
+<!-- Always the last section, always with this name, without a label. The syllabus sends students here.
+     The learning materials, resources and references of this lecture. Only sources you opened and read. -->
+
+- Author, [Title of the source](https://example.org), year: what this lecture takes from it.

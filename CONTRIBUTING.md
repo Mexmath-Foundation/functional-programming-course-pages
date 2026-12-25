@@ -53,7 +53,7 @@ Start from `_templates/track/index.qmd`. The sections, in this order:
 | Summary and notation | Definitions and notation of the track on one screen | when it helps |
 | Common mistakes | Mistakes students make often, each with a correction | when it helps |
 | Change log | Changes made after the release | after release |
-| References | Sources used in the track | yes |
+| Sources and references | Sources used on the track page itself, for example in "A short history". The sources of a lecture are listed on the lecture page | if the page uses a source |
 
 Compilers (no homework, no exam) and Algebraic data types (no exam) use the short form: leave out what does not apply.
 
@@ -70,6 +70,8 @@ Start from `_templates/track/01-lecture.qmd`. At the top: the label, the estimat
 5. **Check yourself.** A question with the answer hidden until the reader opens it.
 
 Not every subtopic needs all five. A subtopic with a definition and no worked example is not finished.
+
+Every lecture page ends with the section "Sources and references". It lists the learning materials, resources and references of that lecture: one line per source, with the author, the title, the year, a link where one exists, and what the lecture takes from it. The syllabus has no list of learning materials and sends students to this section, so it is always present and always has this name. It carries no Required or Optional label.
 
 The three kinds of practice have fixed names. Use these names and no others:
 
@@ -107,7 +109,7 @@ Only the lecturer releases a track. See section 8.
 - **Words.** Use the words of the syllabus: track, lecture, homework, exam, exam slot, main part, optional tasks, Capstone Project, Wolkov points, office hours. A unit of the course is a track, never a "topic" or a "module".
 - **Rules of the course.** Do not restate a rule of the course on a track page. Link to the section of the syllabus.
 - **Own words.** Write the text yourself. Nothing is copied from a book or a paper, except a short quote that is marked as a quote and has its source.
-- **Sources.** Use only sources from the "Learning materials" section of the syllabus. To use a new source, add it to that section in the same pull request; the lecturer approves it in the review.
+- **Sources.** A source goes into a page only if you opened it and read the part you use. Sources are in English or Ukrainian. List every source in "Sources and references" on the page that uses it, and name the sources that are new to the course in the pull request: the lecturer approves each of them in the review. Do not cite a source for something it does not say.
 - **Facts.** Check every date, name and statement of a theorem against a source. If you cannot check something, write a TBD mark and do not guess.
 - **Not decided yet.** Mark it: `[\[TBD: what is missing\]]{.tbd}`.
 - **Formulas.** LaTeX: `$...$` in a line, `$$...$$` on its own line.

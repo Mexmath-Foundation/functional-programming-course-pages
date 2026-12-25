@@ -16,7 +16,8 @@
 - [ ] Every lecture and every subtopic has its Required or Optional label, and it agrees with the skill it trains.
 - [ ] Every skill in "After this track you can" is trained by a subtopic, or the gap is listed below.
 - [ ] Worked examples have full solutions; "check yourself" answers are hidden; I solved and verified each of them.
-- [ ] Dates, names and statements are checked against a source from "Learning materials". Nothing is copied from a book or a paper except marked quotes.
+- [ ] Dates, names and statements are checked against a source that I opened. Nothing is copied from a book or a paper except marked quotes.
+- [ ] Every lecture page ends with "Sources and references", and it lists only sources I opened. Sources that are new to the course are named below.
 - [ ] No exam task, no homework solution and no internal note is in this pull request.
 - [ ] In diagrams, "yes" is on the right.
 - [ ] `quarto render` finishes without errors, and I read the pages in the preview (light and dark, desktop and phone width).
@@ -24,4 +25,4 @@
 
 ## Not done or not checked
 
-<!-- TBD marks left, things you could not verify, questions for the reviewer. Write "nothing" if there is nothing. -->
+<!-- TBD marks left, things you could not verify, questions for the reviewer, sources that are new to the course. Write "nothing" if there is nothing. -->

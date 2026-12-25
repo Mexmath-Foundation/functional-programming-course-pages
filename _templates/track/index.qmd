@@ -86,6 +86,7 @@ See [the homework of this track](homework.qmd). The rules for homework are in th
 
 <!-- Starts at the release. One line per change: the date and what changed. -->
 
-## References
+## Sources and references
 
-<!-- Only sources from the "Learning materials" section of the syllabus. -->
+<!-- Sources used on this page itself, for example in "A short history". The sources of a lecture go on the lecture page.
+     Only sources you opened and read. Leave this section out if the page uses no source. -->
