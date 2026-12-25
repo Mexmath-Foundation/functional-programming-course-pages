@@ -586,7 +586,22 @@ Let us check that this would be a perfect checker for halting.
 In both cases `halts(p, x)` gives an answer, and the right one. But we know that there is no such `halts`. Building the wrapper is certainly possible, it is five lines long. So the thing that is not possible is `always_sorts`.
 :::
 
-Now take another property from the third column: "returns an ordered list for every list". This is weaker, and we remember that even our wrong `my_sort` has it. Does the argument still work? We need a program $g$ that has the property. We may take `sorted` again, or `my_sort`, or the function that always returns the empty list. The program that never answers does not have the property, since it does not return any list. The two faces differ, the checker would tell them apart, and so there is no such checker. Not one word of the argument had to be changed. We only exchanged $g$.
+Does this work only for sorting? Let us try another question about all behaviour: *does the program return an ordered list for every list?* This asks for less than sorting. The result has to be in order, but it need not contain the right numbers. Our wrong `my_sort` passes, although it loses duplicates.
+
+Suppose that somebody has a perfect checker `always_ordered` for this question. We follow the same steps as before.
+
+1. *Choose a program $g$ that has the property.* We take `my_sort`. It need not be a correct sorting function. It only has to return ordered lists, and it does.
+2. *Build the wrapper* `make(p, x, my_sort)`.
+3. *Ask the checker about the wrapper.* If $p$ stops on $x$, the wrapper behaves like `my_sort`, so it always returns an ordered list, and the checker says `True`. If $p$ runs for ever on $x$, the wrapper never returns any list, so it does not have the property, and the checker says `False`.
+
+So the answer of the checker tells us whether $p$ stops on $x$:
+
+```python
+def halts(p, x):
+    return always_ordered(make(p, x, my_sort))
+```
+
+This is again the impossible halting checker, and therefore `always_ordered` cannot exist either. Compare this with the worked example. The argument is the same, step by step. Only the property has changed, and with it the program that we put in the place of $g$.
 
 Sometimes the roles are reversed. Take the property "never raises an exception". The program that never answers *has* it: it does nothing at all, so in particular it raises nothing. Now we choose for $g$ a program that does *not* have the property, for example `lambda y: 1 // 0`. Again the faces differ. If $p$ stops on $x$, the wrapper raises an exception, and the checker says *no*. If $p$ runs for ever, the wrapper is quiet, and the checker says *yes*. We read its answer the other way round, and once more we have decided halting.
 
