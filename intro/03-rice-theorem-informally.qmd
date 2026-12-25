@@ -21,7 +21,7 @@ Does it do what we want? Suppose somebody asked you to be sure. You could read i
 
 This lecture is about that tool. We shall walk towards it from the side of a programmer, one step at a time. First we ask what there is to know about a program at all. Then we do what everybody does, and test. Then we look at two ideas, pure functions and types, that make us much safer than tests alone. At that point the perfect checker seems to be only one step away. And there mathematics stops us. It does not say that the step is hard. It says that there is nothing to step on, and it can show exactly where the ground ends. That is Rice's theorem. What remains is not a ruin, however. It is the map of this course.
 
-The [previous lecture](02-historical-overview.qmd) told how logicians discovered such limits. You will meet the full proofs in the [Computability](#tbd-track-computability){.tbd-link} [\[TBD: link to the track\]]{.tbd} track. Here we want to see what the theorem means for somebody who writes programs.
+The previous opening lecture, the historical overview [Proofs and computations: a short history](02-historical-overview.qmd), told how logicians discovered such limits. You will meet the full proofs in the [Computability](#tbd-track-computability){.tbd-link} [\[TBD: link to the track\]]{.tbd} track. Here we want to see what the theorem means for somebody who writes programs.
 
 After this lecture you can:
 
@@ -56,9 +56,9 @@ def contains_while(source):
     return "while" in source
 ```
 
-Nothing stops you from giving this program its own file. It will count its own lines and find the word `while` in itself. In the previous lecture the fact that a program can be the input of a program opened the door to all the trouble. Here it is quite harmless. These checkers always finish and are always right, because they only have to look.
+Nothing stops you from giving this program its own file. It will count its own lines and find the word `while` in itself. In the historical overview the fact that a program can be the input of a program opened the door to all the trouble. Here it is quite harmless. These checkers always finish and are always right, because they only have to look.
 
-The second column needs a little more. To find out what a program does on a certain input, we run it on that input. If it finishes, we know. The third column is different. Its questions contain the word *every* or the word *never*, and there are infinitely many lists. No amount of looking at single runs goes through all of them. And yet this is the column we care about. Nobody was ever paid for a sorting function because it had nine lines.
+The second column needs a little more. To find out what a program does on a certain input, we run it on that input. If it finishes in a reasonable time, we know. The third column is different. Its questions contain the word *every* or the word *never*, and there are infinitely many lists. No amount of looking at single runs goes through all of them. And yet this is the column we care about. Nobody was ever paid for a sorting function because it had nine lines.
 
 Before we go on, please take one more minute with the third column, and answer a second question. **Which of these properties are trivial?** Always returning an ordered list is perhaps a serious matter. But consider the property "returns $0$ on every input", or "returns its argument unchanged". Write down the ones that seem trivial to you, and keep the list. We shall come back to it with an exact meaning of the word, and it will hold a surprise.
 
@@ -222,11 +222,68 @@ Failing test case: test_same_as_reference(
 
 There it is. For the list `[0, 0]` our function returns `[0]`. The comparison `x < first` throws away the numbers that are equal to `first`, and so does `x > first`. Every number that occurs twice comes out once. Perhaps you saw it on the first reading. But none of our three hand-written tests had a repeated number, and nothing in them would ever have told us.
 
-This is a real gain, and I hope you will make a habit of it. Two honest remarks have to be added, though.
+Lean 4, the language that we shall use later in this course, has such a tool as well. It is a library called Plausible. Suppose that we have written the same wrong function in Lean 4, under the name `mySort`. We state that it agrees with the sorting function of Lean 4's own library, `mergeSort`, and ask Plausible to look for a counterexample:
+
+```lean
+import Plausible
+
+example (xs : List Nat) : mySort xs = xs.mergeSort := by
+  plausible
+```
+
+The answer has the same form as before. The numbers are chosen at random, so yours may be different:
+
+```
+Found a counter-example!
+xs := [2, 2]
+issue: [2] = [2, 2] does not hold
+```
+
+There is an interesting difference, though. In Lean 4 the line after `example` is a mathematical statement, and the place after `by` is where its *proof* belongs. So testing and proving start from the same sentence. One can first let Plausible attack it, and begin to look for a proof only when no counterexample turns up. And Lean 4 does not confuse the two. If we test a true statement, such as $a + b = b + a$, Plausible reports that it is unable to find a counterexample, and Lean 4 adds a warning that the declaration uses `sorry`. This is its word for a proof that is still missing. A hundred green cases, and the statement remains unproved.
+
+Generated tests are a real gain, in either language, and I hope you will make a habit of them. Two honest remarks have to be added, though.
 
 First, the properties were written by a person, and that person is as biased as before. Two of the three were too weak. "The result is ordered" is true of `my_sort`, and it is also true of a function that always returns the empty list. We had to say the right thing before the machine could help us.
 
 Second, the generator has habits of its own. Claessen and Hughes tell of this in their paper. They tested the insertion of a number into an ordered list. QuickCheck invented lists at random and kept those that happened to be ordered. A hundred tests passed. Then they asked which lists had been used, and $43\%$ of them were empty. In another run only $19$ of the hundred lists had more than one element, because a long random list is hardly ever ordered. They warn of a false sense of security: a large number of passed tests can be a large number of easy cases.
+
+### Can your test fail?
+
+There is one more trap, and it calls for a practical habit. A test can be green because it checks nothing at all. Here is a fourth property for `my_sort`, and it looks quite sensible. If two neighbours in the result are equal, then this number must have occurred at least twice in the original list.
+
+```python
+@given(lists)
+def test_repeats_come_from_the_input(xs):
+    out = my_sort(xs)
+    for a, b in zip(out, out[1:]):
+        if a == b:
+            assert xs.count(a) >= 2
+```
+
+It passes at the first attempt. Now turn the condition round and leave everything else as it is:
+
+```python
+            assert not (xs.count(a) >= 2)
+```
+
+It passes again! A condition and its opposite cannot both be true of the same list. So what has happened? Our `my_sort` throws repeated numbers away, there are never two equal neighbours in its result, and the line with `assert` is never reached. The test is green *because of* the mistake that it should have helped to find.
+
+This can be said exactly. Let $S$ be the set of cases in which the test really arrives at its condition $c$. The test and the turned test then claim
+
+$$\text{for all } x \in S: \; c(x) \qquad\text{and}\qquad \text{for all } x \in S: \; \text{not } c(x).$$
+
+If there is even one case in $S$, the two contradict each other there, and they cannot both pass. Both are true only if $S$ is empty. Logicians say that such a statement is *vacuously true*: everything is true of all the members of an empty set.
+
+::: {.callout-important title="A practical note: try to make a green test fail"}
+If a new test is green at the first attempt, turn its condition round and run it again.
+
+- **The turned test passes too.** Then you have a problem: the condition was never checked. Look for a loop over an empty list, an `if` that is never true, or an `assert` that is never reached.
+- **The turned test fails at the condition.** Good: the test is alive. The condition was reached, and it was true there. Now turn it back.
+:::
+
+Be careful with the second answer. It shows that the test checks *something*. It does not show that the condition is the right one. Turn round "the result is ordered", and the test fails at once, as it should. The property is still too weak, and still blind to the lost numbers. To find out whether a test is strong enough, there is a second experiment: leave the test alone and spoil the *program*. Put a mistake into it on purpose, and see whether the test notices.
+
+Both experiments follow a thought of the philosopher Karl Popper. In his book *Logik der Forschung* of 1935 he asked what distinguishes science from what only looks like it. It is not that a scientific theory has been confirmed many times, since it is easy to find confirmations for almost anything. It is that the theory can be *falsified*: it excludes something, and we can say which observation would refute it. A theory that agrees with every possible observation tells us nothing about the world. In the same way, a test that no program can fail tells us nothing about the program. Popper also stressed the asymmetry that we heard from Dijkstra. No number of observations proves a statement about all cases, and a single counterexample refutes it.
 
 ::: {.callout-important title="What testing gives us"}
 A failed test is a fact: here is an input on which the program is wrong. A passed test is a fact about one input. A thousand passed tests are a thousand such facts and a good reason for confidence. They are not a proof.
@@ -267,7 +324,7 @@ As far as the results go, this is ordinary addition. The value of `add(1, 2)` is
 So the test of a good function is whether this replacement is harmless.
 
 ::: {.callout-note title="Definition: referential transparency and pure functions" icon=false}
-An expression is **referentially transparent** if it can be replaced by its value, anywhere in the program, without changing what the program does.
+An expression is **referentially transparent** if it can be replaced by its value, anywhere in the program, without changing the behaviour of the program: neither its results nor its effects, such as printing or writing to a file.
 
 A function is **pure** if every call of it is referentially transparent. In other words: the result depends only on the arguments, and the call does nothing besides computing the result.
 :::
@@ -281,7 +338,7 @@ def price(amount, rate):
 
 Now `price(10, 2)` is $20$, today and tomorrow, on this computer and on every other.
 
-The long word comes from philosophy. Willard Van Orman Quine used it for contexts in which a name may be exchanged for another name of the same thing. Usually this is allowed. Cicero and Tully are the same man, so whatever is true of Cicero is true of Tully. But the sentence "*Cicero* has six letters" becomes false if we put *Tully* in its place. Between quotation marks the word no longer simply stands for the man. Peter Landin and Christopher Strachey brought the idea into programming. In his lectures of 1967 in Copenhagen, Strachey explained it like this. If we want to find the value of an expression that contains a smaller one, then "the only thing we need to know about the sub-expression is its value". The rest, he adds, does not matter, down to the colour of the ink in which it is written.
+The term *referential transparency* comes from philosophy. Willard Van Orman Quine called a context *referentially transparent* if a name in it may be exchanged for another name of the same thing. Usually this is allowed. *Cicero* and *Tully* are two names of the same man, the Roman orator. So if "Cicero was a Roman" is true, then "Tully was a Roman" is true as well. But now take the sentence "The name 'Cicero' is six characters long". It is true: C, i, c, e, r, o. Put the other name in its place, and we get "The name 'Tully' is six characters long". This is false, because T, u, l, l, y are only five. The man is the same, but this sentence is not about the man. It is about the word, and the two words are different. Peter Landin and Christopher Strachey brought the idea into programming. In his lectures of 1967 in Copenhagen, Strachey explained it like this. If we want to find the value of an expression that contains a smaller one, then "the only thing we need to know about the sub-expression is its value". The rest, he adds, does not matter, down to the colour of the ink in which it is written.
 
 (One caution for those who read further. Harald Søndergaard and Peter Sestoft showed in 1990 that different authors use *referential transparency* for several different properties, which do not always go together. The definition above is the one that is common in functional programming.)
 
@@ -306,7 +363,11 @@ def shout(s: str) -> str:
 shout(5)
 ```
 
-Python itself would find the mistake only when it came to the last line and crashed. The type checker mypy reports it without running anything: the function expects a `str` and is given an `int`. And if mypy has no complaint, that is a statement of a new kind. It does not say that no such error occurred in the runs we tried. It says that none will occur, for any input. (With a reservation: Python's annotations are optional, and mypy lets you switch the checks off for parts of a program. In a language that is typed throughout, such as Lean, the statement is much stronger.) In 1978 Robin Milner proved a theorem of this sort for a small functional language and put it into a phrase that programmers still quote: well-typed programs cannot "go wrong".
+Python itself would find the mistake only when it came to the last line and crashed. The type checker mypy reports it without running anything: the function expects a `str` and is given an `int`. And if mypy has no complaint, that is a statement of a new kind. It does not say that no such error occurred in the runs we tried. It says that none will occur, for any input. (With a reservation: Python's annotations are optional, and mypy lets you switch the checks off for parts of a program. In a language that is typed throughout, such as Lean 4, the statement is much stronger.) In 1978 Robin Milner proved a theorem of this sort for a small functional language and put it into a phrase that programmers still quote:
+
+> Well-type\[d\] programs cannot "go wrong".
+>
+> Robin Milner, *A Theory of Type Polymorphism in Programming*, 1978
 
 How is this possible? Did we not say that the third column cannot be reached by looking? The answer is that there is a price, and the next program shows it.
 
@@ -326,7 +387,13 @@ Python prints `5`. It will print `5` for every whole number, since a square is n
 error: Incompatible return value type (got "str", expected "int")
 ```
 
-The checker is not stupid. It simply does not try to find out whether $n \cdot n \geq 0$ is always true. If it tried to follow such conditions wherever they lead, it would soon stand before a condition like the one in our Goldbach program. So it takes a simple rule: *every* `return` must have the right type, whether it can be reached or not. The rule is easy to check, and it is on the safe side. Whoever obeys it is certainly free of this kind of error. Some who disobey it are free of it as well, and are turned away all the same. Luca Cardelli, in a survey of type systems, calls well typing a *static approximation of good behaviour*. A program that fails the check may really misbehave, or it may only be one that the checker could not guarantee.
+The checker is not stupid. It simply does not try to find out whether $n \cdot n \geq 0$ is always true. If it tried to follow such conditions wherever they lead, it would soon stand before a condition like the one in our Goldbach program. So it takes a simple rule: *every* `return` must have the right type, whether it can be reached or not. The rule is easy to check, and it is on the safe side. Whoever obeys it is certainly free of this kind of error. Some who disobey it are free of it as well, and are turned away all the same. Luca Cardelli, in a survey of type systems, puts all of this into a few words:
+
+> Well typing \[...\] is itself a static approximation of good behavior.
+>
+> Luca Cardelli, *Type Systems*, 2004
+
+*Static* means that the program is not run, only read. *Approximation* means that the answer is not exact: a program that fails the check may really misbehave, or it may only be one that the checker could not guarantee.
 
 ::: {.callout-important title="The bargain of types"}
 A type checker reads only the text and always finishes, and its *yes* holds for all runs. In exchange, its *no* does not always mean that the program is wrong. Some correct programs are refused.
@@ -391,25 +458,27 @@ It is worth putting the two ideas of this act side by side, because both are abo
 
 ### Honest types
 
-Pure functions and types become much stronger when they are combined. In Python a function can print, write to a file or change a global variable, and its type does not mention it. In Lean, the language you will learn in this course, the type has to say so.
+Pure functions and types become much stronger when they are combined. In Python a function can print, write to a file or change a global variable, and its type does not mention it. In Lean 4, the language you will learn in this course, the type has to say so.
 
 ```lean
-def double (n : Nat) : Nat := n + n
+def double : Nat → Nat :=
+  fun n => n + n
 
-def doubleLoudly (n : Nat) : IO Nat := do
+def doubleLoudly : Nat → IO Nat := fun n => do
   IO.println s!"twice {n} is {double n}"
   pure (double n)
 ```
 
-Do not worry about the notation. Read the two types. `Nat → Nat` says: give me a natural number and I give you a natural number. Nothing else will happen, and for the same number you will always get the same answer. `Nat → IO Nat` says: give me a natural number and I give you a *program with effects*, which, when it is run, delivers a natural number. The letters `IO` stand for input and output. They are a warning sign, and they cannot be left out. Suppose we try to hide the printing inside a function that claims to be pure:
+Each definition has three parts: a name, a type after the colon, and the function itself after `:=`. The words `fun n => n + n` are Lean 4's way of writing Python's `lambda n: n + n`. Do not worry about the rest of the notation. Look only at the two types. The type of `double` is `Nat → Nat`. It says: give me a natural number and I give you a natural number. Nothing else will happen, and for the same number you will always get the same answer. The type of `doubleLoudly` is `Nat → IO Nat`. It says: give me a natural number and I give you a *program with effects*, which, when it is run, delivers a natural number. The letters `IO` stand for input and output. They are a warning sign, and they cannot be left out. Suppose we try to hide the printing inside a function that claims to be pure:
 
 ```lean
-def sneaky (n : Nat) : Nat := doubleLoudly n + 1
+def sneaky : Nat → Nat :=
+  fun n => doubleLoudly n + 1
 ```
 
-Lean refuses to compile it. There is no way to add $1$ to a program with effects as if it were a number. (Lean has a few emergency exits, for debugging and for code that is marked as `partial` or `unsafe`. We leave them aside today.)
+Lean 4 refuses to compile it. There is no way to add $1$ to a program with effects as if it were a number. (Lean 4 has a few emergency exits, for debugging and for code that is marked as `partial` or `unsafe`. We leave them aside today.)
 
-You may wonder how anything useful can be written like this. Real programs read files and talk to networks. They do so in Lean too, and the way it works is one of the finest ideas in functional programming. The effects are wrapped up in types, and the wrapped programs can be stored, passed around and combined like any other values. These wrappers are called *monads*. The idea came into programming from the work of Eugenio Moggi on the meaning of programming languages, and Philip Wadler showed how to structure functional programs with it. We shall reach it late in the course, in the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track. Until then one sentence is enough. Functional programming does not forbid effects. As the textbook *Functional Programming in Lean* puts it, it only asks programs to be honest about which effects they use.
+You may wonder how anything useful can be written like this. Real programs read files and talk to networks. They do so in Lean 4 too, and the way it works is one of the finest ideas in functional programming. The effects are wrapped up in types, and the wrapped programs can be stored, passed around and combined like any other values. These wrappers are called *monads*. The idea came into programming from the work of Eugenio Moggi on the meaning of programming languages, and Philip Wadler showed how to structure functional programs with it. We shall reach it late in the course, in the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track. Until then one sentence is enough. Functional programming does not forbid effects. As the textbook *Functional Programming in Lean* puts it, it only asks programs to be honest about which effects they use.
 
 ### The castle
 
@@ -461,7 +530,16 @@ The remarkable thing is that we need not go on trying. Whatever checker you plug
 There is no program that, given any program, always answers and is always right about whether that program stops.
 :::
 
-You know the argument from the previous lecture, where the question was whether a program $p$ stops on an input $x$, and where `trouble` was given to itself. It is the same problem in another dress, because a program together with its input is again a program that needs no input. The present form is due to Strachey, the same Strachey as before. It appeared in 1965 as a letter to *The Computer Journal* with the title "An impossible program". That such a program cannot exist was well known among programmers, the letter says, but Strachey had never seen a proof in print. Alan Turing had once explained one in a railway carriage, on the way to a conference in 1953, and Strachey, by the letter's own confession, promptly forgot the details. What remained was an uneasy feeling that the proof must be long or complicated. It fits into five lines.
+You have seen this argument before. In the historical overview, in the section [What a computation is](02-historical-overview.qmd#what-a-computation-is), the checker had two arguments: `halts(p, x)` told whether the program $p$ stops on the input $x$. Today it has only one: `halts(program)` tells whether a program without input stops. This is not a different problem. If we fix the program and its input, for example `collatz` and $27$, we get a program that needs no input any more:
+
+```python
+def collatz_27():
+    return collatz(27)
+```
+
+So a perfect checker for programs without input would also answer every question of the form "does $p$ stop on $x$?". We have just seen that there is no such checker.
+
+The short version with `paradox` comes from Christopher Strachey, whom we met when we spoke about pure functions. It was printed in 1965 in *The Computer Journal*, as a letter to the editor with the title "An impossible program". The letter tells a little story. Programmers all knew that a perfect halting checker is impossible, but Strachey had never seen a proof in print. Alan Turing had once explained a proof to Strachey, in a railway carriage in 1953, when they were on the way to a conference. Strachey soon forgot the details, and was left with the feeling that the proof must be long or complicated. In fact it is only a few lines long, and so Strachey wrote it down for everybody.
 
 Who found it first is a more complicated matter than one usually hears. Turing's paper of 1936 does not contain the word *halt*. His machines are meant to run for ever, and he proved the impossibility of deciding other things about them, for example whether a machine will ever print a certain symbol. The argument as we tell it today is in a book by Stephen Kleene of 1952, and the name *halting problem* comes from Martin Davis, who used it in print in 1958. The full story of the argument belongs to the lecture "Computability 2".
 
@@ -471,7 +549,7 @@ A sceptic could still shrug. Very well, there is no perfect checker for halting.
 
 They are not, and we need no new paradox to see it. Halting has fallen, and it pulls the others down with it.
 
-In the previous lecture we took a hypothetical tool that recognises programs which always return $0$, and used it to decide halting. The trick was a wrapper. Given any program $p$ and any input $x$, we wrote a program that first runs $p$ on $x$, forgets the result, and then returns $0$. Today we change a single line.
+In the historical overview, in the section [What no tool can tell](02-historical-overview.qmd#what-no-tool-can-tell), we took a hypothetical tool `always_zero`, which recognises the programs that always return $0$, and used it to decide halting. The trick was a wrapper. Given any program $p$ and any input $x$, we wrote a program that first runs $p$ on $x$, forgets the result, and then returns $0$. Today we change a single line.
 
 ```python
 def make(p, x, g):
@@ -562,11 +640,11 @@ Here is a larger collection. For each property the table gives one program that 
 
 | Property of behaviour | Has it | Does not have it | Does the program that never answers have it? | Where we meet it |
 |---|---|---|---|---|
-| Returns $0$ on every input | `lambda x: 0` | `lambda x: x` | no | the previous lecture |
-| Stops on every input | `lambda n: n + 1` | `forever` | no | recursive functions, Lean |
+| Returns $0$ on every input | `lambda x: 0` | `lambda x: x` | no | the [historical overview](02-historical-overview.qmd#what-no-tool-can-tell) |
+| Stops on every input | `lambda n: n + 1` | `forever` | no | recursive functions, Lean 4 |
 | Returns an ordered list for every list of numbers | `sorted` | `lambda xs: xs` | no | property-based testing |
 | Does the same as a given reference solution | the reference itself | any wrong solution | no, if the reference always answers | every homework in the world |
-| Is commutative: `f(a, b) == f(b, a)` | addition | subtraction | yes | property-based testing, proofs in Lean |
+| Is commutative: `f(a, b) == f(b, a)` | addition | subtraction | yes | property-based testing, proofs in Lean 4 |
 | Is idempotent: `f(f(x)) == f(x)` | `abs` | `lambda x: x + 1` | yes | property-based testing |
 | Never raises an exception | `lambda x: x` | `lambda x: 1 // x` | yes | `Option` in algebraic data types |
 | Whenever it returns, the result is an `int` | `len` | `str` | yes | what a type checker approximates |
@@ -578,7 +656,7 @@ Every row passes the two conditions, and for no row can there be a perfect check
 
 And the first two columns from the beginning? The first is not touched. "Has more than ten lines" violates condition (1): two programs can compute the same function and differ in length. The theorem says nothing about such questions, and this one is easy.
 
-The second column holds a surprise. "Returns `[1, 2, 3]` for `[3, 1, 2]`" speaks about a single input. But it depends only on what the program computes, `sorted` has the property and `forever` does not. So the theorem applies, and no program answers even this question for all programs. How can that be, if we only need to run the program once? Because the run may not end. As long as it goes on, we do not know whether the answer is still to come. When we said about the second column "if it finishes, we know", everything hung on the *if*.
+The second column holds a surprise. "Returns `[1, 2, 3]` for `[3, 1, 2]`" speaks about a single input. But it depends only on what the program computes, `sorted` has the property and `forever` does not. So the theorem applies, and no program answers even this question for all programs. How can that be, if we only need to run the program once? Because the run may not end. As long as it goes on, we do not know whether the answer is still to come. When we said about the second column "if it finishes in a reasonable time, we know", everything hung on the *if*.
 
 It is different with a question like "stops on input $5$ within $1\,000$ steps". It sounds like behaviour too. But two programs may compute the same function while one of them is slower, so it does not depend on $[\![p]\!]$ alone. And it can be decided: run the program for $1\,000$ steps and look. Such questions are called *bounded*. Leave out the number of steps and ask only "does it stop on input $5$?", and we are back in the domain of the theorem. The whole difference lies in whether we know in advance when we may give up.
 
@@ -586,7 +664,7 @@ It is different with a question like "stops on input $5$ within $1\,000$ steps".
 
 The theorem is named after Henry Gordon Rice, who found it as a student. It was part of a doctoral thesis at Syracuse University in 1951, written under Paul Rosenbloom, and was published in 1953. If you open the paper you will not find the word *program* in the statement. Rice writes about classes of recursively enumerable sets, and says in the introduction that perhaps the most interesting result is that "no nontrivial class is completely recursive". In the body of the paper this result comes as a corollary, the second of four after Theorem 6. The sentence that carries Rice's name today was, on the page, a small consequence of something else.
 
-You can see where it belongs. The previous lecture told how mathematics proved limits about itself: Gödel in 1931 about what can be proved, Church and Turing in 1936 about what can be calculated. Rice turned the same strength on programs. It is easy to hear only bad news in this. But consider how unusual the news is. For most things that we cannot do, we do not know whether we are too slow, too stupid or too early. Here we know. Mathematics cannot give us the checker, but it can say exactly which questions about pure behaviour have one: the trivial ones, and no others.
+You can see where it belongs. The historical overview told how mathematics proved limits about itself: Gödel in 1931 about what can be proved, Church and Turing in 1936 about what can be calculated. Rice turned the same strength on programs. It is easy to hear only bad news in this. But consider how unusual the news is. For most things that we cannot do, we do not know whether we are too slow, too stupid or too early. Here we know. Mathematics cannot give us the checker, but it can say exactly which questions about pure behaviour have one: the trivial ones, and no others.
 
 ### The same wall in other places
 
@@ -653,7 +731,7 @@ def make(p, x):
 
 If $p$ stops on $x$, then $q$ prints something and is not pure. If $p$ runs for ever on $x$, the line with `print` is never reached, $q$ has no effect at all, and we count it as pure. Whoever can tell whether $q$ ever has an effect can tell whether $p$ stops.
 
-Now compare this with Lean. There we can see at once whether a function may have effects: we read its type. `Nat → Nat` or `Nat → IO Nat`, that is a question about the *text*. The theorem has not been defeated. Lean has moved the question from the third column to the first. The price is the usual one. A function of type `Nat → IO Nat` that in fact never does anything still has to wear its warning sign.
+Now compare this with Lean 4. There we can see at once whether a function may have effects: we read its type. `Nat → Nat` or `Nat → IO Nat`, that is a question about the *text*. The theorem has not been defeated. Lean 4 has moved the question from the third column to the first. The price is the usual one. A function of type `Nat → IO Nat` that in fact never does anything still has to wear its warning sign.
 :::
 
 This last step deserves to be remembered, since it is the secret of much of what follows. We cannot decide the question about behaviour. But we can design a language in which the programmer has to write down the answer, in a form that can be checked by looking.
@@ -674,15 +752,15 @@ The perfect checker was to have three virtues. It was to be *automatic*: it alwa
 
 You have already met all three in this lecture. Tests let `my_sort` pass, although it was wrong. mypy rejected `five`, although it was right. And the C code of seL4 was verified, but only because people did the work: about twenty person-years went into the proof.
 
-The third row needs a word of explanation, for proofs seem to have a problem of their own. If somebody has to find the proof, who tells us that it is correct? Here the asymmetry helps that we know from the previous lecture. *Finding* a proof cannot be left to a machine that always succeeds. *Checking* one can. Each step follows a rule, and a small program goes through them one by one. We have moved a question about behaviour into a text once more. This time the text is the proof.
+The third row needs a word of explanation, for proofs seem to have a problem of their own. If somebody has to find the proof, who tells us that it is correct? Here the asymmetry helps that we know from the historical overview. *Finding* a proof cannot be left to a machine that always succeeds. *Checking* one can. Each step follows a rule, and a small program goes through them one by one. We have moved a question about behaviour into a text once more. This time the text is the proof.
 
-(Even here something is lost. The previous lecture told of Gödel's theorem, and it has an echo in this place: for any fixed system of proof there are correct programs whose correctness cannot be proved in it. Otherwise we could go through all possible proofs, one after the other, and would have our perfect checker after all.)
+(Even here something is lost. The historical overview told of [Gödel's theorem](02-historical-overview.qmd#the-sentence-that-speaks-about-itself), and it has an echo in this place: for any fixed system of proof there are correct programs whose correctness cannot be proved in it. Otherwise we could go through all possible proofs, one after the other, and would have our perfect checker after all.)
 
 ### A fourth way out
 
 There is one more possibility, and it is a bold one. The theorem speaks about languages in which everything that can be computed can be written. What if we use a language in which *less* can be written? In a language in which every program stops, the question whether a program stops is answered before it is asked.
 
-Lean is such a language in its normal state. It accepts a recursive function only if it can see that the recursion comes to an end.
+Lean 4 is such a language in its normal state. It accepts a recursive function only if it can see that the recursion comes to an end.
 
 ```lean
 def sumTo : Nat → Nat
@@ -693,13 +771,13 @@ def sumTo : Nat → Nat
 This is accepted. Each call works on a smaller number, and below $0$ there is nothing. Now the same function, written as one would in Python:
 
 ```lean
-def sumTo' (n : Nat) : Nat :=
+def sumTo' : Nat → Nat := fun n =>
   if n == 0 then 0 else n + sumTo' (n - 1)
 ```
 
-This one is rejected, with the message `failed to prove termination`. It computes the same values as the first, and it stops as reliably. Lean does not see it. The test `n == 0` produces a Boolean value, and the automatic check cannot turn that into the fact that $n - 1$ is smaller than $n$. (Write `n = 0`, which in Lean is a statement about numbers, and the function is accepted.) The Lean reference is quite open about such cases. Its rules for simple recursion look at the form of the text, so there are harmless functions that they do not accept, and this is "a fundamental consequence of the analysis being fully automatic". Now you know which theorem is speaking there.
+This one is rejected, with the message `failed to prove termination`. It computes the same values as the first, and it stops as reliably. Lean 4 does not see it. The test `n == 0` produces a Boolean value, and the automatic check cannot turn that into the fact that $n - 1$ is smaller than $n$. (Write `n = 0`, which in Lean 4 is a statement about numbers, and the function is accepted.) The Lean 4 reference is quite open about such cases. Its rules for simple recursion look at the form of the text, so there are harmless functions that they do not accept, and this is "a fundamental consequence of the analysis being fully automatic". Now you know which theorem is speaking there.
 
-The function of Collatz is rejected as well, and here nobody can help, since nobody knows a proof. If we want to run it nevertheless, we have to mark it with the word `partial`. Then Lean lets us use it as a program, but it will not let us reason about it as if it were certain to give an answer. It has good reason to be so strict. A function that runs for ever could pretend to return anything, even a proof of a false statement.
+The function of Collatz is rejected as well, and here nobody can help, since nobody knows a proof. If we want to run it nevertheless, we have to mark it with the word `partial`. Then Lean 4 lets us use it as a program, but it will not let us reason about it as if it were certain to give an answer. It has good reason to be so strict. A function that runs for ever could pretend to return anything, even a proof of a false statement.
 
 This way out has its price too, and the price is again a theorem. David Turner stated it in 2004 in a paper that recommends such languages.
 
@@ -749,7 +827,7 @@ We began with a function that sorts, and with the wish to know whether it is rig
 
 (Why is `xs[1:]` needed now, when `xs` was good enough before? Think about what happens without it. You will find that you have written a relative of `forever`.)
 
-Is it right now? You can test it, and a hundred random lists will tell you that it probably is. You can give it types, and be sure that a list of numbers comes out. You can write it in Lean and prove that the result is always ordered and contains the same numbers as before, and then you will know. What you cannot do is to buy a machine that would have told you, for this and every other program, without your help.
+Is it right now? You can test it, and a hundred random lists will tell you that it probably is. You can give it types, and be sure that a list of numbers comes out. You can write it in Lean 4 and prove that the result is always ordered and contains the same numbers as before, and then you will know. What you cannot do is to buy a machine that would have told you, for this and every other program, without your help.
 
 As for the four programs, we still know that the first one stops and the second does not. About the third and the fourth we know as much as we did at the beginning. But we now know why no one could sell us the answer. The castle was made of sand. The tools that we picked up while building it are real, each of them is a way of living with one theorem, and the rest of the course is about learning to use them.
 
@@ -855,6 +933,8 @@ Testing:
 - L. M. Leventhal, B. E. Teasley and D. S. Rohlman, [Analyses of factors related to positive test bias in software testing](https://doi.org/10.1006/ijhc.1994.1079), *International Journal of Human-Computer Studies* 41, 1994. Only the abstract was read, as an extract.
 - K. Claessen and J. Hughes, [QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs](https://users.cs.northwestern.edu/~robby/courses/395-495-2009-fall/quick.pdf), 2000: sections 2.4 and 5.1.4.
 - [Hypothesis documentation](https://hypothesis.readthedocs.io/en/latest/quickstart.html), quickstart.
+- [Plausible](https://github.com/leanprover-community/plausible), a property testing framework for Lean 4: README.
+- S. Thornton, [Karl Popper](https://plato.stanford.edu/entries/popper/), Stanford Encyclopedia of Philosophy: sections 3 and 4, on falsifiability and on the asymmetry between verification and falsification.
 
 Pure functions and effects:
 
@@ -899,4 +979,4 @@ What is left standing:
 - M. Kleppmann, [Prediction: AI will make formal verification go mainstream](https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html), 2025.
 - L. de Moura, [When AI Writes the World's Software, Who Verifies It?](https://leodemoura.github.io/blog/2026-2-28-when-ai-writes-the-worlds-software-who-verifies-it/), 2026.
 
-Some steps are this course's own reasoning and come from no source: that the properties written for Hypothesis are instances of the theorem, that purity cannot be decided for Python functions, the pairing of referential transparency with the requirement of Liskov and Wing, the answer to the objection about finite computers, and the link between Rice's theorem and programs written by language models. The code was run with Python 3.11, mypy 2.3.1, Hypothesis 6.179.0 and Lean 4.37.1.
+Some steps are this course's own reasoning and come from no source: that the properties written for Hypothesis are instances of the theorem, that purity cannot be decided for Python functions, the advice to turn the condition of a green test round and its comparison with Popper, the pairing of referential transparency with the requirement of Liskov and Wing, the answer to the objection about finite computers, and the link between Rice's theorem and programs written by language models. The code was run with Python 3.11, mypy 2.3.1, Hypothesis 6.179.0, Lean 4.37.1 and Plausible 4.37.0.
