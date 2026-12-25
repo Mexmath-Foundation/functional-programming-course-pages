@@ -804,7 +804,7 @@ The reason is the diagonal once more. Suppose that the interpreter could be writ
 
 $$d(p) = \text{run}(p, p) + 1 .$$
 
-This is a program of the language, so it always stops. Give it to itself. By the definition of $d$ we have $d(d) = \text{run}(d, d) + 1$. By the meaning of the interpreter $\text{run}(d, d) = d(d)$. So $d(d) = d(d) + 1$, and no number does that. Python can interpret Python only because Python programs are allowed to run for ever. The [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd} track is about exactly this step: functions that certainly stop, a function that shows that they are not enough, and the one additional tool that brings back everything, and with it the trouble.
+This is a program of the language, so it always stops. Give it to itself. By the definition of $d$ we have $d(d) = \text{run}(d, d) + 1$. By the meaning of the interpreter $\text{run}(d, d) = d(d)$. So $d(d) = d(d) + 1$, and no number does that. Python can interpret Python only because Python programs are allowed to run for ever. The [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd} track is about exactly this step. It begins with the *primitive recursive* functions, which always stop. The Ackermann function shows that they are not enough: it always stops too, but it is not primitive recursive. Then one more tool is added, the $\mu$ operator, which searches for the first number with a given property. With it we can write everything that can be computed. But the search may never end, and so programs that run for ever are back, and Rice's theorem with them.
 
 ### A map of the course
 
@@ -814,7 +814,7 @@ We can now read the course as a list of answers to one theorem.
 |---|---|
 | Computability | Proves it |
 | [Turing machines](#tbd-track-turing-machines){.tbd-link} [\[TBD: link to the track\]]{.tbd} and [Untyped λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} | The languages it is about. Everything can be written, nothing is guaranteed |
-| Recursive functions | A language in which everything stops, and what it costs to leave it |
+| Recursive functions | Both sides of the border. Primitive recursive functions always stop, but not everything can be written with them. With the $\mu$ operator everything can be written, and the theorem applies again |
 | Property-based testing | Gives up certainty |
 | [Algebraic data types](#tbd-track-algebraic-data-types){.tbd-link} [\[TBD: link to the track\]]{.tbd} and Typed λ-calculus | Give up accepting every correct program |
 | The Curry–Howard correspondence and Lean | Give up automation: we write the proof, the machine checks it |
@@ -990,6 +990,7 @@ What is left standing:
 - P. Cousot, [Abstract Interpretation in a Nutshell](https://www.di.ens.fr/~cousot/AI/IntroAbsInt.html): tests forget some runs, sound analyses give false alarms.
 - H. Geuvers, [Introduction to Type Theory](https://www.cs.ru.nl/~herman/onderwijs/provingwithCA/paper-lncs.pdf), 2008: section 2.1, on checking and finding proofs.
 - [The Lean Language Reference](https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/), "Recursive Definitions".
+- W. Dean and A. Naibo, [Recursive Functions](https://plato.stanford.edu/entries/recursive-functions/), Stanford Encyclopedia of Philosophy: primitive recursion, the Ackermann function and unbounded minimisation.
 - D. A. Turner, [Total Functional Programming](https://www.jucs.org/jucs_10_7/total_functional_programming/jucs_10_07_0751_0768_turner.pdf), *Journal of Universal Computer Science* 10, 2004: section 6.
 - M. Kleppmann, [Prediction: AI will make formal verification go mainstream](https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html), 2025.
 - L. de Moura, [When AI Writes the World's Software, Who Verifies It?](https://leodemoura.github.io/blog/2026-2-28-when-ai-writes-the-worlds-software-who-verifies-it/), 2026.
