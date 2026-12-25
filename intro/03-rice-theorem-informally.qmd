@@ -222,7 +222,26 @@ Failing test case: test_same_as_reference(
 
 There it is. For the list `[0, 0]` our function returns `[0]`. The comparison `x < first` throws away the numbers that are equal to `first`, and so does `x > first`. Every number that occurs twice comes out once. Perhaps you saw it on the first reading. But none of our three hand-written tests had a repeated number, and nothing in them would ever have told us.
 
-This is a real gain, and I hope you will make a habit of it. Two honest remarks have to be added, though.
+Lean 4, the language that we shall use later in this course, has such a tool as well. It is a library called Plausible. Suppose that we have written the same wrong function in Lean, under the name `mySort`. We state that it agrees with the sorting function of Lean's own library, `mergeSort`, and ask Plausible to look for a counterexample:
+
+```lean
+import Plausible
+
+example (xs : List Nat) : mySort xs = xs.mergeSort := by
+  plausible
+```
+
+The answer has the same form as before. The numbers are chosen at random, so yours may be different:
+
+```
+Found a counter-example!
+xs := [2, 2]
+issue: [2] = [2, 2] does not hold
+```
+
+There is an interesting difference, though. In Lean the line after `example` is a mathematical statement, and the place after `by` is where its *proof* belongs. So testing and proving start from the same sentence. One can first let Plausible attack it, and begin to look for a proof only when no counterexample turns up. And Lean does not confuse the two. If we test a true statement, such as $a + b = b + a$, Plausible reports that it is unable to find a counterexample, and Lean adds a warning that the declaration uses `sorry`. This is its word for a proof that is still missing. A hundred green cases, and the statement remains unproved.
+
+Generated tests are a real gain, in either language, and I hope you will make a habit of them. Two honest remarks have to be added, though.
 
 First, the properties were written by a person, and that person is as biased as before. Two of the three were too weak. "The result is ordered" is true of `my_sort`, and it is also true of a function that always returns the empty list. We had to say the right thing before the machine could help us.
 
@@ -893,6 +912,7 @@ Testing:
 - L. M. Leventhal, B. E. Teasley and D. S. Rohlman, [Analyses of factors related to positive test bias in software testing](https://doi.org/10.1006/ijhc.1994.1079), *International Journal of Human-Computer Studies* 41, 1994. Only the abstract was read, as an extract.
 - K. Claessen and J. Hughes, [QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs](https://users.cs.northwestern.edu/~robby/courses/395-495-2009-fall/quick.pdf), 2000: sections 2.4 and 5.1.4.
 - [Hypothesis documentation](https://hypothesis.readthedocs.io/en/latest/quickstart.html), quickstart.
+- [Plausible](https://github.com/leanprover-community/plausible), a property testing framework for Lean 4: README.
 - S. Thornton, [Karl Popper](https://plato.stanford.edu/entries/popper/), Stanford Encyclopedia of Philosophy: sections 3 and 4, on falsifiability and on the asymmetry between verification and falsification.
 
 Pure functions and effects:
@@ -938,4 +958,4 @@ What is left standing:
 - M. Kleppmann, [Prediction: AI will make formal verification go mainstream](https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html), 2025.
 - L. de Moura, [When AI Writes the World's Software, Who Verifies It?](https://leodemoura.github.io/blog/2026-2-28-when-ai-writes-the-worlds-software-who-verifies-it/), 2026.
 
-Some steps are this course's own reasoning and come from no source: that the properties written for Hypothesis are instances of the theorem, that purity cannot be decided for Python functions, the advice to turn the condition of a green test round and its comparison with Popper, the pairing of referential transparency with the requirement of Liskov and Wing, the answer to the objection about finite computers, and the link between Rice's theorem and programs written by language models. The code was run with Python 3.11, mypy 2.3.1, Hypothesis 6.179.0 and Lean 4.37.1.
+Some steps are this course's own reasoning and come from no source: that the properties written for Hypothesis are instances of the theorem, that purity cannot be decided for Python functions, the advice to turn the condition of a green test round and its comparison with Popper, the pairing of referential transparency with the requirement of Liskov and Wing, the answer to the objection about finite computers, and the link between Rice's theorem and programs written by language models. The code was run with Python 3.11, mypy 2.3.1, Hypothesis 6.179.0, Lean 4.37.1 and Plausible 4.37.0.
