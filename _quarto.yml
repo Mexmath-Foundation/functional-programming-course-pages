@@ -44,7 +44,7 @@ website:
       # then appears in the menu by itself, with its lectures (see CONTRIBUTING.md, section 2).
       # - auto: tracks
   page-footer:
-    center: "Kyiv School of Economics · Computer Science Department · 2026/2027"
+    center: "Igor Wolkov<br>Kyiv School of Economics · Computer Science Department · 2026/2027"
 
 format:
   html:

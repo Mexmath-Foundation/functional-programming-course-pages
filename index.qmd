@@ -10,6 +10,7 @@ page-navigation: false
 
 [Yet Another Way of Thinking about Programming]{.hero-tagline}
 
+[Igor Wolkov]{.hero-author style="display:block"}
 [Kyiv School of Economics · Spring semester 2026/2027 · 4 January to 18 April 2027]{.hero-facts style="display:block"}
 
 [Read the syllabus](syllabus.qmd){.btn}

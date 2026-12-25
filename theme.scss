@@ -238,8 +238,14 @@ main table.table {
     opacity: 0.88;
   }
 
-  .hero-facts {
+  .hero-author {
     margin-top: 1rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .hero-facts {
+    margin-top: 0.15rem;
     font-size: 0.95rem;
     opacity: 0.8;
   }
@@ -259,6 +265,17 @@ main table.table {
       text-decoration: none;
     }
   }
+}
+
+// Footer: the name and, under it, the school line.
+// The middle column gets most of the width, so that the second line stays on one line on a desktop.
+.nav-footer .nav-footer-center {
+  flex: 3 1 0;
+}
+
+// "Back to top" floats above the bottom edge. Keep it clear of a footer of up to four lines.
+#quarto-back-to-top {
+  bottom: 6rem;
 }
 
 .cards {
