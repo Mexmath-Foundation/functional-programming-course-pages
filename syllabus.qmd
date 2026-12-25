@@ -73,18 +73,7 @@ Depending on the optional tracks they take, students will also be able to:
 
 ### Learning materials
 
-1.  The lecture notes of the course, published on the course site. [\[TBD: link\]]{.tbd}
-2.  [Introduction to Lambda Calculus by Henk Barendregt and Erik Barendsen](https://www.cse.chalmers.se/research/group/logic/TypesSS05/Extra/geuvers.pdf)
-3.  [Lambda Calculi with Types by Henk Barendregt](https://home.ttic.edu/~dreyer/course/papers/barendregt.pdf)
-4.  [MIT OpenCourseWare 18.404J, Theory of Computation, Fall 2020](https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/pages/syllabus/): the part on computability theory
-5.  Types and Programming Languages by Benjamin C. Pierce: chapters 9 and 11
-6.  [Lean 4 Documentation](https://lean-lang.org/documentation/)
-7.  ["Propositions as Types" by Philip Wadler](https://www.youtube.com/watch?v=IOiZatlZtGU)
-8.  [The Algebra of Algebraic Data Types](https://www.youtube.com/watch?v=YScIPA8RbVE)
-9.  [Lambda Cube Unboxed](https://www.youtube.com/watch?v=UCzE15Hvs1E&list=PLNwzBl6BGLwOKBFVbvp-GFjAA_ESZ--q4)
-10. The textX documentation
-
-[\[TBD: extend the list with more resources\]]{.tbd}
+There is no single list of learning materials for the whole course. Each lecture has a section "Sources and references": there you find the learning materials, resources and references for that lecture.
 
 ## Course Faculty
 
