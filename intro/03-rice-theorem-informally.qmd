@@ -387,7 +387,13 @@ Python prints `5`. It will print `5` for every whole number, since a square is n
 error: Incompatible return value type (got "str", expected "int")
 ```
 
-The checker is not stupid. It simply does not try to find out whether $n \cdot n \geq 0$ is always true. If it tried to follow such conditions wherever they lead, it would soon stand before a condition like the one in our Goldbach program. So it takes a simple rule: *every* `return` must have the right type, whether it can be reached or not. The rule is easy to check, and it is on the safe side. Whoever obeys it is certainly free of this kind of error. Some who disobey it are free of it as well, and are turned away all the same. Luca Cardelli, in a survey of type systems, calls well typing a *static approximation of good behaviour*. A program that fails the check may really misbehave, or it may only be one that the checker could not guarantee.
+The checker is not stupid. It simply does not try to find out whether $n \cdot n \geq 0$ is always true. If it tried to follow such conditions wherever they lead, it would soon stand before a condition like the one in our Goldbach program. So it takes a simple rule: *every* `return` must have the right type, whether it can be reached or not. The rule is easy to check, and it is on the safe side. Whoever obeys it is certainly free of this kind of error. Some who disobey it are free of it as well, and are turned away all the same. Luca Cardelli, in a survey of type systems, puts all of this into a few words:
+
+> Well typing \[...\] is itself a static approximation of good behavior.
+>
+> Luca Cardelli, *Type Systems*, 2004
+
+*Static* means that the program is not run, only read. *Approximation* means that the answer is not exact: a program that fails the check may really misbehave, or it may only be one that the checker could not guarantee.
 
 ::: {.callout-important title="The bargain of types"}
 A type checker reads only the text and always finishes, and its *yes* holds for all runs. In exchange, its *no* does not always mean that the program is wrong. Some correct programs are refused.
