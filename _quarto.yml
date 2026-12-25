@@ -23,6 +23,8 @@ website:
         text: Syllabus
       - href: intro/02-historical-overview.qmd
         text: "Proofs and computations"
+      - href: intro/03-rice-theorem-informally.qmd
+        text: "Rice's theorem"
   sidebar:
     style: floating
     contents:
@@ -36,6 +38,8 @@ website:
         contents:
           - href: intro/02-historical-overview.qmd
             text: "Proofs and computations: a short history"
+          - href: intro/03-rice-theorem-informally.qmd
+            text: "Rice's theorem, informally"
       # Uncomment the next line when the first track is added: every folder in tracks/
       # then appears in the menu by itself, with its lectures (see CONTRIBUTING.md, section 2).
       # - auto: tracks
