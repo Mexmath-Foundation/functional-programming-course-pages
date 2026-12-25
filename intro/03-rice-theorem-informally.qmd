@@ -363,7 +363,11 @@ def shout(s: str) -> str:
 shout(5)
 ```
 
-Python itself would find the mistake only when it came to the last line and crashed. The type checker mypy reports it without running anything: the function expects a `str` and is given an `int`. And if mypy has no complaint, that is a statement of a new kind. It does not say that no such error occurred in the runs we tried. It says that none will occur, for any input. (With a reservation: Python's annotations are optional, and mypy lets you switch the checks off for parts of a program. In a language that is typed throughout, such as Lean, the statement is much stronger.) In 1978 Robin Milner proved a theorem of this sort for a small functional language and put it into a phrase that programmers still quote: well-typed programs cannot "go wrong".
+Python itself would find the mistake only when it came to the last line and crashed. The type checker mypy reports it without running anything: the function expects a `str` and is given an `int`. And if mypy has no complaint, that is a statement of a new kind. It does not say that no such error occurred in the runs we tried. It says that none will occur, for any input. (With a reservation: Python's annotations are optional, and mypy lets you switch the checks off for parts of a program. In a language that is typed throughout, such as Lean, the statement is much stronger.) In 1978 Robin Milner proved a theorem of this sort for a small functional language and put it into a phrase that programmers still quote:
+
+> Well-type\[d\] programs cannot "go wrong".
+>
+> Robin Milner, *A Theory of Type Polymorphism in Programming*, 1978
 
 How is this possible? Did we not say that the third column cannot be reached by looking? The answer is that there is a price, and the next program shows it.
 
