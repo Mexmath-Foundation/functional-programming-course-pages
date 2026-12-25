@@ -324,7 +324,7 @@ As far as the results go, this is ordinary addition. The value of `add(1, 2)` is
 So the test of a good function is whether this replacement is harmless.
 
 ::: {.callout-note title="Definition: referential transparency and pure functions" icon=false}
-An expression is **referentially transparent** if it can be replaced by its value, anywhere in the program, without changing what the program does.
+An expression is **referentially transparent** if it can be replaced by its value, anywhere in the program, without changing the behaviour of the program: neither its results nor its effects, such as printing or writing to a file.
 
 A function is **pure** if every call of it is referentially transparent. In other words: the result depends only on the arguments, and the call does nothing besides computing the result.
 :::
