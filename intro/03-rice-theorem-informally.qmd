@@ -603,9 +603,29 @@ def halts(p, x):
 
 This is again the impossible halting checker, and therefore `always_ordered` cannot exist either. Compare this with the worked example. The argument is the same, step by step. Only the property has changed, and with it the program that we put in the place of $g$.
 
-Sometimes the roles are reversed. Take the property "never raises an exception". The program that never answers *has* it: it does nothing at all, so in particular it raises nothing. Now we choose for $g$ a program that does *not* have the property, for example `lambda y: 1 // 0`. Again the faces differ. If $p$ stops on $x$, the wrapper raises an exception, and the checker says *no*. If $p$ runs for ever, the wrapper is quiet, and the checker says *yes*. We read its answer the other way round, and once more we have decided halting.
+In both examples the program that never answers did *not* have the property. Sometimes it does. Take the question: *does the program never raise an exception?* A program that runs for ever does nothing that we could observe, so in particular it raises no exception. It has the property. If we now chose a $g$ that has the property too, the wrapper would have it in both cases. The checker would always say `True`, and we should learn nothing about $p$. So this time we need a $g$ *without* the property.
 
-And this covers all cases. Take any property of behaviour, and ask first whether the program that never answers has it. If it does not, choose a $g$ that does. If it does, choose a $g$ that does not. Either way the wrapper has two different faces, and the checker would decide halting. The only thing we ever need is that such a $g$ exists. In other words, *some* programs must have the property and *some* must not.
+Suppose that somebody has a perfect checker `never_raises`.
+
+1. *Choose a program $g$ that does not have the property.* We take `lambda y: 1 // 0`, which raises an exception on every input.
+2. *Build the wrapper* `make(p, x, lambda y: 1 // 0)`.
+3. *Ask the checker about the wrapper.* If $p$ stops on $x$, the wrapper goes on to `1 // 0` and raises an exception, so the checker says `False`. If $p$ runs for ever on $x$, the wrapper never gets to `1 // 0`. It raises nothing, and the checker says `True`.
+
+The answer again tells us whether $p$ stops on $x$, only the other way round: `False` means that $p$ stops. So we put a `not` in front of it:
+
+```python
+def halts(p, x):
+    return not never_raises(make(p, x, lambda y: 1 // 0))
+```
+
+This is the impossible halting checker once more, and `never_raises` cannot exist.
+
+These two patterns cover all cases. Take any property of behaviour, and ask first whether the program that never answers has it.
+
+- If it does *not*, choose a $g$ that has the property, as we did for sorting. The checker says `True` exactly if $p$ stops.
+- If it does, choose a $g$ that does *not* have the property, as we did for exceptions. The checker says `False` exactly if $p$ stops.
+
+Either way the checker would decide halting. The only thing we need is that a suitable $g$ exists. For this, *some* programs must have the property and *some* must not.
 
 Three remarks, because this is the place where everybody stumbles at first.
 
