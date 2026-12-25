@@ -487,6 +487,7 @@ Points are given only for activity that is observed.
 - The exam on an optional track written at 80% or more on the first attempt: the rewrite fee, that is, the rewriter's own part of one rewrite.
 - The optional tasks of an exam, where the track has them. [\[TBD: points\]]{.tbd}
 - A talk at the course seminar, on a theme from the published list. [\[TBD: points\]]{.tbd}
+- The book *Harry Potter and the Methods of Rationality* read to the end and discussed with me: N points, the fee of one rewrite. The discussion is required: without it the reading gives no points.
 - Situational incentives.
 
 Required tracks give no Wolkov points.
