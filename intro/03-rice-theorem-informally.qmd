@@ -228,6 +228,44 @@ First, the properties were written by a person, and that person is as biased as 
 
 Second, the generator has habits of its own. Claessen and Hughes tell of this in their paper. They tested the insertion of a number into an ordered list. QuickCheck invented lists at random and kept those that happened to be ordered. A hundred tests passed. Then they asked which lists had been used, and $43\%$ of them were empty. In another run only $19$ of the hundred lists had more than one element, because a long random list is hardly ever ordered. They warn of a false sense of security: a large number of passed tests can be a large number of easy cases.
 
+### Can your test fail?
+
+There is one more trap, and it calls for a practical habit. A test can be green because it checks nothing at all. Here is a fourth property for `my_sort`, and it looks quite sensible. If two neighbours in the result are equal, then this number must have occurred at least twice in the original list.
+
+```python
+@given(lists)
+def test_repeats_come_from_the_input(xs):
+    out = my_sort(xs)
+    for a, b in zip(out, out[1:]):
+        if a == b:
+            assert xs.count(a) >= 2
+```
+
+It passes at the first attempt. Now turn the condition round and leave everything else as it is:
+
+```python
+            assert not (xs.count(a) >= 2)
+```
+
+It passes again! A condition and its opposite cannot both be true of the same list. So what has happened? Our `my_sort` throws repeated numbers away, there are never two equal neighbours in its result, and the line with `assert` is never reached. The test is green *because of* the mistake that it should have helped to find.
+
+This can be said exactly. Let $S$ be the set of cases in which the test really arrives at its condition $c$. The test and the turned test then claim
+
+$$\text{for all } x \in S: \; c(x) \qquad\text{and}\qquad \text{for all } x \in S: \; \text{not } c(x).$$
+
+If there is even one case in $S$, the two contradict each other there, and they cannot both pass. Both are true only if $S$ is empty. Logicians say that such a statement is *vacuously true*: everything is true of all the members of an empty set.
+
+::: {.callout-important title="A practical note: try to make a green test fail"}
+If a new test is green at the first attempt, turn its condition round and run it again.
+
+- **The turned test passes too.** Then you have a problem: the condition was never checked. Look for a loop over an empty list, an `if` that is never true, or an `assert` that is never reached.
+- **The turned test fails at the condition.** Good: the test is alive. The condition was reached, and it was true there. Now turn it back.
+:::
+
+Be careful with the second answer. It shows that the test checks *something*. It does not show that the condition is the right one. Turn round "the result is ordered", and the test fails at once, as it should. The property is still too weak, and still blind to the lost numbers. To find out whether a test is strong enough, there is a second experiment: leave the test alone and spoil the *program*. Put a mistake into it on purpose, and see whether the test notices.
+
+Both experiments follow a thought of the philosopher Karl Popper. In his book *Logik der Forschung* of 1935 he asked what distinguishes science from what only looks like it. It is not that a scientific theory has been confirmed many times, since it is easy to find confirmations for almost anything. It is that the theory can be *falsified*: it excludes something, and we can say which observation would refute it. A theory that agrees with every possible observation tells us nothing about the world. In the same way, a test that no program can fail tells us nothing about the program. Popper also stressed the asymmetry that we heard from Dijkstra. No number of observations proves a statement about all cases, and a single counterexample refutes it.
+
 ::: {.callout-important title="What testing gives us"}
 A failed test is a fact: here is an input on which the program is wrong. A passed test is a fact about one input. A thousand passed tests are a thousand such facts and a good reason for confidence. They are not a proof.
 :::
@@ -855,6 +893,7 @@ Testing:
 - L. M. Leventhal, B. E. Teasley and D. S. Rohlman, [Analyses of factors related to positive test bias in software testing](https://doi.org/10.1006/ijhc.1994.1079), *International Journal of Human-Computer Studies* 41, 1994. Only the abstract was read, as an extract.
 - K. Claessen and J. Hughes, [QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs](https://users.cs.northwestern.edu/~robby/courses/395-495-2009-fall/quick.pdf), 2000: sections 2.4 and 5.1.4.
 - [Hypothesis documentation](https://hypothesis.readthedocs.io/en/latest/quickstart.html), quickstart.
+- S. Thornton, [Karl Popper](https://plato.stanford.edu/entries/popper/), Stanford Encyclopedia of Philosophy: sections 3 and 4, on falsifiability and on the asymmetry between verification and falsification.
 
 Pure functions and effects:
 
@@ -899,4 +938,4 @@ What is left standing:
 - M. Kleppmann, [Prediction: AI will make formal verification go mainstream](https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html), 2025.
 - L. de Moura, [When AI Writes the World's Software, Who Verifies It?](https://leodemoura.github.io/blog/2026-2-28-when-ai-writes-the-worlds-software-who-verifies-it/), 2026.
 
-Some steps are this course's own reasoning and come from no source: that the properties written for Hypothesis are instances of the theorem, that purity cannot be decided for Python functions, the pairing of referential transparency with the requirement of Liskov and Wing, the answer to the objection about finite computers, and the link between Rice's theorem and programs written by language models. The code was run with Python 3.11, mypy 2.3.1, Hypothesis 6.179.0 and Lean 4.37.1.
+Some steps are this course's own reasoning and come from no source: that the properties written for Hypothesis are instances of the theorem, that purity cannot be decided for Python functions, the advice to turn the condition of a green test round and its comparison with Popper, the pairing of referential transparency with the requirement of Liskov and Wing, the answer to the objection about finite computers, and the link between Rice's theorem and programs written by language models. The code was run with Python 3.11, mypy 2.3.1, Hypothesis 6.179.0 and Lean 4.37.1.
