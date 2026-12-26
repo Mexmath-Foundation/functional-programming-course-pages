@@ -44,22 +44,34 @@ Nothing else belongs to $\Lambda$: every λ-term is built in finitely many steps
 :::
 
 ::: {.callout-tip title="Worked example: building a λ-term" icon=false}
-Reading the diagram from the bottom upwards shows how $(\lambda x.\, (x (y z)))$ is built in finitely many steps from variables using application and abstraction.
+Reading the diagram from the bottom upwards shows how $(\lambda x.\, (x (y z)))$ is built in finitely many steps from variables using application and abstraction. Rounded nodes show the λ-terms themselves, and rectangular nodes show the rule applied.
 
 ```{mermaid}
 flowchart BT
-    vx["Variable: x"]
-    vy["Variable: y"]
-    vz["Variable: z"]
-    app2["Application: (y z)"]
-    app1["Application: (x (y z))"]
-    abs["Abstraction: λx.(x (y z))"]
+    r_vx["Variable"]
+    r_vy["Variable"]
+    r_vz["Variable"]
+    tx(["x"])
+    ty(["y"])
+    tz(["z"])
+    r_app2["Application"]
+    tyz(["(y z)"])
+    r_app1["Application"]
+    txyz(["(x (y z))"])
+    r_abs["Abstraction (λx)"]
+    tlabs(["(λx.(x (y z)))"])
 
-    vy --> app2
-    vz --> app2
-    vx --> app1
-    app2 --> app1
-    app1 --> abs
+    r_vx --> tx
+    r_vy --> ty
+    r_vz --> tz
+    ty --> r_app2
+    tz --> r_app2
+    r_app2 --> tyz
+    tx --> r_app1
+    tyz --> r_app1
+    r_app1 --> txyz
+    txyz --> r_abs
+    r_abs --> tlabs
 ```
 
 *Source: Adapted from Nederpelt & Geuvers, §1.3 (Fig. 1.1).*
@@ -78,22 +90,34 @@ Here the union keeps multiple occurrences (a multiset), and the binding variable
 :::
 
 ::: {.callout-tip title="Worked example: decomposing a λ-term into subterms" icon=false}
-Reversing the construction lets us reverse-engineer $(\lambda x.\, (x (y z)))$ from the outside in by applying the inductive $\mathrm{Sub}$ rules until we reach the base cases $\mathrm{Sub}(v) = \{v\}$. The binding $x$ after $\lambda$ never becomes a base case, so it is not included as a subterm.
+Reversing the construction lets us reverse-engineer $(\lambda x.\, (x (y z)))$ from the outside in by applying the inductive $\mathrm{Sub}$ rules until we reach the base cases $\mathrm{Sub}(v) = \{v\}$. Rounded nodes show the λ-terms themselves, and rectangular nodes show the $\mathrm{Sub}$ rule applied. The binding $x$ after $\lambda$ never becomes a base case, so it is not included as a subterm.
 
 ```{mermaid}
 flowchart TD
-    abs["Sub(λx.(x (y z))) = Sub((x (y z))) ∪ {λx.(x (y z))}"]
-    app1["Sub((x (y z))) = Sub(x) ∪ Sub((y z)) ∪ {(x (y z))}"]
-    vx["Sub(x) = {x}"]
-    app2["Sub((y z)) = Sub(y) ∪ Sub(z) ∪ {(y z)}"]
-    vy["Sub(y) = {y}"]
-    vz["Sub(z) = {z}"]
+    tlabs(["(λx.(x (y z)))"])
+    s_abs["Sub(λx.M) = Sub(M) ∪ {λx.M}"]
+    txyz(["(x (y z))"])
+    s_app1["Sub(M N) = Sub(M) ∪ Sub(N) ∪ {M N}"]
+    tx(["x"])
+    s_vx["Sub(x) = {x}"]
+    tyz(["(y z)"])
+    s_app2["Sub(M N) = Sub(M) ∪ Sub(N) ∪ {M N}"]
+    ty(["y"])
+    s_vy["Sub(y) = {y}"]
+    tz(["z"])
+    s_vz["Sub(z) = {z}"]
 
-    abs --> app1
-    app1 --> vx
-    app1 --> app2
-    app2 --> vy
-    app2 --> vz
+    tlabs --> s_abs
+    s_abs --> txyz
+    txyz --> s_app1
+    s_app1 --> tx
+    s_app1 --> tyz
+    tx --> s_vx
+    tyz --> s_app2
+    s_app2 --> ty
+    s_app2 --> tz
+    ty --> s_vy
+    tz --> s_vz
 ```
 
 Collecting all six nodes gives the multiset of subterms:
