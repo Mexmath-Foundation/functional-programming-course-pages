@@ -18,28 +18,129 @@ If a term $M$ can be reduced along two different paths to $N_1$ and $N_2$, it wo
 ::: {.callout-note title="Theorem: Church-Rosser theorem (confluence)" icon=false}
 Suppose $M \twoheadrightarrow_\beta N_1$ and $M \twoheadrightarrow_\beta N_2$. Then there exists a term $N_3 \in \Lambda$ such that $N_1 \twoheadrightarrow_\beta N_3$ and $N_2 \twoheadrightarrow_\beta N_3$.
 
+::::: {.grid style="--bs-gap: 1rem;"}
+
+:::: {.g-col-12 .g-col-md-6}
+**Assumption**
+
+```{mermaid}
+flowchart TD
+    M(["M"]) -->|"↠β"| N1(["N₁"])
+    M -->|"↠β"| N2(["N₂"])
+```
+::::
+
+:::: {.g-col-12 .g-col-md-6}
+**Conclusion**
+
+```{mermaid}
+flowchart TD
+    M(["M"]) -->|"↠β"| N1(["N₁"])
+    M -->|"↠β"| N2(["N₂"])
+    N1 -.->|"↠β"| N3(["∃ N₃"])
+    N2 -.->|"↠β"| N3
+```
+::::
+
+:::::
+
 *Source: Barendregt & Barendsen, Thm. 4.9, Cor. 4.10–4.12, and Lem. 4.18–4.19; Nederpelt & Geuvers, Thm. 1.9.8, Cor. 1.9.9, and Lem. 1.9.10.*
 :::
 
-**Proof idea (Strip Lemma and diagram chase).** Proving confluence directly is tricky because contracting one redex can duplicate or erase another redex inside it. The standard proof (in Barendregt and Barendsen, chapter 4) first establishes the **Strip Lemma**: if $M \to_\beta N_1$ (one step, contracting a single redex $R$) and $M \twoheadrightarrow_\beta N_2$ (many steps), then there exists $N_3$ with $N_1 \twoheadrightarrow_\beta N_3$ and $N_2 \twoheadrightarrow_\beta N_3$. One tracks every copy ("residual") of $R$ during $M \twoheadrightarrow_\beta N_2$ by underlining $R$ and then contracting all remaining underlined copies simultaneously. Once the Strip Lemma is proved, the full Church-Rosser theorem follows by tiling the diagram step by step along $M \equiv M_0 \to_\beta M_1 \to_\beta \cdots \to_\beta M_k \equiv N_1$:
+Proving confluence directly is tricky because contracting one redex can duplicate or erase another redex inside it. The standard proof splits the work into two steps: first handle a *single* step on one side (the **Strip Lemma**), then tile strips together.
+
+::: {.callout-note title="Lemma: Strip Lemma" icon=false}
+Suppose $M \to_\beta N_1$ (one step) and $M \twoheadrightarrow_\beta N_2$ (many steps). Then there exists $N_3 \in \Lambda$ such that $N_1 \twoheadrightarrow_\beta N_3$ and $N_2 \twoheadrightarrow_\beta N_3$.
+
+```{mermaid}
+flowchart TD
+    M(["M"]) -->|"→β (1 step)"| N1(["N₁"])
+    M -->|"↠β"| N2(["N₂"])
+    N1 -.->|"↠β"| N3(["∃ N₃"])
+    N2 -.->|"↠β"| N3
+```
+
+*Source: Barendregt & Barendsen, Lem. 4.18–4.19.*
+:::
+
+::: {.callout-note title="Proof: Strip Lemma" icon=false}
+Let $R \equiv (\lambda x.\, P) Q$ be the single redex contracted in $M \to_\beta N_1$. Introduce a marked binder $\underline{\lambda}$ to track $R$ and its copies:
+
+1. **Underline $R$:** Form the marked term $M'$ from $M$ by underlining only the $\lambda$ of $R$, so $R$ becomes $(\underline{\lambda} x.\, P) Q$. Write $|L|$ for the term obtained by erasing all underlines from $L$. Then $|M'| \equiv M$.
+
+2. **Replay $M \twoheadrightarrow_\beta N_2$ on marked terms:** Follow the exact same sequence of contractions starting from $M'$ (keeping underlines on any surviving copies of $R$, and allowing a step to contract either an un-underlined or an underlined redex) to reach a marked term $N_2'$ with $|N_2'| \equiv N_2$. Along the way, $R$ may be erased, moved, duplicated, or contracted; each surviving underlined redex in $N_2'$ is a **residual** of $R$.
+
+3. **Contract all underlined redexes ($\varphi$):** Define the map $\varphi$ inductively to contract every underlined redex from the inside out:
+   $$\begin{gathered}
+   \varphi(x) \equiv x, \qquad \varphi(P Q) \equiv \varphi(P)\,\varphi(Q), \\[4pt]
+   \varphi(\lambda x.\, P) \equiv \lambda x.\, \varphi(P), \qquad \varphi((\underline{\lambda} x.\, P) Q) \equiv \varphi(P)[x := \varphi(Q)].
+   \end{gathered}$$
+   By structural induction, $\varphi$ satisfies two properties for all marked terms (using $\varphi(P[x := Q]) \equiv \varphi(P)[x := \varphi(Q)]$):
+   - **Development is a valid reduction:** $|L| \twoheadrightarrow_\beta \varphi(L)$.
+   - **Preservation of $\to_\beta$:** if $L_1 \to_\beta L_2$, then $\varphi(L_1) \twoheadrightarrow_\beta \varphi(L_2)$ (in 0 steps if the step contracted an underlined redex).
+
+4. **Close the strip:** Set $N_3 \equiv \varphi(N_2')$.
+   - Since $M'$ has only one underlined redex ($R$), $\varphi(M') \equiv N_1$. Applying preservation along $M' \twoheadrightarrow_\beta N_2'$ gives $N_1 \equiv \varphi(M') \twoheadrightarrow_\beta \varphi(N_2') \equiv N_3$.
+   - By the development property on $N_2'$, $N_2 \equiv |N_2'| \twoheadrightarrow_\beta \varphi(N_2') \equiv N_3$. $\square$
+
+*Source: Barendregt & Barendsen, Def. 4.13–4.14 and Lem. 4.15–4.19.*
+:::
+
+::: {.callout-note title="Proof: Church-Rosser theorem" icon=false}
+Write $M \twoheadrightarrow_\beta N_1$ as a $k$-step path $M \equiv M_0 \to_\beta M_1 \to_\beta \cdots \to_\beta M_k \equiv N_1$, and proceed by induction on $k$:
+
+1. **Base case ($k = 0$):** $M \equiv N_1$. Take $N_3 \equiv N_2$; then $N_1 \twoheadrightarrow_\beta N_2$ and $N_2 \twoheadrightarrow_\beta N_2$.
+2. **First strip ($M_0 \to_\beta M_1$):** Apply the **Strip Lemma** to $M_0 \to_\beta M_1$ and $M_0 \twoheadrightarrow_\beta N_2$ to obtain $P_1$ with $M_1 \twoheadrightarrow_\beta P_1$ and $N_2 \twoheadrightarrow_\beta P_1$.
+3. **Inductive step:** Since $M_1 \twoheadrightarrow_\beta N_1$ has length $k - 1$ and $M_1 \twoheadrightarrow_\beta P_1$, the induction hypothesis gives $N_3$ with $N_1 \twoheadrightarrow_\beta N_3$ and $P_1 \twoheadrightarrow_\beta N_3$.
+4. **Conclusion:** By transitivity, $N_2 \twoheadrightarrow_\beta P_1 \twoheadrightarrow_\beta N_3$, so $N_1 \twoheadrightarrow_\beta N_3$ and $N_2 \twoheadrightarrow_\beta N_3$. $\square$
 
 ```{mermaid}
 flowchart LR
-    M["M"] --> M1["M1"]
-    M1 --> N1["N1"]
-    M --> N2["N2"]
-    M1 --> P["..."]
-    N2 --> P
-    N1 --> N3["N3"]
-    P --> N3
+    M0(["M₀"]) -->|"→β"| M1(["M₁"])
+    M1 -->|"↠β"| N1(["N₁"])
+    M0 -->|"↠β"| N2(["N₂"])
+    M1 -.->|"↠β"| P1(["P₁"])
+    N2 -.->|"↠β"| P1
+    N1 -.->|"↠β"| N3(["N₃"])
+    P1 -.->|"↠β"| N3
 ```
+
+*Source: Barendregt & Barendsen, Thm. 4.9 (from Lem. 4.18–4.19).*
+:::
 
 The Church-Rosser theorem yields four foundational corollaries:
 
-1. **Common reduct for $=_\beta$:** if $M =_\beta N$, then there exists $L \in \Lambda$ such that $M \twoheadrightarrow_\beta L$ and $N \twoheadrightarrow_\beta L$. *(By induction on the length of the $\to_\beta / \leftarrow_\beta$ chain joining $M$ and $N$, applying Church-Rosser whenever arrows diverge.)*
-2. **Reachability of $\beta$-nf:** if $M =_\beta N$ and $N$ is in $\beta$-nf, then $M \twoheadrightarrow_\beta N$. *(By Corollary 1, $M \twoheadrightarrow_\beta L$ and $N \twoheadrightarrow_\beta L$ for some $L$. Since $N$ is in $\beta$-nf, $N \twoheadrightarrow_\beta L$ forces $L \equiv N$, so $M \twoheadrightarrow_\beta N$.)*
-3. **Uniqueness of $\beta$-nf:** every λ-term has at most one $\beta$-normal form (up to $\alpha$-equivalence). *(If $N_1$ and $N_2$ are both $\beta$-nfs with $M =_\beta N_1$ and $M =_\beta N_2$, then $N_1 =_\beta N_2$. By Corollary 1, $N_1 \twoheadrightarrow_\beta L$ and $N_2 \twoheadrightarrow_\beta L$ for some $L$; since both are in $\beta$-nf, $N_1 \equiv L \equiv N_2$.)*
-4. **Syntactic consistency:** not all terms are $\beta$-convertible; in particular, $\mathrm{true} \neq_\beta \mathrm{false}$. *(Both $\mathrm{true} \equiv \lambda x y.\, x$ and $\mathrm{false} \equiv \lambda x y.\, y$ are distinct $\beta$-normal forms, so Corollary 3 rules out $\mathrm{true} =_\beta \mathrm{false}$.)*
+::: {.callout-note title="Corollary 1: common reduct for =β" icon=false}
+If $M =_\beta N$, then there exists $L \in \Lambda$ such that $M \twoheadrightarrow_\beta L$ and $N \twoheadrightarrow_\beta L$.
+
+*Proof.* By induction on the length of the $\to_\beta / \leftarrow_\beta$ chain joining $M$ and $N$, applying the Church-Rosser theorem whenever two reduction paths diverge. $\square$
+
+*Source: Barendregt & Barendsen, Cor. 4.10; Nederpelt & Geuvers, Cor. 1.9.9.*
+:::
+
+::: {.callout-note title="Corollary 2: reachability of β-nf" icon=false}
+If $M =_\beta N$ and $N$ is in $\beta$-nf, then $M \twoheadrightarrow_\beta N$.
+
+*Proof.* By Corollary 1, there exists $L$ with $M \twoheadrightarrow_\beta L$ and $N \twoheadrightarrow_\beta L$. Since $N$ is in $\beta$-nf, $N \twoheadrightarrow_\beta L$ forces $L \equiv N$, so $M \twoheadrightarrow_\beta N$. $\square$
+
+*Source: Barendregt & Barendsen, Cor. 4.11(i); Nederpelt & Geuvers, Lem. 1.9.10.*
+:::
+
+::: {.callout-note title="Corollary 3: uniqueness of β-nf" icon=false}
+Every λ-term has at most one $\beta$-normal form (up to $\alpha$-equivalence).
+
+*Proof.* Suppose $N_1$ and $N_2$ are both in $\beta$-nf with $M =_\beta N_1$ and $M =_\beta N_2$. Then $N_1 =_\beta N_2$, so by Corollary 1 there exists $L$ with $N_1 \twoheadrightarrow_\beta L$ and $N_2 \twoheadrightarrow_\beta L$. Since both are in $\beta$-nf, $N_1 \equiv L \equiv N_2$. $\square$
+
+*Source: Barendregt & Barendsen, Cor. 4.11(ii); Nederpelt & Geuvers, Cor. 1.9.9.*
+:::
+
+::: {.callout-note title="Corollary 4: syntactic consistency" icon=false}
+Not all λ-terms are $\beta$-convertible; in particular, $\mathrm{true} \neq_\beta \mathrm{false}$.
+
+*Proof.* Both $\mathrm{true} \equiv \lambda x y.\, x$ and $\mathrm{false} \equiv \lambda x y.\, y$ are distinct $\beta$-normal forms, so Corollary 3 rules out $\mathrm{true} =_\beta \mathrm{false}$. $\square$
+
+*Source: Barendregt & Barendsen, Cor. 4.12.*
+:::
 
 *(Note that Corollary 2 also finishes our lecture 1 argument that $\Omega$ and $\Delta \Delta$ have no $\beta$-normal form: since $\Omega$ only reduces to itself, Corollary 2 rules out $\Omega =_\beta N$ for any $\beta$-nf $N$.)*
 
@@ -128,13 +229,20 @@ A set $\mathcal{A} \subseteq \Lambda$ is:
 *Source: [\[TBD: source reference for Scott's theorem and the Second Fixed-Point Theorem\]]{.tbd}.*
 :::
 
-**Proof.** Assume the **Second Fixed-Point Theorem**: for every term $G \in \Lambda$, there exists a term $X \in \Lambda$ such that $X =_\beta G\,\ulcorner X \urcorner$.
+::: {.callout-note title="Theorem: Second Fixed-Point Theorem" icon=false}
+For every term $G \in \Lambda$, there exists a term $X \in \Lambda$ such that
 
+$$X =_\beta G\,\ulcorner X \urcorner.$$
+
+*Source: [\[TBD: source reference for the Second Fixed-Point Theorem\]]{.tbd}.*
+:::
+
+::: {.callout-note title="Proof: Scott's theorem" icon=false}
 Suppose for contradiction that a combinator $F$ λ-decides a non-trivial set $\mathcal{A}$ that is closed under $=_\beta$. Because $\mathcal{A}$ is non-trivial, pick some $A \in \mathcal{A}$ and some $B \notin \mathcal{A}$. Define
 
 $$G \equiv \lambda x.\, F x B A.$$
 
-By the Second Fixed-Point Theorem, there exists $X \in \Lambda$ such that
+By the **Second Fixed-Point Theorem**, there exists $X \in \Lambda$ such that
 
 $$X =_\beta G\,\ulcorner X \urcorner =_\beta F\,\ulcorner X \urcorner\, B\, A.$$
 
@@ -144,6 +252,7 @@ Now examine the two possibilities for $X$:
 - If $X \notin \mathcal{A}$, then $F\,\ulcorner X \urcorner =_\beta \mathrm{false}$, so $X =_\beta \mathrm{false}\, B\, A =_\beta A$. Since $\mathcal{A}$ is closed under $=_\beta$ and $A \in \mathcal{A}$, this forces $X \in \mathcal{A}$, contradicting $X \notin \mathcal{A}$.
 
 Both cases fail, so no such decider $F$ exists. $\square$
+:::
 
 ::: {.callout-tip title="Worked example" icon=false}
 **Problem.** Use Scott's theorem to prove that the set of normalizing terms
@@ -208,6 +317,12 @@ so $K I x =_\beta I$, yet $I \notin \mathcal{S}$. (Syntactic properties like "co
 
 *Source: Course notes (applying Scott's theorem).*
 :::
+
+## Mindmap
+
+```{=html}
+<div class="canvas-view" data-src="04-mindmap.canvas" role="region" aria-label="Interactive mindmap of Lecture 4"></div>
+```
 
 ## Sources and references
 

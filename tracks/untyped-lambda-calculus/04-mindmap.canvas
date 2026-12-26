@@ -1,0 +1,195 @@
+{
+  "nodes": [
+    {
+      "id": "n-strip",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 240,
+      "height": 54,
+      "color": "5",
+      "href": "#the-church-rosser-theorem-and-its-consequences",
+      "text": "### Strip Lemma"
+    },
+    {
+      "id": "n-cr",
+      "type": "text",
+      "x": 0,
+      "y": 125,
+      "width": 240,
+      "height": 56,
+      "color": "3",
+      "href": "#the-church-rosser-theorem-and-its-consequences",
+      "text": "### Church-Rosser theorem"
+    },
+    {
+      "id": "n-unique",
+      "type": "text",
+      "x": 0,
+      "y": 265,
+      "width": 240,
+      "height": 56,
+      "color": "4",
+      "href": "#the-church-rosser-theorem-and-its-consequences",
+      "text": "### Uniqueness of $\\beta$-nf"
+    },
+    {
+      "id": "n-consist",
+      "type": "text",
+      "x": 0,
+      "y": 390,
+      "width": 240,
+      "height": 54,
+      "color": "4",
+      "href": "#the-church-rosser-theorem-and-its-consequences",
+      "text": "### Syntactic consistency"
+    },
+    {
+      "id": "n-normal",
+      "type": "text",
+      "x": 350,
+      "y": 0,
+      "width": 240,
+      "height": 54,
+      "color": "4",
+      "href": "#normalization-and-reduction-strategies",
+      "text": "### Normal-order reduction"
+    },
+    {
+      "id": "n-norm",
+      "type": "text",
+      "x": 350,
+      "y": 125,
+      "width": 240,
+      "height": 56,
+      "color": "6",
+      "href": "#normalization-and-reduction-strategies",
+      "text": "### Normalization Theorem"
+    },
+    {
+      "id": "n-app",
+      "type": "text",
+      "x": 350,
+      "y": 265,
+      "width": 240,
+      "height": 54,
+      "color": "1",
+      "href": "#normalization-and-reduction-strategies",
+      "text": "### Applicative-order"
+    },
+    {
+      "id": "n-fp2",
+      "type": "text",
+      "x": 700,
+      "y": 0,
+      "width": 250,
+      "height": 54,
+      "color": "5",
+      "href": "#scotts-theorem",
+      "text": "### Second Fixed-Point Thm"
+    },
+    {
+      "id": "n-scott",
+      "type": "text",
+      "x": 700,
+      "y": 125,
+      "width": 250,
+      "height": 56,
+      "color": "1",
+      "href": "#scotts-theorem",
+      "text": "### Scott's theorem"
+    },
+    {
+      "id": "n-undec",
+      "type": "text",
+      "x": 700,
+      "y": 265,
+      "width": 250,
+      "height": 56,
+      "color": "1",
+      "href": "#scotts-theorem",
+      "text": "### $\\beta$-nf undecidable"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-strip-cr",
+      "fromNode": "n-strip",
+      "fromSide": "bottom",
+      "toNode": "n-cr",
+      "toSide": "top",
+      "color": "5",
+      "label": "tiling"
+    },
+    {
+      "id": "e-cr-unique",
+      "fromNode": "n-cr",
+      "fromSide": "bottom",
+      "toNode": "n-unique",
+      "toSide": "top",
+      "color": "4",
+      "label": "implies"
+    },
+    {
+      "id": "e-unique-consist",
+      "fromNode": "n-unique",
+      "fromSide": "bottom",
+      "toNode": "n-consist",
+      "toSide": "top",
+      "color": "4",
+      "label": "rules out"
+    },
+    {
+      "id": "e-cr-norm",
+      "fromNode": "n-cr",
+      "fromSide": "right",
+      "toNode": "n-norm",
+      "toSide": "left",
+      "label": "how to find?"
+    },
+    {
+      "id": "e-norm-normal",
+      "fromNode": "n-norm",
+      "fromSide": "top",
+      "toNode": "n-normal",
+      "toSide": "bottom",
+      "color": "4",
+      "label": "complete"
+    },
+    {
+      "id": "e-norm-app",
+      "fromNode": "n-norm",
+      "fromSide": "bottom",
+      "toNode": "n-app",
+      "toSide": "top",
+      "color": "1",
+      "label": "can loop"
+    },
+    {
+      "id": "e-norm-scott",
+      "fromNode": "n-norm",
+      "fromSide": "right",
+      "toNode": "n-scott",
+      "toSide": "left",
+      "label": "decidable?"
+    },
+    {
+      "id": "e-fp2-scott",
+      "fromNode": "n-fp2",
+      "fromSide": "bottom",
+      "toNode": "n-scott",
+      "toSide": "top",
+      "color": "5",
+      "label": "proves"
+    },
+    {
+      "id": "e-scott-undec",
+      "fromNode": "n-scott",
+      "fromSide": "bottom",
+      "toNode": "n-undec",
+      "toSide": "top",
+      "color": "1",
+      "label": "applies to"
+    }
+  ]
+}
