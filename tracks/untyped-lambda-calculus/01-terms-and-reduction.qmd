@@ -1663,6 +1663,34 @@ Both side conditions in the renaming rule prevent **variable capture**: requirin
 *Source: Adapted from Nederpelt & Geuvers, §1.5 and Ex. 1.5.3.*
 :::
 
+::::: {.grid .equal-height style="--bs-gap: 0.75rem;"}
+
+:::: {.g-col-12 .g-col-lg-6}
+::: {.callout-tip title="Worked example: not in Barendregt convention" icon=false}
+$$(\lambda x y.\, x z)(\lambda x z.\, z)$$
+
+- **Binding variables:** $x, y, x, z$ ($x$ is bound twice).
+- **Free variables:** $\{z\}$ ($z$ occurs both free on the left and as a binder on the right).
+
+*Source: Adapted from Nederpelt & Geuvers, Conv. 1.7.4.*
+:::
+::::
+
+:::: {.g-col-12 .g-col-lg-6}
+::: {.callout-tip title="Worked example: in Barendregt convention" icon=false}
+$$(\lambda x y.\, x z)(\lambda u v.\, v)$$
+
+- **Binding variables:** $x, y, u, v$ (all distinct).
+- **Free variables:** $\{z\}$ (disjoint from all binding variables).
+
+Both terms are $\alpha$-equivalent; this form obeys the Barendregt convention.
+
+*Source: Adapted from Nederpelt & Geuvers, Conv. 1.7.4.*
+:::
+::::
+
+:::::
+
 ## Capture-avoiding substitution
 
 [Required]{.label .required}
