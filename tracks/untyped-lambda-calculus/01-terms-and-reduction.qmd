@@ -162,12 +162,10 @@ The body of an abstraction extends as far to the right as possible.
   </div>
 
   <div id="pg-place-panel" hidden>
-    <p class="pg-hint">Restore all parentheses in this term (each <code>λ</code> binds one variable):</p>
-    <div class="pg-expr-box pg-prompt" id="pg-place-prompt"></div>
-    <div class="pg-input-row">
-      <input type="text" id="pg-place-input" class="pg-input" placeholder="e.g. ((x y) z)" autocomplete="off" spellcheck="false" aria-label="Fully parenthesized lambda term">
-      <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-insert-lambda">Insert λ</button>
-    </div>
+    <div class="pg-target-row">Target: <code id="pg-place-prompt"></code></div>
+    <p class="pg-hint">Click a start token and an end token to wrap them in <code>( ... )</code>. Click any <code>(</code> or <code>)</code> to remove it.</p>
+    <div class="pg-expr-box" id="pg-place-expr" aria-label="Expression with clickable tokens for placing parentheses"></div>
+    <div class="pg-preview-row">Preview: <code id="pg-place-preview"></code></div>
   </div>
 
   <div class="pg-actions">
@@ -238,9 +236,31 @@ The body of an abstraction extends as far to the right as possible.
     white-space: pre-wrap;
     word-break: break-word;
   }
-  #paren-game #pg-strip-expr {
+  #paren-game #pg-strip-expr,
+  #paren-game #pg-place-expr {
     user-select: none;
     -webkit-user-select: none;
+  }
+  #paren-game .pg-target-row {
+    margin: 0 0 0.35rem 0;
+    font-size: 0.92rem;
+  }
+  #paren-game .pg-tok {
+    display: inline-block;
+    padding: 0.02rem 0.2rem;
+    margin: 0 0.06rem;
+    border-radius: 0.25rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.12s, border-color 0.12s;
+  }
+  #paren-game .pg-tok:hover {
+    border-color: var(--pg-accent);
+    background: rgba(13, 110, 253, 0.1);
+  }
+  #paren-game .pg-tok.pg-selected {
+    border-color: var(--pg-accent);
+    background: rgba(13, 110, 253, 0.22);
   }
   #paren-game .pg-paren {
     display: inline-block;
@@ -264,23 +284,6 @@ The body of an abstraction extends as far to the right as possible.
     margin-top: 0.4rem;
     font-size: 0.9rem;
     opacity: 0.9;
-  }
-  #paren-game .pg-input-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-  }
-  #paren-game .pg-input {
-    flex: 1 1 16rem;
-    min-width: 0;
-    padding: 0.4rem 0.65rem;
-    border: 1px solid var(--pg-border);
-    border-radius: 0.375rem;
-    background: var(--bs-body-bg, #fff);
-    color: var(--pg-text);
-    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
-    font-size: 1.05rem;
   }
   #paren-game .pg-actions {
     display: flex;
@@ -519,6 +522,52 @@ The body of an abstraction extends as far to the right as possible.
     };
   }
 
+  function astToTokensAndSpans(ast) {
+    var tokens = [];
+    var spans = [];
+    function walk(node) {
+      var start = tokens.length;
+      if (node.type === 'var') {
+        tokens.push(node.name);
+        return;
+      }
+      if (node.type === 'lam') {
+        tokens.push('λ' + node.v + '.');
+        walk(node.body);
+      } else {
+        walk(node.fn);
+        walk(node.arg);
+      }
+      var end = tokens.length - 1;
+      spans.push({ start: start, end: end });
+    }
+    walk(ast);
+    return { tokens: tokens, spans: spans };
+  }
+
+  function spansCross(a, b) {
+    return (a.start < b.start && b.start <= a.end && a.end < b.end) ||
+           (b.start < a.start && a.start <= b.end && b.end < a.end);
+  }
+
+  function buildPlaceString(tokens, spans) {
+    var opens = tokens.map(function () { return 0; });
+    var closes = tokens.map(function () { return 0; });
+    for (var i = 0; i < spans.length; i++) {
+      opens[spans[i].start]++;
+      closes[spans[i].end]++;
+    }
+    var parts = [];
+    for (var t = 0; t < tokens.length; t++) {
+      var pre = '';
+      for (var o = 0; o < opens[t]; o++) pre += '(';
+      var post = '';
+      for (var c = 0; c < closes[t]; c++) post += ')';
+      parts.push(pre + tokens[t] + post);
+    }
+    return parts.join(' ');
+  }
+
   var stripPuzzles = [
     '(λx. (x y))',
     '((λx. x) y)',
@@ -542,6 +591,9 @@ The body of an abstraction extends as far to the right as possible.
   var placeIdx = 0;
   var removed = new Set();
   var currentStrip = null;
+  var currentPlace = null;
+  var placedSpans = [];
+  var placeAnchor = null;
 
   var elTabs = document.querySelectorAll('#paren-game .pg-tab');
   var elProgress = document.getElementById('pg-progress');
@@ -550,7 +602,8 @@ The body of an abstraction extends as far to the right as possible.
   var elStripExpr = document.getElementById('pg-strip-expr');
   var elStripPreview = document.getElementById('pg-strip-preview');
   var elPlacePrompt = document.getElementById('pg-place-prompt');
-  var elPlaceInput = document.getElementById('pg-place-input');
+  var elPlaceExpr = document.getElementById('pg-place-expr');
+  var elPlacePreview = document.getElementById('pg-place-preview');
   var elFeedback = document.getElementById('pg-feedback');
   var elReveal = document.getElementById('pg-reveal');
 
@@ -625,8 +678,112 @@ The body of an abstraction extends as far to the right as possible.
     elStripPreview.textContent = currentStrip.buildWithMask(removed);
   }
 
+  function highlightPlacePair(sid, on) {
+    elPlaceExpr.querySelectorAll('.pg-paren[data-sid="' + sid + '"]').forEach(function (node) {
+      node.classList.toggle('pg-hover', on);
+    });
+  }
+
+  function makePlaceParen(ch, sid) {
+    var span = document.createElement('span');
+    span.className = 'pg-paren';
+    span.textContent = ch;
+    span.setAttribute('data-sid', String(sid));
+    span.setAttribute('role', 'button');
+    span.setAttribute('tabindex', '0');
+    span.setAttribute('aria-label', 'Remove parenthesis pair ' + (sid + 1));
+    span.addEventListener('mouseenter', function () { highlightPlacePair(sid, true); });
+    span.addEventListener('mouseleave', function () { highlightPlacePair(sid, false); });
+    span.addEventListener('click', function () {
+      placedSpans.splice(sid, 1);
+      placeAnchor = null;
+      setFeedback('', '');
+      renderPlaceExpr();
+    });
+    span.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        span.click();
+      }
+    });
+    return span;
+  }
+
+  function renderPlaceExpr() {
+    elPlaceExpr.textContent = '';
+    var opensByTok = currentPlace.tokens.map(function () { return []; });
+    var closesByTok = currentPlace.tokens.map(function () { return []; });
+    for (var s = 0; s < placedSpans.length; s++) {
+      opensByTok[placedSpans[s].start].push({ sid: s, end: placedSpans[s].end });
+      closesByTok[placedSpans[s].end].push({ sid: s, start: placedSpans[s].start });
+    }
+    for (var t = 0; t < currentPlace.tokens.length; t++) {
+      if (t > 0) elPlaceExpr.appendChild(document.createTextNode(' '));
+      opensByTok[t].sort(function (a, b) { return b.end - a.end; });
+      closesByTok[t].sort(function (a, b) { return b.start - a.start; });
+      for (var o = 0; o < opensByTok[t].length; o++) {
+        elPlaceExpr.appendChild(makePlaceParen('(', opensByTok[t][o].sid));
+      }
+      var tokSpan = document.createElement('span');
+      tokSpan.className = 'pg-tok' + (placeAnchor === t ? ' pg-selected' : '');
+      tokSpan.textContent = currentPlace.tokens[t];
+      tokSpan.setAttribute('role', 'button');
+      tokSpan.setAttribute('tabindex', '0');
+      tokSpan.setAttribute('aria-pressed', placeAnchor === t ? 'true' : 'false');
+      (function (idx) {
+        tokSpan.addEventListener('click', function () {
+          setFeedback('', '');
+          if (placeAnchor === null) {
+            placeAnchor = idx;
+            renderPlaceExpr();
+            return;
+          }
+          if (placeAnchor === idx) {
+            placeAnchor = null;
+            renderPlaceExpr();
+            return;
+          }
+          var cand = { start: Math.min(placeAnchor, idx), end: Math.max(placeAnchor, idx) };
+          for (var k = 0; k < placedSpans.length; k++) {
+            if (placedSpans[k].start === cand.start && placedSpans[k].end === cand.end) {
+              placeAnchor = null;
+              setFeedback('warn', 'Those parentheses are already placed. Click a ( or ) to remove them.');
+              renderPlaceExpr();
+              return;
+            }
+            if (spansCross(placedSpans[k], cand)) {
+              placeAnchor = null;
+              setFeedback('warn', 'Parenthesis pairs cannot cross each other.');
+              renderPlaceExpr();
+              return;
+            }
+          }
+          placedSpans.push(cand);
+          placeAnchor = null;
+          renderPlaceExpr();
+        });
+        tokSpan.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            tokSpan.click();
+          }
+        });
+      })(t);
+      elPlaceExpr.appendChild(tokSpan);
+      for (var c = 0; c < closesByTok[t].length; c++) {
+        elPlaceExpr.appendChild(makePlaceParen(')', closesByTok[t][c].sid));
+      }
+    }
+    elPlacePreview.textContent = buildPlaceString(currentPlace.tokens, placedSpans);
+  }
+
   function renderPlace() {
-    elPlacePrompt.textContent = placePuzzles[placeIdx];
+    var prompt = placePuzzles[placeIdx];
+    var target = parseShorthand(prompt);
+    var built = astToTokensAndSpans(target);
+    currentPlace = { prompt: prompt, target: target, tokens: built.tokens, targetSpans: built.spans };
+    elPlacePrompt.textContent = prompt;
+    renderPlaceExpr();
   }
 
   function render() {
@@ -652,7 +809,8 @@ The body of an abstraction extends as far to the right as possible.
     btn.addEventListener('click', function () {
       mode = btn.getAttribute('data-mode');
       removed = new Set();
-      elPlaceInput.value = '';
+      placedSpans = [];
+      placeAnchor = null;
       render();
     });
   });
@@ -678,15 +836,10 @@ The body of an abstraction extends as far to the right as possible.
         setFeedback('warn', 'Meaning preserved, but you can do better!');
       }
     } else {
-      var raw = elPlaceInput.value.trim();
-      if (!raw) {
-        setFeedback('err', 'Type the fully parenthesized term first.');
-        return;
-      }
-      var target = parseShorthand(placePuzzles[placeIdx]);
+      var raw = buildPlaceString(currentPlace.tokens, placedSpans);
       try {
         var strictAst = parseStrict(raw);
-        if (astEq(strictAst, target)) {
+        if (astEq(strictAst, currentPlace.target)) {
           setFeedback('ok', 'Correct! Every application and abstraction is explicitly parenthesized.');
         } else {
           setFeedback('err', 'Fully parenthesized, but that is a different λ-term: ' + toFull(strictAst) + '.');
@@ -694,13 +847,13 @@ The body of an abstraction extends as far to the right as possible.
       } catch (e) {
         try {
           var looseAst = parseShorthand(raw);
-          if (astEq(looseAst, target)) {
-            setFeedback('warn', 'Right structure, but some parentheses are missing (or split multi-variable λ into single-variable abstractions like (λx. (λy. ...))).');
+          if (astEq(looseAst, currentPlace.target)) {
+            setFeedback('warn', 'Right structure, but some parentheses are still missing.');
           } else {
-            setFeedback('err', 'Not quite — that parses as ' + toFull(looseAst) + '. Check precedence and wrap every application and abstraction in parentheses.');
+            setFeedback('err', 'Not quite — that parses as ' + toFull(looseAst) + '. Wrap every application and abstraction in parentheses.');
           }
         } catch (e2) {
-          setFeedback('err', 'Syntax error: ' + e2.message + '.');
+          setFeedback('err', 'Invalid parentheses: ' + e2.message + '.');
         }
       }
     }
@@ -712,8 +865,9 @@ The body of an abstraction extends as far to the right as possible.
       removed = new Set();
       updateStripView();
     } else {
-      elPlaceInput.value = '';
-      elPlaceInput.focus();
+      placedSpans = [];
+      placeAnchor = null;
+      renderPlaceExpr();
     }
   });
 
@@ -723,9 +877,10 @@ The body of an abstraction extends as far to the right as possible.
       updateStripView();
       setFeedback('ok', 'Minimal form: ' + currentStrip.buildWithMask(removed));
     } else {
-      var ans = toFull(parseShorthand(placePuzzles[placeIdx]));
-      elPlaceInput.value = ans;
-      setFeedback('ok', 'Fully parenthesized: ' + ans);
+      placedSpans = currentPlace.targetSpans.map(function (sp) { return { start: sp.start, end: sp.end }; });
+      placeAnchor = null;
+      renderPlaceExpr();
+      setFeedback('ok', 'Fully parenthesized: ' + buildPlaceString(currentPlace.tokens, placedSpans));
     }
   });
 
@@ -735,7 +890,8 @@ The body of an abstraction extends as far to the right as possible.
       removed = new Set();
     } else {
       placeIdx = (placeIdx - 1 + placePuzzles.length) % placePuzzles.length;
-      elPlaceInput.value = '';
+      placedSpans = [];
+      placeAnchor = null;
     }
     render();
   });
@@ -746,25 +902,10 @@ The body of an abstraction extends as far to the right as possible.
       removed = new Set();
     } else {
       placeIdx = (placeIdx + 1) % placePuzzles.length;
-      elPlaceInput.value = '';
+      placedSpans = [];
+      placeAnchor = null;
     }
     render();
-  });
-
-  document.getElementById('pg-insert-lambda').addEventListener('click', function () {
-    var start = elPlaceInput.selectionStart || 0;
-    var end = elPlaceInput.selectionEnd || 0;
-    var val = elPlaceInput.value;
-    elPlaceInput.value = val.slice(0, start) + 'λ' + val.slice(end);
-    elPlaceInput.focus();
-    elPlaceInput.setSelectionRange(start + 1, start + 1);
-  });
-
-  elPlaceInput.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      document.getElementById('pg-check').click();
-    }
   });
 
   render();
