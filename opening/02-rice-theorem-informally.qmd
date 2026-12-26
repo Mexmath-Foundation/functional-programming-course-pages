@@ -114,7 +114,7 @@ Choose a positive whole number and watch the third program run.
 ```{=html}
 <form id="collatz-form">
   <label for="collatz-n">Start:</label>
-  <input id="collatz-n" type="text" inputmode="numeric" value="27" size="16" maxlength="40">
+  <input id="collatz-n" type="text" inputmode="numeric" value="42" size="16" maxlength="40">
   <button type="submit" class="btn btn-sm btn-primary">Run</button>
 </form>
 <p id="collatz-out" aria-live="polite" style="margin-top:0.75rem"></p>
