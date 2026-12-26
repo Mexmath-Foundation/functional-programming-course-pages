@@ -54,7 +54,7 @@ The first answer is the one that a programming language gives us on the first da
 A type is an embedded particle of a programming language.
 :::
 
-`int`, `bool`, `str`: they are simply there. We do not have to define them, the language does not show us what they are made of, and everything else is made from them. In this sense they are like the particles of physics.
+`int`, `bool`, `str`: they are simply there. We do not have to define them, and on the first day we do not ask what they are made of. We take them and build everything else from them. In this sense they are like the particles of physics. (And as in physics, one can look inside if one insists. In Lean 4 the command `#print Bool` shows that `Bool` is made of the two values `false` and `true`.)
 
 **Python**
 
@@ -166,7 +166,7 @@ person: Person = simon              # accepted!
 nameless: Person = {"age": 14}      # mypy: error. The name is missing
 ```
 
-Compare this with the label. `User` and `Admin` had the same content and different names, and they were different types. `Person` and `Cat` have the same content and different names, and here mypy treats them as *the same*. A `TypedDict` is an exact structure, and its label does not count.
+Compare this with the label. `User` and `Admin` had the same content and different names, and they were different types. `Person` and `Cat` have the same content and different names, and here mypy treats them as *the same*. For a `TypedDict` only the structure counts, and its label does not.
 
 We can even leave the label out completely. The type `tuple[str, int]` has no name of its own. It says only: first a string, then a number.
 
@@ -262,7 +262,7 @@ With classes no: a class is nominal, and the labels are different. With `TypedDi
 :::
 :::
 
-**What this answer misses.** Two structures can be equal and still mean different things, a person and a cat for example. And there is something else. Particles, labels and structures tell us how a type is *written down* in a language. They do not tell us what belongs to it. So let us now start from the other side, from the values.
+**What this answer misses.** Two structures can be equal and still mean different things, a person and a cat for example. And there is something else. A label or a structure gives us a *rule* for deciding whether a value belongs to a type. It does not show us all these values together. So let us now start from the other side, from the values.
 
 ## Answer 4: a set of values {#set}
 
@@ -353,7 +353,7 @@ print([type(value).__name__ for value in (a, b, c, d)])   # ['int', 'int', 'int'
 
 mypy accepts all four lines. For the checker, each of the four variables now has the type that we have written next to it: `int`, `float`, `object` and `Any`. But if we ask Python itself, while the program is running, we get four times the same answer. It is the same number $4$, and it does not know what we have written next to it.
 
-So the question has two answers in Python. There is something constant, which the value carries with it, and there is something that we have only written down. They have different names, and mixing them up is the source of many misunderstandings.
+So in Python we have to keep two things apart. Something is constant: the value carries it with it, and we cannot change it by writing something else. And something is our interpretation: we have written it down next to the variable. They have different names, *class* and *static type*, and mixing them up is the source of many misunderstandings. When we say that a type is an interpretation, we mean the second.
 
 ::: {.callout-important title="Type and class are two different things"}
 A **static type** belongs to an *expression in the text*. The checker works it out without running the program.
@@ -432,7 +432,7 @@ flowchart BT
     never --> yours["your classes"] --> object
 ```
 
-An arrow means: every value of the lower type is also a value of the upper type. Such a picture has two natural questions. Is there something at the very top? And is there something at the very bottom?
+An arrow means: every value of the lower type is also a value of the upper type. (There is no arrow from `int` to `float`, although we could write `b: float = 2 + 2`. The checker accepts this by a special rule, for convenience. And `Any` is missing on purpose. We shall come to it.) Such a picture has two natural questions. Is there something at the very top? And is there something at the very bottom?
 
 ### At the top: does everything have a type?
 
@@ -490,9 +490,9 @@ The type is called `Never` in Python and `Empty` in Lean 4. Lean 4 even shows us
 
 Such a type is useful precisely because it has no values. If a function has the result type `Never`, we know without reading it that it will never return. It will raise an exception or run for ever, because there is nothing that it could give back. The function `fail` keeps this promise. The function `liar` does not.
 
-In a hierarchy such a type stands at the very bottom. All its values belong to every other type, which is easy to promise when there are none.
-
 The last line of the Lean 4 example goes the other way: a function that *takes* a value of the empty type. It promises a natural number for every `x` of type `Empty`. Is this promise kept? We have to give a result for every possible argument, and there are no possible arguments. So there is nothing to do, and no call can ever break the promise. `nomatch` says just this. You have met this way of reasoning in the Rice lecture under the name *vacuously true*, when a [test was green](../../opening/02-rice-theorem-informally.qmd#can-your-test-fail) because it had never checked anything.
+
+The same reasoning explains why `Never` stands at the very bottom of the picture. The arrows say that every value of `Never` is also an `int`, a `str` and everything else. There is no value that could show the opposite.
 
 ### Almost at the bottom: the type with one value
 
@@ -524,7 +524,7 @@ $|\text{None}| = 1$. A function with this result type **returns, and tells us no
 
 ### `Any` is not in the picture
 
-There is another word in Python that seems to mean the same: `Any`. It does not.
+At the top of the picture stands `object`. There is another word in Python that seems to mean the same: `Any`. It does not.
 
 ```python
 from typing import Any
@@ -536,7 +536,7 @@ shout("hello")                      # 'HELLO'
 shout(42)                           # mypy: no error. At run time: AttributeError
 ```
 
-`object` says: this can be anything, *so be careful*. `Any` says: this can be anything, *so do not check*. The first describes a set of values, the set of all values. The second is written like a type, but it describes no set of values at all. It is a switch that turns the checker off, for this value and for much of what is calculated from it. It is one of our "other animals". It has its uses, for example at the border between a program that has annotations and one that has none. But if you write it only to make an error message go away, you have not repaired the smoke detector. You have taken out the battery.
+`object` says: this can be anything, *so be careful*. `Any` says: this can be anything, *so do not check*. The first describes a set of values, the set of all values. The second is written like a type, but it describes no set of values at all. It is a switch that turns the checker off, for this value and for much of what is calculated from it. It is one of the "other animals" of our title: something that looks like a type and is not one. It has its uses, for example at the border between a program that has annotations and one that has none. But if you write it only to make an error message go away, you have not repaired the smoke detector. You have taken out the battery.
 
 There is a famous place where this animal enters a program unnoticed.
 
@@ -577,7 +577,7 @@ A few such steps are made automatically. The most common one: a natural number i
 
 [Optional]{.label .optional}
 
-What does Lean 4 say to the same question?
+In Python the class of `type` is `type` itself. What does Lean 4 say about the type of a type?
 
 ```lean
 #check 42             -- 42 : Nat
@@ -633,14 +633,14 @@ Look at the function `describe`. If we wrote `x + 1` in its first line, mypy wou
 ```lean
 def toBe : Nat ⊕ String := Sum.inl 42
 def orNotToBe : Nat ⊕ String := Sum.inr "that is the question"
-def neither : Nat ⊕ String := 42              -- error: not marked
+def neither : Nat ⊕ String := 42              -- error: no tag
 ```
 
-> **Not possible in Lean 4.** There is no union of the Python kind. The nearest thing is the type `Nat ⊕ String`, where every value has to be marked: `Sum.inl` for the left type, `Sum.inr` for the right one. The bare number `42` is not accepted. This small mark will become important when the mathematicians speak.
+> **Not possible in Lean 4.** There is no union of the Python kind. The nearest thing is the type `Nat ⊕ String`, where every value has to carry a *tag*: `Sum.inl` for the left type, `Sum.inr` for the right one. The bare number `42` is not accepted. This small tag will become important when the mathematicians speak.
 
 ### And: the intersection
 
-Hamlet had to decide. Could we avoid the decision, and be `int` *and* `str` at the same time?
+The opposite of a choice is to take both. Hamlet had to decide. Could we avoid the decision, and be `int` *and* `str` at the same time?
 
 ```python
 both = int & str        # mypy: error. At run time: TypeError
@@ -674,7 +674,7 @@ The **intersection** of $A$ and $B$ is the type whose values belong to $A$ and t
 
 Union and intersection are easy to confuse, because our everyday language confuses them. "The function accepts numbers *and* strings" describes a union: each single argument is a number *or* a string.
 
-**What this answer misses.** A union forces us to ask which of the two cases we have. This is a burden, one may think. There is one union for which this burden has saved a great many programs.
+**What this answer misses.** A union does not remember which of its parts a value came from. We shall return to this in answer 12. And it looks like a burden: before we can use the value, we always have to ask which case we have. But sometimes this question is exactly what we need, because we are likely to forget it.
 
 ## Answer 8: a warning {#warning}
 
@@ -837,7 +837,7 @@ Lean 4 gives the clearest answer. `List Nat` is a type. `List` alone is a *funct
 A **type constructor** is a function that takes one or more types and returns a type.
 :::
 
-`list` and `Option` need one type, `dict` needs two. So here is another "other animal": something that looks like a type and still needs something to become one. In Python the difference is easily overlooked. mypy reads the bare `MyList` as `MyList[Any]`, and you know by now what `Any` does.
+`list` and `Option` need one type, `dict` needs two. So here is another of the "other animals": it looks like a type, and it still needs something to become one. In Python the difference is easily overlooked. mypy reads the bare `MyList` as `MyList[Any]`, and you know by now what `Any` does.
 
 A word about words. This lecture appears in the syllabus under the title "kinds of types", and there "kinds" simply means "sorts". But *kind* is also a technical term. In Haskell, for example, the kind of something is the "type of a type": ordinary types have one kind, and constructors such as `List` have another. What Lean 4 writes as `Type → Type` is exactly this.
 
@@ -1306,13 +1306,19 @@ The function `sound` handles both cases. The function `forgetful` has forgotten 
 
 Look at how it works in Python. The function `assert_never` takes an argument of the type `Never`. After the cases for the dog and for the cat nothing is left, so in `sound` the variable `pet` has the type `Never` in the last case, and the call is allowed. In `forgetful` a `Cat` is still left, a `Cat` is not a `Never`, and mypy objects. Here the empty type, which looked so useless, does real work.
 
-The type `Pet` is a sum. No value is a `Dog` and a `Cat` at once, so the two parts have no values in common, and the class itself serves as the tag. This is the rule for Python: **a union of dataclasses that have no values in common is a sum.** (Nobody should then write a class that inherits from both `Dog` and `Cat`. If you want to be sure, put the decorator `@final` before the two classes.)
+So an animal in our zoo is one of two things, and we can always tell which. This has a name.
+
+::: {.callout-note title="Definition: sum" icon=false}
+The **sum** $A + B$ is the type whose values are the values of $A$ with the tag "left" and the values of $B$ with the tag "right". It always has $|A| + |B|$ values.
+:::
+
+The type `Pet` is a sum. In Lean 4 the tags are called `Pet.dog` and `Pet.cat`. In Python we have written no tags. But no value is a `Dog` and a `Cat` at once, so the two parts have no values in common, and the class itself can serve as the tag. This is the rule for Python: **a union of dataclasses that have no values in common is a sum.** (Nobody should then write a class that inherits from both `Dog` and `Cat`. If you want to be sure, put the decorator `@final` before the two classes.)
 
 > **Not possible in Lean 4.** The open hierarchy. A structure can extend another structure, but this does not make its values belong to the first one, and nobody can add a new form to a finished `inductive` type.
 
 ### A union forgets, a sum remembers
 
-One question about sums is still open. Was the mark, `inl` or `inr` in Lean 4 and the class in Python, really necessary? Let us compare a sum with an ordinary union, and count. How many values has `bool | None`? The values of `bool` are `True` and `False`, and `None` is added. Together these are three. It seems that we simply add:
+One question about sums is still open. Is the tag really necessary? Let us compare a sum with an ordinary union, and count. How many values has `bool | None`? The values of `bool` are `True` and `False`, and `None` is added. Together these are three. It seems that we simply add:
 
 $$|A \cup B| = |A| + |B| \; ?$$
 
@@ -1331,11 +1337,7 @@ def fromLeft : Bool ⊕ Bool := Sum.inl true
 def fromRight : Bool ⊕ Bool := Sum.inr true
 ```
 
-The sign `⊕` stands for a *sum*. Each value carries a tag, `inl` for the left type or `inr` for the right type. The two values above are both made from `true`, and they are different. How many values are there now? From the left come two, from the right come two, and none coincide: $2 + 2 = 4$.
-
-::: {.callout-note title="Definition: sum" icon=false}
-The **sum** $A + B$ is the type whose values are the values of $A$ with the tag "left" and the values of $B$ with the tag "right". It always has $|A| + |B|$ values.
-:::
+The sign `⊕` stands for the sum of two types, and the tags are `inl` for the left type and `inr` for the right type. The two values above are both made from `true`, and they are different. How many values are there now? From the left come two, from the right come two, and none coincide: $2 + 2 = 4$.
 
 In Python we can build the same thing by adding the tag ourselves:
 
@@ -1562,7 +1564,11 @@ A type is a space. Its values are the points.
 
 This reading is called *homotopy type theory*. Its most interesting idea is what it makes of equality. When we say that $a$ and $b$ are equal, we usually think of a yes or a no. In a space we can ask something better: is there a *path* from the point $a$ to the point $b$? A proof that $a = b$ is such a path. And between two points there can be more than one.
 
-Does this ever matter to a programmer? Think of the type `bool`. In how many ways can we translate `bool` into `bool` so that nothing is lost? There are two. We can leave everything as it is, or we can exchange `True` and `False`. A program that stores "enabled" and one that stores "disabled" both use a `bool`, and one can translate between them without losing anything, but it must be the *right* translation. That two types are "the same" is not a yes or a no. It matters *how* they are the same.
+Does this ever matter to a programmer? Let us take a space whose points are not numbers or cats but *types*. In homotopy type theory a path between two such points is a way to translate one type into the other so that nothing is lost.
+
+Now think of the type `bool`. In how many ways can we translate `bool` into `bool` so that nothing is lost? There are two. We can leave everything as it is, or we can exchange `True` and `False`. So there are two different paths from `bool` to itself. A program that stores "enabled" and one that stores "disabled" both use a `bool`, and one can translate between them without losing anything, but it must be the *right* translation. That two types are "the same" is not a yes or a no. It matters *how* they are the same.
+
+> **Not possible in Lean 4.** There, two proofs of the same equality always count as equal, so there is never more than one path.
 
 We shall not go further in this course. It is enough to know that the question "what is a type?" is still producing new answers.
 
@@ -1581,8 +1587,8 @@ Let us lay the answers side by side.
 | 5 | an interpretation | why the same bits can be different things | which interpretations are allowed |
 | 6 | a place in a hierarchy | what may stand in the place of what | types that are not relatives |
 | 7 | a choice | that we have to ask which case we have | which part a value came from |
-| 8 | a warning | that something may be missing | why it is missing |
-| 9 | a promise | what a function does for its caller | in Python, whether the promise is kept |
+| 8 | a warning | that something may be missing | what a function does |
+| 9 | a promise | what a function does for its caller | functions that work for every type |
 | 10 | a pattern with a gap | how one definition serves many types | what the values stand for |
 | 11 | a meaning | how to protect the rules of a business | how to build such types |
 | 12 | an algebraic expression | how types are built and counted | what the signs "and" and "or" have to do with logic |
