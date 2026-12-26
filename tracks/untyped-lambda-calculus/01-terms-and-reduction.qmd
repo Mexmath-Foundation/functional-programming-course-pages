@@ -1086,16 +1086,22 @@ flowchart BT
 
 :::: {.g-col-12 .g-col-lg-6}
 ::: {.callout-tip title="Worked example: in an integral" icon=false}
+$$\int_0^1 \left(\int_0^1 (x + y + z)\,dy\right) dx$$
+
 ```{mermaid}
 flowchart BT
     vx(["x: {x}"])
     vy(["y: {y}"])
-    f["FV(f(x, y)) = {x} ∪ {y} = {x, y}"]
-    int["FV(∫ f(x, y) dx) = {x, y} ∖ {x} = {y}"]
+    vz(["z: {z}"])
+    body["FV(x + y + z) = {x, y, z}"]
+    inner["FV(∫ ... dy) = {x, y, z} ∖ {y} = {x, z}"]
+    outer["FV(∫ (∫ ... dy) dx) = {x, z} ∖ {x} = {z}"]
 
-    vx --> f
-    vy --> f
-    f --> int
+    vx --> body
+    vy --> body
+    vz --> body
+    body --> inner
+    inner --> outer
 ```
 
 *Source: Adapted from Barendregt & Barendsen, ch. 1 (p. 7).*
@@ -1105,21 +1111,31 @@ flowchart BT
 :::: {.g-col-12 .g-col-lg-6}
 ::: {.callout-tip title="Worked example: in Python" icon=false}
 ```python
-y = 7
-f = lambda x: x + y
-assert f(3) == 10
+bias = 10
+
+def add_bias(f):
+    def wrapped(x):
+        return f(x) + bias
+    return wrapped
+
+g = add_bias(lambda t: 2 * t)
+assert g(3) == 16
 ```
 
 ```{mermaid}
 flowchart BT
+    vf(["f: {f}"])
     vx(["x: {x}"])
-    vy(["y: {y}"])
-    add["FV(x + y) = {x} ∪ {y} = {x, y}"]
-    lam["FV(lambda x: x + y) = {x, y} ∖ {x} = {y}"]
+    vb(["bias: {bias}"])
+    body["FV(f(x) + bias) = {f, x, bias}"]
+    inner["FV(wrapped) = {f, x, bias} ∖ {x} = {f, bias}"]
+    outer["FV(add_bias) = {f, bias} ∖ {f} = {bias}"]
 
-    vx --> add
-    vy --> add
-    add --> lam
+    vf --> body
+    vx --> body
+    vb --> body
+    body --> inner
+    inner --> outer
 ```
 
 *Source: Course notes.*
