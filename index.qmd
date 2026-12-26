@@ -33,6 +33,8 @@ Eight tracks and 35 lectures, from algebraic data types to λ-calculus, Turing m
 Published so far:
 
 - [Algebraic data types](tracks/algebraic-data-types/index.qmd) (draft)
+    1. [Types and Other Animals](tracks/algebraic-data-types/01-types-and-other-animals.qmd)
+    2. [The Algebra of Algebraic Data Types](tracks/algebraic-data-types/02-the-algebra-of-algebraic-data-types.qmd)
 :::
 :::
 
