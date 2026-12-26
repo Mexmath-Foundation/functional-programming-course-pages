@@ -5,6 +5,8 @@ project:
   render:
     - "**/*.qmd"
     - "!_templates/"
+  resources:
+    - "**/*.canvas"
 
 website:
   title: "Functional Programming"
@@ -60,6 +62,9 @@ format:
     toc-depth: 3
     toc-title: "On this page"
     link-external-newwindow: true
-    include-after-body: diagrams.html
+    include-after-body:
+      - diagrams.html
+      - canvas-viewer.html
+      - beta-stepper.html
     mermaid:
       theme: neutral

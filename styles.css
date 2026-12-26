@@ -12,6 +12,14 @@
 /* Diagrams scroll sideways inside their own box when they are wider than the page (see diagrams.html) */
 .cell-output-display {
   overflow-x: auto;
+  text-align: center;
+}
+
+.cell-output-display svg[id^="mermaid"],
+.cell-output-display .mermaid {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 @media (max-width: 767.98px) {
