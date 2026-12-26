@@ -35,27 +35,48 @@ Two famous closed combinators produce fixed points uniformly:
 
 Notice the subtle difference between $Y$ and $\Theta$: with $Y$, the two terms $Y F$ and $F(Y F)$ are $\beta$-convertible (they share a common reduct) rather than reducing directly from one to the other. With $\Theta$, the left-hand side reduces directly to the right-hand side in two steps.
 
-::: {.callout-tip title="Worked example" icon=false}
-**Problem.**
+::: {.callout-tip title="Worked example: fixed-point combinators" icon=false}
+1. Verify $Y F =_\beta F(Y F)$ (with $W_F \equiv \lambda x.\, F(x x)$) and $\Theta F \twoheadrightarrow_\beta F(\Theta F)$ (with $A \equiv \lambda x y.\, y(x x y)$, $\Theta \equiv A A$).
+2. To find a closed $G$ with $G x =_\beta x G x$, rewrite as $G =_\beta (\lambda g x.\, x g x)\, G$, let $H \equiv \lambda g z.\, z g z$, and set $G \equiv Y H$.
 
-1. Verify that $Y F =_\beta F(Y F)$ and $\Theta F \twoheadrightarrow_\beta F(\Theta F)$ for any $F \in \Lambda$.
-2. Find a closed λ-term $G$ such that $G x =_\beta x G x$ for every $x \in \Lambda$.
-
-**Solution.**
-
-1. For $Y$, write $W_F \equiv \lambda x.\, F(x x)$. Then:
-   $$Y F \to_\beta W_F W_F \equiv (\lambda x.\, F(x x))\, W_F \to_\beta F(W_F W_F).$$
-   On the other side, by compatibility from $Y F \to_\beta W_F W_F$, we have
-   $$F(Y F) \to_\beta F(W_F W_F).$$
-   Therefore $Y F \twoheadrightarrow_\beta F(W_F W_F) \leftarrow_\beta F(Y F)$, so $Y F =_\beta F(Y F)$.
-
-   For $\Theta \equiv A A$ with $A \equiv \lambda x y.\, y(x x y)$:
-   $$\Theta F \equiv (\lambda x y.\, y(x x y))\, A\, F \to_\beta (\lambda y.\, y(A A y))\, F \to_\beta F(A A F) \equiv F(\Theta F).$$
-
-2. Rewrite the desired equation by abstracting over $x$ and pulling $G$ out as an argument:
-   $$G x =_\beta x G x \iff G =_\beta \lambda x.\, x G x =_\beta (\lambda g x.\, x g x)\, G.$$
-   Let $H \equiv \lambda g x.\, x g x$ and take $G \equiv Y H$. Then $G =_\beta H G$, so:
-   $$G x =_\beta H G x \equiv (\lambda g z.\, z g z)\, G\, x \twoheadrightarrow_\beta x G x.$$
+```{=html}
+<div class="beta-stepper">
+  <script type="application/json" class="bs-data">
+  {
+    "tabs": [
+      {
+        "label": "1. Y F =β F(Y F)",
+        "steps": [
+          { "pre": "", "btn": "Y", "rest": "", "post": " F", "kind": "expand", "title": "Expand Y ≡ λf. (λx. f(x x))(λx. f(x x))" },
+          { "pre": "(", "btn": "λf", "rest": ". (λx. f(x x))(λx. f(x x))) F", "post": "", "op": "≡", "note": "expand Y", "title": "Substitute f := F" },
+          { "pre": "(", "btn": "λx", "rest": ". F(x x)) W_F", "post": "", "op": "→β", "note": "substitute f := F (write W_F ≡ λx. F(x x))", "title": "Substitute x := W_F" }
+        ],
+        "done": { "expr": "F (W_F W_F)", "op": "→β", "note": "substitute x := W_F", "msg": "Done! Y F ↠β F(W_F W_F). By compatibility, F(Y F) →β F(W_F W_F) too, so Y F =β F(Y F)." }
+      },
+      {
+        "label": "2. Θ F ↠β F(Θ F)",
+        "steps": [
+          { "pre": "", "btn": "Θ", "rest": "", "post": " F", "kind": "expand", "title": "Expand Θ ≡ A A with A ≡ λx y. y(x x y)" },
+          { "pre": "(", "btn": "λx", "rest": " y. y(x x y)) A", "post": " F", "op": "≡", "note": "expand first A of Θ ≡ A A", "title": "Substitute x := A" },
+          { "pre": "(", "btn": "λy", "rest": ". y(A A y)) F", "post": "", "op": "→β", "note": "substitute x := A", "title": "Substitute y := F" }
+        ],
+        "done": { "expr": "F (A A F)", "op": "→β", "note": "substitute y := F", "msg": "Done! F(A A F) ≡ F(Θ F), so Θ F ↠β F(Θ F) in 2 β-steps." }
+      },
+      {
+        "label": "3. G x =β x G x",
+        "steps": [
+          { "pre": "", "btn": "G", "rest": "", "post": " x", "kind": "expand", "title": "Use fixed-point equation G ≡ Y H =β H G" },
+          { "pre": "", "btn": "H", "rest": "", "post": " G x", "op": "=β", "note": "since G =β H G", "kind": "expand", "title": "Expand H ≡ λg z. z g z" },
+          { "pre": "(", "btn": "λg", "rest": " z. z g z) G", "post": " x", "op": "≡", "note": "expand H", "title": "Substitute g := G" },
+          { "pre": "(", "btn": "λz", "rest": ". z G z) x", "post": "", "op": "→β", "note": "substitute g := G", "title": "Substitute z := x" }
+        ],
+        "done": { "expr": "x G x", "op": "→β", "note": "substitute z := x", "msg": "Done! G x =β x G x for every x ∈ Λ." }
+      }
+    ]
+  }
+  </script>
+</div>
+```
 
 *Source: Adapted from Barendregt & Barendsen, Thm. 2.12 and Prop. 4.25; Nederpelt & Geuvers, §1.10 and Ex. 1.10.3(1).*
 :::
@@ -84,35 +105,45 @@ $$F \vec{x} \equiv \Theta H \vec{x} \twoheadrightarrow_\beta H(\Theta H)\vec{x} 
 *Source: Barendregt & Barendsen, Ex. 2.13 and section 3; Nederpelt & Geuvers, §1.10 and Ex. 1.10.3.*
 :::
 
-::: {.callout-tip title="Worked example" icon=false}
-**Problem.** Define addition $\mathrm{Add}$ on Barendregt numerals via recursion on the first argument, and trace $\mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 1 \urcorner \twoheadrightarrow_\beta \ulcorner 3 \urcorner$.
-
-**Solution.** We want $\mathrm{Add}\, x\, y$ to return $y$ when $x$ is $\ulcorner 0 \urcorner$, and $S^+(\mathrm{Add}\,(P^- x)\, y)$ otherwise:
+::: {.callout-tip title="Worked example: Add ⌜2⌝ ⌜1⌝ ↠β ⌜3⌝" icon=false}
+Define addition on Barendregt numerals via recursion on the first argument:
 
 $$\mathrm{Add} \equiv \Theta\, H_{\mathrm{add}}, \qquad\text{where}\qquad H_{\mathrm{add}} \equiv \lambda f x y.\, \mathrm{Zero}\, x\, y\, (S^+(f(P^- x) y)).$$
 
-Recall from lecture 2 that $\mathrm{Zero}\,\ulcorner 0 \urcorner \twoheadrightarrow_\beta \mathrm{true}$, $\mathrm{Zero}\,\ulcorner n+1 \urcorner \twoheadrightarrow_\beta \mathrm{false}$, $P^-\,\ulcorner n+1 \urcorner \twoheadrightarrow_\beta \ulcorner n \urcorner$, and $S^+\,\ulcorner n \urcorner \twoheadrightarrow_\beta \ulcorner n+1 \urcorner$. Now trace $\mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 1 \urcorner$:
+Step through the reduction of $\mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 1 \urcorner$ to $\ulcorner 3 \urcorner$.
 
-$$\begin{aligned}
-\mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 1 \urcorner
-&\twoheadrightarrow_\beta H_{\mathrm{add}}\,\mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 1 \urcorner \\
-&\twoheadrightarrow_\beta \mathrm{Zero}\,\ulcorner 2 \urcorner\,\ulcorner 1 \urcorner\,(S^+(\mathrm{Add}\,(P^-\,\ulcorner 2 \urcorner)\,\ulcorner 1 \urcorner)) \\
-&\twoheadrightarrow_\beta \mathrm{false}\,\ulcorner 1 \urcorner\,(S^+(\mathrm{Add}\,(P^-\,\ulcorner 2 \urcorner)\,\ulcorner 1 \urcorner)) \\
-&\twoheadrightarrow_\beta S^+(\mathrm{Add}\,(P^-\,\ulcorner 2 \urcorner)\,\ulcorner 1 \urcorner) \\
-&\twoheadrightarrow_\beta S^+(\mathrm{Add}\,\ulcorner 1 \urcorner\,\ulcorner 1 \urcorner).
-\end{aligned}$$
-
-Unfold $\mathrm{Add}\,\ulcorner 1 \urcorner\,\ulcorner 1 \urcorner$ the same way:
-
-$$\mathrm{Add}\,\ulcorner 1 \urcorner\,\ulcorner 1 \urcorner \twoheadrightarrow_\beta \mathrm{Zero}\,\ulcorner 1 \urcorner\,\ulcorner 1 \urcorner\,(S^+(\mathrm{Add}\,(P^-\,\ulcorner 1 \urcorner)\,\ulcorner 1 \urcorner)) \twoheadrightarrow_\beta S^+(\mathrm{Add}\,\ulcorner 0 \urcorner\,\ulcorner 1 \urcorner).$$
-
-Finally, the base case $\mathrm{Add}\,\ulcorner 0 \urcorner\,\ulcorner 1 \urcorner$:
-
-$$\mathrm{Add}\,\ulcorner 0 \urcorner\,\ulcorner 1 \urcorner \twoheadrightarrow_\beta \mathrm{Zero}\,\ulcorner 0 \urcorner\,\ulcorner 1 \urcorner\,(S^+(\mathrm{Add}\,(P^-\,\ulcorner 0 \urcorner)\,\ulcorner 1 \urcorner)) \twoheadrightarrow_\beta \mathrm{true}\,\ulcorner 1 \urcorner\,(\cdots) \twoheadrightarrow_\beta \ulcorner 1 \urcorner.$$
-
-Putting the steps together:
-
-$$\mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 1 \urcorner \twoheadrightarrow_\beta S^+(S^+\,\ulcorner 1 \urcorner) \twoheadrightarrow_\beta S^+\,\ulcorner 2 \urcorner \twoheadrightarrow_\beta \ulcorner 3 \urcorner.$$
+```{=html}
+<div class="beta-stepper">
+  <script type="application/json" class="bs-data">
+  {
+    "tabs": [
+      {
+        "label": "Add ⌜2⌝ ⌜1⌝",
+        "steps": [
+          { "pre": "", "btn": "Add", "rest": " ⌜2⌝ ⌜1⌝", "post": "", "title": "Unfold Add ≡ Θ H_add ↠β H_add Add" },
+          { "pre": "", "btn": "H_add Add", "rest": " ⌜2⌝ ⌜1⌝", "post": "", "op": "↠β", "note": "fixed-point step Θ H_add ↠β H_add Add", "title": "Apply H_add" },
+          { "pre": "", "btn": "Zero ⌜2⌝", "rest": "", "post": " ⌜1⌝ (S⁺(Add (P⁻ ⌜2⌝) ⌜1⌝))", "op": "↠β", "note": "apply H_add", "title": "Zero ⌜2⌝ ↠β false" },
+          { "pre": "", "btn": "false", "rest": " ⌜1⌝ (S⁺(Add (P⁻ ⌜2⌝) ⌜1⌝))", "post": "", "op": "↠β", "note": "Zero ⌜2⌝ ↠β false", "title": "Select second branch" },
+          { "pre": "S⁺(Add (", "btn": "P⁻ ⌜2⌝", "rest": ")", "post": " ⌜1⌝)", "op": "↠β", "note": "false discards ⌜1⌝", "title": "P⁻ ⌜2⌝ ↠β ⌜1⌝" },
+          { "pre": "S⁺(", "btn": "Add", "rest": " ⌜1⌝ ⌜1⌝", "post": ")", "op": "↠β", "note": "P⁻ ⌜2⌝ ↠β ⌜1⌝", "title": "Unfold Add ↠β H_add Add" },
+          { "pre": "S⁺(", "btn": "H_add Add", "rest": " ⌜1⌝ ⌜1⌝", "post": ")", "op": "↠β", "note": "unfold Add", "title": "Apply H_add" },
+          { "pre": "S⁺(", "btn": "Zero ⌜1⌝", "rest": "", "post": " ⌜1⌝ (S⁺(Add (P⁻ ⌜1⌝) ⌜1⌝)))", "op": "↠β", "note": "apply H_add", "title": "Zero ⌜1⌝ ↠β false" },
+          { "pre": "S⁺(", "btn": "false", "rest": " ⌜1⌝ (S⁺(Add (P⁻ ⌜1⌝) ⌜1⌝))", "post": ")", "op": "↠β", "note": "Zero ⌜1⌝ ↠β false", "title": "Select second branch" },
+          { "pre": "S⁺(S⁺(Add (", "btn": "P⁻ ⌜1⌝", "rest": ")", "post": " ⌜1⌝))", "op": "↠β", "note": "false discards ⌜1⌝", "title": "P⁻ ⌜1⌝ ↠β ⌜0⌝" },
+          { "pre": "S⁺(S⁺(", "btn": "Add", "rest": " ⌜0⌝ ⌜1⌝", "post": "))", "op": "↠β", "note": "P⁻ ⌜1⌝ ↠β ⌜0⌝", "title": "Unfold Add ↠β H_add Add" },
+          { "pre": "S⁺(S⁺(", "btn": "H_add Add", "rest": " ⌜0⌝ ⌜1⌝", "post": "))", "op": "↠β", "note": "unfold Add", "title": "Apply H_add" },
+          { "pre": "S⁺(S⁺(", "btn": "Zero ⌜0⌝", "rest": "", "post": " ⌜1⌝ (S⁺(Add (P⁻ ⌜0⌝) ⌜1⌝))))", "op": "↠β", "note": "apply H_add", "title": "Zero ⌜0⌝ ↠β true" },
+          { "pre": "S⁺(S⁺(", "btn": "true", "rest": " ⌜1⌝ (S⁺(Add (P⁻ ⌜0⌝) ⌜1⌝))", "post": "))", "op": "↠β", "note": "Zero ⌜0⌝ ↠β true", "title": "Select first branch (discard recursive call!)" },
+          { "pre": "S⁺(", "btn": "S⁺ ⌜1⌝", "rest": "", "post": ")", "op": "↠β", "note": "true discards recursive branch", "title": "S⁺ ⌜1⌝ ↠β ⌜2⌝" },
+          { "pre": "", "btn": "S⁺ ⌜2⌝", "rest": "", "post": "", "op": "↠β", "note": "S⁺ ⌜1⌝ ↠β ⌜2⌝", "title": "S⁺ ⌜2⌝ ↠β ⌜3⌝" }
+        ],
+        "done": { "expr": "⌜3⌝", "op": "↠β", "note": "S⁺ ⌜2⌝ ↠β ⌜3⌝", "msg": "Done! Add ⌜2⌝ ⌜1⌝ ↠β ⌜3⌝." }
+      }
+    ]
+  }
+  </script>
+</div>
+```
 
 *Source: Adapted from Barendregt & Barendsen, §3 (Add, p. 19).*
 :::
@@ -143,27 +174,31 @@ $$F\,\ulcorner n_1 \urcorner \cdots \ulcorner n_p \urcorner =_\beta \ulcorner \p
 *Source: Barendregt & Barendsen, Def. 3.5–3.7(i) and Lem. 3.9–3.10.*
 :::
 
-::: {.callout-tip title="Worked example" icon=false}
-**Problem.** λ-define the binary function $\phi(x, y) = y + 2$ using composition from $S^+$ and $U^2_2$, and verify the result on $(5, 3)$.
+::: {.callout-tip title="Worked example: composition φ(x, y) = y + 2" icon=false}
+Express $\phi(x, y) = S^+(S^+(U^2_2(x, y)))$, which gives the combinator $F \equiv \lambda x y.\, S^+(S^+(U^2_2 x y))$. Step through $F\,\ulcorner 5 \urcorner\,\ulcorner 3 \urcorner$ to verify it yields $\ulcorner 5 \urcorner$.
 
-**Solution.** Express $\phi$ as a composition of initial functions:
-
-$$\phi(x, y) = S^+(S^+(U^2_2(x, y))).$$
-
-Applying the composition rule twice gives the combinator:
-
-$$F \equiv \lambda x y.\, S^+(S^+(U^2_2 x y)).$$
-
-Verify on $\ulcorner 5 \urcorner$ and $\ulcorner 3 \urcorner$:
-
-$$\begin{aligned}
-F\,\ulcorner 5 \urcorner\,\ulcorner 3 \urcorner
-&\to_\beta (\lambda y.\, S^+(S^+(U^2_2\,\ulcorner 5 \urcorner\, y)))\,\ulcorner 3 \urcorner \\
-&\to_\beta S^+(S^+(U^2_2\,\ulcorner 5 \urcorner\,\ulcorner 3 \urcorner)) \\
-&\twoheadrightarrow_\beta S^+(S^+\,\ulcorner 3 \urcorner) \\
-&\twoheadrightarrow_\beta S^+\,\ulcorner 4 \urcorner \\
-&\twoheadrightarrow_\beta \ulcorner 5 \urcorner.
-\end{aligned}$$
+```{=html}
+<div class="beta-stepper">
+  <script type="application/json" class="bs-data">
+  {
+    "tabs": [
+      {
+        "label": "F ⌜5⌝ ⌜3⌝",
+        "steps": [
+          { "pre": "", "btn": "F", "rest": "", "post": " ⌜5⌝ ⌜3⌝", "kind": "expand", "title": "Expand F ≡ λx y. S⁺(S⁺(U²₂ x y))" },
+          { "pre": "(", "btn": "λx", "rest": " y. S⁺(S⁺(U²₂ x y))) ⌜5⌝", "post": " ⌜3⌝", "op": "≡", "note": "expand F", "title": "Substitute x := ⌜5⌝" },
+          { "pre": "(", "btn": "λy", "rest": ". S⁺(S⁺(U²₂ ⌜5⌝ y))) ⌜3⌝", "post": "", "op": "→β", "note": "substitute x := ⌜5⌝", "title": "Substitute y := ⌜3⌝" },
+          { "pre": "S⁺(S⁺(", "btn": "U²₂ ⌜5⌝ ⌜3⌝", "rest": "", "post": "))", "op": "→β", "note": "substitute y := ⌜3⌝", "title": "U²₂ selects second argument ⌜3⌝" },
+          { "pre": "S⁺(", "btn": "S⁺ ⌜3⌝", "rest": "", "post": ")", "op": "↠β", "note": "U²₂ ⌜5⌝ ⌜3⌝ ↠β ⌜3⌝", "title": "S⁺ ⌜3⌝ ↠β ⌜4⌝" },
+          { "pre": "", "btn": "S⁺ ⌜4⌝", "rest": "", "post": "", "op": "↠β", "note": "S⁺ ⌜3⌝ ↠β ⌜4⌝", "title": "S⁺ ⌜4⌝ ↠β ⌜5⌝" }
+        ],
+        "done": { "expr": "⌜5⌝", "op": "↠β", "note": "S⁺ ⌜4⌝ ↠β ⌜5⌝", "msg": "Done! F ⌜5⌝ ⌜3⌝ ↠β ⌜5⌝." }
+      }
+    ]
+  }
+  </script>
+</div>
+```
 
 *Source: Course notes (applying Barendregt & Barendsen, Lem. 3.9 and Lem. 3.10).*
 :::
@@ -198,43 +233,41 @@ The same theorem holds for **Church numerals** via the translator combinators $T
 
 The converse holds as well (every λ-definable total numeric function is recursive, and likewise for partial functions), though we omit that proof here.
 
-::: {.callout-tip title="Worked example" icon=false}
-**Problem.** Let $G$ be a combinator representing a 1-argument function that returns $\ulcorner 1 \urcorner$ on $\ulcorner 0 \urcorner$ and $\ulcorner 1 \urcorner$, and returns $\ulcorner 0 \urcorner$ on $\ulcorner 2 \urcorner$. Trace the minimization helper
+::: {.callout-tip title="Worked example: minimization H ⌜0⌝ ↠β ⌜2⌝" icon=false}
+Let $G$ return $\ulcorner 1 \urcorner$ on $\ulcorner 0 \urcorner$ and $\ulcorner 1 \urcorner$, and $\ulcorner 0 \urcorner$ on $\ulcorner 2 \urcorner$. Step through the search helper
 
 $$H \equiv \Theta\,(\lambda h y.\, \mathrm{Zero}\,(G y)\, y\,(h (S^+ y)))$$
 
-starting at $H\,\ulcorner 0 \urcorner$ to show that it reaches $\ulcorner 2 \urcorner$.
+starting at $H\,\ulcorner 0 \urcorner$ to find the least $m$ with $G\,\ulcorner m \urcorner =_\beta \ulcorner 0 \urcorner$.
 
-**Solution.**
-
-1. Test $y = \ulcorner 0 \urcorner$:
-   $$\begin{aligned}
-   H\,\ulcorner 0 \urcorner
-   &\twoheadrightarrow_\beta \mathrm{Zero}\,(G\,\ulcorner 0 \urcorner)\,\ulcorner 0 \urcorner\,(H(S^+\,\ulcorner 0 \urcorner)) \\
-   &\twoheadrightarrow_\beta \mathrm{Zero}\,\ulcorner 1 \urcorner\,\ulcorner 0 \urcorner\,(H\,\ulcorner 1 \urcorner) \\
-   &\twoheadrightarrow_\beta \mathrm{false}\,\ulcorner 0 \urcorner\,(H\,\ulcorner 1 \urcorner) \\
-   &\twoheadrightarrow_\beta H\,\ulcorner 1 \urcorner.
-   \end{aligned}$$
-
-2. Test $y = \ulcorner 1 \urcorner$:
-   $$\begin{aligned}
-   H\,\ulcorner 1 \urcorner
-   &\twoheadrightarrow_\beta \mathrm{Zero}\,(G\,\ulcorner 1 \urcorner)\,\ulcorner 1 \urcorner\,(H(S^+\,\ulcorner 1 \urcorner)) \\
-   &\twoheadrightarrow_\beta \mathrm{Zero}\,\ulcorner 1 \urcorner\,\ulcorner 1 \urcorner\,(H\,\ulcorner 2 \urcorner) \\
-   &\twoheadrightarrow_\beta \mathrm{false}\,\ulcorner 1 \urcorner\,(H\,\ulcorner 2 \urcorner) \\
-   &\twoheadrightarrow_\beta H\,\ulcorner 2 \urcorner.
-   \end{aligned}$$
-
-3. Test $y = \ulcorner 2 \urcorner$:
-   $$\begin{aligned}
-   H\,\ulcorner 2 \urcorner
-   &\twoheadrightarrow_\beta \mathrm{Zero}\,(G\,\ulcorner 2 \urcorner)\,\ulcorner 2 \urcorner\,(H(S^+\,\ulcorner 2 \urcorner)) \\
-   &\twoheadrightarrow_\beta \mathrm{Zero}\,\ulcorner 0 \urcorner\,\ulcorner 2 \urcorner\,(H\,\ulcorner 3 \urcorner) \\
-   &\twoheadrightarrow_\beta \mathrm{true}\,\ulcorner 2 \urcorner\,(H\,\ulcorner 3 \urcorner) \\
-   &\twoheadrightarrow_\beta \ulcorner 2 \urcorner.
-   \end{aligned}$$
-
-Hence $H\,\ulcorner 0 \urcorner \twoheadrightarrow_\beta \ulcorner 2 \urcorner$, finding the least $m$ with $G\,\ulcorner m \urcorner =_\beta \ulcorner 0 \urcorner$.
+```{=html}
+<div class="beta-stepper">
+  <script type="application/json" class="bs-data">
+  {
+    "tabs": [
+      {
+        "label": "H ⌜0⌝",
+        "steps": [
+          { "pre": "", "btn": "H ⌜0⌝", "rest": "", "post": "", "title": "Unfold H ⌜0⌝ via Θ" },
+          { "pre": "Zero (", "btn": "G ⌜0⌝", "rest": "", "post": ") ⌜0⌝ (H (S⁺ ⌜0⌝))", "op": "↠β", "note": "unfold H at y = ⌜0⌝", "title": "G ⌜0⌝ ↠β ⌜1⌝" },
+          { "pre": "", "btn": "Zero ⌜1⌝", "rest": "", "post": " ⌜0⌝ (H ⌜1⌝)", "op": "↠β", "note": "G ⌜0⌝ ↠β ⌜1⌝, S⁺ ⌜0⌝ ↠β ⌜1⌝", "title": "Zero ⌜1⌝ ↠β false" },
+          { "pre": "", "btn": "false", "rest": " ⌜0⌝ (H ⌜1⌝)", "post": "", "op": "↠β", "note": "Zero ⌜1⌝ ↠β false", "title": "Select recursive branch" },
+          { "pre": "", "btn": "H ⌜1⌝", "rest": "", "post": "", "op": "↠β", "note": "false discards ⌜0⌝", "title": "Unfold H ⌜1⌝ via Θ" },
+          { "pre": "Zero (", "btn": "G ⌜1⌝", "rest": "", "post": ") ⌜1⌝ (H (S⁺ ⌜1⌝))", "op": "↠β", "note": "unfold H at y = ⌜1⌝", "title": "G ⌜1⌝ ↠β ⌜1⌝" },
+          { "pre": "", "btn": "Zero ⌜1⌝", "rest": "", "post": " ⌜1⌝ (H ⌜2⌝)", "op": "↠β", "note": "G ⌜1⌝ ↠β ⌜1⌝, S⁺ ⌜1⌝ ↠β ⌜2⌝", "title": "Zero ⌜1⌝ ↠β false" },
+          { "pre": "", "btn": "false", "rest": " ⌜1⌝ (H ⌜2⌝)", "post": "", "op": "↠β", "note": "Zero ⌜1⌝ ↠β false", "title": "Select recursive branch" },
+          { "pre": "", "btn": "H ⌜2⌝", "rest": "", "post": "", "op": "↠β", "note": "false discards ⌜1⌝", "title": "Unfold H ⌜2⌝ via Θ" },
+          { "pre": "Zero (", "btn": "G ⌜2⌝", "rest": "", "post": ") ⌜2⌝ (H (S⁺ ⌜2⌝))", "op": "↠β", "note": "unfold H at y = ⌜2⌝", "title": "G ⌜2⌝ ↠β ⌜0⌝" },
+          { "pre": "", "btn": "Zero ⌜0⌝", "rest": "", "post": " ⌜2⌝ (H ⌜3⌝)", "op": "↠β", "note": "G ⌜2⌝ ↠β ⌜0⌝, S⁺ ⌜2⌝ ↠β ⌜3⌝", "title": "Zero ⌜0⌝ ↠β true" },
+          { "pre": "", "btn": "true", "rest": " ⌜2⌝ (H ⌜3⌝)", "post": "", "op": "↠β", "note": "Zero ⌜0⌝ ↠β true", "title": "Select ⌜2⌝ (discard H ⌜3⌝!)" }
+        ],
+        "done": { "expr": "⌜2⌝", "op": "↠β", "note": "true discards H ⌜3⌝", "msg": "Done! H ⌜0⌝ ↠β ⌜2⌝ — the least m with G ⌜m⌝ =β ⌜0⌝." }
+      }
+    ]
+  }
+  </script>
+</div>
+```
 
 *Source: Course notes (applying Barendregt & Barendsen, Lem. 3.12).*
 :::
