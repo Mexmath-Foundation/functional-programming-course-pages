@@ -78,16 +78,16 @@ Here the union keeps multiple occurrences (a multiset), and the binding variable
 :::
 
 ::: {.callout-tip title="Worked example: decomposing a λ-term into subterms" icon=false}
-Reversing the construction lets us reverse-engineer $(\lambda x.\, (x (y z)))$ from the outside in, peeling off one operation at a time until only variables remain. Each subtree in the downward diagram is a subterm—and the binding $x$ stays inside the $\lambda x$ node rather than becoming a leaf, so it is not a subterm.
+Reversing the construction lets us reverse-engineer $(\lambda x.\, (x (y z)))$ from the outside in by applying the inductive $\mathrm{Sub}$ rules until we reach the base cases $\mathrm{Sub}(v) = \{v\}$. The binding $x$ after $\lambda$ never becomes a base case, so it is not included as a subterm.
 
 ```{mermaid}
 flowchart TD
-    abs["Abstraction: λx.(x (y z))"]
-    app1["Application: (x (y z))"]
-    vx["Variable: x"]
-    app2["Application: (y z)"]
-    vy["Variable: y"]
-    vz["Variable: z"]
+    abs["Sub(λx.(x (y z))) = Sub((x (y z))) ∪ {λx.(x (y z))}"]
+    app1["Sub((x (y z))) = Sub(x) ∪ Sub((y z)) ∪ {(x (y z))}"]
+    vx["Sub(x) = {x}"]
+    app2["Sub((y z)) = Sub(y) ∪ Sub(z) ∪ {(y z)}"]
+    vy["Sub(y) = {y}"]
+    vz["Sub(z) = {z}"]
 
     abs --> app1
     app1 --> vx
