@@ -34,7 +34,7 @@ Folder names of the tracks: `algebraic-data-types`, `recursive-functions`, `unty
 
 The path of a file is the address of the page. Once a page is published, do not rename or move it.
 
-The menu on the left is built from the folders: a new track or lecture appears in it by itself.
+The menu on the left is built from the folders: a new track or lecture appears in it by itself. Two places have to be updated by hand when a track is added: the "Tracks" menu of the top bar in `_quarto.yml`, and the list of published tracks on the home page, `index.qmd`. Then replace the marks "TBD: link to the track" for this track on the other pages by real links.
 
 ## 3. The track page
 

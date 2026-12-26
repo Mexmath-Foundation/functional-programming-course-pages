@@ -25,6 +25,11 @@ website:
         text: "Proofs and computations"
       - href: opening/03-rice-theorem-informally.qmd
         text: "Rice's theorem"
+      - text: "Tracks"
+        menu:
+          # Add a line here for every new track.
+          - href: tracks/algebraic-data-types/index.qmd
+            text: "Algebraic data types"
   sidebar:
     style: floating
     contents:

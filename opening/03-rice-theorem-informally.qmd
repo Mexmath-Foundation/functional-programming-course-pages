@@ -877,7 +877,7 @@ We can now read the course as a list of answers to one theorem.
 | [Turing machines](#tbd-track-turing-machines){.tbd-link} [\[TBD: link to the track\]]{.tbd} and [Untyped λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} | The languages it is about. Everything can be written, nothing is guaranteed |
 | Recursive functions | Both sides of the border. Primitive recursive functions always stop, but not everything can be written with them. With the $\mu$ operator everything can be written, and the theorem applies again |
 | Property-based testing | Gives up certainty |
-| [Algebraic data types](#tbd-track-algebraic-data-types){.tbd-link} [\[TBD: link to the track\]]{.tbd} and Typed λ-calculus | Give up accepting every correct program |
+| [Algebraic data types](../tracks/algebraic-data-types/index.qmd) and Typed λ-calculus | Give up accepting every correct program |
 | The Curry–Howard correspondence and Lean | Give up automation: we write the proof, the machine checks it |
 | [Compilers](#tbd-track-compilers){.tbd-link} [\[TBD: link to the track\]]{.tbd} | Live on the border. Whether a text is a program can be decided, what it means cannot |
 
