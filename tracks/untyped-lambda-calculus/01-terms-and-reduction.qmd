@@ -1635,7 +1635,9 @@ Write $M_{x \to y}$ for the result of replacing every free occurrence of $x$ in 
 The relation of **$\alpha$-conversion** (or **$\alpha$-equivalence**), written $=_\alpha$, is the smallest relation satisfying:
 
 1. **Renaming:** $\lambda x.\, M =_\alpha \lambda y.\, M_{x \to y}$, provided that $y \notin \mathrm{FV}(M)$ and $y$ is not a binding variable in $M$.
-2. **Compatibility:** if $M =_\alpha N$, then $M L =_\alpha N L$, $L M =_\alpha L N$, and $\lambda z.\, M =_\alpha \lambda z.\, N$ for every variable $z$.
+2. **Compatibility:** if $M =_\alpha N$, then
+   $$\underbrace{M L =_\alpha N L}_{\text{left appl}}, \qquad \underbrace{L M =_\alpha L N}_{\text{right appl}}, \qquad \text{and} \qquad \underbrace{\lambda z.\, M =_\alpha \lambda z.\, N}_{\text{abstraction}}$$
+   for every variable $z$.
 3. **Equivalence:** $=_\alpha$ is reflexive ($M =_\alpha M$), symmetric ($M =_\alpha N \Rightarrow N =_\alpha M$), and transitive ($L =_\alpha M$ and $M =_\alpha N \Rightarrow L =_\alpha N$).
 
 From now on we **identify $\alpha$-equivalent terms**: when we write $M \equiv N$, we mean that $M$ and $N$ are syntactically identical modulo $\alpha$-equivalence (for instance, $\lambda x.\, x \equiv \lambda u.\, u$).
