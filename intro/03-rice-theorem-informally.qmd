@@ -675,6 +675,12 @@ A property of programs is **trivial** if all programs have it, or if no program 
 
 "On input $5$ it either stops or does not stop" is trivial: every program has this property. "On input $5$ it stops and also does not stop" is trivial too: none has it. For such questions there is a perfect checker, and it is very short. It always says yes, or always says no, without looking at the program. The theorem says that these are the *only* questions about behaviour that have a perfect checker.
 
+You have met this idea before, in the section [Can your test fail?](#can-your-test-fail). A test, too, is a question about programs, and its answers are green and red. Suppose that a test is green for *every* program that we could give it, or red for every program. Then it asks a trivial question. We know its answer before we run it, and so it tells us nothing about our program. A test is worth running only if some programs pass it and some do not. In other words, *"passes this test" must itself be a non-trivial property.*
+
+Two things should not be confused here. A good test may well be green every time we run it on *our* program, because our program is correct. What matters is that there are *other* programs on which it would be red. This is why it was useful to spoil the program on purpose: it gives us one of them.
+
+So a test collects evidence about a non-trivial property. If a correct test is red, the program does not have the property, and the question is settled. If it is green, we have a reason to believe that the program has it, but no proof. The theorem now tells us why we have to be content with evidence: for a non-trivial property of behaviour there is no checker that always gives the final answer.
+
 "Programs" means programs in a general-purpose language such as Python, in which every computation can be written. In the last act we shall see what happens if we give that up.
 
 ### Your list again
@@ -1035,4 +1041,4 @@ What is left standing:
 - M. Kleppmann, [Prediction: AI will make formal verification go mainstream](https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html), 2025.
 - L. de Moura, [When AI Writes the World's Software, Who Verifies It?](https://leodemoura.github.io/blog/2026-2-28-when-ai-writes-the-worlds-software-who-verifies-it/), 2026.
 
-Some steps are this course's own reasoning and come from no source: that the properties written for Hypothesis are instances of the theorem, that purity cannot be decided for Python functions, the advice to turn the condition of a green test round and its comparison with Popper, the pairing of referential transparency with the requirement of Liskov and Wing, the answer to the objection about finite computers, and the link between Rice's theorem and programs written by language models. The code was run with Python 3.11, mypy 2.3.1, Hypothesis 6.179.0, Lean 4.37.1 and Plausible 4.37.0.
+Some steps are this course's own reasoning and come from no source: that the properties written for Hypothesis are instances of the theorem, that purity cannot be decided for Python functions, the advice to turn the condition of a green test round and its comparison with Popper, the pairing of referential transparency with the requirement of Liskov and Wing, the answer to the objection about finite computers, the comparison of a test that is always green with a trivial property, and the link between Rice's theorem and programs written by language models. The code was run with Python 3.11, mypy 2.3.1, Hypothesis 6.179.0, Lean 4.37.1 and Plausible 4.37.0.
