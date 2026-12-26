@@ -25,7 +25,7 @@ The **untyped λ-calculus** is one of the smallest calculi ever designed. Its la
 
 To study functions in their purest form, we strip away numbers, booleans, and built-in operators until only three ingredients remain: variables, function construction (abstraction), and applying one expression to another (application). Writing every pair of parentheses explicitly quickly becomes unreadable, so we pair the formal grammar with a few strict shorthand conventions. Because the calculus is untyped, any term may be applied to any other term, including itself.
 
-::::: {.grid .column-body-outset}
+::::: {.grid style="--bs-gap: 0.75rem;"}
 
 :::: {.g-col-12 .g-col-lg-6}
 ::: {.callout-note title="Definition: λ-terms" icon=false}
@@ -94,13 +94,13 @@ flowchart BT
 ```{mermaid}
 flowchart TD
     tlabs(["(λx.(x (y z)))"])
-    s_abs["Sub(λx.M) = Sub(M) ∪ {λx.M}"]
+    s_abs["Sub(M) ∪ {λx.M}"]
     txyz(["(x (y z))"])
-    s_app1["Sub(M N) = Sub(M) ∪ Sub(N) ∪ {M N}"]
+    s_app1["Sub(M) ∪ Sub(N) ∪ {M N}"]
     tx(["x"])
     s_vx["Sub(x) = {x}"]
     tyz(["(y z)"])
-    s_app2["Sub(M N) = Sub(M) ∪ Sub(N) ∪ {M N}"]
+    s_app2["Sub(M) ∪ Sub(N) ∪ {M N}"]
     ty(["y"])
     s_vy["Sub(y) = {y}"]
     tz(["z"])
