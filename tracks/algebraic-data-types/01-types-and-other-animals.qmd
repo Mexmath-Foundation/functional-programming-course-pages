@@ -1,0 +1,1473 @@
+---
+title: "Types and Other Animals"
+subtitle: "Algebraic data types, lecture 1"
+---
+
+[Required]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+
+**Skills trained:** [type and class](index.qmd#skill-type-and-class), [counting values](index.qmd#skill-count), [unions and missing values](index.qmd#skill-union), [generic types](index.qmd#skill-generic), [types that carry meaning](index.qmd#skill-domain), [products and sums](index.qmd#skill-product-sum).
+
+## The field trip begins
+
+[Required]{.label .required}
+
+In 1956 the British naturalist Gerald Durrell published *My Family and Other Animals*. It tells of the five years that he spent as a boy with his family on the Greek island of Corfu. He had planned a book about the animals of the island, he says in the preface. But he made the mistake of letting his family into the first pages, and after that he could hardly find room for the animals. So the reader meets both, side by side, the relatives and the animals, all observed with the same curiosity.
+
+This lecture borrows more than the title. A child who wants to know what an animal is does not begin with a definition. The child goes out, looks under stones, and writes down what is there. We shall do the same with types. You have used types for as long as you have been programming, but if I asked you now what a type *is*, I should probably get as many answers as there are people in the room. Something that is built into the language, like `int`. A name that we give to our own things, like `class User`. A list of properties: whatever has a name and an age is a person.
+
+All these answers are good, and all of them have a hole. So let us go for a walk and look at the animals first. For every type that we meet we ask the same three questions:
+
+1. How is it written, in Python and in Lean 4?
+2. How do we recognise it?
+3. **How many values does it have?**
+
+The third question sounds like something from a primary school. It will turn out to be the most useful of the three. At the end of the walk we put everything we have seen into a field guide, and we shall discover that these many animals are built from very few body plans.
+
+### How to read the examples
+
+Every example comes twice: once in Python and once in Lean 4. Lean 4 has its own lectures later in this track, and you are not expected to write it yet. You only have to read it, and for that a few forms are enough.
+
+| Lean 4 | What it means |
+|---|---|
+| `def age : Nat := 14` | the name `age` has the type `Nat` (a natural number) and the value `14` |
+| `structure Cat where ...` | a new type whose values have several named parts |
+| `inductive Animal where ...` | a new type whose values come in several forms |
+| `fun x => x + 1` | the function that Python writes as `lambda x: x + 1` |
+| `#check e` | tell me the type of `e` |
+| `#eval e` | calculate `e` and show me the result |
+
+Some lines in the examples are wrong on purpose. They carry a comment that says who objects: `mypy: error` in Python, and `error` in Lean 4. Remember the difference between the two languages. In Python the type checker, here mypy, is a separate program that reads the text. Python itself ignores the annotations and runs the program anyway. In Lean 4 the checker is a part of the language, and a definition that it rejects does not exist.
+
+And sometimes an idea has no counterpart in one of the two languages. Then the text says so. These places are not gaps in the lecture. They are often where we learn most.
+
+## First sightings
+
+[Required]{.label .required}
+
+### What is built in, and what we name ourselves
+
+The most common animals live right in front of the door.
+
+**Python**
+
+```python
+number: int = 42
+flag: bool = True
+greeting: str = "Hello world"
+
+wrong: int = "forty-two"        # mypy: error
+print(type(wrong))              # <class 'str'>
+```
+
+**Lean 4**
+
+```lean
+def number : Nat := 42
+def flag : Bool := true
+def greeting : String := "Hello world"
+
+def wrong : Nat := "forty-two"  -- error
+```
+
+Already here the two languages behave differently. Both reject the last definition. But Python then runs it all the same, and prints that the value of `wrong`, which we declared as an `int`, is a `str`. We shall come back to this.
+
+The next animals are not built in. We give them a name.
+
+```python
+class User:
+    pass
+```
+
+```lean
+structure User where
+```
+
+Is a type then simply a name? Look at the next example. Many people, when asked for an example of a type, would write down something like this:
+
+```python
+{"name": "Simon's", "age": 14}
+```
+
+It has a name and an age, so it looks like the description of a person, or perhaps of a cat. But this is not a type. It is a *value*: one particular thing, with one particular name. The type is the description that this value fits, together with many others.
+
+**Python**
+
+```python
+from typing import TypedDict
+
+class Person(TypedDict):
+    name: str
+    age: int
+
+simon: Person = {"name": "Simon's", "age": 14}
+wrong_person: Person = {"name": "Simon's", "age": "fourteen"}   # mypy: error
+```
+
+**Lean 4**
+
+```lean
+structure Person where
+  name : String
+  age : Nat
+
+def simon : Person := { name := "Simon's", age := 14 }
+def wrongPerson : Person := { name := "Simon's", age := "fourteen" }   -- error
+```
+
+So here we have the first of the "other animals", the ones that look like types and are not. The value `simon` *has* a type. It is not one.
+
+### By name or by behaviour
+
+There are two quite different ways to decide whether something belongs to a type, and zoology knows both.
+
+The first is the way of the museum. When zoologists describe a new species, they choose one specimen, put it into a collection, and attach the new name to it. This specimen is called the *holotype*, and it is also, quite officially, called the *type* of the species. Later generations may argue for a hundred years about where the borders of the species run. It makes no difference to the name. The name belongs to whatever species the specimen in the drawer belongs to. What decides is a registration, not a description.
+
+The second is the way of the duck. If it looks like a duck and quacks like a duck, it must be a duck. The Python documentation quotes this saying in its glossary, under the entry *duck-typing*. In 2000 Alex Martelli advised the readers of a Python newsgroup not to check whether something *is* a duck, but whether it quacks like a duck and walks like a duck, depending on what you need it for.
+
+Programming languages have both ways.
+
+::: {.callout-note title="Definition: nominal and structural types" icon=false}
+A type is **nominal** if a value belongs to it because of a declaration: somebody has written down that it does.
+
+A type is **structural** if a value belongs to it because of its shape: it has the right parts, whatever it is called.
+:::
+
+In Python a class is nominal, and a `Protocol` is structural. You have seen a protocol in [Rice's theorem, informally](../../opening/02-rice-theorem-informally.qmd#where-types-stop), where a stack and a queue both fitted the same one.
+
+**Python**
+
+```python
+from typing import Protocol
+
+class PhoneNumber(Protocol):
+    def digits(self) -> str: ...
+
+class Mobile:                       # does not mention PhoneNumber
+    def digits(self) -> str:
+        return "380501234567"
+
+def call(number: PhoneNumber) -> str:
+    return "calling " + number.digits()
+
+print(call(Mobile()))               # calling 380501234567
+call(User())                        # mypy: error, and an AttributeError at run time
+```
+
+The class `Mobile` never says that it is a phone number. It has a method `digits` of the right type, and this is enough. A `User` has no such method, and mypy objects.
+
+**Lean 4**
+
+```lean
+class PhoneNumber (α : Type) where
+  digits : α → String
+
+structure Mobile where
+  number : String
+
+instance : PhoneNumber Mobile where     -- the registration
+  digits mobile := mobile.number
+
+def call {α : Type} [PhoneNumber α] (number : α) : String :=
+  "calling " ++ PhoneNumber.digits number
+
+#eval call (Mobile.mk "380501234567")   -- "calling 380501234567"
+#eval call User.mk                      -- error: User has no instance
+```
+
+> **Partly in Lean 4.** The word `class` has nothing to do with Python's classes here. In Lean 4 it introduces a *type class*, and that is not a type of values but a statement about a type: "`Mobile` has digits". And the statement has to be written down, in the line with `instance`. So this is the way of the museum, not of the duck.
+
+### What is not a type?
+
+Let us try it from the other side. What is certainly *not* a type? The number `42`, for example. A number is a value, we have just said so.
+
+Python disagrees.
+
+```python
+from typing import Literal
+
+answer: Literal[42] = 42
+wrong_answer: Literal[42] = 43      # mypy: error
+```
+
+`Literal[42]` is a type, and `42` is its only value. It is called a *literal type*. If this looks useless to you, think of a function that accepts only the words `"left"` and `"right"`. The type `Literal["left", "right"]` has exactly two values, and a call with `"lfet"` is rejected before the program runs.
+
+**Lean 4**
+
+```lean
+def answer : 42 := 42                          -- error: 42 is not a type
+
+def answer' : { n : Nat // n = 42 } := ⟨42, rfl⟩
+def wrongAnswer : { n : Nat // n = 42 } := ⟨43, rfl⟩   -- error
+```
+
+> **Not possible in Lean 4.** A number is not a type there. The nearest thing is a *subtype*: read the second line as "the natural numbers $n$ for which $n = 42$ holds". A value of this type is a number *together with a proof* that it is $42$. The word `rfl` is the proof. For $43$ there is no proof, and so there is no value.
+
+Now we can use our third question for the first time. How many values does a type have?
+
+| Type | Values | How many |
+|---|---|---|
+| `Literal[42]` | `42` | $1$ |
+| `Literal["left", "right"]` | `"left"`, `"right"` | $2$ |
+| `bool` | `True`, `False` | $2$ |
+| `int` | $0, 1, -1, 2, -2, \ldots$ | infinitely many |
+
+From now on we write $|A|$ for the number of values of a type $A$. So $|\text{bool}| = 2$.
+
+This way of looking at types is not a trick of mine. The document that laid the ground for Python's type annotations, PEP 483, says that there are many definitions of a type in the literature, and then chooses one:
+
+> Here we assume that type is a set of values and a set of functions that one can apply to these values.
+>
+> Guido van Rossum and Ivan Levkivskyi, *The Theory of Type Hints* (PEP 483), 2014
+
+::: {.callout-warning title="Check yourself" icon=false}
+Which of these are types, and which are values: `str`, `"str"`, `Literal["str"]`, `True`, `bool`?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+`str`, `Literal["str"]` and `bool` are types. `"str"` is a value of the type `str`, and also of the type `Literal["str"]`. `True` is a value of the type `bool`.
+:::
+:::
+
+### One number, several types
+
+Can the same number be used at several types? Let us store the result of `2 + 2` in four variables and give each variable a different type.
+
+**Python**
+
+```python
+from typing import Any
+
+a: int = 2 + 2
+b: float = 2 + 2
+c: object = 2 + 2
+d: Any = 2 + 2
+
+print([type(value).__name__ for value in (a, b, c, d)])   # ['int', 'int', 'int', 'int']
+```
+
+mypy accepts all four lines. For the checker, each of the four variables now has the type that we have written next to it: `int`, `float`, `object` and `Any`. But if we ask Python itself, while the program is running, we get four times the same answer. It is the same number $4$, and it does not know what we have written next to it.
+
+This is the most important distinction of the first part, and the source of many misunderstandings.
+
+::: {.callout-important title="Type and class are two different things"}
+A **static type** belongs to an *expression in the text*. The checker works it out without running the program.
+
+A **class** belongs to a *value at run time*. Python tells it to you when you call `type(x)`.
+:::
+
+Python's own documents make the same distinction. In a good program the two agree with each other: the class of the value is one that the static type allows. But nobody enforces this in Python, as we have seen with `wrong: int = "forty-two"`. Those who have read the Rice lecture will recognise the situation. The static type is a statement about the *text*, and the class is a fact about one *run*.
+
+**Lean 4**
+
+```lean
+def a : Nat := 2 + 2
+def b : Float := 2 + 2
+def c : Int64 := 2 + 2
+
+#eval (a, b, c)        -- (4, 4.000000, 4)
+```
+
+> **Not possible in Lean 4.** There is no counterpart to `object` and `Any`: Lean 4 has no type to which every value belongs. The other lines work, but they mean something else than in Python. The text `2 + 2` is the same, and Lean 4 reads it differently each time: once as natural numbers, once as floating-point numbers, once as integers of $64$ bits. The results are three different values.
+
+That the same signs can be read in different ways is something you know from the memory of a computer. Here are four bytes. Which number do they stand for?
+
+```python
+import struct
+
+four_bytes = bytes([0x42, 0x28, 0x00, 0x00])
+print(struct.unpack(">i", four_bytes)[0])     # 1109917696, read as an integer
+print(struct.unpack(">f", four_bytes)[0])     # 42.0, read as a floating-point number
+```
+
+```lean
+#eval (0x42280000 : UInt32)             -- 1109917696
+#eval Float32.ofBits 0x42280000         -- 42.000000
+```
+
+The bytes do not tell. One needs to know as what they are meant. "A type is an interpretation of bits" is therefore another good answer to the question we started with, and a very old one. Early languages needed types for precisely this reason: to choose the right machine instruction.
+
+::: {.callout-warning title="Check yourself" icon=false}
+After the line `x: object = 42`, what is the static type of `x`, and what is the class of its value at run time?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+We declared the static type as `object`. The class of the value is `int`: `type(x)` gives `<class 'int'>`.
+:::
+:::
+
+### Three surprising animals
+
+Before you read on, write down what you expect Python to answer.
+
+```python
+import json
+
+print(isinstance(True, int))
+print({1: "a", True: "b"})
+numbers: list[int] = json.loads('[1, "two", 3]')
+print(numbers)
+```
+
+The first line prints `True`. In Python `bool` is a subclass of `int`, so `True` *is* an integer, and even `True + True` is $2$. When `bool` was added to the language, the question whether it should inherit from `int` was discussed openly in the proposal, PEP 285. The answer was yes. "In an ideal world" one might do it differently, the text says, but inheritance made the implementation much easier and kept old programs working.
+
+The second line prints `{1: 'b'}`. A dictionary has one entry for each key, and since `1 == True`, there is only one key here. The first key stays and gets the second value.
+
+The third example prints `[1, 'two', 3]`. The variable is declared as a list of integers, and there is a string in the middle. mypy says nothing. The function `json.loads` cannot know what is in the text, so its result has the type `Any`, and `Any` may be put anywhere. We shall meet this animal again in a moment. It is not as harmless as it looks.
+
+## The edges of the map
+
+[Required]{.label .required}
+
+Every map has edges. In this part we look for the largest type, the smallest one, and the one that comes right after the smallest.
+
+### The type of everything
+
+Is there a type to which *every* value belongs? In Python there is: `object`.
+
+```python
+def first_bits(x: object) -> int:
+    return x.bit_length()           # mypy: error
+
+anything: list[object] = [42, "text", None, int]    # accepted
+```
+
+Everything may go in, numbers, strings, `None`, even the class `int` itself. But look at the function. If all we know about `x` is that it is an `object`, we may do hardly anything with it. Has it a method `bit_length`? A number has, a string has not. So the checker refuses. This is a general rule, and it is worth thinking about. Every `int` is also an `object`, but not the other way round. When we go from a smaller type to a larger one that contains it, more values are allowed, and we know less about each of them.
+
+There is another word in Python that seems to mean the same: `Any`. It does not.
+
+```python
+from typing import Any
+
+def shout(x: Any) -> str:
+    return x.upper()                # mypy: no error
+
+shout("hello")                      # 'HELLO'
+shout(42)                           # mypy: no error. At run time: AttributeError
+```
+
+`object` says: this can be anything, *so be careful*. `Any` says: this can be anything, *so do not check*. The first describes a set of values, the set of all values. The second is written like a type, but it describes no set of values at all. It is a switch that turns the checker off, for this value and for much of what is calculated from it. It is one of our "other animals". It has its uses, for example at the border between a program that has annotations and one that has none. But if you write it only to make an error message go away, you have not repaired the smoke detector. You have taken out the battery.
+
+> **Not possible in Lean 4.** There is neither an `object` nor an `Any`.
+
+### Does everything have a type?
+
+In Python every value has a class, and classes are values too. So we can ask for the class of a class.
+
+```python
+print(type(42))           # <class 'int'>
+print(type(int))          # <class 'type'>
+print(type(type))         # <class 'type'>
+```
+
+The third line is remarkable. The class of `type` is `type`. The chain ends in a circle.
+
+### The type of types
+
+[Optional]{.label .optional}
+
+What does Lean 4 say to the same question?
+
+```lean
+#check 42             -- 42 : Nat
+#check Nat            -- Nat : Type
+#check Type           -- Type : Type 1
+#check Type 1         -- Type 1 : Type 2
+#check (Type : Type)  -- error
+```
+
+Here the chain never ends. Each `Type` belongs to the next one, and the circle that Python allows is explicitly refused. The reason is an old acquaintance from the historical overview. A type of all types that contains itself comes dangerously close to [Russell's collection of all collections](../../opening/01-historical-overview.qmd#one-difficulty) that do not contain themselves. In 1972 Jean-Yves Girard showed that with such a type one can indeed derive a contradiction. In Python nothing bad happens, because nobody uses Python's types to prove theorems. In Lean 4 a contradiction would make every proof worthless. So the types are arranged in levels, just as Russell had proposed.
+
+### The type of nothing
+
+Now to the other edge. Is there a type that has no values at all? Try to imagine one before you read on. What could it be good for?
+
+**Python**
+
+```python
+from typing import Never
+
+def fail(message: str) -> Never:
+    raise RuntimeError(message)
+
+def liar() -> Never:
+    return 42                       # mypy: error
+```
+
+**Lean 4**
+
+```lean
+#print Empty          -- inductive Empty : Type
+                      -- constructors:             (and here the list ends)
+
+def impossible : Empty := 42                      -- error
+
+def fromEmpty (x : Empty) : Nat := nomatch x      -- accepted
+```
+
+The type is called `Never` in Python and `Empty` in Lean 4. Lean 4 even shows us why it is empty. It prints the list of ways to make a value of this type, and the list has no entries.
+
+Such a type is useful precisely because it has no values. If a function has the result type `Never`, we know without reading it that it will never return. It will raise an exception or run for ever, because there is nothing that it could give back. The function `fail` keeps this promise. The function `liar` does not.
+
+The last line of the Lean 4 example goes the other way: a function that *takes* a value of the empty type. It promises a natural number for every `x` of type `Empty`. Is this promise kept? We have to give a result for every possible argument, and there are no possible arguments. So there is nothing to do, and no call can ever break the promise. `nomatch` says just this. You have met this way of reasoning in the Rice lecture under the name *vacuously true*, when a [test was green](../../opening/02-rice-theorem-informally.qmd#can-your-test-fail) because it had never checked anything.
+
+### The type with one value
+
+Between nothing and everything there is a small animal that is often mistaken for nothing: the type with exactly one value.
+
+**Python**
+
+```python
+nothing_special: None = None
+
+print(type(None))               # <class 'NoneType'>
+```
+
+**Lean 4**
+
+```lean
+def nothingSpecial : Unit := ()
+```
+
+In Python the type and its only value have the same name, `None`. In Lean 4 the type is `Unit` and the value is written `()`.
+
+If you know C or Java, you know this animal under the name `void`. The name is misleading, since a function with the result type `void` does come back. It has done its work, and it has nothing to tell. How much information does it give us that such a function has returned the value `None`? Nothing at all, because it could not have returned anything else. A type with one value carries no information.
+
+::: {.callout-important title="Zero is not one"}
+$|\text{Never}| = 0$. A function with this result type **never returns**.
+
+$|\text{None}| = 1$. A function with this result type **returns, and tells us nothing**.
+:::
+
+### Subclass or special permission?
+
+[Optional]{.label .optional}
+
+One detail from the first part is still open. We wrote `b: float = 2 + 2`, and mypy accepted it. Is `int` a subclass of `float`, as `bool` is a subclass of `int`?
+
+```python
+print(issubclass(bool, int))        # True
+print(issubclass(int, float))       # False
+print(isinstance(2 + 2, float))     # False
+```
+
+It is not. The two classes have nothing to do with each other. The rules for type checkers contain a special permission: where a `float` is expected, an `int` is accepted as well. It is a convenience for people who do not want to write `2.0`. No conversion takes place. The value remains an `int`, and Python's integers have no limit on their size, while floating-point numbers have.
+
+In Lean 4 there is no such permission. A step from one numeric type to another has to be written down.
+
+```lean
+def small : Int16 := 42
+def big : Int64 := small                -- error
+def big' : Int64 := small.toInt64       -- accepted
+```
+
+A few such steps are made automatically. The most common one: a natural number is accepted where an integer (`Int`) is expected. But Lean 4 inserts a conversion by itself, and if you ask for the definition with `#print`, you can see the arrow `↑` that stands for it.
+
+::: {.callout-warning title="Check yourself" icon=false}
+How many values has each of these types: `Never`, `None`, `bool`, `Literal[1, 2, 3]`?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+$0$, $1$, $2$ and $3$.
+:::
+:::
+
+## Or, and, perhaps
+
+[Required]{.label .required}
+
+So far each type stood alone. Now we combine them.
+
+### Or: the union
+
+"To be `int` or `str`, that is the question." In Python this can be written down.
+
+```python
+to_be: int | str = 42
+or_not_to_be: int | str = "that is the question"
+neither: int | str = 3.14           # mypy: error
+
+def describe(x: int | str) -> str:
+    if isinstance(x, int):
+        return "a number, and the next one is " + str(x + 1)
+    return "a string: " + x.upper()
+```
+
+::: {.callout-note title="Definition: union" icon=false}
+The **union** `A | B` is the type whose values are all the values of $A$ and all the values of $B$.
+:::
+
+Look at the function `describe`. If we wrote `x + 1` in its first line, mypy would object, since `x` might be a string. So we have to ask first. After the test with `isinstance` the checker knows more than before: inside the `if` it treats `x` as an `int`, and after it, as a `str`. This is called *narrowing*. The checker does not let us forget the question.
+
+### And: the intersection
+
+The opposite of "or" is "and". Is there a type for things that are `int` *and* `str` at the same time?
+
+```python
+both = int & str        # mypy: error. At run time: TypeError
+```
+
+> **Not possible in Python.** There is no sign for "both at the same time".
+
+And if there were, what could we do with it? No value is a number and a string at once. The type would be empty.
+
+But "both" is not always so hopeless. Something can very well have a price *and* a weight. For protocols we can say it, by inheriting from two of them.
+
+```python
+from typing import Protocol
+
+class HasPrice(Protocol):
+    def price(self) -> int: ...
+
+class HasWeight(Protocol):
+    def weight(self) -> int: ...
+
+class Parcel(HasPrice, HasWeight, Protocol):
+    pass
+
+def shipping(p: Parcel) -> int:
+    return p.price() + 10 * p.weight()
+```
+
+::: {.callout-note title="Definition: intersection" icon=false}
+The **intersection** of $A$ and $B$ is the type whose values belong to $A$ and to $B$ at the same time.
+:::
+
+Union and intersection are easy to confuse, because our everyday language confuses them. "The function accepts numbers *and* strings" describes a union: each single argument is a number *or* a string.
+
+### Perhaps: the value that may be missing
+
+The most common union in Python programs is one that people often do not notice.
+
+In 1965 Tony Hoare was designing the references for a new language, ALGOL W. And he added a reference that points to nothing, the *null reference*. He did it, as he told an audience in London in 2009, "simply because it was so easy to implement". In the same talk he called it "my billion-dollar mistake". His friend Edsger Dijkstra had thought it a bad idea from the start, though Hoare did not know this at the time. Dijkstra had an example. If you store people and whom they are married to, and use null for "not married", then all bachelors seem to be married to the same person, Null.
+
+What exactly was the mistake? It is not that a value can be missing. This happens all the time: a person may have no phone number, a search may find nothing. The mistake was that null was made a member of *every* reference type. If a variable has the type `String` in such a language, then it holds a string, or perhaps not, and the type does not tell us which. Every single use may fail.
+
+The repair is to say it in the type.
+
+**Python**
+
+```python
+name: str = None                    # mypy: error
+nickname: str | None = None         # accepted
+
+def greet(nickname: str | None) -> str:
+    if nickname is None:
+        return "Hello!"
+    return "Hello, " + nickname.upper() + "!"
+
+ages = {"Simon's": 14}
+age = ages.get("Rex")               # the type of age is int | None
+age + 1                             # mypy: error. At run time: TypeError
+```
+
+A `str` is now always a string. If something may be missing, the type says `| None`, and then the checker insists that we ask. Even the method `get` of a dictionary is honest: its result may be `None`, and we cannot simply add $1$ to it.
+
+**Lean 4**
+
+```lean
+def name : String := none                 -- error
+def nickname : Option String := none      -- accepted
+
+def greet : Option String → String
+  | none => "Hello!"
+  | some nickname => "Hello, " ++ nickname.toUpper ++ "!"
+```
+
+> **Not possible in Lean 4.** There is no `null`. The missing value is called `none`, and it exists only inside the type `Option`. A value of `Option String` is either `none`, or `some` together with a string.
+
+::: {.callout-important title="A missing value belongs in the type"}
+The mistake was not that a value can be missing. The mistake was that the type did not say so.
+:::
+
+Many languages have gone this way in the meantime. The documentation of Kotlin introduces its *null safety* by naming Hoare's mistake.
+
+### Switching the check off, and comparing with None
+
+[Optional]{.label .optional}
+
+You can still visit the old world. mypy has a switch, `--no-strict-optional`, and with it the line `name: str = None` is accepted without a word. In Lean 4 there is nothing to switch, because there is no null.
+
+One more question is whether a `str` may be *compared* with `None`.
+
+```python
+text: str = "hello"
+print(text == None)      # False
+```
+
+mypy accepts the comparison, although it can never be true. With the additional options `--strict-equality --strict-equality-for-none` it objects. In Lean 4 the comparison `text == none` does not compile. On the right side a `String` is expected, and `none` is not one.
+
+### A union forgets, a sum remembers
+
+Now we count again. How many values has `bool | None`? The values of `bool` are `True` and `False`, and `None` is added. Together these are three. It seems that we simply add:
+
+$$|A \cup B| = |A| + |B| \; ?$$
+
+(In mathematics the union is written with the sign $\cup$. The bars around it mean "the number of values", as before. Do not confuse them with the bar `|` that Python uses for the union.)
+
+Not quite. How many values has `bool | bool`? The union contains all the values of the first type and all the values of the second. But these are the same: `True` and `False`. So `bool | bool` has two values and not four. The formula holds only if $A$ and $B$ have no values in common. In general,
+
+$$|A \cup B| \leq |A| + |B| .$$
+
+Is this a problem? Sometimes it is. Suppose that a machine has two sensors, and each reports `True` or `False`. We receive one message. If its type is `bool | bool`, and the message says `True`, we do not know which sensor it came from. The union has forgotten it.
+
+In Lean 4 there is a different way to combine two types.
+
+```lean
+def fromLeft : Bool ⊕ Bool := Sum.inl true
+def fromRight : Bool ⊕ Bool := Sum.inr true
+```
+
+The sign `⊕` stands for a *sum*. Each value carries a tag, `inl` for the left type or `inr` for the right type. The two values above are both made from `true`, and they are different. How many values are there now? From the left come two, from the right come two, and none coincide: $2 + 2 = 4$.
+
+::: {.callout-note title="Definition: sum" icon=false}
+The **sum** $A + B$ is the type whose values are the values of $A$ with the tag "left" and the values of $B$ with the tag "right". It always has $|A| + |B|$ values.
+:::
+
+In Python we can build the same thing by adding the tag ourselves:
+
+```python
+from typing import Literal
+
+type Message = tuple[Literal["left"], bool] | tuple[Literal["right"], bool]
+
+from_left: Message = ("left", True)
+from_right: Message = ("right", True)
+```
+
+> **Not possible in Lean 4.** A union without tags does not exist there. The value `42` alone does not belong to `Nat ⊕ String`. One has to write `Sum.inl 42`.
+
+The difference shows even in the missing values. `bool | None | None` is the same as `bool | None`, three values. In Lean 4 `Option (Option Bool)` has four: `none`, `some none`, `some (some true)` and `some (some false)`. Think of a survey. "The person was not asked" and "the person was asked and did not answer" are two different things, and only the second type can tell them apart.
+
+::: {.callout-caution title="Try it" icon=false}
+Build a type and count its values. You may use `bool`, `None`, `Never`, the numbers `1`, `2`, `3` and so on up to `9` as literal types, brackets, and three signs: `|` for the union, `+` for the sum with tags, and `*` for the pair.
+
+```{=html}
+<form id="count-form">
+  <label for="count-in">Type:</label>
+  <input id="count-in" type="text" value="bool + bool" size="26" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button type="submit" class="btn btn-sm btn-primary">Count</button>
+</form>
+<p id="count-out" aria-live="polite" style="margin-top:0.75rem"></p>
+<script>
+(function () {
+  var LIMIT = 2000;
+  function parse(text) {
+    var tokens = text.match(/[A-Za-z]+|[0-9]+|[|+*()]|\S/g) || [], at = 0;
+    function level(sign, next, join) {
+      var left = next();
+      while (tokens[at] === sign) {
+        at += 1;
+        left = join(left, next());
+        if (left.length > LIMIT) { throw new Error("This type has more than " + LIMIT + " values. Please try a smaller one."); }
+      }
+      return left;
+    }
+    function union() {
+      return level("|", sum, function (a, b) {
+        return a.concat(b.filter(function (v) { return a.indexOf(v) < 0; }));
+      });
+    }
+    function sum() {
+      return level("+", product, function (a, b) {
+        return a.map(function (v) { return "left " + v; }).concat(b.map(function (v) { return "right " + v; }));
+      });
+    }
+    function product() {
+      return level("*", atom, function (a, b) {
+        if (a.length * b.length > LIMIT) { throw new Error("This type has more than " + LIMIT + " values. Please try a smaller one."); }
+        var out = [];
+        a.forEach(function (v) { b.forEach(function (w) { out.push("(" + v + ", " + w + ")"); }); });
+        return out;
+      });
+    }
+    function atom() {
+      var t = tokens[at];
+      at += 1;
+      if (t === "bool") { return ["True", "False"]; }
+      if (t === "None") { return ["None"]; }
+      if (t === "Never") { return []; }
+      if (/^[1-9]$/.test(t || "")) { return [t]; }
+      if (t === "(") {
+        var inner = union();
+        if (tokens[at] !== ")") { throw new Error("A closing bracket is missing."); }
+        at += 1;
+        return inner;
+      }
+      throw new Error(t === undefined ? "Something is missing at the end." : "I do not understand \"" + t + "\".");
+    }
+    var result = union();
+    if (at < tokens.length) { throw new Error("I do not understand \"" + tokens[at] + "\"."); }
+    return result;
+  }
+  function run() {
+    var out = document.getElementById("count-out");
+    try {
+      var values = parse(document.getElementById("count-in").value);
+      var shown = values.slice(0, 24).join(";  ");
+      out.textContent = "Number of values: " + values.length + (values.length ? ".  " + shown + (values.length > 24 ? ";  …" : "") : ". There is nothing to list.");
+    } catch (e) {
+      out.textContent = e.message;
+    }
+  }
+  document.getElementById("count-form").addEventListener("submit", function (e) { e.preventDefault(); run(); });
+  run();
+})();
+</script>
+```
+
+Compare `bool | bool` with `bool + bool`. Then try `bool * Never` and `bool + Never`. Do the results remind you of something?
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+How many values has each type?
+
+1. `bool | None`
+2. `Literal[1, 2] | Literal[2, 3]`
+3. In Lean 4: `Bool ⊕ Unit`
+4. In Lean 4: `Option Bool`
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $3$: `True`, `False`, `None`.
+2. $3$: the values are `1`, `2` and `3`. The value `2` belongs to both and is counted once.
+3. $2 + 1 = 3$: `Sum.inl true`, `Sum.inl false` and `Sum.inr ()`.
+4. $3$: `none`, `some true`, `some false`. Compare this with the third one. `Option A` always has one value more than $A$, so $|\text{Option } A| = |A| + 1$.
+:::
+:::
+
+## Types built from types
+
+[Required]{.label .required}
+
+### The type of a function
+
+A function has a type too. It says what goes in and what comes out.
+
+```python
+from collections.abc import Callable
+
+QUESTION = "What is the Answer to the Ultimate Question of Life, the Universe, and Everything?"
+
+def answer(question: str) -> int:
+    if question == QUESTION:
+        return 42
+    raise ValueError("useless question")
+
+f: Callable[[str], int] = answer        # mypy: no error
+f("What time is it?")                   # ValueError
+```
+
+The type `Callable[[str], int]` reads: give me *any* string and I give you an integer. This function gives an integer for exactly one string and raises an exception for all the others. mypy has no objection. In Python an exception is not part of the type of a function, so the type promises more than the function keeps.
+
+In Lean 4 the type of a function from $A$ to $B$ is written `A → B`, and the promise has to be kept.
+
+```lean
+def theQuestion : String :=
+  "What is the Answer to the Ultimate Question of Life, the Universe, and Everything?"
+
+def answer : String → Option Nat := fun question =>
+  if question == theQuestion then some 42 else none
+
+#eval answer "What time is it?"         -- none
+```
+
+> **Not possible in Lean 4.** An ordinary function has no exceptions. It must return a value of its result type for every argument. The honest way to say "there is no answer" is therefore a result type that has a value for it, here `Option Nat`. If we also want to say *why* there is no answer, there is a type for that too: `Except String Nat`, which is either a number or an error message. (One can still be dishonest and return some arbitrary number. Lean 4 itself does this in one well-known place: `10 / 0` is `0`.)
+
+This is the same honesty that we saw in the [Rice lecture](../../opening/02-rice-theorem-informally.qmd#honest-types), where a function that prints had to admit it in its type.
+
+### A type that is not finished
+
+`list[int]` is a type: the type of lists of integers. `list[str]` is another one. But what is `list`, without anything in the brackets?
+
+**Python**
+
+```python
+class MyList[T]:
+    pass
+
+numbers: MyList[int] = MyList()
+bare: MyList = MyList()             # accepted. With mypy --strict: error
+```
+
+**Lean 4**
+
+```lean
+#check List Nat             -- List Nat : Type
+#check (List : Type → Type) -- accepted
+
+def bare : List := []       -- error: type expected
+```
+
+Lean 4 gives the clearest answer. `List Nat` is a type. `List` alone is a *function*: it takes a type and returns a type. Nobody has ever seen a value of the type `List`. A list is always a list *of something*.
+
+::: {.callout-note title="Definition: type constructor" icon=false}
+A **type constructor** is a function that takes one or more types and returns a type.
+:::
+
+`list` and `Option` need one type, `dict` needs two. So here is another "other animal": something that looks like a type and still needs something to become one. In Python the difference is easily overlooked. mypy reads the bare `MyList` as `MyList[Any]`, and you know by now what `Any` does.
+
+A word about words. This lecture appears in the syllabus under the title "kinds of types", and there "kinds" simply means "sorts". But *kind* is also a technical term. In Haskell, for example, the kind of something is the "type of a type": ordinary types have one kind, and constructors such as `List` have another. What Lean 4 writes as `Type → Type` is exactly this.
+
+### One function for every type
+
+Here is perhaps the simplest function that exists. It returns its argument.
+
+**Python**
+
+```python
+def identity[T](value: T) -> T:
+    return value
+
+def not_identity[T](value: T) -> T:
+    return 42                       # mypy: error. 42 is not a T
+```
+
+**Lean 4**
+
+```lean
+def identity {α : Type} (value : α) : α := value
+
+#eval identity 42                   -- 42
+#eval identity "forty-two"          -- "forty-two"
+
+def notIdentity {α : Type} (value : α) : α := 42     -- error
+```
+
+The letter `T` is a *type variable*. The function works for every type, and it does not know for which. Such a function is called *polymorphic*, or *generic*.
+
+Why is the second function wrong? It would be correct if $T$ happened to be `int`. But the type says "for *every* $T$", and somebody may call the function with a string. Then the result would have to be a string, and `42` is none.
+
+Now a small puzzle. **How many different functions are there with the type** `T -> T`? They have to be pure, always return, and must not try to find out what `T` is.
+
+Think about what such a function can do. It gets a `value`, and it has to return something of the type $T$. It knows nothing about $T$. It cannot invent a new value of this type, because it does not know what the values look like. It cannot change the one that it got, because it knows no operation for it. It has exactly one thing of the right type in its hands. So it can only give it back. There is **one** such function, the identity.
+
+This is astonishing. We have not read the program, only its type, and we know what it does.
+
+::: {.callout-important title="The less a function knows, the more its type tells us"}
+A function that works for every type cannot do anything special with its argument. That is why its type alone can tell us what it does.
+:::
+
+In 1989 Philip Wadler turned this into a party trick, in a paper with the beautiful title "Theorems for free!". Write down a polymorphic function and do not show it to me. Tell me only its type, and I will tell you a theorem about it.
+
+(In Python the trick works only if everybody plays fair. A Python function can ask with `isinstance` what it was given, or raise an exception, and the checker does not mind.)
+
+### The notation of the λ-calculus
+
+[Optional]{.label .optional}
+
+In the [Untyped λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} track the identity is written $\lambda x.\, x$: take $x$ and return $x$. This notation contains no type at all.
+
+```lean
+#check fun x => x               -- fun x => x : ?m.1 → ?m.1
+#check fun (x : Nat) => x       -- fun x => x : Nat → Nat
+```
+
+In the first line Lean 4 leaves the question open. The sign `?m.1` stands for "some type that I do not know yet".
+
+In the [Typed λ-calculus](#tbd-track-typed-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} track the type is written next to the variable. To say "this term has this type" one uses the sign $\vdash$:
+
+$$\vdash \; \lambda x{:}X.\; x \; : \; X \to X$$
+
+Read it from left to right: without any assumptions, the function that takes an $x$ of type $X$ and returns $x$ has the type $X \to X$. This is the identity for one fixed type $X$. The generic identity works for all types at once, and its type says so with the sign $\forall$, "for all":
+
+$$\forall \alpha.\; \alpha \to \alpha$$
+
+In Lean 4 the "for all" can be written as an ordinary argument. The function first takes a type and then a value of this type.
+
+```lean
+def identityFor : (α : Type) → α → α := fun _ value => value
+
+#eval identityFor Nat 42                    -- 42
+#eval identityFor String "forty-two"        -- "forty-two"
+```
+
+> **Partly in Python.** A generic *function* can be written with `def`, as above. But there is no short way to write down its *type*, for example to say that a variable holds a generic function. One has to define a protocol with a generic method `__call__`.
+
+::: {.callout-warning title="Check yourself" icon=false}
+1. Which of these are types, and which are type constructors: `list`, `list[str]`, `dict[str, int]`, `dict`?
+2. How many different functions are there with the type `(T, T) -> T`, under the same rules as in the puzzle?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. `list[str]` and `dict[str, int]` are types. `list` and `dict` are type constructors: the first needs one type, the second needs two.
+2. Two. The function has two things of the type $T$ in its hands and can return the first or the second. It cannot look at them to decide, so it has to make the same choice every time.
+:::
+:::
+
+## Types that mean something
+
+[Required]{.label .required}
+
+### Seven Booleans
+
+So far we have looked at the animals. Now we put them to work. Here is a function as one finds it in many programs. It sets the permissions of a user.
+
+```python
+def set_permissions(can_read: bool, can_write: bool, can_execute: bool, can_close: bool,
+                    can_delete: bool, can_share: bool, can_restrict: bool) -> str:
+    return f"close={can_close} delete={can_delete}"
+
+print(set_permissions(True, True, False, True, False, False, True))
+```
+
+Look only at the last line. Can this user close the resource? You have to count: the first is read, the second is write, the third is execute, the fourth is close. Yes, the user can. Would you have noticed it in a review, on a Friday afternoon?
+
+"Then use variables with good names", somebody says. Very well.
+
+```python
+can_read = True
+can_write = True
+can_execute = False
+can_close = True
+can_delete = False
+can_share = False
+can_restrict = True
+
+print(set_permissions(can_read, can_write, can_execute, can_delete, can_close,
+                      can_share, can_restrict))
+```
+
+And now? Can the user close the resource?
+
+The program prints `close=False delete=True`. The user may not close the resource, but may delete it. Look at the call again: the fourth and the fifth argument are swapped. The good names have not helped. On the contrary, they gave us the feeling that everything was in order. mypy does not object, and the same program in Lean 4 compiles without a word as well. For the checker all seven are `bool`, and one `bool` is as good as another.
+
+Let us use our third question. Seven Booleans have $2^7 = 128$ possible combinations. The person who designed this function surely did not think of $128$ different kinds of users.
+
+### A repair that repairs nothing
+
+If the trouble is that all seven have the same type, let us give them different ones.
+
+**Python**
+
+```python
+type CanClose = bool
+type CanDelete = bool
+
+def close_and_delete(can_close: CanClose, can_delete: CanDelete) -> str:
+    return f"close={can_close} delete={can_delete}"
+
+close: CanClose = True
+delete: CanDelete = False
+print(close_and_delete(delete, close))      # swapped. mypy: no error
+```
+
+**Lean 4**
+
+```lean
+abbrev CanClose := Bool
+abbrev CanDelete := Bool
+
+def closeAndDelete (canClose : CanClose) (canDelete : CanDelete) : String :=
+  s!"close={canClose} delete={canDelete}"
+
+def close : CanClose := true
+def delete : CanDelete := false
+#eval closeAndDelete delete close           -- swapped. No error
+```
+
+(To keep the example short I use only two of the seven permissions.)
+
+It looks better, and it is exactly as bad as before. A *type alias* is only a second name for the same type. If you call your cat Simon and also Mr Simon, you still have one cat. The alias helps the human reader. The checker sees through it at once, finds `bool` in both places, and is satisfied.
+
+### Repairs that work
+
+There are several real repairs, and they help in different ways.
+
+**First: names at the call.** With a star in the list of parameters, Python requires the caller to write the names.
+
+```python
+def set_two(*, can_close: bool, can_delete: bool) -> str:
+    return f"close={can_close} delete={can_delete}"
+
+set_two(can_close=True, can_delete=False)           # accepted, in any order
+set_two(True, False)                                # mypy: error. At run time: TypeError
+```
+
+Now everybody can see which value belongs to which permission. But nobody checks it. The call `set_two(can_close=delete, can_delete=close)` is still accepted.
+
+**Second: a new type.** `NewType` looks like an alias, and is something else.
+
+```python
+from typing import NewType
+
+Closing = NewType("Closing", bool)
+Deleting = NewType("Deleting", bool)
+
+def set_both(can_close: Closing, can_delete: Deleting) -> str:
+    return f"close={can_close} delete={can_delete}"
+
+may_close = Closing(True)
+may_delete = Deleting(False)
+
+set_both(may_close, may_delete)         # accepted
+set_both(may_delete, may_close)         # mypy: error, twice
+print(type(may_close))                  # <class 'bool'>
+```
+
+Finally the checker finds the swapped call. For mypy `Closing` and `Deleting` are two different types.
+
+> **Partly in Python.** The new types exist for the checker only. At run time the value is a plain `bool`, and Python runs the swapped call all the same.
+
+In Lean 4 we wrap the Boolean into a structure with one field.
+
+```lean
+structure Closing where value : Bool
+structure Deleting where value : Bool
+
+def setBoth (canClose : Closing) (canDelete : Deleting) : String :=
+  s!"close={canClose.value} delete={canDelete.value}"
+
+def mayClose : Closing := ⟨true⟩
+def mayDelete : Deleting := ⟨false⟩
+
+#eval setBoth mayClose mayDelete        -- accepted
+#eval setBoth mayDelete mayClose        -- error
+```
+
+**Third: one value instead of seven.** Perhaps the question was wrong from the beginning. We do not want to pass seven answers. We want to pass one thing: the permissions of this user.
+
+**Python**
+
+```python
+from enum import Flag, auto
+
+class Permission(Flag):
+    READ = auto()
+    WRITE = auto()
+    EXECUTE = auto()
+    CLOSE = auto()
+    DELETE = auto()
+    SHARE = auto()
+    RESTRICT = auto()
+
+def can_close_resource(granted: Permission) -> bool:
+    return Permission.CLOSE in granted
+
+simon_may = Permission.READ | Permission.WRITE | Permission.CLOSE | Permission.RESTRICT
+print(can_close_resource(simon_may))    # True
+```
+
+**Lean 4**
+
+```lean
+structure Permissions where
+  read : Bool := false
+  write : Bool := false
+  execute : Bool := false
+  close : Bool := false
+  delete : Bool := false
+  share : Bool := false
+  restrict : Bool := false
+
+def simonMay : Permissions := { read := true, write := true, close := true, restrict := true }
+#eval simonMay.close                    -- true
+```
+
+Now read the line with `simon_may` aloud. It says what it means. There is no order that one could confuse, and what is not mentioned is not granted. (Of course one can still write the wrong word, `DELETE` where one meant `CLOSE`, and no checker will know it. But such a mistake stands in the text for everybody to see.)
+
+::: {.callout-important title="Let the type carry the meaning"}
+If two values must not be confused, do not pass them side by side with the same type. Give them different types, or put them into one value in which every part has its name. A name helps the human reader. A type helps the checker as well.
+:::
+
+### When a number forgets its unit
+
+You may think that swapped permissions are a small problem. On 23 September 1999 the spacecraft Mars Climate Orbiter reached Mars after a journey of nine months, and was lost. It had come about $170$ kilometres closer to the planet than planned.
+
+The board that investigated the loss found the cause. During the flight the spacecraft had fired its small thrusters many times. A program on the ground calculated the effect of each firing and wrote it to a file. According to the specification the numbers had to be in metric units, newton seconds. The program wrote them in pound-force seconds. The program that read the file expected newton seconds, and got numbers that were too small by a factor of $4.45$.
+
+Both programs calculated correctly. Both agreed that the file contained numbers. Only what the numbers *meant* was not written anywhere that a machine could check. It is the same mistake as in our permissions: two things with different meanings had the same type.
+
+```python
+NewtonSeconds = NewType("NewtonSeconds", float)
+PoundSeconds = NewType("PoundSeconds", float)
+
+def correct_course(impulse: NewtonSeconds) -> None: ...
+
+correct_course(PoundSeconds(1.0))       # mypy: error
+```
+
+I do not claim that two lines would have saved the spacecraft. The two programs exchanged a file, and a file has no types. But somewhere the numbers were read from this file, and there somebody would have had to decide which of the two types they get.
+
+### Four names for one idea
+
+The idea has been found many times, and you will meet it under different names.
+
+- Robert Harper wrote about it in 2011 under the title "Boolean Blindness", a name that he owes to Dan Licata. A Boolean tells us *yes* or *no*, and has forgotten what the question was.
+- Yaron Minsky recommends: "Make illegal states unrepresentable". Choose your types so that nonsense cannot even be written down.
+- Alexis King puts it as "Parse, don't validate". Do not only check that a value is good and then forget that you have checked it. Turn it into a value of a better type, one that can only be good.
+- In Martin Fowler's catalogue of refactorings the step is called "Replace Primitive with Object".
+
+### The 31st of February
+
+How far can we go with this? Let us try something that everybody understands: a date. In 1972 Tony Hoare used it as an example in a long essay on the structure of data. A date has a day from $1$ to $31$, a month, and a year, which in his example runs from $1900$ to $1969$. How many values has this type? He counted them:
+
+$$31 \cdot 12 \cdot 70 = 26\,040 .$$
+
+But these seventy years had only $25\,567$ days. So $473$ values of the type are dates that never were, and Hoare names one of them himself: the 31st of February 1931. For the type it is a perfectly normal value.
+
+Now we can say precisely what "make illegal states unrepresentable" means: *every value of the type describes something that can really occur, and everything that can occur has exactly one value.* Then the number of values and the number of things are equal. Counting is a quick test: if the two numbers differ, something is wrong with the type. For dates we have $473$ values too many. Can we find a type that has exactly the right ones, and that is still pleasant to use? With a day, a month and a year side by side we do not get there. Keep the question in mind.
+
+::: {.callout-warning title="Check yourself" icon=false}
+A function has the header
+
+```python
+def send(sender: str, receiver: str, subject: str) -> None: ...
+```
+
+1. Which mistake in a call will mypy not find?
+2. Change the header so that mypy finds it.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. Any swapped arguments, for example the receiver in the place of the subject. All three are strings.
+2. One possibility is to give the address a type of its own:
+
+```python
+Address = NewType("Address", str)
+
+def send(sender: Address, receiver: Address, subject: str) -> None: ...
+```
+
+Now an address and a subject cannot be confused. The sender and the receiver still can, since both are addresses. If this matters, make two types, `Sender` and `Receiver`, or require names at the call with `*`.
+:::
+:::
+
+## The body plans
+
+[Required]{.label .required}
+
+We have seen many animals. A zoologist would now look at the skeletons. How are these types built?
+
+### Both at once: the product
+
+A cat, as far as this lecture is concerned, has a name and an age.
+
+**Python**
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Cat:
+    name: str
+    age: int
+
+simon = Cat("Simon's", 14)
+```
+
+**Lean 4**
+
+```lean
+structure Cat where
+  name : String
+  age : Nat
+
+def simon : Cat := { name := "Simon's", age := 14 }
+```
+
+To make a cat we need a string **and** a number, both of them. Except for the names of the fields, a `Cat` is the same as a pair of a string and a number: the type `tuple[str, int]` in Python and `String × Nat` in Lean 4. Can we say precisely what "the same" means here? We can turn every cat into a pair and every pair into a cat, and nothing is lost on the way.
+
+```lean
+def Cat.toPair (cat : Cat) : String × Nat := (cat.name, cat.age)
+def Cat.ofPair (pair : String × Nat) : Cat := { name := pair.1, age := pair.2 }
+
+theorem there_and_back (cat : Cat) : Cat.ofPair cat.toPair = cat := rfl
+theorem back_and_there (pair : String × Nat) : (Cat.ofPair pair).toPair = pair := rfl
+```
+
+The last two lines are theorems, and Lean 4 has checked their proofs: for *every* cat, and for *every* pair.
+
+> **Not possible in Python.** We can write the two functions, but we cannot prove such a statement. We can test it with many generated cats, as in the [Rice lecture](../../opening/02-rice-theorem-informally.qmd#let-the-machine-choose). A passed test is evidence and not a proof.
+
+::: {.callout-note title="Definition: product" icon=false}
+The **product** $A \times B$ is the type of pairs: a value of $A$ together with a value of $B$. It has $|A| \cdot |B|$ values.
+:::
+
+Why do we multiply? Take two Booleans. For the first there are two possibilities, and for *each* of them there are two possibilities for the second. This gives $2 \cdot 2 = 4$ pairs. In the same way Hoare got his dates, and we got the $2^7$ combinations of the seven Booleans.
+
+### One of several: the sum
+
+Now the other plan. An animal in our small zoo is a dog **or** a cat.
+
+Many programmers would write it like this:
+
+```python
+class Animal:
+    pass
+
+class Dog(Animal):
+    pass
+
+class Horse(Animal):
+    pass
+```
+
+But this says something else. It says that dogs and horses are animals. It does not say that there are no others. Tomorrow somebody can write `class Unicorn(Animal)` in another file, and every function that knows only dogs and horses is suddenly incomplete. The hierarchy is *open*.
+
+What we want is a *closed* list: these and no others.
+
+**Python**
+
+```python
+from dataclasses import dataclass
+from typing import assert_never
+
+@dataclass(frozen=True)
+class Dog:
+    name: str
+
+type Pet = Dog | Cat                # exactly these two
+
+def sound(pet: Pet) -> str:
+    match pet:
+        case Dog(name=name):
+            return name + " says woof"
+        case Cat(name=name):
+            return name + " says meow"
+        case _:
+            assert_never(pet)
+
+def forgetful(pet: Pet) -> str:
+    match pet:
+        case Dog(name=name):
+            return name + " says woof"
+        case _:
+            assert_never(pet)       # mypy: error. The cat is forgotten
+```
+
+**Lean 4**
+
+```lean
+structure Dog where
+  name : String
+
+inductive Pet where
+  | dog (dog : Dog)
+  | cat (cat : Cat)
+
+def sound : Pet → String
+  | Pet.dog dog => dog.name ++ " says woof"
+  | Pet.cat cat => cat.name ++ " says meow"
+
+def forgetful : Pet → String
+  | Pet.dog dog => dog.name ++ " says woof"    -- error: Missing cases: Pet.cat ...
+```
+
+The function `sound` handles both cases. The function `forgetful` has forgotten the cat, and in both languages the checker tells us so. This is the great advantage of a closed list. If we add a third pet next year, the checker will show us every function that lists the cases and does not know the new one. (This works only if the function has no last case that swallows everything, such as `case _: return "meow"`.)
+
+Look at how it works in Python. The function `assert_never` takes an argument of the type `Never`. After the cases for the dog and for the cat nothing is left, so in `sound` the variable `pet` has the type `Never` in the last case, and the call is allowed. In `forgetful` a `Cat` is still left, a `Cat` is not a `Never`, and mypy objects. Here the empty type, which looked so useless, does real work.
+
+The type `Pet` is a sum. No value is a `Dog` and a `Cat` at once, so the two parts have no values in common, and the class itself serves as the tag. This is the rule for Python: **a union of dataclasses that have no values in common is a sum.** (Nobody should then write a class that inherits from both `Dog` and `Cat`. If you want to be sure, put the decorator `@final` before the two classes.)
+
+> **Not possible in Lean 4.** The open hierarchy. A structure can extend another structure, but this does not make its values belong to the first one, and nobody can add a new form to a finished `inductive` type.
+
+### "Hm…"
+
+Let us put everything that we have collected into one table.
+
+| | both | one of | from … to … | one value | no value |
+|---|---|---|---|---|---|
+| Python | `tuple[A, B]`, dataclass | `A \| B` without common values | `Callable[[A], B]` | `None` | `Never` |
+| Lean 4 | `A × B`, `structure` | `A ⊕ B`, `inductive` | `A → B` | `Unit` | `Empty` |
+| Name | product | sum | function type | unit type | empty type |
+| Number of values | $\lvert A \rvert \cdot \lvert B \rvert$ | $\lvert A \rvert + \lvert B \rvert$ | $\lvert B \rvert^{\lvert A \rvert}$ | $1$ | $0$ |
+
+Look at the last row for a while. Multiplication, addition, powers, one and zero. This is the arithmetic that you learned at school.
+
+The entry for functions is new. Why is it a power? Take the functions from `bool` to `bool`, and count only the pure ones that always return. Such a function is completely described by two answers: what it returns for `True`, and what it returns for `False`. For each answer there are two possibilities, so there are $2 \cdot 2 = 2^2 = 4$ functions: the identity, the negation, the one that always says `True` and the one that always says `False`. In general we have to choose one of $|B|$ results for each of the $|A|$ arguments, and this gives $|B|^{|A|}$ possibilities.
+
+Does the rest of the school arithmetic work as well? We know that $a \cdot 1 = a$. A pair of a `bool` and a `None` has two values, as many as `bool`, because the second part tells us nothing new. We know that $a \cdot 0 = 0$. A pair of a `bool` and a `Never` cannot be made, because nobody can supply the second part. And $a + 0 = a$. If you have played with the widget, you have seen all of this already.
+
+::: {.callout-important title="Why these types are called algebraic"}
+Types can be added and multiplied, and the number of their values follows the rules of ordinary arithmetic. Types that are built in this way are called **algebraic data types**.
+:::
+
+The next lecture is about this table, and about what one can do with it.
+
+### The row that is missing
+
+[Optional]{.label .optional}
+
+There is one more row that one could add to the table, and it is the strangest of all.
+
+| | product | sum | function | one value | no value |
+|---|---|---|---|---|---|
+| Logic | $A$ **and** $B$ | $A$ **or** $B$ | **if** $A$ **then** $B$ | true | false |
+
+You know it from the historical overview, where [a type was a statement](../../opening/01-historical-overview.qmd#a-type-is-a-statement) and a program its proof. To prove "$A$ and $B$" we need a proof of $A$ and a proof of $B$, that is, a pair. To prove "$A$ or $B$" we need a proof of one of them, and we have to say which: a sum. The empty type is a statement without a proof.
+
+In Lean 4 one can see it with one's own eyes. Here the same term is once a program and once a proof.
+
+```lean
+def first {A B : Type} : A → B → A := fun a _ => a
+theorem first_proof {A B : Prop} : A → B → A := fun a _ => a
+
+theorem anything_goes {A B : Prop} : A → B := fun a => a       -- error
+```
+
+The second line says: if $A$ holds, then if $B$ holds, $A$ holds. The third line claims that every statement follows from every other. Lean 4 does not accept the proof, because an $A$ is not a $B$.
+
+> **Not possible in Python.** There every type has a "proof". A function that is supposed to return an `int` can raise an exception instead, or use `cast` to pretend, and the checker accepts it. A proof that can be faked proves nothing.
+
+This correspondence has the name of Haskell Curry and William Howard, and it has a lecture of its own in the Typed λ-calculus track.
+
+::: {.callout-tip title="Worked example: a traffic light" icon=false}
+**Problem.** A traffic light is described by three Booleans: `red`, `yellow` and `green` say which lamps are on. How many values has this description? Only these states are allowed: red, red and yellow, green, yellow. Write a type that has exactly these values.
+
+**Solution.** Three Booleans are a product, so there are $2 \cdot 2 \cdot 2 = 8$ values. Four of them are allowed, and four are not. For example, red and green at the same time is one of the bad ones, and so is a light with no lamp on.
+
+The light is in *one of* four states. This is a sum, and since the states have no further parts, each of them has exactly one value: $1 + 1 + 1 + 1 = 4$.
+
+```python
+from enum import Enum, auto
+
+class TrafficLight(Enum):
+    RED = auto()
+    RED_AND_YELLOW = auto()
+    GREEN = auto()
+    YELLOW = auto()
+```
+
+```lean
+inductive TrafficLight where
+  | red
+  | redAndYellow
+  | green
+  | yellow
+```
+
+The four bad states have not been forbidden by a check. They simply cannot be written down any more.
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+How many values has each of these types? For functions count only pure functions that always return.
+
+1. `tuple[bool, bool, bool]`
+2. `tuple[bool, bool | None]`
+3. `Callable[[bool], None]`
+4. In Lean 4: `(Bool × Bool) ⊕ Bool`
+5. In Lean 4: `Empty → Bool`
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $2 \cdot 2 \cdot 2 = 8$.
+2. $2 \cdot 3 = 6$.
+3. $1^2 = 1$. For both arguments the function can only return `None`.
+4. $2 \cdot 2 + 2 = 6$.
+5. $2^0 = 1$. This is the function that has nothing to do, because it will never be called. We met one like it under the name `fromEmpty`.
+:::
+:::
+
+## The field guide
+
+[Required]{.label .required}
+
+Here is everything that we have seen. In the column "Values" the letters $a$ and $b$ stand for the numbers of values of the types $A$ and $B$.
+
+| Animal | Python | Lean 4 | Values |
+|---|---|---|---|
+| Built in | `int`, `bool`, `str` | `Nat`, `Bool`, `String` | $\lvert \text{bool} \rvert = 2$ |
+| Named (nominal) | `class User` | `structure User` | |
+| Shaped (structural) | `Protocol`, `TypedDict` | none; type classes are near | |
+| Literal | `Literal[42]` | none; the subtype `{ n : Nat // n = 42 }` is near | $1$ |
+| Everything | `object` | none | all |
+| No value | `Never` | `Empty` | $0$ |
+| One value | `None` | `Unit` | $1$ |
+| Union | `A \| B` | none | at most $a + b$ |
+| Intersection | a protocol that inherits from two | none | |
+| Perhaps | `A \| None` | `Option A` | $a + 1$ (in Python only if `None` is not in $A$ already) |
+| Function (pure, always returns) | `Callable[[A], B]` | `A → B` | $b^a$ |
+| Generic function (pure, always returns, does not ask what `T` is) | `def identity[T](value: T) -> T` | `{α : Type} → α → α` | $1$ |
+| New type from an old one | `NewType("Closing", bool)` | `structure` with one field | as the old one |
+| Product | dataclass, `tuple[A, B]` | `structure`, `A × B` | $a \cdot b$ |
+| Sum | union of dataclasses without common values | `inductive`, `A ⊕ B` | $a + b$ |
+
+And these are the *other* animals, which look like types and are not:
+
+| Animal | What it really is |
+|---|---|
+| `42`, `{"name": "Simon's"}` | a value |
+| `type(x)` | the class of a value at run time |
+| `Any` | a switch that turns the checker off |
+| `list`, `List` | a type constructor: it needs a type to become one |
+| `type CanClose = bool` | a second name for a type that already exists |
+
+### So what is a type?
+
+I still owe you an answer to the first question. The honest one is that there is no single answer.
+
+This is not laziness. Several people have written whole essays about it. Stephen Kell went "In Search of Types" in 2014 and found several different roles that go by the same name. Simone Martini looked at the history and found three ideas that grew up separately: a tool that helps the compiler, a tool for describing the world, and a notion from logic. Only later were they recognised as related. Tomas Petricek even argued in 2015 *against* a universal definition. If we had agreed on one too early, he says, it would have got in the way of new ideas.
+
+Logicians have used the word since Russell, as the historical overview told. In programming it is a little younger than one might think. An early manual of FORTRAN, from 1956, speaks of the *mode* of a number where we should say its type. As a technical word, "type" appears in the report on the language Algol 58.
+
+So here is what we have collected on our walk. A type is
+
+- a set of values, together with what one can do with them;
+- a way to read bits;
+- a name that somebody has registered, or a shape that a value has;
+- a promise that a checker can check;
+- a carrier of meaning, which prevents us from confusing pounds with newtons;
+- a number, if we only count;
+- a statement, if we look at it with the eyes of a logician. (There is even a branch of mathematics, homotopy type theory, that sees types as spaces and values as points in them.)
+
+None of these is wrong, and none is the whole truth. One learns what an animal is by getting to know many of them. This was Durrell's method, and he seems to have been very happy with it.
+
+But there is one difference between his animals and ours. Those on Corfu were not made by anybody according to a plan. Ours are. The types that we shall use most in this track are built from only five blocks: *both*, *one of*, *from … to …*, *one* and *none*. In the next lectures we take them into our own hands. Together with recursion they will give us numbers, lists and trees. And perhaps also a date that cannot be the 31st of February.
+
+## Sources and references
+
+Every source below was opened for this lecture on 26 December 2026. The list follows the order of the text.
+
+The title:
+
+- G. Durrell, *My Family and Other Animals*, first published in 1956; [sample of the Penguin edition](https://cdn.penguin.co.uk/dam-assets/books/9780241762943/9780241762943-sample.pdf): the note on the author and the preface.
+
+First sightings:
+
+- G. van Rossum and I. Levkivskyi, [The Theory of Type Hints](https://peps.python.org/pep-0483/), PEP 483, 2014: the definition of a type, and the difference between types and classes.
+- Python typing specification, [Type system concepts](https://typing.python.org/en/latest/spec/concepts.html) and [Literals](https://typing.python.org/en/latest/spec/literal.html).
+- G. van Rossum, [Adding a bool type](https://peps.python.org/pep-0285/), PEP 285: why `bool` inherits from `int`.
+- International Commission on Zoological Nomenclature, *International Code of Zoological Nomenclature*, [Article 61](https://code.iczn.org/the-type-concept-in-nomenclature/article-61-principle-of-typification/) and [Article 72](https://code.iczn.org/types-in-the-species-group/article-72-general-provisions/): what a type is in zoology.
+- Python documentation, [Glossary](https://docs.python.org/3/glossary.html#term-duck-typing), "duck-typing".
+- A. Martelli, [message to comp.lang.python](https://groups.google.com/g/comp.lang.python/c/CCs2oJdyuzc/m/NYjla5HKMOIJ), 26 July 2000.
+- C. Strachey, [Fundamental Concepts in Programming Languages](https://www.cs.cmu.edu/~crary/819-f09/Strachey67.pdf), lectures of 1967: section 3.6.1, on types and representation.
+- *The Lean Language Reference*, [Subtypes](https://lean-lang.org/doc/reference/latest/Basic-Types/Subtypes/).
+
+The edges of the map:
+
+- Python typing specification, [Special types](https://typing.python.org/en/latest/spec/special-types.html): `Never`, and the special case for `float`.
+- Python documentation, [Built-in Constants](https://docs.python.org/3/library/constants.html#None) and [Built-in Types](https://docs.python.org/3/library/stdtypes.html): `None`, and the size of integers.
+- *The Lean Language Reference*, [The Empty Type](https://lean-lang.org/doc/reference/latest/Basic-Types/The-Empty-Type/), [Universes](https://lean-lang.org/doc/reference/latest/The-Type-System/Universes/) and [Coercions](https://lean-lang.org/doc/reference/latest/Coercions/).
+- *Theorem Proving in Lean 4*, [Dependent Type Theory](https://lean-lang.org/theorem_proving_in_lean4/Dependent-Type-Theory/): the levels of types.
+- T. Coquand, [Type Theory](https://plato.stanford.edu/entries/type-theory/), Stanford Encyclopedia of Philosophy: Girard's paradox.
+
+Or, and, perhaps:
+
+- T. Hoare, [Null References: The Billion Dollar Mistake](https://www.infoq.com/presentations/Null-References-The-Billion-Dollar-Mistake-Tony-Hoare/), talk at QCon London, 2009. The summary and the show notes were read, not the recording. The summary gives the year 1965, the show notes give 1964.
+- Python typing specification, [Unions and intersections of protocols](https://typing.python.org/en/latest/spec/protocol.html#unions-and-intersections-of-protocols).
+- mypy documentation, [Optional types and the None type](https://mypy.readthedocs.io/en/stable/kinds_of_types.html) and [The mypy command line](https://mypy.readthedocs.io/en/stable/command_line.html).
+- *The Lean Language Reference*, [Optional Values](https://lean-lang.org/doc/reference/latest/Basic-Types/Optional-Values/).
+- Kotlin documentation, [Null safety](https://kotlinlang.org/docs/null-safety.html).
+
+Types built from types:
+
+- D. T. Christiansen, *Functional Programming in Lean*, [Polymorphism](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Polymorphism/): also on `Option`, sums, products and the numbers of their values.
+- L. Cardelli and P. Wegner, [On Understanding Types, Data Abstraction, and Polymorphism](http://lucacardelli.name/Papers/OnUnderstanding.A4.pdf), 1985: types as sets of values; a type operator is not a type.
+- *Haskell 2010 Language Report*, [section 4.1.1](https://www.haskell.org/onlinereport/haskell2010/haskellch4.html), "Kinds".
+- P. Wadler, [Theorems for free!](https://people.mpi-sws.org/~dreyer/tor/papers/wadler.pdf), 1989: the first page.
+- Python typing specification, [Generics](https://typing.python.org/en/latest/spec/generics.html).
+
+Types that mean something:
+
+- Python documentation, [NewType](https://docs.python.org/3/library/typing.html#newtype).
+- Mars Climate Orbiter Mishap Investigation Board, [Phase I Report](https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf), NASA, 1999.
+- R. Harper, [Boolean Blindness](https://existentialtype.wordpress.com/2011/03/15/boolean-blindness/), 2011.
+- Y. Minsky, [Effective ML Revisited](https://blog.janestreet.com/effective-ml-revisited/), 2011.
+- A. King, [Parse, don't validate](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/), 2019.
+- M. Fowler, [Replace Primitive with Object](https://refactoring.com/catalog/replacePrimitiveWithObject.html), catalogue of refactorings.
+- C. A. R. Hoare, [Notes on Data Structuring](https://www.dcs.gla.ac.uk/~pat/cpM/weekByWeek/week5/nqueens/cb-sp-dahl.pdf), in *Structured Programming*, 1972: sections 2 to 5, with the type of dates.
+
+The body plans and the field guide:
+
+- mypy documentation, [Exhaustiveness checking](https://mypy.readthedocs.io/en/stable/literal_types.html#exhaustiveness-checking).
+- D. T. Christiansen, *Functional Programming in Lean*, [Structures and Inheritance](https://lean-lang.org/functional_programming_in_lean/Functors___-Applicative-Functors___-and-Monads/Structures-and-Inheritance/): a structure that extends another one is not a subtype.
+- P. Wadler, [Propositions as Types](https://homepages.inf.ed.ac.uk/wadler/papers/propositions-as-types/propositions-as-types.pdf): the logical reading of products, sums and functions.
+- S. Kell, [In Search of Types](https://www.cl.cam.ac.uk/~srk31/research/papers/kell14in-author-version.pdf), 2014.
+- S. Martini, [Several Types of Types in Programming Languages](https://arxiv.org/pdf/1510.03726), 2016: also the history of the word.
+- T. Petricek, [Against a universal definition of "type"](https://tomasp.net/academic/papers/against-types/against-types.pdf), 2015.
+- [Homotopy Type Theory](https://hott.github.io/book/hott-online-82-g578b85c.pdf), introduction, Table 1: types as sets, as statements and as spaces.
+
+Some statements rest on running the code and not on a page that says so: that Lean 4 has no type of all values, no union without tags and no intersection, and that an ordinary Lean 4 function cannot raise an exception that its type does not mention. The code was run with Python 3.13, mypy 2.3.1 and Lean 4.37.1.

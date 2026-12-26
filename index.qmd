@@ -29,6 +29,10 @@ The course is not linear: it consists of eight tracks, and each student decides 
 Eight tracks and 35 lectures, from algebraic data types to λ-calculus, Turing machines and Lean.
 
 [Course structure](syllabus.qmd#course-structure)
+
+Published so far:
+
+- [Algebraic data types](tracks/algebraic-data-types/index.qmd) (draft)
 :::
 :::
 

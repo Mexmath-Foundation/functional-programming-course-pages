@@ -21,10 +21,15 @@ website:
     left:
       - href: syllabus.qmd
         text: Syllabus
-      - href: opening/02-historical-overview.qmd
+      - href: opening/01-historical-overview.qmd
         text: "Proofs and computations"
-      - href: opening/03-rice-theorem-informally.qmd
+      - href: opening/02-rice-theorem-informally.qmd
         text: "Rice's theorem"
+      - text: "Tracks"
+        menu:
+          # Add a line here for every new track.
+          - href: tracks/algebraic-data-types/index.qmd
+            text: "Algebraic data types"
   sidebar:
     style: floating
     contents:
@@ -36,13 +41,12 @@ website:
             text: Syllabus
       - section: "Opening lectures"
         contents:
-          - href: opening/02-historical-overview.qmd
+          - href: opening/01-historical-overview.qmd
             text: "Proofs and computations: a short history"
-          - href: opening/03-rice-theorem-informally.qmd
+          - href: opening/02-rice-theorem-informally.qmd
             text: "Rice's theorem, informally"
-      # Uncomment the next line when the first track is added: every folder in tracks/
-      # then appears in the menu by itself, with its lectures (see CONTRIBUTING.md, section 2).
-      # - auto: tracks
+      # Every folder in tracks/ appears in the menu by itself, with its lectures (see CONTRIBUTING.md, section 2).
+      - auto: tracks
   page-footer:
     center: "Igor Wolkov<br>Kyiv School of Economics · Computer Science Department · 2026/2027"
 
