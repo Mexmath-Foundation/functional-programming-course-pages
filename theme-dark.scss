@@ -6,8 +6,22 @@ $accent: #9aa5ff;
 $primary: $accent;
 $link-color: $accent;
 $navbar-bg: #14162b;
+// Code blocks: without these two lines Quarto keeps the colours of the light mode
+$code-block-bg: #25262e;
+$pre-color: $body-color;
 
 /*-- scss:rules --*/
+
+div.sourceCode {
+  border-color: #3a3c48;
+}
+
+// Input fields of the "Try it" widgets
+main input[type="text"] {
+  border: 1px solid #5b5e70;
+  background-color: #25262e;
+  color: $body-color;
+}
 
 .tbd {
   background-color: #5a4a12;
