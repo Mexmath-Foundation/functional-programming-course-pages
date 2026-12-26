@@ -1634,7 +1634,8 @@ Write $M_{x \to y}$ for the result of replacing every free occurrence of $x$ in 
 
 The relation of **$\alpha$-conversion** (or **$\alpha$-equivalence**), written $=_\alpha$, is the smallest relation satisfying:
 
-1. **Renaming:** $\lambda x.\, M =_\alpha \lambda y.\, M_{x \to y}$, provided that $y \notin \mathrm{FV}(M)$ and $y$ is not a binding variable in $M$.
+1. **Renaming:**
+   $$\lambda x.\, M =_\alpha \lambda y.\, M_{x \to y}, \qquad \text{provided that } \underbrace{y \notin \mathrm{FV}(M) \text{ and } y \text{ is not a binding variable in } M}_{\text{prevents variable capture}}.$$
 2. **Compatibility:** if $M =_\alpha N$, then
    $$\underbrace{M L =_\alpha N L}_{\text{left appl}}, \qquad \underbrace{L M =_\alpha L N}_{\text{right appl}}, \qquad \text{and} \qquad \underbrace{\lambda z.\, M =_\alpha \lambda z.\, N}_{\text{abstraction}} \;\text{for every variable } z.$$
    *(Remark: the abstraction rule holds for any variable $z$, whether $z$ occurs free or as a binding variable in $M$ and $N$.)*
@@ -1647,8 +1648,6 @@ From now on we **identify $\alpha$-equivalent terms**: when we write $M \equiv N
 
 *Source: Barendregt & Barendsen, Conv. 2.3(ii), Conv. 2.6, and Rem. 2.8; Nederpelt & Geuvers, Def. 1.5.1–1.5.2, Conv. 1.7.2, and Conv. 1.7.4.*
 :::
-
-Both side conditions in the renaming rule prevent **variable capture**: requiring $y \notin \mathrm{FV}(M)$ stops the new $\lambda y$ from capturing an existing free $y$ inside $M$, and requiring that $y$ is not a binding variable in $M$ stops an inner $\lambda y$ from capturing the newly renamed $y$.
 
 ::: {.callout-tip title="Worked example: α-equivalence" icon=false}
 **$\alpha$-equivalent:**
