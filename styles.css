@@ -48,3 +48,45 @@ main {
 .grid.equal-height > div > .callout > .callout-body > p:last-child {
   margin-top: auto;
 }
+
+/* Inline coloured boxes for highlighting binding vs. free variables */
+.var-chip {
+  display: inline-block;
+  font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+  padding: 0.02rem 0.32rem;
+  margin: 0 0.04rem;
+  border-radius: 0.25rem;
+  border: 1.5px solid;
+  line-height: 1.35;
+}
+
+.var-binder {
+  color: #6f42c1;
+  border-color: #6f42c1;
+  background: rgba(111, 66, 193, 0.14);
+}
+
+.var-free {
+  color: #0a58ca;
+  border-color: #0a58ca;
+  background: rgba(13, 110, 253, 0.14);
+}
+
+[data-bs-theme="dark"] .var-binder {
+  color: #c29ffa;
+  border-color: #c29ffa;
+  background: rgba(194, 159, 250, 0.2);
+}
+
+[data-bs-theme="dark"] .var-free {
+  color: #6ea8fe;
+  border-color: #6ea8fe;
+  background: rgba(110, 168, 254, 0.2);
+}
+
+.var-term {
+  font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 1.15rem;
+  text-align: center;
+  margin: 0.5rem 0 0.75rem;
+}
