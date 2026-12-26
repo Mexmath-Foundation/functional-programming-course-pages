@@ -146,19 +146,629 @@ The body of an abstraction extends as far to the right as possible.
 *Source: Barendregt & Barendsen, Conv. 2.3; Nederpelt & Geuvers, Not. 1.3.10.*
 :::
 
-::: {.callout-tip title="Worked example" icon=false}
-**Problem.** Restore all omitted parentheses in $\lambda x y.\, x (y z) w$ and identify its top-level construct.
+::: {.callout-caution title="Try it" icon=false}
+Practice the parentheses rules in two modes. In **Strip parentheses**, click matching parenthesis pairs to remove every unnecessary pair without changing the meaning of the term. In **Place parentheses**, write the fully parenthesized form (every application as `(M N)` and every single-variable abstraction as `(λx. M)`; you may type `\` instead of `λ`).
 
-**Solution.**
+```{=html}
+<div id="paren-game" class="pg-root">
+  <div class="pg-modes" role="tablist" aria-label="Game mode">
+    <button type="button" class="pg-tab pg-active" data-mode="strip" role="tab" aria-selected="true">Strip parentheses</button>
+    <button type="button" class="pg-tab" data-mode="place" role="tab" aria-selected="false">Place parentheses</button>
+    <span class="pg-progress" id="pg-progress"></span>
+  </div>
 
-1. Expand the multi-variable abstraction right-associatively:
-   $$\lambda x.\, (\lambda y.\, x (y z) w)$$
-2. Inside the body $x (y z) w$, application associates to the left, so the subterm $(y z)$ is applied to $x$ first, and the result is applied to $w$:
-   $$x (y z) w \equiv ((x (y z)) w)$$
-3. Application binds tighter than abstraction, so the entire body stays inside $\lambda y$, which stays inside $\lambda x$:
-   $$\lambda x y.\, x (y z) w \equiv (\lambda x.\, (\lambda y.\, ((x (y z)) w)))$$
+  <div id="pg-strip-panel">
+    <p class="pg-hint">Click any <code>(</code> or <code>)</code> to remove or restore that matching pair, then press <strong>Check</strong>.</p>
+    <div class="pg-expr-box" id="pg-strip-expr" aria-label="Expression with clickable parentheses"></div>
+    <div class="pg-preview-row">Preview: <code id="pg-strip-preview"></code></div>
+  </div>
 
-The top-level construct is an **abstraction** over $x$ (whose body is an abstraction over $y$).
+  <div id="pg-place-panel" hidden>
+    <p class="pg-hint">Restore all parentheses in this term (each <code>λ</code> binds one variable):</p>
+    <div class="pg-expr-box pg-prompt" id="pg-place-prompt"></div>
+    <div class="pg-input-row">
+      <input type="text" id="pg-place-input" class="pg-input" placeholder="e.g. ((x y) z)" autocomplete="off" spellcheck="false" aria-label="Fully parenthesized lambda term">
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-insert-lambda">Insert λ</button>
+    </div>
+  </div>
+
+  <div class="pg-actions">
+    <button type="button" class="btn btn-sm btn-primary" id="pg-check">Check</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-reset">Reset</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-reveal">Show answer</button>
+    <span class="pg-spacer"></span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-prev">Prev</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-next">Next</button>
+  </div>
+
+  <div id="pg-feedback" class="pg-feedback" aria-live="polite"></div>
+</div>
+
+<style>
+  #paren-game {
+    --pg-bg: var(--bs-tertiary-bg, #f6f8fa);
+    --pg-border: var(--bs-border-color, #d0d7de);
+    --pg-text: var(--bs-body-color, #1f2328);
+    --pg-accent: var(--bs-primary, #0d6efd);
+    --pg-ok: var(--bs-success, #198754);
+    --pg-err: var(--bs-danger, #dc3545);
+    --pg-warn: var(--bs-warning-text-emphasis, #997404);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    color: var(--pg-text);
+  }
+  #paren-game .pg-modes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #paren-game .pg-tab {
+    border: 1px solid var(--pg-border);
+    background: transparent;
+    color: var(--pg-text);
+    padding: 0.3rem 0.75rem;
+    border-radius: 0.375rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  #paren-game .pg-tab.pg-active {
+    background: var(--pg-accent);
+    border-color: var(--pg-accent);
+    color: #fff;
+  }
+  #paren-game .pg-progress {
+    margin-left: auto;
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+  #paren-game .pg-hint {
+    margin: 0 0 0.4rem 0;
+    font-size: 0.9rem;
+  }
+  #paren-game .pg-expr-box {
+    background: var(--pg-bg);
+    border: 1px solid var(--pg-border);
+    border-radius: 0.5rem;
+    padding: 0.85rem 1rem;
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 1.25rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  #paren-game .pg-paren {
+    display: inline-block;
+    padding: 0 0.14rem;
+    margin: 0 0.04rem;
+    border-radius: 0.25rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.12s, opacity 0.12s, border-color 0.12s;
+  }
+  #paren-game .pg-paren.pg-hover {
+    border-color: var(--pg-accent);
+    background: rgba(13, 110, 253, 0.16);
+  }
+  #paren-game .pg-paren.pg-removed {
+    opacity: 0.32;
+    text-decoration: line-through;
+  }
+  #paren-game .pg-preview-row {
+    margin-top: 0.4rem;
+    font-size: 0.9rem;
+    opacity: 0.9;
+  }
+  #paren-game .pg-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  #paren-game .pg-input {
+    flex: 1 1 16rem;
+    min-width: 0;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid var(--pg-border);
+    border-radius: 0.375rem;
+    background: var(--bs-body-bg, #fff);
+    color: var(--pg-text);
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 1.05rem;
+  }
+  #paren-game .pg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  #paren-game .pg-spacer {
+    flex: 1 1 auto;
+  }
+  #paren-game .pg-feedback {
+    min-height: 1.4rem;
+    font-size: 0.92rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.375rem;
+    display: none;
+  }
+  #paren-game .pg-feedback.pg-ok {
+    display: block;
+    border: 1px solid var(--pg-ok);
+    color: var(--pg-ok);
+  }
+  #paren-game .pg-feedback.pg-warn {
+    display: block;
+    border: 1px solid var(--pg-warn);
+    color: var(--pg-warn);
+  }
+  #paren-game .pg-feedback.pg-err {
+    display: block;
+    border: 1px solid var(--pg-err);
+    color: var(--pg-err);
+  }
+</style>
+
+<script>
+(function () {
+  function tokenize(input) {
+    var tokens = [];
+    var i = 0;
+    while (i < input.length) {
+      var ch = input[i];
+      if (/\s/.test(ch)) {
+        i++;
+      } else if (ch === '(' || ch === ')' || ch === '.') {
+        tokens.push({ type: ch, val: ch });
+        i++;
+      } else if (ch === 'λ' || ch === '\\') {
+        tokens.push({ type: 'lam', val: 'λ' });
+        i++;
+      } else if (/[a-zA-Z]/.test(ch)) {
+        var name = ch;
+        i++;
+        while (i < input.length && /[0-9_']/.test(input[i])) {
+          name += input[i];
+          i++;
+        }
+        tokens.push({ type: 'var', val: name });
+      } else {
+        throw new Error('Unexpected character: ' + ch);
+      }
+    }
+    return tokens;
+  }
+
+  function parseShorthand(input) {
+    var tokens = tokenize(input);
+    var pos = 0;
+    function peek() { return tokens[pos]; }
+    function next() { return tokens[pos++]; }
+
+    function parseLam() {
+      next(); // λ
+      var vars = [];
+      while (peek() && peek().type === 'var') {
+        vars.push(next().val);
+      }
+      if (vars.length === 0) throw new Error('Expected variable after λ');
+      if (!peek() || peek().type !== '.') throw new Error('Expected "." after λ variable');
+      next(); // .
+      var body = parseExpr();
+      for (var k = vars.length - 1; k >= 0; k--) {
+        body = { type: 'lam', v: vars[k], body: body };
+      }
+      return body;
+    }
+
+    function parseAtom() {
+      var t = peek();
+      if (!t) throw new Error('Unexpected end of expression');
+      if (t.type === 'var') {
+        return { type: 'var', name: next().val };
+      }
+      if (t.type === '(') {
+        next();
+        var inner = parseExpr();
+        if (!peek() || peek().type !== ')') throw new Error('Missing closing ")"');
+        next();
+        return inner;
+      }
+      if (t.type === 'lam') {
+        return parseLam();
+      }
+      throw new Error('Unexpected token: ' + t.val);
+    }
+
+    function parseExpr() {
+      var items = [];
+      while (peek() && peek().type !== ')') {
+        if (peek().type === 'lam') {
+          items.push(parseLam());
+          break;
+        }
+        items.push(parseAtom());
+      }
+      if (items.length === 0) throw new Error('Empty expression');
+      var acc = items[0];
+      for (var j = 1; j < items.length; j++) {
+        acc = { type: 'app', fn: acc, arg: items[j] };
+      }
+      return acc;
+    }
+
+    var ast = parseExpr();
+    if (pos !== tokens.length) throw new Error('Unexpected trailing input');
+    return ast;
+  }
+
+  function parseStrict(input) {
+    var tokens = tokenize(input);
+    var pos = 0;
+    function peek() { return tokens[pos]; }
+    function next() { return tokens[pos++]; }
+
+    function parseTerm() {
+      var t = peek();
+      if (!t) throw new Error('Unexpected end of expression');
+      if (t.type === 'var') {
+        return { type: 'var', name: next().val };
+      }
+      if (t.type === '(') {
+        next();
+        if (peek() && peek().type === 'lam') {
+          next();
+          if (!peek() || peek().type !== 'var') throw new Error('Expected variable after λ');
+          var v = next().val;
+          if (!peek() || peek().type !== '.') throw new Error('Expected "." after λ variable');
+          next();
+          var body = parseTerm();
+          if (!peek() || peek().type !== ')') throw new Error('Missing closing ")" for abstraction');
+          next();
+          return { type: 'lam', v: v, body: body };
+        }
+        var fn = parseTerm();
+        var arg = parseTerm();
+        if (!peek() || peek().type !== ')') throw new Error('Missing closing ")" for application');
+        next();
+        return { type: 'app', fn: fn, arg: arg };
+      }
+      throw new Error('Every application and abstraction must be wrapped in parentheses');
+    }
+
+    var ast = parseTerm();
+    if (pos !== tokens.length) throw new Error('Unexpected trailing input');
+    return ast;
+  }
+
+  function astEq(a, b) {
+    if (a.type !== b.type) return false;
+    if (a.type === 'var') return a.name === b.name;
+    if (a.type === 'lam') return a.v === b.v && astEq(a.body, b.body);
+    return astEq(a.fn, b.fn) && astEq(a.arg, b.arg);
+  }
+
+  function toFull(ast) {
+    if (ast.type === 'var') return ast.name;
+    if (ast.type === 'lam') return '(λ' + ast.v + '. ' + toFull(ast.body) + ')';
+    return '(' + toFull(ast.fn) + ' ' + toFull(ast.arg) + ')';
+  }
+
+  function analyzeStrip(expr) {
+    var stack = [];
+    var pairs = [];
+    var chars = expr.split('');
+    for (var i = 0; i < chars.length; i++) {
+      if (chars[i] === '(') {
+        stack.push(i);
+      } else if (chars[i] === ')') {
+        var open = stack.pop();
+        pairs.push({ id: pairs.length, open: open, close: i });
+      }
+    }
+    var target = parseShorthand(expr);
+
+    function buildWithMask(removedSet) {
+      var out = '';
+      for (var i = 0; i < chars.length; i++) {
+        var drop = false;
+        for (var p = 0; p < pairs.length; p++) {
+          if (removedSet.has(p) && (pairs[p].open === i || pairs[p].close === i)) {
+            drop = true;
+            break;
+          }
+        }
+        out += drop ? ' ' : chars[i];
+      }
+      return out.replace(/\s+/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim();
+    }
+
+    var bestKept = pairs.length;
+    var bestMask = new Set();
+    var total = 1 << pairs.length;
+    for (var mask = 0; mask < total; mask++) {
+      var removed = new Set();
+      for (var b = 0; b < pairs.length; b++) {
+        if ((mask & (1 << b)) !== 0) removed.add(b);
+      }
+      var kept = pairs.length - removed.size;
+      if (kept >= bestKept) continue;
+      try {
+        var candidate = parseShorthand(buildWithMask(removed));
+        if (astEq(candidate, target)) {
+          bestKept = kept;
+          bestMask = removed;
+        }
+      } catch (e) { /* invalid candidate */ }
+    }
+
+    return {
+      expr: expr,
+      chars: chars,
+      pairs: pairs,
+      target: target,
+      bestKept: bestKept,
+      bestMask: bestMask,
+      buildWithMask: buildWithMask
+    };
+  }
+
+  var stripPuzzles = [
+    '(λx. (x y))',
+    '((λx. x) y)',
+    '((x y) z)',
+    '(x (y z))',
+    '(λx. (λy. ((x (y z)) w)))',
+    '((λx. (x x)) (λy. (y z)))'
+  ];
+
+  var placePuzzles = [
+    'x y z',
+    'λx. x y',
+    '(λx. x) y',
+    'λx y. y x',
+    'λx y. x (y z) w',
+    '(λx. x) (y z)'
+  ];
+
+  var mode = 'strip';
+  var stripIdx = 0;
+  var placeIdx = 0;
+  var removed = new Set();
+  var currentStrip = null;
+
+  var elTabs = document.querySelectorAll('#paren-game .pg-tab');
+  var elProgress = document.getElementById('pg-progress');
+  var elStripPanel = document.getElementById('pg-strip-panel');
+  var elPlacePanel = document.getElementById('pg-place-panel');
+  var elStripExpr = document.getElementById('pg-strip-expr');
+  var elStripPreview = document.getElementById('pg-strip-preview');
+  var elPlacePrompt = document.getElementById('pg-place-prompt');
+  var elPlaceInput = document.getElementById('pg-place-input');
+  var elFeedback = document.getElementById('pg-feedback');
+  var elReveal = document.getElementById('pg-reveal');
+
+  function setFeedback(kind, text) {
+    elFeedback.className = 'pg-feedback' + (kind ? ' pg-' + kind : '');
+    elFeedback.textContent = text || '';
+  }
+
+  function pairIdAt(idx) {
+    for (var p = 0; p < currentStrip.pairs.length; p++) {
+      if (currentStrip.pairs[p].open === idx || currentStrip.pairs[p].close === idx) {
+        return p;
+      }
+    }
+    return -1;
+  }
+
+  function highlightPair(pid, on) {
+    elStripExpr.querySelectorAll('.pg-paren[data-pid="' + pid + '"]').forEach(function (node) {
+      node.classList.toggle('pg-hover', on);
+    });
+  }
+
+  function renderStrip() {
+    currentStrip = analyzeStrip(stripPuzzles[stripIdx]);
+    elStripExpr.textContent = '';
+    for (var i = 0; i < currentStrip.chars.length; i++) {
+      var ch = currentStrip.chars[i];
+      var pid = pairIdAt(i);
+      if (pid !== -1) {
+        var span = document.createElement('span');
+        span.className = 'pg-paren' + (removed.has(pid) ? ' pg-removed' : '');
+        span.textContent = ch;
+        span.setAttribute('data-pid', String(pid));
+        span.setAttribute('role', 'button');
+        span.setAttribute('tabindex', '0');
+        span.setAttribute('aria-label', (removed.has(pid) ? 'Restore' : 'Remove') + ' parenthesis pair ' + (pid + 1));
+        (function (id) {
+          span.addEventListener('mouseenter', function () { highlightPair(id, true); });
+          span.addEventListener('mouseleave', function () { highlightPair(id, false); });
+          span.addEventListener('click', function () {
+            if (removed.has(id)) removed.delete(id);
+            else removed.add(id);
+            setFeedback('', '');
+            updateStripView();
+          });
+          span.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              span.click();
+            }
+          });
+        })(pid);
+        elStripExpr.appendChild(span);
+      } else {
+        elStripExpr.appendChild(document.createTextNode(ch));
+      }
+    }
+    updateStripPreview();
+  }
+
+  function updateStripView() {
+    elStripExpr.querySelectorAll('.pg-paren').forEach(function (node) {
+      var id = Number(node.getAttribute('data-pid'));
+      node.classList.toggle('pg-removed', removed.has(id));
+      node.setAttribute('aria-label', (removed.has(id) ? 'Restore' : 'Remove') + ' parenthesis pair ' + (id + 1));
+    });
+    updateStripPreview();
+  }
+
+  function updateStripPreview() {
+    elStripPreview.textContent = currentStrip.buildWithMask(removed);
+  }
+
+  function renderPlace() {
+    elPlacePrompt.textContent = placePuzzles[placeIdx];
+  }
+
+  function render() {
+    elTabs.forEach(function (btn) {
+      var active = btn.getAttribute('data-mode') === mode;
+      btn.classList.toggle('pg-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    elStripPanel.hidden = mode !== 'strip';
+    elPlacePanel.hidden = mode !== 'place';
+    elReveal.textContent = mode === 'strip' ? 'Show minimal' : 'Show answer';
+    setFeedback('', '');
+    if (mode === 'strip') {
+      elProgress.textContent = (stripIdx + 1) + ' / ' + stripPuzzles.length;
+      renderStrip();
+    } else {
+      elProgress.textContent = (placeIdx + 1) + ' / ' + placePuzzles.length;
+      renderPlace();
+    }
+  }
+
+  elTabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      mode = btn.getAttribute('data-mode');
+      removed = new Set();
+      elPlaceInput.value = '';
+      render();
+    });
+  });
+
+  document.getElementById('pg-check').addEventListener('click', function () {
+    if (mode === 'strip') {
+      var candidateStr = currentStrip.buildWithMask(removed);
+      var parsed;
+      try {
+        parsed = parseShorthand(candidateStr);
+      } catch (e) {
+        setFeedback('err', 'Not a valid λ-term after removing those parentheses: ' + e.message + '.');
+        return;
+      }
+      if (!astEq(parsed, currentStrip.target)) {
+        setFeedback('err', 'Meaning changed! That parses as ' + toFull(parsed) + ' instead of ' + toFull(currentStrip.target) + '.');
+        return;
+      }
+      var kept = currentStrip.pairs.length - removed.size;
+      if (kept === currentStrip.bestKept) {
+        setFeedback('ok', 'Exact minimal form! Same λ-term with ' + kept + ' pair' + (kept === 1 ? '' : 's') + ' kept.');
+      } else {
+        var extra = kept - currentStrip.bestKept;
+        setFeedback('warn', 'Meaning preserved, but you can remove ' + extra + ' more pair' + (extra === 1 ? '' : 's') + '.');
+      }
+    } else {
+      var raw = elPlaceInput.value.trim();
+      if (!raw) {
+        setFeedback('err', 'Type the fully parenthesized term first.');
+        return;
+      }
+      var target = parseShorthand(placePuzzles[placeIdx]);
+      try {
+        var strictAst = parseStrict(raw);
+        if (astEq(strictAst, target)) {
+          setFeedback('ok', 'Correct! Every application and abstraction is explicitly parenthesized.');
+        } else {
+          setFeedback('err', 'Fully parenthesized, but that is a different λ-term: ' + toFull(strictAst) + '.');
+        }
+      } catch (e) {
+        try {
+          var looseAst = parseShorthand(raw);
+          if (astEq(looseAst, target)) {
+            setFeedback('warn', 'Right structure, but some parentheses are missing (or split multi-variable λ into single-variable abstractions like (λx. (λy. ...))).');
+          } else {
+            setFeedback('err', 'Not quite — that parses as ' + toFull(looseAst) + '. Check precedence and wrap every application and abstraction in parentheses.');
+          }
+        } catch (e2) {
+          setFeedback('err', 'Syntax error: ' + e2.message + '.');
+        }
+      }
+    }
+  });
+
+  document.getElementById('pg-reset').addEventListener('click', function () {
+    setFeedback('', '');
+    if (mode === 'strip') {
+      removed = new Set();
+      updateStripView();
+    } else {
+      elPlaceInput.value = '';
+      elPlaceInput.focus();
+    }
+  });
+
+  elReveal.addEventListener('click', function () {
+    if (mode === 'strip') {
+      removed = new Set(currentStrip.bestMask);
+      updateStripView();
+      setFeedback('ok', 'Minimal form: ' + currentStrip.buildWithMask(removed));
+    } else {
+      var ans = toFull(parseShorthand(placePuzzles[placeIdx]));
+      elPlaceInput.value = ans;
+      setFeedback('ok', 'Fully parenthesized: ' + ans);
+    }
+  });
+
+  document.getElementById('pg-prev').addEventListener('click', function () {
+    if (mode === 'strip') {
+      stripIdx = (stripIdx - 1 + stripPuzzles.length) % stripPuzzles.length;
+      removed = new Set();
+    } else {
+      placeIdx = (placeIdx - 1 + placePuzzles.length) % placePuzzles.length;
+      elPlaceInput.value = '';
+    }
+    render();
+  });
+
+  document.getElementById('pg-next').addEventListener('click', function () {
+    if (mode === 'strip') {
+      stripIdx = (stripIdx + 1) % stripPuzzles.length;
+      removed = new Set();
+    } else {
+      placeIdx = (placeIdx + 1) % placePuzzles.length;
+      elPlaceInput.value = '';
+    }
+    render();
+  });
+
+  document.getElementById('pg-insert-lambda').addEventListener('click', function () {
+    var start = elPlaceInput.selectionStart || 0;
+    var end = elPlaceInput.selectionEnd || 0;
+    var val = elPlaceInput.value;
+    elPlaceInput.value = val.slice(0, start) + 'λ' + val.slice(end);
+    elPlaceInput.focus();
+    elPlaceInput.setSelectionRange(start + 1, start + 1);
+  });
+
+  elPlaceInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('pg-check').click();
+    }
+  });
+
+  render();
+})();
+</script>
+```
 
 *Source: Course notes (applying Barendregt & Barendsen, Conv. 2.3; Nederpelt & Geuvers, Not. 1.3.10).*
 :::
