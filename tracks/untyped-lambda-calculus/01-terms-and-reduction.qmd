@@ -153,6 +153,7 @@ The body of an abstraction extends as far to the right as possible.
     <button type="button" class="pg-tab pg-active" data-mode="strip" role="tab" aria-selected="true">Strip parentheses</button>
     <button type="button" class="pg-tab" data-mode="place" role="tab" aria-selected="false">Place parentheses</button>
     <span class="pg-progress" id="pg-progress"></span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-fullscreen" title="Toggle fullscreen">Fullscreen</button>
   </div>
 
   <div id="pg-strip-panel">
@@ -173,8 +174,8 @@ The body of an abstraction extends as far to the right as possible.
     <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-reset">Reset</button>
     <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-reveal">Show answer</button>
     <span class="pg-spacer"></span>
-    <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-prev">Prev</button>
-    <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-next">Next</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-prev" title="Previous (←)">← Prev</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-next" title="Next (→)">Next →</button>
   </div>
 
   <div id="pg-feedback" class="pg-feedback" aria-live="polite"></div>
@@ -320,6 +321,24 @@ The body of an abstraction extends as far to the right as possible.
     display: block;
     border: 1px solid var(--pg-err);
     color: var(--pg-err);
+  }
+  #paren-game:fullscreen,
+  #paren-game.pg-fullscreen {
+    background: var(--bs-body-bg, #fff);
+    padding: 2rem clamp(1rem, 6vw, 4rem);
+    overflow-y: auto;
+    justify-content: center;
+    gap: 1rem;
+  }
+  #paren-game.pg-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+  }
+  #paren-game:fullscreen .pg-expr-box,
+  #paren-game.pg-fullscreen .pg-expr-box {
+    font-size: 1.6rem;
+    padding: 1.25rem 1.4rem;
   }
 </style>
 
@@ -592,7 +611,11 @@ The body of an abstraction extends as far to the right as possible.
     '((x y) z)',
     '(x (y z))',
     '(λx. (λy. ((x (y z)) w)))',
-    '((λx. (x x)) (λy. (y z)))'
+    '((λx. (x x)) (λy. (y z)))',
+    '(λf. (λg. (λx. ((f x) (g x)))))',
+    '(((λx. (λy. (x y))) (λz. z)) w)',
+    '(λf. ((λx. (f (x x))) (λy. (f (y y)))))',
+    '((λx. ((x (λy. (y x))) z)) (λu. (u (v w))))'
   ];
 
   var placePuzzles = [
@@ -601,7 +624,11 @@ The body of an abstraction extends as far to the right as possible.
     '(λx. x) y',
     'λx y. y x',
     'λx y. x (y z) w',
-    '(λx. x) (y z)'
+    '(λx. x) (y z)',
+    'λf g x. f x (g x)',
+    '(λx y. x y) (λz. z) w',
+    'λf. (λx. f (x x)) (λy. f (y y))',
+    '(λx. x (λy. y x) z) (λu. u (v w))'
   ];
 
   var mode = 'strip';
@@ -932,6 +959,57 @@ The body of an abstraction extends as far to the right as possible.
       placeAnchor = null;
     }
     render();
+  });
+
+  var elRoot = document.getElementById('paren-game');
+  var elFullscreen = document.getElementById('pg-fullscreen');
+
+  function isFullscreenActive() {
+    return document.fullscreenElement === elRoot || elRoot.classList.contains('pg-fullscreen');
+  }
+
+  function syncFullscreenButton() {
+    var active = isFullscreenActive();
+    elFullscreen.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
+    elFullscreen.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
+  elFullscreen.addEventListener('click', function () {
+    if (document.fullscreenElement === elRoot) {
+      document.exitFullscreen().catch(function () {});
+      return;
+    }
+    if (elRoot.classList.contains('pg-fullscreen')) {
+      elRoot.classList.remove('pg-fullscreen');
+      syncFullscreenButton();
+      return;
+    }
+    if (elRoot.requestFullscreen) {
+      elRoot.requestFullscreen().catch(function () {
+        elRoot.classList.add('pg-fullscreen');
+        syncFullscreenButton();
+      });
+    } else {
+      elRoot.classList.add('pg-fullscreen');
+      syncFullscreenButton();
+    }
+  });
+
+  document.addEventListener('fullscreenchange', syncFullscreenButton);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && elRoot.classList.contains('pg-fullscreen')) {
+      elRoot.classList.remove('pg-fullscreen');
+      syncFullscreenButton();
+      return;
+    }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (!isFullscreenActive() && !elRoot.contains(document.activeElement)) return;
+    e.preventDefault();
+    document.getElementById(e.key === 'ArrowLeft' ? 'pg-prev' : 'pg-next').click();
   });
 
   render();
