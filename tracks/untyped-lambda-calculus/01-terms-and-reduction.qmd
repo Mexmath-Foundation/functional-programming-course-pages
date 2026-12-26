@@ -170,7 +170,7 @@ The body of an abstraction extends as far to the right as possible.
   </div>
 
   <div class="pg-actions">
-    <button type="button" class="btn btn-sm btn-primary" id="pg-check">Check</button>
+    <button type="button" class="btn btn-sm btn-primary" id="pg-check" title="Check (Enter)">Check</button>
     <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-reset">Reset</button>
     <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-reveal">Show answer</button>
     <span class="pg-spacer"></span>
@@ -696,7 +696,7 @@ The body of an abstraction extends as far to the right as possible.
             updateStripView();
           });
           span.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') {
+            if (e.key === ' ') {
               e.preventDefault();
               span.click();
             }
@@ -750,7 +750,7 @@ The body of an abstraction extends as far to the right as possible.
       renderPlaceExpr();
     });
     span.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') {
+      if (e.key === ' ') {
         e.preventDefault();
         span.click();
       }
@@ -811,7 +811,7 @@ The body of an abstraction extends as far to the right as possible.
           renderPlaceExpr();
         });
         tokSpan.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === ' ') {
+          if (e.key === ' ') {
             e.preventDefault();
             tokSpan.click();
           }
@@ -1001,6 +1001,14 @@ The body of an abstraction extends as far to the right as possible.
     if (e.key === 'Escape' && elRoot.classList.contains('pg-fullscreen')) {
       elRoot.classList.remove('pg-fullscreen');
       syncFullscreenButton();
+      return;
+    }
+    if (e.key === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      var btnTag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (btnTag === 'button') return;
+      if (!isFullscreenActive() && !elRoot.contains(document.activeElement)) return;
+      e.preventDefault();
+      document.getElementById('pg-check').click();
       return;
     }
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
