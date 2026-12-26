@@ -13,11 +13,11 @@ In this lecture we define the syntax of the untyped λ-calculus and the rules fo
 
 [Required]{.label .required}
 
-If you have seen the word *calculus* in school mathematics, you probably think of derivatives and integrals. In logic and computer science, the word has a broader meaning: a **calculus** is a formal system made of a symbolic language together with a fixed set of mechanical rules for rewriting or transforming expressions in that language.
+Recall that in logic and computer science—as introduced in [Proofs and computations: a short history](../../intro/02-historical-overview.qmd#let-us-calculate)—a **calculus** does not mean derivatives and integrals: it is a formal system made of a symbolic language together with a fixed set of mechanical rules for rewriting or transforming expressions in that language.
 
-This is the sense in which Leibniz imagined a *calculus* in [Proofs and computations: a short history](../../intro/02-historical-overview.qmd#let-us-calculate). Instead of relying on informal intuition or debating what symbols mean, anyone can apply the agreed rules step by step and check whether each move is legal. Just as ordinary arithmetic rewrites $(7 + 4) \cdot 3$ to $11 \cdot 3$ and then to $33$, a calculus turns reasoning or computation into rule-based symbol manipulation.
+Recall that Leibniz's goal was to replace informal debate with rule-based calculation: anyone can apply the agreed rules step by step and check whether each move is legal, just as ordinary arithmetic rewrites $(7 + 4) \cdot 3$ to $11 \cdot 3$ and then to $33$.
 
-The **untyped λ-calculus** is one of the smallest calculi ever designed. Its symbolic language describes pure functions using only variables, function construction (abstraction), and function application, and its computation proceeds by rewriting subexpressions according to one central rule ($\beta$-reduction) until no more rewrites apply. There are no types restricting which expression may be applied to which—we now make the syntax exact.
+The **untyped λ-calculus** is one of the smallest calculi ever designed. Its language describes pure functions using only variables, abstraction, and application, and computation proceeds by rewriting subexpressions with one central rule ($\beta$-reduction) until no more rewrites apply. Because it is untyped, no rule restricts which expression may be applied to which—we now make the syntax exact.
 
 ## λ-terms and notation conventions
 
