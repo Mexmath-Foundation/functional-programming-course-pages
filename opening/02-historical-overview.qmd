@@ -1,6 +1,8 @@
 ---
 title: "Proofs and computations: a short history"
 subtitle: "Opening lecture 2"
+aliases:
+  - /intro/02-historical-overview.html
 ---
 
 [Topics for required exams]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}

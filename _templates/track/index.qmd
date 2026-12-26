@@ -45,7 +45,7 @@ subtitle: "Track"
 ## A short history
 
 <!-- Five to seven lines: who, when, what changed. Only what belongs to this track.
-     Link to the historical overview in intro/ for the whole story. -->
+     Link to the historical overview in opening/ for the whole story. -->
 
 ## Lectures
 

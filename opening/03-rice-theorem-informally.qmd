@@ -1,6 +1,8 @@
 ---
 title: "Rice's theorem, informally"
 subtitle: "Opening lecture 3"
+aliases:
+  - /intro/03-rice-theorem-informally.html
 ---
 
 [Topics for required exams]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
