@@ -147,8 +147,6 @@ The body of an abstraction extends as far to the right as possible.
 :::
 
 ::: {.callout-caution title="Try it" icon=false}
-Practice the parentheses rules in two modes. In **Strip parentheses**, click matching parenthesis pairs to remove every unnecessary pair without changing the meaning of the term. In **Place parentheses**, write the fully parenthesized form (every application as `(M N)` and every single-variable abstraction as `(λx. M)`; you may type `\` instead of `λ`).
-
 ```{=html}
 <div id="paren-game" class="pg-root">
   <div class="pg-modes" role="tablist" aria-label="Game mode">
