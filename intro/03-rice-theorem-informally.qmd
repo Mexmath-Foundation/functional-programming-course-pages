@@ -625,13 +625,23 @@ These two patterns cover all cases. Take any property of behaviour, and ask firs
 - If it does *not*, choose a $g$ that has the property, as we did for sorting. The checker says `True` exactly if $p$ stops.
 - If it does, choose a $g$ that does *not* have the property, as we did for exceptions. The checker says `False` exactly if $p$ stops.
 
-Either way the checker would decide halting. The only thing we need is that a suitable $g$ exists. For this, *some* programs must have the property and *some* must not.
+Either way a checker for the property would give us a checker for halting. The only thing we need is that a suitable $g$ exists. For this, *some* programs must have the property and *some* must not.
 
 Three remarks, because this is the place where everybody stumbles at first.
 
 **The wrapper is written, but never run.** To build `make(p, x, sorted)` we need no more time than it takes to write down five lines. We do not wait for $p$. We hand the finished text to the checker and ask what it thinks. That is why the argument works even if $p$ runs for ever.
 
-**The direction matters.** We did not use a halting checker to build a checker for sorting. That would prove nothing: from an impossible thing one can build what one likes. We went the other way. *If* there were a checker for sorting, *then* there would be one for halting. Since the second does not exist, neither does the first. An argument of this form is called a *reduction*, and you will practise it in Computability 3.
+**The direction matters.** Each time we built a halting checker out of a checker for the property, and not the other way round. This way of arguing has a name.
+
+::: {.callout-note title="Definition: reduction" icon=false}
+To **reduce** a problem $A$ to a problem $B$ means to show how a solution of $B$ would give us a solution of $A$.
+
+If $A$ is reduced to $B$ and $A$ cannot be solved, then $B$ cannot be solved either.
+:::
+
+In our examples $A$ is the halting problem and $B$ is the question about the property. So we *reduced the halting problem to* sorting, to ordered lists and to exceptions. It is easy to say it the wrong way round, because it is the property that we want to know something about. Think of it like this: the problem that we already know to be impossible comes first. *If* there were a checker for sorting, *then* there would be one for halting. There is none for halting, so there is none for sorting.
+
+The opposite direction would prove nothing. Suppose we showed how to check sorting with the help of `halts`. Then we should only know that one impossible tool would give us another. You will practise reductions in the lecture "Computability 3".
 
 **Nothing about sorting was used.** Not how one compares numbers, not what a list is. That is the warning sign that we are looking at something general.
 
@@ -945,6 +955,16 @@ A friend says: "Rice's theorem shows that type checkers are impossible, because 
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 Whether a type error *will ever occur* when the program runs is indeed about behaviour, and no program decides it perfectly. But a type checker decides something else: whether the *text* obeys the typing rules. That is a question of the first column. The rules are chosen so that a text that obeys them never leads to a type error. The converse does not hold. The function `five` breaks the rules, and no type error would ever occur.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 10" icon=false}
+A friend wants to prove that there is no perfect checker for "returns $0$ on every input", and says: "Suppose we had a perfect checker `halts`. With its help I shall write the checker `always_zero`. But `halts` does not exist, so `always_zero` does not exist either." What is wrong?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+The direction. Your friend tries to reduce `always_zero` to halting. This would show that *if* we had `halts`, *then* we should have `always_zero`. But we do not have `halts`, so nothing follows. There might be a quite different way to write `always_zero`.
+
+The proof has to reduce halting to `always_zero`: suppose that we have `always_zero`, and write `halts` with its help, as `always_zero(make(p, x, lambda y: 0))`. Since `halts` cannot exist, `always_zero` cannot exist.
 :::
 :::
 
