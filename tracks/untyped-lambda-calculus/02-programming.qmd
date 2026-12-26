@@ -40,32 +40,43 @@ $$\begin{aligned}
 
 Notice how $\mathrm{and}$ works: if $p$ is $\mathrm{true}$, it returns $q$; if $p$ is $\mathrm{false}$, it ignores $q$ and returns $\mathrm{false}$. Similarly, $\mathrm{or}$ returns $\mathrm{true}$ when $p$ is $\mathrm{true}$ and returns $q$ when $p$ is $\mathrm{false}$.
 
-::: {.callout-tip title="Worked example" icon=false}
-**Problem.** Verify by step-by-step $\beta$-reduction that $\mathrm{and}\,\mathrm{true}\,\mathrm{false} \twoheadrightarrow_\beta \mathrm{false}$ and $\mathrm{and}\,\mathrm{true}\,\mathrm{true} \twoheadrightarrow_\beta \mathrm{true}$.
+::: {.callout-tip title="Worked example: and true false and and true true" icon=false}
+Click each highlighted definition (purple dashed) to expand it, or each $\beta$-redex (blue) to contract it.
 
-**Solution.**
-
-1. For $\mathrm{and}\,\mathrm{true}\,\mathrm{false}$:
-   $$\begin{aligned}
-   \mathrm{and}\,\mathrm{true}\,\mathrm{false}
-   &\equiv (\lambda p q.\, p q\,\mathrm{false})\,\mathrm{true}\,\mathrm{false} \\
-   &\to_\beta (\lambda q.\, \mathrm{true}\,q\,\mathrm{false})\,\mathrm{false} \\
-   &\to_\beta \mathrm{true}\,\mathrm{false}\,\mathrm{false} \\
-   &\equiv (\lambda x y.\, x)\,\mathrm{false}\,\mathrm{false} \\
-   &\to_\beta (\lambda y.\, \mathrm{false})\,\mathrm{false} \\
-   &\to_\beta \mathrm{false}.
-   \end{aligned}$$
-
-2. For $\mathrm{and}\,\mathrm{true}\,\mathrm{true}$:
-   $$\begin{aligned}
-   \mathrm{and}\,\mathrm{true}\,\mathrm{true}
-   &\equiv (\lambda p q.\, p q\,\mathrm{false})\,\mathrm{true}\,\mathrm{true} \\
-   &\to_\beta (\lambda q.\, \mathrm{true}\,q\,\mathrm{false})\,\mathrm{true} \\
-   &\to_\beta \mathrm{true}\,\mathrm{true}\,\mathrm{false} \\
-   &\equiv (\lambda x y.\, x)\,\mathrm{true}\,\mathrm{false} \\
-   &\to_\beta (\lambda y.\, \mathrm{true})\,\mathrm{false} \\
-   &\to_\beta \mathrm{true}.
-   \end{aligned}$$
+```{=html}
+<div class="beta-stepper">
+  <script type="application/json" class="bs-data">
+  {
+    "tabs": [
+      {
+        "label": "1. and true false",
+        "steps": [
+          { "pre": "", "btn": "and", "rest": "", "post": " true false", "kind": "expand", "title": "Expand and ≡ λp q. p q false" },
+          { "pre": "(", "btn": "λp", "rest": " q. p q false) true", "post": " false", "op": "≡", "note": "expand and", "title": "Substitute p := true" },
+          { "pre": "(", "btn": "λq", "rest": ". true q false) false", "post": "", "op": "→β", "note": "substitute p := true", "title": "Substitute q := false" },
+          { "pre": "", "btn": "true", "rest": "", "post": " false false", "op": "→β", "note": "substitute q := false", "kind": "expand", "title": "Expand true ≡ λx y. x" },
+          { "pre": "(", "btn": "λx", "rest": " y. x) false", "post": " false", "op": "≡", "note": "expand true", "title": "Substitute x := false" },
+          { "pre": "(", "btn": "λy", "rest": ". false) false", "post": "", "op": "→β", "note": "substitute x := false", "title": "Substitute y := false (discarded)" }
+        ],
+        "done": { "expr": "false", "op": "→β", "note": "substitute y := false", "msg": "Done! and true false ↠β false in 4 β-steps." }
+      },
+      {
+        "label": "2. and true true",
+        "steps": [
+          { "pre": "", "btn": "and", "rest": "", "post": " true true", "kind": "expand", "title": "Expand and ≡ λp q. p q false" },
+          { "pre": "(", "btn": "λp", "rest": " q. p q false) true", "post": " true", "op": "≡", "note": "expand and", "title": "Substitute p := true" },
+          { "pre": "(", "btn": "λq", "rest": ". true q false) true", "post": "", "op": "→β", "note": "substitute p := true", "title": "Substitute q := true" },
+          { "pre": "", "btn": "true", "rest": "", "post": " true false", "op": "→β", "note": "substitute q := true", "kind": "expand", "title": "Expand true ≡ λx y. x" },
+          { "pre": "(", "btn": "λx", "rest": " y. x) true", "post": " false", "op": "≡", "note": "expand true", "title": "Substitute x := true" },
+          { "pre": "(", "btn": "λy", "rest": ". true) false", "post": "", "op": "→β", "note": "substitute x := true", "title": "Substitute y := false (discarded)" }
+        ],
+        "done": { "expr": "true", "op": "→β", "note": "substitute y := false", "msg": "Done! and true true ↠β true in 4 β-steps." }
+      }
+    ]
+  }
+  </script>
+</div>
+```
 
 *Source: Course notes (applying Barendregt & Barendsen, Def. 3.1).*
 :::
@@ -95,25 +106,36 @@ They satisfy $\mathrm{fst}\,[M, N] \twoheadrightarrow_\beta M$ and $\mathrm{snd}
 *Source: Barendregt & Barendsen, Def. 3.2.*
 :::
 
-::: {.callout-tip title="Worked example" icon=false}
-**Problem.** Define $\mathrm{swap} \equiv \lambda p.\, [\mathrm{snd}\, p,\, \mathrm{fst}\, p]$ and reduce $\mathrm{fst}\,(\mathrm{swap}\,[a, b])$ to $b$.
+::: {.callout-tip title="Worked example: fst (swap [a, b])" icon=false}
+Define $\mathrm{swap} \equiv \lambda p.\, [\mathrm{snd}\, p,\, \mathrm{fst}\, p]$. Step through the reduction of $\mathrm{fst}\,(\mathrm{swap}\,[a, b])$ to $b$.
 
-**Solution.**
-
-$$\begin{aligned}
-\mathrm{fst}\,(\mathrm{swap}\,[a, b])
-&\to_\beta \mathrm{fst}\,[\mathrm{snd}\,[a, b],\, \mathrm{fst}\,[a, b]] \\
-&\to_\beta [\mathrm{snd}\,[a, b],\, \mathrm{fst}\,[a, b]]\,\mathrm{true} \\
-&\equiv (\lambda z.\, z\,(\mathrm{snd}\,[a, b])\,(\mathrm{fst}\,[a, b]))\,\mathrm{true} \\
-&\to_\beta \mathrm{true}\,(\mathrm{snd}\,[a, b])\,(\mathrm{fst}\,[a, b]) \\
-&\to_\beta (\lambda y.\, \mathrm{snd}\,[a, b])\,(\mathrm{fst}\,[a, b]) \\
-&\to_\beta \mathrm{snd}\,[a, b] \\
-&\to_\beta [a, b]\,\mathrm{false} \\
-&\equiv (\lambda z.\, z a b)\,\mathrm{false} \\
-&\to_\beta \mathrm{false}\, a\, b \\
-&\to_\beta (\lambda y.\, y)\, b \\
-&\to_\beta b.
-\end{aligned}$$
+```{=html}
+<div class="beta-stepper">
+  <script type="application/json" class="bs-data">
+  {
+    "tabs": [
+      {
+        "label": "fst (swap [a, b])",
+        "steps": [
+          { "pre": "fst (", "btn": "swap", "rest": " [a, b])", "post": "", "title": "Substitute p := [a, b] in swap" },
+          { "pre": "", "btn": "fst", "rest": " [snd [a, b], fst [a, b]]", "post": "", "op": "→β", "note": "substitute p := [a, b]", "title": "Apply fst ≡ λp. p true" },
+          { "pre": "", "btn": "[snd [a, b], fst [a, b]]", "rest": "", "post": " true", "op": "→β", "note": "apply fst", "kind": "expand", "title": "Expand pair notation [M, N] ≡ λz. z M N" },
+          { "pre": "(", "btn": "λz", "rest": ". z (snd [a, b]) (fst [a, b])) true", "post": "", "op": "≡", "note": "expand pair", "title": "Substitute z := true" },
+          { "pre": "", "btn": "true", "rest": " (snd [a, b]) (fst [a, b])", "post": "", "op": "→β", "note": "substitute z := true", "title": "Apply true ≡ λx y. x" },
+          { "pre": "(", "btn": "λy", "rest": ". snd [a, b]) (fst [a, b])", "post": "", "op": "→β", "note": "substitute x := snd [a, b]", "title": "Discard second argument" },
+          { "pre": "", "btn": "snd", "rest": " [a, b]", "post": "", "op": "→β", "note": "substitute y := fst [a, b]", "title": "Apply snd ≡ λp. p false" },
+          { "pre": "", "btn": "[a, b]", "rest": "", "post": " false", "op": "→β", "note": "apply snd", "kind": "expand", "title": "Expand pair notation [a, b] ≡ λz. z a b" },
+          { "pre": "(", "btn": "λz", "rest": ". z a b) false", "post": "", "op": "≡", "note": "expand pair", "title": "Substitute z := false" },
+          { "pre": "", "btn": "false", "rest": " a b", "post": "", "op": "→β", "note": "substitute z := false", "title": "Apply false ≡ λx y. y" },
+          { "pre": "(", "btn": "λy", "rest": ". y) b", "post": "", "op": "→β", "note": "substitute x := a", "title": "Substitute y := b" }
+        ],
+        "done": { "expr": "b", "op": "→β", "note": "substitute y := b", "msg": "Done! fst (swap [a, b]) ↠β b." }
+      }
+    ]
+  }
+  </script>
+</div>
+```
 
 *Source: Course notes (applying Barendregt & Barendsen, Def. 3.2).*
 :::
@@ -157,20 +179,30 @@ S^+_c &\equiv \lambda n f x.\, f (n f x), \\
 
 Look at $\mathrm{Zero}_c c_n$: it passes the constant function $K\,\mathrm{false}$ (which ignores its input and returns $\mathrm{false}$) and the starting value $\mathrm{true}$. If $f$ is applied zero times, $\mathrm{true}$ comes back; if $f$ is applied at least once, the outermost application of $K\,\mathrm{false}$ throws away the rest and returns $\mathrm{false}$.
 
-::: {.callout-tip title="Worked example" icon=false}
-**Problem.** Show step by step that $S^+_c c_2 \twoheadrightarrow_\beta c_3$.
+::: {.callout-tip title="Worked example: S⁺c c₂ ↠β c₃" icon=false}
+Step through $S^+_c c_2 \twoheadrightarrow_\beta c_3$ (renaming the bound variables of $c_2$ to $g, y$ to avoid clashing with $f, x$).
 
-**Solution.** Rename the bound variables of $c_2$ to $g, y$ to avoid clashing with $f, x$:
-
-$$\begin{aligned}
-S^+_c c_2
-&\equiv (\lambda n f x.\, f (n f x))\, c_2 \\
-&\to_\beta \lambda f x.\, f (c_2 f x) \\
-&\equiv \lambda f x.\, f ((\lambda g y.\, g(g y))\, f\, x) \\
-&\to_\beta \lambda f x.\, f ((\lambda y.\, f(f y))\, x) \\
-&\to_\beta \lambda f x.\, f (f(f x)) \\
-&\equiv c_3.
-\end{aligned}$$
+```{=html}
+<div class="beta-stepper">
+  <script type="application/json" class="bs-data">
+  {
+    "tabs": [
+      {
+        "label": "S⁺c c₂",
+        "steps": [
+          { "pre": "", "btn": "S⁺c", "rest": "", "post": " c₂", "kind": "expand", "title": "Expand S⁺c ≡ λn f x. f (n f x)" },
+          { "pre": "(", "btn": "λn", "rest": " f x. f (n f x)) c₂", "post": "", "op": "≡", "note": "expand S⁺c", "title": "Substitute n := c₂" },
+          { "pre": "λf x. f (", "btn": "c₂", "rest": "", "post": " f x)", "op": "→β", "note": "substitute n := c₂", "kind": "expand", "title": "Expand c₂ ≡ λg y. g (g y)" },
+          { "pre": "λf x. f ((", "btn": "λg", "rest": " y. g (g y)) f", "post": " x)", "op": "≡", "note": "expand c₂ (α-renamed)", "title": "Substitute g := f" },
+          { "pre": "λf x. f ((", "btn": "λy", "rest": ". f (f y)) x", "post": ")", "op": "→β", "note": "substitute g := f", "title": "Substitute y := x" }
+        ],
+        "done": { "expr": "λf x. f (f (f x))", "op": "→β", "note": "substitute y := x", "msg": "Done! λf x. f (f (f x)) ≡ c₃ in 3 β-steps." }
+      }
+    ]
+  }
+  </script>
+</div>
+```
 
 *Source: Course notes (applying Barendregt & Barendsen, Def. 2.14 and Thm. 3.14).*
 :::
@@ -201,24 +233,34 @@ For the edge case $n = 0$, $A_{\mathrm{exp}} c_m c_0 \twoheadrightarrow_\beta c_
 *Source: Barendregt & Barendsen, Prop. 2.15 and Lem. 2.16.*
 :::
 
-::: {.callout-tip title="Worked example" icon=false}
-**Problem.** Reduce $A_+ c_1 c_2$ step by step to $c_3$.
+::: {.callout-tip title="Worked example: A₊ c₁ c₂ ↠β c₃" icon=false}
+Step through the reduction of $A_+ c_1 c_2$ to $c_3$.
 
-**Solution.**
-
-$$\begin{aligned}
-A_+ c_1 c_2
-&\equiv (\lambda m n f x.\, m f (n f x))\, c_1\, c_2 \\
-&\to_\beta (\lambda n f x.\, c_1 f (n f x))\, c_2 \\
-&\to_\beta \lambda f x.\, c_1 f (c_2 f x) \\
-&\equiv \lambda f x.\, c_1 f ((\lambda g y.\, g(g y))\, f\, x) \\
-&\to_\beta \lambda f x.\, c_1 f ((\lambda y.\, f(f y))\, x) \\
-&\to_\beta \lambda f x.\, c_1 f (f(f x)) \\
-&\equiv \lambda f x.\, (\lambda h z.\, h z)\, f\, (f(f x)) \\
-&\to_\beta \lambda f x.\, (\lambda z.\, f z)\, (f(f x)) \\
-&\to_\beta \lambda f x.\, f(f(f x)) \\
-&\equiv c_3.
-\end{aligned}$$
+```{=html}
+<div class="beta-stepper">
+  <script type="application/json" class="bs-data">
+  {
+    "tabs": [
+      {
+        "label": "A₊ c₁ c₂",
+        "steps": [
+          { "pre": "", "btn": "A₊", "rest": "", "post": " c₁ c₂", "kind": "expand", "title": "Expand A₊ ≡ λm n f x. m f (n f x)" },
+          { "pre": "(", "btn": "λm", "rest": " n f x. m f (n f x)) c₁", "post": " c₂", "op": "≡", "note": "expand A₊", "title": "Substitute m := c₁" },
+          { "pre": "(", "btn": "λn", "rest": " f x. c₁ f (n f x)) c₂", "post": "", "op": "→β", "note": "substitute m := c₁", "title": "Substitute n := c₂" },
+          { "pre": "λf x. c₁ f (", "btn": "c₂", "rest": "", "post": " f x)", "op": "→β", "note": "substitute n := c₂", "kind": "expand", "title": "Expand c₂ ≡ λg y. g (g y)" },
+          { "pre": "λf x. c₁ f ((", "btn": "λg", "rest": " y. g (g y)) f", "post": " x)", "op": "≡", "note": "expand c₂ (α-renamed)", "title": "Substitute g := f" },
+          { "pre": "λf x. c₁ f ((", "btn": "λy", "rest": ". f (f y)) x", "post": ")", "op": "→β", "note": "substitute g := f", "title": "Substitute y := x" },
+          { "pre": "λf x. ", "btn": "c₁", "rest": "", "post": " f (f (f x))", "op": "→β", "note": "substitute y := x", "kind": "expand", "title": "Expand c₁ ≡ λh z. h z" },
+          { "pre": "λf x. (", "btn": "λh", "rest": " z. h z) f", "post": " (f (f x))", "op": "≡", "note": "expand c₁ (α-renamed)", "title": "Substitute h := f" },
+          { "pre": "λf x. (", "btn": "λz", "rest": ". f z) (f (f x))", "post": "", "op": "→β", "note": "substitute h := f", "title": "Substitute z := f (f x)" }
+        ],
+        "done": { "expr": "λf x. f (f (f x))", "op": "→β", "note": "substitute z := f (f x)", "msg": "Done! λf x. f (f (f x)) ≡ c₃ in 6 β-steps." }
+      }
+    ]
+  }
+  </script>
+</div>
+```
 
 *Source: Course notes (applying Barendregt & Barendsen, Prop. 2.15(i) and Exercise 2.4).*
 :::
@@ -259,33 +301,50 @@ They satisfy $S^+ \ulcorner n \urcorner \twoheadrightarrow_\beta \ulcorner n + 1
 *Source: Barendregt & Barendsen, Def. 3.3 and Lem. 3.4 (Barendregt numerals); the pair-stepping predecessor uses pairs from Def. 3.2 and Church numerals from Def. 2.14.*
 :::
 
-::: {.callout-tip title="Worked example" icon=false}
-**Problem.** Using Barendregt numerals, verify step by step that $P^-\,\ulcorner 2 \urcorner \twoheadrightarrow_\beta \ulcorner 1 \urcorner$, $\mathrm{Zero}\,\ulcorner 2 \urcorner \twoheadrightarrow_\beta \mathrm{false}$, and $\mathrm{Zero}\,\ulcorner 0 \urcorner \twoheadrightarrow_\beta \mathrm{true}$.
+::: {.callout-tip title="Worked example: Barendregt numerals" icon=false}
+Recall $\ulcorner 0 \urcorner \equiv I$ and $\ulcorner 2 \urcorner \equiv [\mathrm{false}, \ulcorner 1 \urcorner]$. Switch tabs to step through $P^-\,\ulcorner 2 \urcorner$, $\mathrm{Zero}\,\ulcorner 2 \urcorner$, and $\mathrm{Zero}\,\ulcorner 0 \urcorner$.
 
-**Solution.** Recall $\ulcorner 0 \urcorner \equiv I$ and $\ulcorner 2 \urcorner \equiv [\mathrm{false}, \ulcorner 1 \urcorner]$.
-
-1. Predecessor of $\ulcorner 2 \urcorner$:
-   $$\begin{aligned}
-   P^-\,\ulcorner 2 \urcorner
-   &\equiv (\lambda x.\, x\,\mathrm{false})\,[\mathrm{false}, \ulcorner 1 \urcorner] \\
-   &\to_\beta [\mathrm{false}, \ulcorner 1 \urcorner]\,\mathrm{false} \\
-   &\to_\beta \mathrm{false}\,\mathrm{false}\,\ulcorner 1 \urcorner \\
-   &\to_\beta (\lambda y.\, y)\,\ulcorner 1 \urcorner \\
-   &\to_\beta \ulcorner 1 \urcorner.
-   \end{aligned}$$
-
-2. Zero-test on $\ulcorner 2 \urcorner$:
-   $$\begin{aligned}
-   \mathrm{Zero}\,\ulcorner 2 \urcorner
-   &\equiv (\lambda x.\, x\,\mathrm{true})\,[\mathrm{false}, \ulcorner 1 \urcorner] \\
-   &\to_\beta [\mathrm{false}, \ulcorner 1 \urcorner]\,\mathrm{true} \\
-   &\to_\beta \mathrm{true}\,\mathrm{false}\,\ulcorner 1 \urcorner \\
-   &\to_\beta (\lambda y.\, \mathrm{false})\,\ulcorner 1 \urcorner \\
-   &\to_\beta \mathrm{false}.
-   \end{aligned}$$
-
-3. Zero-test on $\ulcorner 0 \urcorner$:
-   $$\mathrm{Zero}\,\ulcorner 0 \urcorner \equiv (\lambda x.\, x\,\mathrm{true})\, I \to_\beta I\,\mathrm{true} \to_\beta \mathrm{true}.$$
+```{=html}
+<div class="beta-stepper">
+  <script type="application/json" class="bs-data">
+  {
+    "tabs": [
+      {
+        "label": "1. P⁻ ⌜2⌝",
+        "steps": [
+          { "pre": "", "btn": "P⁻", "rest": "", "post": " ⌜2⌝", "kind": "expand", "title": "Expand P⁻ ≡ λx. x false and ⌜2⌝ ≡ [false, ⌜1⌝]" },
+          { "pre": "(", "btn": "λx", "rest": ". x false) [false, ⌜1⌝]", "post": "", "op": "≡", "note": "expand P⁻ and ⌜2⌝", "title": "Substitute x := [false, ⌜1⌝]" },
+          { "pre": "", "btn": "[false, ⌜1⌝]", "rest": " false", "post": "", "op": "→β", "note": "substitute x := [false, ⌜1⌝]", "title": "Apply pair to false" },
+          { "pre": "", "btn": "false", "rest": " false ⌜1⌝", "post": "", "op": "→β", "note": "apply pair", "title": "Apply false ≡ λx y. y" },
+          { "pre": "(", "btn": "λy", "rest": ". y) ⌜1⌝", "post": "", "op": "→β", "note": "substitute x := false", "title": "Substitute y := ⌜1⌝" }
+        ],
+        "done": { "expr": "⌜1⌝", "op": "→β", "note": "substitute y := ⌜1⌝", "msg": "Done! P⁻ ⌜2⌝ ↠β ⌜1⌝." }
+      },
+      {
+        "label": "2. Zero ⌜2⌝",
+        "steps": [
+          { "pre": "", "btn": "Zero", "rest": "", "post": " ⌜2⌝", "kind": "expand", "title": "Expand Zero ≡ λx. x true and ⌜2⌝ ≡ [false, ⌜1⌝]" },
+          { "pre": "(", "btn": "λx", "rest": ". x true) [false, ⌜1⌝]", "post": "", "op": "≡", "note": "expand Zero and ⌜2⌝", "title": "Substitute x := [false, ⌜1⌝]" },
+          { "pre": "", "btn": "[false, ⌜1⌝]", "rest": " true", "post": "", "op": "→β", "note": "substitute x := [false, ⌜1⌝]", "title": "Apply pair to true" },
+          { "pre": "", "btn": "true", "rest": " false ⌜1⌝", "post": "", "op": "→β", "note": "apply pair", "title": "Apply true ≡ λx y. x" },
+          { "pre": "(", "btn": "λy", "rest": ". false) ⌜1⌝", "post": "", "op": "→β", "note": "substitute x := false", "title": "Discard second argument" }
+        ],
+        "done": { "expr": "false", "op": "→β", "note": "substitute y := ⌜1⌝", "msg": "Done! Zero ⌜2⌝ ↠β false." }
+      },
+      {
+        "label": "3. Zero ⌜0⌝",
+        "steps": [
+          { "pre": "", "btn": "Zero", "rest": "", "post": " ⌜0⌝", "kind": "expand", "title": "Expand Zero ≡ λx. x true and ⌜0⌝ ≡ I" },
+          { "pre": "(", "btn": "λx", "rest": ". x true) I", "post": "", "op": "≡", "note": "expand Zero and ⌜0⌝", "title": "Substitute x := I" },
+          { "pre": "", "btn": "I", "rest": " true", "post": "", "op": "→β", "note": "substitute x := I", "title": "Apply I ≡ λx. x" }
+        ],
+        "done": { "expr": "true", "op": "→β", "note": "apply I", "msg": "Done! Zero ⌜0⌝ ↠β true." }
+      }
+    ]
+  }
+  </script>
+</div>
+```
 
 *Source: Course notes (applying Barendregt & Barendsen, Def. 3.3 and Lem. 3.4).*
 :::
@@ -406,6 +465,12 @@ By definition, $P^-_c c_2 \to_\beta \mathrm{fst}\,(c_2\,\Phi\,[c_0, c_0]) \twohe
 
 *Source: Course notes (applying Barendregt & Barendsen, Def. 2.14 and Def. 3.2).*
 :::
+
+## Mindmap
+
+```{=html}
+<div class="canvas-view" data-src="02-mindmap.canvas" role="region" aria-label="Interactive mindmap of Lecture 2"></div>
+```
 
 ## Sources and references
 
