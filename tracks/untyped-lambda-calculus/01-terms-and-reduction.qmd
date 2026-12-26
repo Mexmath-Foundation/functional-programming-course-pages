@@ -57,8 +57,6 @@ Here the union keeps multiple occurrences (a multiset), and the binding variable
 
 :::: {.g-col-12 .g-col-lg-6}
 ::: {.callout-tip title="Worked example: building a λ-term" icon=false}
-Reading the diagram from the bottom upwards shows how $(\lambda x.\, (x (y z)))$ is built in finitely many steps from variables using application and abstraction. Rounded nodes show the λ-terms themselves, and rectangular nodes show the rule applied.
-
 ```{mermaid}
 flowchart BT
     r_vx["Variable"]
@@ -93,8 +91,6 @@ flowchart BT
 
 :::: {.g-col-12 .g-col-lg-6}
 ::: {.callout-tip title="Worked example: decomposing a λ-term into subterms" icon=false}
-Reversing the construction lets us reverse-engineer $(\lambda x.\, (x (y z)))$ from the outside in by applying the inductive $\mathrm{Sub}$ rules until we reach the base cases $\mathrm{Sub}(v) = \{v\}$. Rounded nodes show the λ-terms themselves, and rectangular nodes show the $\mathrm{Sub}$ rule applied. The binding $x$ after $\lambda$ never becomes a base case, so it is not included as a subterm.
-
 ```{mermaid}
 flowchart TD
     tlabs(["(λx.(x (y z)))"])
