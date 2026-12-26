@@ -1667,9 +1667,7 @@ Both side conditions in the renaming rule prevent **variable capture**: requirin
 
 :::: {.g-col-12 .g-col-lg-6}
 ::: {.callout-tip title="Worked example: not in Barendregt convention" icon=false}
-<div class="var-term">(λ<span class="var-chip var-binder">x</span><span class="var-chip var-binder">y</span>. x <span class="var-chip var-free">z</span>)(λ<span class="var-chip var-binder">x</span><span class="var-chip var-binder">z</span>. z)</div>
-
-<span class="var-chip var-binder">Binding</span> <span class="var-chip var-free">Free</span>
+<p class="var-term">(λ<span class="var-chip var-binder">x</span><span class="var-chip var-binder">y</span>. x <span class="var-chip var-free">z</span>)(λ<span class="var-chip var-binder">x</span><span class="var-chip var-binder">z</span>. z)</p>
 
 `x` is bound twice, and `z` is both free and binding.
 
@@ -1679,9 +1677,7 @@ Both side conditions in the renaming rule prevent **variable capture**: requirin
 
 :::: {.g-col-12 .g-col-lg-6}
 ::: {.callout-tip title="Worked example: in Barendregt convention" icon=false}
-<div class="var-term">(λ<span class="var-chip var-binder">x</span><span class="var-chip var-binder">y</span>. x <span class="var-chip var-free">z</span>)(λ<span class="var-chip var-binder">u</span><span class="var-chip var-binder">v</span>. v)</div>
-
-<span class="var-chip var-binder">Binding</span> <span class="var-chip var-free">Free</span>
+<p class="var-term">(λ<span class="var-chip var-binder">x</span><span class="var-chip var-binder">y</span>. x <span class="var-chip var-free">z</span>)(λ<span class="var-chip var-binder">u</span><span class="var-chip var-binder">v</span>. v)</p>
 
 All binding variables (`x`, `y`, `u`, `v`) are distinct and disjoint from free `z`.
 
