@@ -675,8 +675,7 @@ The body of an abstraction extends as far to the right as possible.
       if (kept === currentStrip.bestKept) {
         setFeedback('ok', 'Exact minimal form! Same λ-term with ' + kept + ' pair' + (kept === 1 ? '' : 's') + ' kept.');
       } else {
-        var extra = kept - currentStrip.bestKept;
-        setFeedback('warn', 'Meaning preserved, but you can remove ' + extra + ' more pair' + (extra === 1 ? '' : 's') + '.');
+        setFeedback('warn', 'Meaning preserved, but you can do better!');
       }
     } else {
       var raw = elPlaceInput.value.trim();
