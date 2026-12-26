@@ -1638,7 +1638,8 @@ The relation of **$\alpha$-conversion** (or **$\alpha$-equivalence**), written $
 2. **Compatibility:** if $M =_\alpha N$, then
    $$\underbrace{M L =_\alpha N L}_{\text{left appl}}, \qquad \underbrace{L M =_\alpha L N}_{\text{right appl}}, \qquad \text{and} \qquad \underbrace{\lambda z.\, M =_\alpha \lambda z.\, N}_{\text{abstraction}} \;\text{for every variable } z.$$
    *(Remark: the abstraction rule holds for any variable $z$, whether $z$ occurs free or as a binding variable in $M$ and $N$.)*
-3. **Equivalence:** $=_\alpha$ is reflexive ($M =_\alpha M$), symmetric ($M =_\alpha N \Rightarrow N =_\alpha M$), and transitive ($L =_\alpha M$ and $M =_\alpha N \Rightarrow L =_\alpha N$).
+3. **Equivalence:** $=_\alpha$ satisfies
+   $$\underbrace{M =_\alpha M}_{\text{reflexivity}}, \qquad \underbrace{M =_\alpha N \Rightarrow N =_\alpha M}_{\text{symmetry}}, \qquad \text{and} \qquad \underbrace{L =_\alpha M,\; M =_\alpha N \Rightarrow L =_\alpha N}_{\text{transitivity}}.$$
 
 From now on we **identify $\alpha$-equivalent terms**: when we write $M \equiv N$, we mean that $M$ and $N$ are syntactically identical modulo $\alpha$-equivalence (for instance, $\lambda x.\, x \equiv \lambda u.\, u$).
 
