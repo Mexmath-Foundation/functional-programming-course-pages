@@ -280,6 +280,11 @@ The body of an abstraction extends as far to the right as possible.
     opacity: 0.32;
     text-decoration: line-through;
   }
+  #paren-game .pg-paren.pg-cross {
+    color: var(--pg-err);
+    border-color: var(--pg-err);
+    background: rgba(220, 53, 69, 0.14);
+  }
   #paren-game .pg-preview-row {
     margin-top: 0.4rem;
     font-size: 0.9rem;
@@ -550,6 +555,19 @@ The body of an abstraction extends as far to the right as possible.
            (b.start < a.start && a.start <= b.end && b.end < a.end);
   }
 
+  function crossingIds(spans) {
+    var bad = new Set();
+    for (var i = 0; i < spans.length; i++) {
+      for (var j = i + 1; j < spans.length; j++) {
+        if (spansCross(spans[i], spans[j])) {
+          bad.add(i);
+          bad.add(j);
+        }
+      }
+    }
+    return bad;
+  }
+
   function buildPlaceString(tokens, spans) {
     var opens = tokens.map(function () { return 0; });
     var closes = tokens.map(function () { return 0; });
@@ -684,9 +702,9 @@ The body of an abstraction extends as far to the right as possible.
     });
   }
 
-  function makePlaceParen(ch, sid) {
+  function makePlaceParen(ch, sid, isCrossed) {
     var span = document.createElement('span');
-    span.className = 'pg-paren';
+    span.className = 'pg-paren' + (isCrossed ? ' pg-cross' : '');
     span.textContent = ch;
     span.setAttribute('data-sid', String(sid));
     span.setAttribute('role', 'button');
@@ -697,7 +715,11 @@ The body of an abstraction extends as far to the right as possible.
     span.addEventListener('click', function () {
       placedSpans.splice(sid, 1);
       placeAnchor = null;
-      setFeedback('', '');
+      if (crossingIds(placedSpans).size > 0) {
+        setFeedback('err', 'Pairs cannot cross each other.');
+      } else {
+        setFeedback('', '');
+      }
       renderPlaceExpr();
     });
     span.addEventListener('keydown', function (e) {
@@ -711,6 +733,7 @@ The body of an abstraction extends as far to the right as possible.
 
   function renderPlaceExpr() {
     elPlaceExpr.textContent = '';
+    var crossed = crossingIds(placedSpans);
     var opensByTok = currentPlace.tokens.map(function () { return []; });
     var closesByTok = currentPlace.tokens.map(function () { return []; });
     for (var s = 0; s < placedSpans.length; s++) {
@@ -722,7 +745,8 @@ The body of an abstraction extends as far to the right as possible.
       opensByTok[t].sort(function (a, b) { return b.end - a.end; });
       closesByTok[t].sort(function (a, b) { return b.start - a.start; });
       for (var o = 0; o < opensByTok[t].length; o++) {
-        elPlaceExpr.appendChild(makePlaceParen('(', opensByTok[t][o].sid));
+        var oSid = opensByTok[t][o].sid;
+        elPlaceExpr.appendChild(makePlaceParen('(', oSid, crossed.has(oSid)));
       }
       var tokSpan = document.createElement('span');
       tokSpan.className = 'pg-tok' + (placeAnchor === t ? ' pg-selected' : '');
@@ -751,15 +775,12 @@ The body of an abstraction extends as far to the right as possible.
               renderPlaceExpr();
               return;
             }
-            if (spansCross(placedSpans[k], cand)) {
-              placeAnchor = null;
-              setFeedback('warn', 'Parenthesis pairs cannot cross each other.');
-              renderPlaceExpr();
-              return;
-            }
           }
           placedSpans.push(cand);
           placeAnchor = null;
+          if (crossingIds(placedSpans).size > 0) {
+            setFeedback('err', 'Pairs cannot cross each other.');
+          }
           renderPlaceExpr();
         });
         tokSpan.addEventListener('keydown', function (e) {
@@ -771,7 +792,8 @@ The body of an abstraction extends as far to the right as possible.
       })(t);
       elPlaceExpr.appendChild(tokSpan);
       for (var c = 0; c < closesByTok[t].length; c++) {
-        elPlaceExpr.appendChild(makePlaceParen(')', closesByTok[t][c].sid));
+        var cSid = closesByTok[t][c].sid;
+        elPlaceExpr.appendChild(makePlaceParen(')', cSid, crossed.has(cSid)));
       }
     }
     elPlacePreview.textContent = buildPlaceString(currentPlace.tokens, placedSpans);
@@ -836,6 +858,10 @@ The body of an abstraction extends as far to the right as possible.
         setFeedback('warn', 'Meaning preserved, but you can do better!');
       }
     } else {
+      if (crossingIds(placedSpans).size > 0) {
+        setFeedback('err', 'Pairs cannot cross each other.');
+        return;
+      }
       var raw = buildPlaceString(currentPlace.tokens, placedSpans);
       try {
         var strictAst = parseStrict(raw);
