@@ -1054,29 +1054,51 @@ A term $M$ is called **closed**, or a **combinator**, if $\mathrm{FV}(M) = \empt
 *Source: Barendregt & Barendsen, Def. 2.4(i)–(ii); Nederpelt & Geuvers, Def. 1.4.1 and Def. 1.4.3.*
 :::
 
-Notice that the same variable name can occur both free and bound inside one term: $\mathrm{FV}(M)$ records whether the variable has *at least one* free occurrence somewhere in $M$. On a syntax tree, you can test any variable occurrence by walking from its leaf up to the root: if you pass a binder for that variable name, the occurrence is **bound**; otherwise it is **free**.
+The same variable name can occur both free and bound inside one term: $\mathrm{FV}(M)$ collects every variable with at least one free occurrence.
+
+::: {.callout-tip title="Worked example: computing FV((λx. x y)(λy. y z))" icon=false}
+```{mermaid}
+flowchart BT
+    lx(["x: {x}"])
+    ly(["y: {y}"])
+    ry(["y: {y}"])
+    rz(["z: {z}"])
+    app1["FV(x y) = {x} ∪ {y} = {x, y}"]
+    app2["FV(y z) = {y} ∪ {z} = {y, z}"]
+    lamx["FV(λx. x y) = {x, y} ∖ {x} = {y}"]
+    lamy["FV(λy. y z) = {y, z} ∖ {y} = {z}"]
+    root["FV((λx. x y)(λy. y z)) = {y} ∪ {z} = {y, z}"]
+
+    lx --> app1
+    ly --> app1
+    app1 --> lamx
+    ry --> app2
+    rz --> app2
+    app2 --> lamy
+    lamx --> root
+    lamy --> root
+```
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.4(i); Nederpelt & Geuvers, Def. 1.4.1).*
+:::
 
 ::::: {.grid .equal-height style="--bs-gap: 0.75rem;"}
 
 :::: {.g-col-12 .g-col-lg-6}
 ::: {.callout-tip title="Worked example: in an integral" icon=false}
-Consider $\int_a^b f(x, y)\,dx$.
-
 ```{mermaid}
-flowchart TD
-    int["∫ dx (binds x)"]
-    f["f(·, ·)"]
-    vx(["x (bound)"])
-    vy(["y (free)"])
+flowchart BT
+    vx(["x: {x}"])
+    vy(["y: {y}"])
+    f["FV(f(x, y)) = {x} ∪ {y} = {x, y}"]
+    int["FV(∫ f(x, y) dx) = {x, y} ∖ {x} = {y}"]
 
-    int --> f
-    f --> vx
-    f --> vy
+    vx --> f
+    vy --> f
+    f --> int
 ```
 
-Walking up from $x$ hits `∫ dx` (**bound**: substituting $x := 7$ gives the meaningless $\int_a^b f(7, y)\,d7$, while renaming $x \to u$ preserves the value). Walking up from $y$ reaches the root (**free**: substituting $y := 7$ gives $\int_a^b f(x, 7)\,dx$).
-
-*Source: Adapted from Barendregt & Barendsen, ch. 1 (p. 7), and Nederpelt & Geuvers, §1.4.*
+*Source: Adapted from Barendregt & Barendsen, ch. 1 (p. 7).*
 :::
 ::::
 
@@ -1089,66 +1111,22 @@ assert f(3) == 10
 ```
 
 ```{mermaid}
-flowchart TD
-    lam["lambda x (binds x)"]
-    add["+"]
-    vx(["x (bound)"])
-    vy(["y (free)"])
+flowchart BT
+    vx(["x: {x}"])
+    vy(["y: {y}"])
+    add["FV(x + y) = {x} ∪ {y} = {x, y}"]
+    lam["FV(lambda x: x + y) = {x, y} ∖ {x} = {y}"]
 
-    lam --> add
-    add --> vx
-    add --> vy
+    vx --> add
+    vy --> add
+    add --> lam
 ```
 
-Walking up from `x` hits `lambda x` (**bound**: renaming to `u` leaves `f` unchanged). Walking up from `y` reaches the root (**free**: looked up outside `f`).
-
-*Source: Course notes (applying Nederpelt & Geuvers, §1.4).*
+*Source: Course notes.*
 :::
 ::::
 
 :::::
-
-::: {.callout-tip title="Worked example" icon=false}
-**Problem.** Using the syntax tree of $(\lambda x.\, x y)(\lambda y.\, y z)$, classify every occurrence of $y$ and compute $\mathrm{FV}((\lambda x.\, x y)(\lambda y.\, y z))$.
-
-**Solution.**
-
-```{mermaid}
-flowchart TD
-    root["Application"]
-    lamx["λx (binds x)"]
-    lamy["λy (binds y)"]
-    app1["Application"]
-    app2["Application"]
-    lx(["x (bound)"])
-    ly(["y (free)"])
-    ry(["y (bound)"])
-    rz(["z (free)"])
-
-    root --> lamx
-    root --> lamy
-    lamx --> app1
-    app1 --> lx
-    app1 --> ly
-    lamy --> app2
-    app2 --> ry
-    app2 --> rz
-```
-
-Walk up from each occurrence of $y$:
-
-1. The left $y$ passes `λx` and the root without seeing `λy` → **free**.
-2. The $y$ inside `λy` is a **binding occurrence**.
-3. The right $y$ hits `λy` immediately → **bound**.
-
-The inductive definition gives the exact same free variables:
-
-- $\mathrm{FV}(\lambda x.\, x y) = (\{x\} \cup \{y\}) \setminus \{x\} = \{y\}$;
-- $\mathrm{FV}(\lambda y.\, y z) = (\{y\} \cup \{z\}) \setminus \{y\} = \{z\}$;
-- $\mathrm{FV}((\lambda x.\, x y)(\lambda y.\, y z)) = \{y\} \cup \{z\} = \{y, z\}$.
-
-*Source: Course notes (applying Barendregt & Barendsen, Def. 2.4(i); Nederpelt & Geuvers, Def. 1.4.1 and §1.4).*
-:::
 
 ## α-conversion and the Barendregt convention
 
