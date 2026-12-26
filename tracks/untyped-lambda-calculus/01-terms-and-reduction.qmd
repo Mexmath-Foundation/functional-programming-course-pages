@@ -1056,6 +1056,34 @@ A term $M$ is called **closed**, or a **combinator**, if $\mathrm{FV}(M) = \empt
 
 Notice that the same variable name can occur both free and bound inside one term: $\mathrm{FV}(M)$ records whether the variable has *at least one* free occurrence somewhere in $M$.
 
+::::: {.grid .equal-height style="--bs-gap: 0.75rem;"}
+
+:::: {.g-col-12 .g-col-lg-6}
+::: {.callout-tip title="Worked example: in an integral" icon=false}
+Consider $\int_a^b f(x, y)\,dx$.
+
+The $dx$ binds $x$: $x$ is **bound**, while $y$ (and the limits $a, b$) are **free**. Substituting $y := 7$ makes sense and gives $\int_a^b f(x, 7)\,dx$; substituting $x := 7$ yields the meaningless $\int_a^b f(7, y)\,d7$. Renaming the bound variable to $u$ leaves the integral unchanged: $\int_a^b f(u, y)\,du$.
+
+*Source: Adapted from Barendregt & Barendsen, ch. 1 (p. 7).*
+:::
+::::
+
+:::: {.g-col-12 .g-col-lg-6}
+::: {.callout-tip title="Worked example: in Python" icon=false}
+```python
+y = 7
+f = lambda x: x + y
+assert f(3) == 10
+```
+
+In `lambda x: x + y`, the first `x` is a **binding** occurrence, the `x` in `x + y` is **bound**, and `y` is **free** (looked up outside `f`). Changing `y` outside changes what `f` computes, whereas renaming the bound parameter to `u` (`lambda u: u + y`) leaves `f` unchanged.
+
+*Source: Course notes.*
+:::
+::::
+
+:::::
+
 ::: {.callout-tip title="Worked example" icon=false}
 **Problem.** Compute $\mathrm{FV}((\lambda x.\, x y)(\lambda y.\, y z))$ using the inductive definition, and classify every occurrence of $y$ in the term.
 
