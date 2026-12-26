@@ -49,6 +49,8 @@ Here the union keeps multiple occurrences (a multiset), and the binding variable
 *Source: Nederpelt & Geuvers, Def. 1.3.5.*
 :::
 
+Notice that the definition of subterms is the twin of the definition of λ-terms: one builds a term upward from variables using application and abstraction, and the other takes it back apart along the exact same rules, as you can see side by side in the examples below.
+
 ::::: {.grid .equal-height style="--bs-gap: 0.75rem;"}
 
 :::: {.g-col-12 .g-col-lg-6}
