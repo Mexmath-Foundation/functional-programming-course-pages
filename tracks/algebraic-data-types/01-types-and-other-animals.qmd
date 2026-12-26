@@ -132,7 +132,7 @@ A type is **nominal** if a value belongs to it because of a declaration: somebod
 A type is **structural** if a value belongs to it because of its shape: it has the right parts, whatever it is called.
 :::
 
-In Python a class is nominal, and a `Protocol` is structural. You have seen a protocol in [Rice's theorem, informally](../../opening/03-rice-theorem-informally.qmd#where-types-stop), where a stack and a queue both fitted the same one.
+In Python a class is nominal, and a `Protocol` is structural. You have seen a protocol in [Rice's theorem, informally](../../opening/02-rice-theorem-informally.qmd#where-types-stop), where a stack and a queue both fitted the same one.
 
 **Python**
 
@@ -373,7 +373,7 @@ What does Lean 4 say to the same question?
 #check (Type : Type)  -- error
 ```
 
-Here the chain never ends. Each `Type` belongs to the next one, and the circle that Python allows is explicitly refused. The reason is an old acquaintance from the historical overview. A type of all types that contains itself comes dangerously close to [Russell's collection of all collections](../../opening/02-historical-overview.qmd#one-difficulty) that do not contain themselves. In 1972 Jean-Yves Girard showed that with such a type one can indeed derive a contradiction. In Python nothing bad happens, because nobody uses Python's types to prove theorems. In Lean 4 a contradiction would make every proof worthless. So the types are arranged in levels, just as Russell had proposed.
+Here the chain never ends. Each `Type` belongs to the next one, and the circle that Python allows is explicitly refused. The reason is an old acquaintance from the historical overview. A type of all types that contains itself comes dangerously close to [Russell's collection of all collections](../../opening/01-historical-overview.qmd#one-difficulty) that do not contain themselves. In 1972 Jean-Yves Girard showed that with such a type one can indeed derive a contradiction. In Python nothing bad happens, because nobody uses Python's types to prove theorems. In Lean 4 a contradiction would make every proof worthless. So the types are arranged in levels, just as Russell had proposed.
 
 ### The type of nothing
 
@@ -406,7 +406,7 @@ The type is called `Never` in Python and `Empty` in Lean 4. Lean 4 even shows us
 
 Such a type is useful precisely because it has no values. If a function has the result type `Never`, we know without reading it that it will never return. It will raise an exception or run for ever, because there is nothing that it could give back. The function `fail` keeps this promise. The function `liar` does not.
 
-The last line of the Lean 4 example goes the other way: a function that *takes* a value of the empty type. It promises a natural number for every `x` of type `Empty`. Is this promise kept? We have to give a result for every possible argument, and there are no possible arguments. So there is nothing to do, and no call can ever break the promise. `nomatch` says just this. You have met this way of reasoning in the Rice lecture under the name *vacuously true*, when a [test was green](../../opening/03-rice-theorem-informally.qmd#can-your-test-fail) because it had never checked anything.
+The last line of the Lean 4 example goes the other way: a function that *takes* a value of the empty type. It promises a natural number for every `x` of type `Empty`. Is this promise kept? We have to give a result for every possible argument, and there are no possible arguments. So there is nothing to do, and no call can ever break the promise. `nomatch` says just this. You have met this way of reasoning in the Rice lecture under the name *vacuously true*, when a [test was green](../../opening/02-rice-theorem-informally.qmd#can-your-test-fail) because it had never checked anything.
 
 ### The type with one value
 
@@ -769,7 +769,7 @@ def answer : String → Option Nat := fun question =>
 
 > **Not possible in Lean 4.** An ordinary function has no exceptions. It must return a value of its result type for every argument. The honest way to say "there is no answer" is therefore a result type that has a value for it, here `Option Nat`. If we also want to say *why* there is no answer, there is a type for that too: `Except String Nat`, which is either a number or an error message. (One can still be dishonest and return some arbitrary number. Lean 4 itself does this in one well-known place: `10 / 0` is `0`.)
 
-This is the same honesty that we saw in the [Rice lecture](../../opening/03-rice-theorem-informally.qmd#honest-types), where a function that prints had to admit it in its type.
+This is the same honesty that we saw in the [Rice lecture](../../opening/02-rice-theorem-informally.qmd#honest-types), where a function that prints had to admit it in its type.
 
 ### A type that is not finished
 
@@ -1171,7 +1171,7 @@ theorem back_and_there (pair : String × Nat) : (Cat.ofPair pair).toPair = pair 
 
 The last two lines are theorems, and Lean 4 has checked their proofs: for *every* cat, and for *every* pair.
 
-> **Not possible in Python.** We can write the two functions, but we cannot prove such a statement. We can test it with many generated cats, as in the [Rice lecture](../../opening/03-rice-theorem-informally.qmd#let-the-machine-choose). A passed test is evidence and not a proof.
+> **Not possible in Python.** We can write the two functions, but we cannot prove such a statement. We can test it with many generated cats, as in the [Rice lecture](../../opening/02-rice-theorem-informally.qmd#let-the-machine-choose). A passed test is evidence and not a proof.
 
 ::: {.callout-note title="Definition: product" icon=false}
 The **product** $A \times B$ is the type of pairs: a value of $A$ together with a value of $B$. It has $|A| \cdot |B|$ values.
@@ -1288,7 +1288,7 @@ There is one more row that one could add to the table, and it is the strangest o
 |---|---|---|---|---|---|
 | Logic | $A$ **and** $B$ | $A$ **or** $B$ | **if** $A$ **then** $B$ | true | false |
 
-You know it from the historical overview, where [a type was a statement](../../opening/02-historical-overview.qmd#a-type-is-a-statement) and a program its proof. To prove "$A$ and $B$" we need a proof of $A$ and a proof of $B$, that is, a pair. To prove "$A$ or $B$" we need a proof of one of them, and we have to say which: a sum. The empty type is a statement without a proof.
+You know it from the historical overview, where [a type was a statement](../../opening/01-historical-overview.qmd#a-type-is-a-statement) and a program its proof. To prove "$A$ and $B$" we need a proof of $A$ and a proof of $B$, that is, a pair. To prove "$A$ or $B$" we need a proof of one of them, and we have to say which: a sum. The empty type is a statement without a proof.
 
 In Lean 4 one can see it with one's own eyes. Here the same term is once a program and once a proof.
 

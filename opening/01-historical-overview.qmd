@@ -1,8 +1,9 @@
 ---
 title: "Proofs and computations: a short history"
-subtitle: "Opening lecture 2"
+subtitle: "Opening lecture 1"
 aliases:
   - /intro/02-historical-overview.html
+  - /opening/02-historical-overview.html
 ---
 
 [Topics for required exams]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
@@ -12,7 +13,7 @@ There is no separate exam on this lecture. But two of its topics [can appear in 
 - the undecidability of the [halting problem](#what-a-computation-is), and what it means for [testing](#what-no-tool-can-tell);
 - the informal statement of [Rice's theorem](#what-no-tool-can-tell).
 
-The next opening lecture, [Rice's theorem, informally](03-rice-theorem-informally.qmd), explains both in more detail and adds two more topics.
+The next opening lecture, [Rice's theorem, informally](02-rice-theorem-informally.qmd), explains both in more detail and adds two more topics.
 
 In November 2026 a proof of one of the best-known open problems in mathematics was released, and nobody had read it. Nobody could have. It was some seventeen million lines long, it was written in a programming language, and its author said openly that he had not yet mastered all the mathematics around it. Within a day, people who had every professional reason to be careful declared that it was correct.
 
@@ -608,7 +609,7 @@ For programmers this is perhaps the most important theorem in this lecture. The 
 | accepting every correct program | types: whole classes of errors are excluded, and some good programs with them | [Typed λ-calculus](#tbd-track-typed-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} |
 | automation | proofs: a program can be shown to be correct, but somebody has to find the proof | [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} |
 
-The whole course can be read as these three answers to one theorem. The [next opening lecture](03-rice-theorem-informally.qmd) arrives at it once more, this time from the side of a programmer.
+The whole course can be read as these three answers to one theorem. The [next opening lecture](02-rice-theorem-informally.qmd) arrives at it once more, this time from the side of a programmer.
 
 Three tracks of this course begin here. [Computability](#tbd-track-computability){.tbd-link} [\[TBD: link to the track\]]{.tbd} is about the boundary, [Turing machines](#tbd-track-turing-machines){.tbd-link} [\[TBD: link to the track\]]{.tbd} about the model on the strip, and [Untyped λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} about Church's three constructions, from which you will build numbers, conditions and recursion with your own hands. But Church had set out to find a logic and had ended up with a programming language. He still wanted the logic.
 

@@ -13,7 +13,7 @@ subtitle: "Track"
 | **Homework** | Yes. [\[TBD: link to the homework\]]{.tbd} |
 | **Exam** | No |
 | **Capstone Project** | No, but every [Capstone Project](../../syllabus.qmd#capstone-projects) uses the data structures from the homework of this track |
-| **Prerequisites** | None. The opening lecture [Rice's theorem, informally](../../opening/03-rice-theorem-informally.qmd) helps |
+| **Prerequisites** | None. The opening lecture [Rice's theorem, informally](../../opening/02-rice-theorem-informally.qmd) helps |
 | **Opens** | The practical homework of the later tracks and all Capstone Projects |
 
 : {tbl-colwidths="[24,76]"}

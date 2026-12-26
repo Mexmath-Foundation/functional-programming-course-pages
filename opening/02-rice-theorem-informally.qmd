@@ -1,8 +1,9 @@
 ---
 title: "Rice's theorem, informally"
-subtitle: "Opening lecture 3"
+subtitle: "Opening lecture 2"
 aliases:
   - /intro/03-rice-theorem-informally.html
+  - /opening/03-rice-theorem-informally.html
 ---
 
 [Topics for required exams]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
@@ -30,7 +31,7 @@ Does it do what we want? Suppose somebody asked you to be sure. You could read i
 
 This lecture is about that tool. We shall walk towards it from the side of a programmer, one step at a time. First we ask what there is to know about a program at all. Then we do what everybody does, and test. Then we look at two ideas, pure functions and types, that make us much safer than tests alone. At that point the perfect checker seems to be only one step away. And there mathematics stops us. It does not say that the step is hard. It says that there is nothing to step on, and it can show exactly where the ground ends. That is Rice's theorem. What remains is not a ruin, however. It is the map of this course.
 
-The previous opening lecture, the historical overview [Proofs and computations: a short history](02-historical-overview.qmd), told how logicians discovered such limits. You will meet the full proofs in the [Computability](#tbd-track-computability){.tbd-link} [\[TBD: link to the track\]]{.tbd} track. Here we want to see what the theorem means for somebody who writes programs.
+The previous opening lecture, the historical overview [Proofs and computations: a short history](01-historical-overview.qmd), told how logicians discovered such limits. You will meet the full proofs in the [Computability](#tbd-track-computability){.tbd-link} [\[TBD: link to the track\]]{.tbd} track. Here we want to see what the theorem means for somebody who writes programs.
 
 After this lecture you can:
 
@@ -539,7 +540,7 @@ The remarkable thing is that we need not go on trying. Whatever checker you plug
 There is no program that, given any program, always answers and is always right about whether that program stops.
 :::
 
-You have seen this argument before. In the historical overview, in the section [What a computation is](02-historical-overview.qmd#what-a-computation-is), the checker had two arguments: `halts(p, x)` told whether the program $p$ stops on the input $x$. Today it has only one: `halts(program)` tells whether a program without input stops. This is not a different problem. If we fix the program and its input, for example `collatz` and $27$, we get a program that needs no input any more:
+You have seen this argument before. In the historical overview, in the section [What a computation is](01-historical-overview.qmd#what-a-computation-is), the checker had two arguments: `halts(p, x)` told whether the program $p$ stops on the input $x$. Today it has only one: `halts(program)` tells whether a program without input stops. This is not a different problem. If we fix the program and its input, for example `collatz` and $27$, we get a program that needs no input any more:
 
 ```python
 def collatz_27():
@@ -558,7 +559,7 @@ A sceptic could still shrug. Very well, there is no perfect checker for halting.
 
 They are not, and we need no new paradox to see it. Halting has fallen, and it pulls the others down with it.
 
-In the historical overview, in the section [What no tool can tell](02-historical-overview.qmd#what-no-tool-can-tell), we took a hypothetical tool `always_zero`, which recognises the programs that always return $0$, and used it to decide halting. The trick was a wrapper. Given any program $p$ and any input $x$, we wrote a program that first runs $p$ on $x$, forgets the result, and then returns $0$. Today we change a single line.
+In the historical overview, in the section [What no tool can tell](01-historical-overview.qmd#what-no-tool-can-tell), we took a hypothetical tool `always_zero`, which recognises the programs that always return $0$, and used it to decide halting. The trick was a wrapper. Given any program $p$ and any input $x$, we wrote a program that first runs $p$ on $x$, forgets the result, and then returns $0$. Today we change a single line.
 
 ```python
 def make(p, x, g):
@@ -700,7 +701,7 @@ Here is a larger collection. For each property the table gives one program that 
 
 | Property of behaviour | Has it | Does not have it | Does the program that never answers have it? | Where we meet it |
 |---|---|---|---|---|
-| Returns $0$ on every input | `lambda x: 0` | `lambda x: x` | no | the [historical overview](02-historical-overview.qmd#what-no-tool-can-tell) |
+| Returns $0$ on every input | `lambda x: 0` | `lambda x: x` | no | the [historical overview](01-historical-overview.qmd#what-no-tool-can-tell) |
 | Stops on every input | `lambda n: n + 1` | `forever` | no | recursive functions, Lean 4 |
 | Returns an ordered list for every list of numbers | `sorted` | `lambda xs: xs` | no | property-based testing |
 | Does the same as a given reference solution | the reference itself | any wrong solution | no, if the reference always answers | every homework in the world |
@@ -818,7 +819,7 @@ You have already met all three in this lecture. Tests let `my_sort` pass, althou
 
 The third row needs a word of explanation, for proofs seem to have a problem of their own. If somebody has to find the proof, who tells us that it is correct? Here the asymmetry helps that we know from the historical overview. *Finding* a proof cannot be left to a machine that always succeeds. *Checking* one can. Each step follows a rule, and a small program goes through them one by one. We have moved a question about behaviour into a text once more. This time the text is the proof.
 
-(Even here something is lost. The historical overview told of [Gödel's theorem](02-historical-overview.qmd#the-sentence-that-speaks-about-itself), and it has an echo in this place: for any fixed system of proof there are correct programs whose correctness cannot be proved in it. Otherwise we could go through all possible proofs, one after the other, and would have our perfect checker after all.)
+(Even here something is lost. The historical overview told of [Gödel's theorem](01-historical-overview.qmd#the-sentence-that-speaks-about-itself), and it has an echo in this place: for any fixed system of proof there are correct programs whose correctness cannot be proved in it. Otherwise we could go through all possible proofs, one after the other, and would have our perfect checker after all.)
 
 ### Why everybody tests
 

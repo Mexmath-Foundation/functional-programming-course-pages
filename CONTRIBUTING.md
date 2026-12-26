@@ -30,6 +30,8 @@ tracks/<track>/                one folder per track
 _templates/track/              the templates: copy this folder to start a track
 ```
 
+The opening lectures that have a page are numbered from 1. The first lecture of the course, "Introduction to the course", is about the syllabus. It has no page and is not counted.
+
 Folder names of the tracks: `algebraic-data-types`, `recursive-functions`, `untyped-lambda-calculus`, `typed-lambda-calculus`, `computability`, `turing-machines`, `lean`, `compilers`.
 
 The path of a file is the address of the page. Once a page is published, do not rename or move it.
