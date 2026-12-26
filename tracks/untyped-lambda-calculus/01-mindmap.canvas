@@ -1,0 +1,214 @@
+{
+  "nodes": [
+    {
+      "id": "n-calc",
+      "type": "text",
+      "x": 0,
+      "y": 120,
+      "width": 215,
+      "height": 56,
+      "color": "3",
+      "href": "#what-is-a-calculus",
+      "text": "### What is a calculus?"
+    },
+    {
+      "id": "n-terms",
+      "type": "text",
+      "x": 325,
+      "y": 120,
+      "width": 200,
+      "height": 56,
+      "color": "5",
+      "href": "#λ-terms-and-notation-conventions",
+      "text": "### $\\lambda$-terms ($\\Lambda$)"
+    },
+    {
+      "id": "n-notation",
+      "type": "text",
+      "x": 310,
+      "y": 0,
+      "width": 230,
+      "height": 54,
+      "color": "5",
+      "href": "#λ-terms-and-notation-conventions",
+      "text": "### Notation & subterms"
+    },
+    {
+      "id": "n-fv",
+      "type": "text",
+      "x": 625,
+      "y": 120,
+      "width": 240,
+      "height": 56,
+      "color": "5",
+      "href": "#free-and-bound-variables",
+      "text": "### Free & bound variables"
+    },
+    {
+      "id": "n-comb",
+      "type": "text",
+      "x": 655,
+      "y": 0,
+      "width": 180,
+      "height": 54,
+      "color": "5",
+      "href": "#free-and-bound-variables",
+      "text": "### Combinators"
+    },
+    {
+      "id": "n-alpha",
+      "type": "text",
+      "x": 645,
+      "y": 280,
+      "width": 200,
+      "height": 56,
+      "color": "6",
+      "href": "#α-conversion-and-the-barendregt-convention",
+      "text": "### $\\alpha$-conversion"
+    },
+    {
+      "id": "n-barendregt",
+      "type": "text",
+      "x": 625,
+      "y": 400,
+      "width": 240,
+      "height": 54,
+      "color": "6",
+      "href": "#α-conversion-and-the-barendregt-convention",
+      "text": "### Barendregt convention"
+    },
+    {
+      "id": "n-sub",
+      "type": "text",
+      "x": 315,
+      "y": 280,
+      "width": 250,
+      "height": 56,
+      "color": "6",
+      "href": "#capture-avoiding-substitution",
+      "text": "### Capture-avoiding substitution"
+    },
+    {
+      "id": "n-beta",
+      "type": "text",
+      "x": 0,
+      "y": 280,
+      "width": 245,
+      "height": 56,
+      "color": "4",
+      "href": "#β-reduction-and-β-conversion",
+      "text": "### $\\beta$-reduction & conversion"
+    },
+    {
+      "id": "n-nf",
+      "type": "text",
+      "x": 0,
+      "y": 400,
+      "width": 175,
+      "height": 54,
+      "color": "4",
+      "href": "#β-normal-forms-and-non-termination",
+      "text": "### $\\beta$-normal forms"
+    },
+    {
+      "id": "n-loop",
+      "type": "text",
+      "x": 205,
+      "y": 400,
+      "width": 175,
+      "height": 54,
+      "color": "1",
+      "href": "#β-normal-forms-and-non-termination",
+      "text": "### Non-termination"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-calc-terms",
+      "fromNode": "n-calc",
+      "fromSide": "right",
+      "toNode": "n-terms",
+      "toSide": "left",
+      "label": "syntax"
+    },
+    {
+      "id": "e-terms-notation",
+      "fromNode": "n-terms",
+      "fromSide": "top",
+      "toNode": "n-notation",
+      "toSide": "bottom",
+      "color": "5",
+      "label": "shorthand"
+    },
+    {
+      "id": "e-terms-fv",
+      "fromNode": "n-terms",
+      "fromSide": "right",
+      "toNode": "n-fv",
+      "toSide": "left",
+      "color": "5",
+      "label": "scope"
+    },
+    {
+      "id": "e-fv-comb",
+      "fromNode": "n-fv",
+      "fromSide": "top",
+      "toNode": "n-comb",
+      "toSide": "bottom",
+      "color": "5",
+      "label": "closed"
+    },
+    {
+      "id": "e-fv-alpha",
+      "fromNode": "n-fv",
+      "fromSide": "bottom",
+      "toNode": "n-alpha",
+      "toSide": "top",
+      "label": "rename safely"
+    },
+    {
+      "id": "e-alpha-barendregt",
+      "fromNode": "n-alpha",
+      "fromSide": "bottom",
+      "toNode": "n-barendregt",
+      "toSide": "top",
+      "color": "6",
+      "label": "simplifies"
+    },
+    {
+      "id": "e-alpha-sub",
+      "fromNode": "n-alpha",
+      "fromSide": "left",
+      "toNode": "n-sub",
+      "toSide": "right",
+      "color": "6",
+      "label": "avoid capture"
+    },
+    {
+      "id": "e-sub-beta",
+      "fromNode": "n-sub",
+      "fromSide": "left",
+      "toNode": "n-beta",
+      "toSide": "right",
+      "label": "contracts"
+    },
+    {
+      "id": "e-beta-nf",
+      "fromNode": "n-beta",
+      "fromSide": "bottom",
+      "toNode": "n-nf",
+      "toSide": "top",
+      "color": "4",
+      "label": "stops"
+    },
+    {
+      "id": "e-beta-loop",
+      "fromNode": "n-beta",
+      "fromSide": "bottom",
+      "toNode": "n-loop",
+      "toSide": "top",
+      "color": "1",
+      "label": "loops"
+    }
+  ]
+}
