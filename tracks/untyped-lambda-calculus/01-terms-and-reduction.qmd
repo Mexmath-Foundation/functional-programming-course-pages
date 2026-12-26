@@ -25,15 +25,25 @@ The **untyped λ-calculus** is one of the smallest calculi ever designed. Its la
 
 To study functions in their purest form, we strip away numbers, booleans, and built-in operators until only three ingredients remain: variables, function construction (abstraction), and applying one expression to another (application). Writing every pair of parentheses explicitly quickly becomes unreadable, so we pair the formal grammar with a few strict shorthand conventions. Because the calculus is untyped, any term may be applied to any other term, including itself.
 
-::: {.callout-note title="Definition: λ-terms and notation conventions" icon=false}
+::: {.callout-note title="Definition: λ-terms" icon=false}
 Fix an infinite set of variables $V = \{x, y, z, \ldots\}$. The set $\Lambda$ of **λ-terms** is defined inductively by three rules:
 
 1. **Variable:** if $x \in V$, then $x \in \Lambda$.
 2. **Application:** if $M, N \in \Lambda$, then $(M N) \in \Lambda$.
 3. **Abstraction:** if $x \in V$ and $M \in \Lambda$, then $(\lambda x.\, M) \in \Lambda$.
 
-Nothing else belongs to $\Lambda$. We write $M \equiv N$ for **syntactical identity** (the same term, up to renaming bound variables once we introduce $\alpha$-conversion below).
+We write $M \equiv N$ for **syntactical identity** (the same term, up to renaming bound variables once we introduce $\alpha$-conversion below).
 
+*Source: Barendregt & Barendsen, Def. 2.1; Nederpelt & Geuvers, Def. 1.3.2 and Not. 1.3.4.*
+:::
+
+::: {.callout-important title="Nothing else belongs to Λ"}
+Nothing else belongs to $\Lambda$: every λ-term is built in finitely many steps from the three rules above.
+
+**Remark.** The set $\Lambda$ is **closed** under these three operations (variables, application, and abstraction)—combining existing λ-terms with application or abstraction always yields another λ-term in $\Lambda$—and $\Lambda$ is the smallest set with this property.
+:::
+
+::: {.callout-note title="Definition: subterms" icon=false}
 A **subterm** of a term is defined inductively:
 
 - $\mathrm{Sub}(x) = \{x\}$;
@@ -42,6 +52,9 @@ A **subterm** of a term is defined inductively:
 
 Here the union keeps multiple occurrences (a multiset), and the binding variable immediately after $\lambda$ does not count as a subterm.
 
+*Source: Nederpelt & Geuvers, Def. 1.3.5.*
+:::
+
 To omit clutter, we use four shorthand conventions:
 
 1. **Outermost parentheses** may be dropped: $M N$ stands for $(M N)$ and $\lambda x.\, M$ for $(\lambda x.\, M)$.
@@ -49,8 +62,7 @@ To omit clutter, we use four shorthand conventions:
 3. **Application binds tighter than abstraction:** $\lambda x.\, M N$ stands for $(\lambda x.\, (M N))$, never $((\lambda x.\, M) N)$. The body of an abstraction extends as far to the right as possible.
 4. **Iterated abstraction is right-associative (currying):** $\lambda x_1 x_2 \cdots x_n.\, M$ stands for $(\lambda x_1.\, (\lambda x_2.\, (\cdots (\lambda x_n.\, M) \cdots)))$.
 
-*Source: Barendregt & Barendsen, Def. 2.1 and Conv. 2.3; Nederpelt & Geuvers, Def. 1.3.2, Def. 1.3.5, and Not. 1.3.10.*
-:::
+*Source: Barendregt & Barendsen, Conv. 2.3; Nederpelt & Geuvers, Not. 1.3.10.*
 
 ::: {.callout-tip title="Worked example" icon=false}
 **Problem.** Restore all omitted parentheses in $\lambda x y.\, x (y z) w$ and identify its top-level construct.
