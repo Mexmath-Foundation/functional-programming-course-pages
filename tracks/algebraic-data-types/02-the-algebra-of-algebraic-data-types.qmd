@@ -1,0 +1,1858 @@
+---
+title: "The Algebra of Algebraic Data Types"
+subtitle: "Algebraic data types, lecture 2"
+---
+
+[Required]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+
+**After this lecture you can:**
+
+1. Read a type declaration as an algebraic expression with $0$, $1$, $+$, $\times$ and powers, and write a declaration for a given expression. [Required]{.label .required}
+2. Say how many values a type has when it is built from finite types with $+$, $\times$ and $\to$. [Required]{.label .required}
+3. State the laws of this algebra, say what "$=$" means in them, and write for a given law the two conversions in Python and in Lean 4. [Required]{.label .required}
+4. Write the equation of a recursive type, unfold it into a series, and say what a coefficient counts. [Required]{.label .required}
+5. Say which steps of "solving" such an equation are operations on types, and which are only operations on the counting series. [Required]{.label .required}
+6. Describe a list zipper and a one-hole context, and compute the type of one-hole contexts by the rules of differentiation. [Required]{.label .required}
+7. Explain the formula for the one-hole contexts of a binary tree. [Optional]{.label .optional}
+
+## A mathematician goes nuts
+
+[Required]{.label .required}
+
+One day somebody with a background in mathematics was reading Haskell programs, and noticed something odd. A list is either empty, or it is an element together with a list. If we write $1$ for "empty", $+$ for "or" and $\cdot$ for "together with", the declaration of a list $L$ with elements from $x$ becomes an equation:
+
+$$L = 1 + x \cdot L .$$
+
+What does a mathematician do with an equation? They wrote on the site Stack Overflow, under the title "Abusing the algebra of algebraic data types - why does this work?":
+
+> … my first instinct as a mathematician is to go nuts with these expressions, and try to solve for L and T.
+>
+> (a question on Stack Overflow, shown at the beginning of Chris Taylor's talk, 2012)
+
+So let us go nuts for a moment. We bring $x \cdot L$ to the left side, take $L$ out of the bracket, and divide:
+
+$$L - x \cdot L = 1, \qquad L \cdot (1 - x) = 1, \qquad L = \frac{1}{1 - x} .$$
+
+This is nonsense. $L$ is a type. What is one minus a type? What is one divided by it? But now remember the geometric series from school, and expand the fraction:
+
+$$L = \frac{1}{1 - x} = 1 + x + x^2 + x^3 + x^4 + \ldots$$
+
+Read the last line aloud: *a list is empty, or it is one element, or two elements, or three elements, or four, and so on.* That is not nonsense at all. It is exactly what a list is. We have walked through a wall and come out in the right room.
+
+How is this possible? This is the question of the lecture. On 28 November 2012 Chris Taylor made a talk out of it for the London Haskell user group, and we shall follow the path of this talk from the first step to the last. The announcement promised that nobody would need any mathematics "beyond what you learned at school", and the same holds here.
+
+The discovery itself is older. John McCarthy, whom you may know as the father of Lisp, wrote in a paper of 1963 how new sets of data can be made from old ones. He multiplies, he adds, he takes powers. He writes down the equation of the list. And then he solves it "formally" for $S$, his name for the list, gets $1/(1 - A)$, and expands the geometric series, "just as before". He does not say why this is allowed. We shall.
+
+### Two ways to read this lecture
+
+You can read almost every line below in two ways.
+
+| | The reader who does not program sees … | The programmer sees … |
+|---|---|---|
+| a letter $a$ | a number | a type |
+| $a + b$, $a \cdot b$ | a sum and a product of numbers | a choice between two types, a pair of two types |
+| $a = b$ | the two numbers are equal | the two types can be converted into each other and back |
+| a law | a rule from school | two small programs |
+
+Both ways are right, and it is worth keeping both in mind. Whenever the program is hard to see, count. Whenever the count seems to be empty play with numbers, ask for the program. But at one place the two readings will no longer agree. That is the place where we walked through the wall.
+
+### What we bring with us
+
+The lecture [Types and Other Animals](01-types-and-other-animals.qmd#algebra) ended with a small table. We need four things from it.
+
+- A **product** $A \times B$ is a pair. It has $|A| \cdot |B|$ values.
+- A **sum** $A + B$ is a value of $A$ with the tag "left" or a value of $B$ with the tag "right". It has $|A| + |B|$ values.
+- A **union forgets and a sum remembers**: `bool | bool` has two values, and the sum of `bool` with itself has four.
+- There is a type with one value (`None`, `Unit`) and a type with no value (`Never`, `Empty`).
+
+As before, every example comes in Python and in Lean 4, and lines that are wrong on purpose carry a comment. The examples build on each other: a name that was defined in one block is used in the later ones.
+
+## The signs {#signs}
+
+[Required]{.label .required}
+
+What is algebra? At school it consists of three things. There are *symbols*: $0$, $1$, $2$, $x$, $y$. There are *operations* that make new expressions from old ones: $+$ and $\cdot$. And there are *laws* that say when two expressions are the same, for example $x + y = y + x$. For an algebra of types we need the same three. This section is about the symbols and the operations. The laws come next.
+
+### Zero, one, two
+
+The numbers are easy. A number stands for a type with that many values.
+
+**Python**
+
+```python
+from typing import Literal, Never
+
+type NoValue = Never                        # 0
+type OneValue = None                        # 1
+type TwoValues = bool                       # 2
+type ThreeValues = Literal["a", "b", "c"]   # 3
+```
+
+**Lean 4**
+
+```lean
+abbrev NoValue := Empty             -- 0
+abbrev OneValue := Unit             -- 1
+abbrev TwoValues := Bool            -- 2
+
+inductive ThreeValues where         -- 3
+  | a
+  | b
+  | c
+```
+
+The symbol $0$ looks like a joke. Who needs a type without values? The designers of the language Haskell asked themselves the same question. They looked back in 2007, twenty years after the beginning, and explained that their algebraic types are sums of "one or more" alternatives. Then they added:
+
+> It might have been useful to permit a sum of zero alternatives, which would be a completely empty type, but at the time the value of such a type was not appreciated.
+>
+> (Hudak, Hughes, Peyton Jones and Wadler, *A History of Haskell*, 2007)
+
+The value of a type without values! In arithmetic it took a long time too until people accepted that "nothing" deserves a sign of its own. But try to do algebra without a zero.
+
+### Plus
+
+In Lean 4 the sum is built in and is written `⊕`. For Python we make our own.
+
+**Python**
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Left[A]:
+    value: A
+
+@dataclass(frozen=True)
+class Right[B]:
+    value: B
+
+type Either[A, B] = Left[A] | Right[B]
+
+bool_plus_bool: list[Either[bool, bool]] = [
+    Left(False), Left(True), Right(False), Right(True)
+]
+```
+
+**Lean 4**
+
+```lean
+def boolPlusBool : List (Bool ⊕ Bool) :=
+  [Sum.inl false, Sum.inl true, Sum.inr false, Sum.inr true]
+```
+
+The bar in the definition of `Either` is the union of Python. We may use it here, because no value is a `Left` and a `Right` at once. The class is the tag.
+
+### Reading a declaration
+
+Now comes the first useful skill. Real types do not look like `Either`. They have names and fields and cases. But if we ignore the names, only arithmetic is left.
+
+::: {.callout-important title="How to read a declaration as an expression"}
+- The **alternatives** of a type are added.
+- The **fields** of one alternative are multiplied.
+- An alternative **without fields** is a $1$.
+:::
+
+::: {.callout-tip title="Worked example: how do you want to pay?" icon=false}
+**Problem.** In a small café one can pay in cash, by card, or with a voucher. For a card we note whether it is a debit card, and whether it was contactless. A voucher is for a coffee, a tea or a cake. Write the type, read it as an expression, and count its values.
+
+**Solution.**
+
+```python
+@dataclass(frozen=True)
+class Cash:
+    pass
+
+@dataclass(frozen=True)
+class Card:
+    is_debit: bool
+    is_contactless: bool
+
+@dataclass(frozen=True)
+class Voucher:
+    item: Literal["coffee", "tea", "cake"]
+
+type Payment = Cash | Card | Voucher
+```
+
+```lean
+inductive Item where
+  | coffee
+  | tea
+  | cake
+
+inductive Payment where
+  | cash
+  | card (isDebit : Bool) (isContactless : Bool)
+  | voucher (item : Item)
+```
+
+There are three alternatives, so we have a sum of three terms. `Cash` has no fields: $1$. `Card` has two fields with two values each: $2 \cdot 2$. `Voucher` has one field with three values: $3$. Together
+
+$$1 + 2 \cdot 2 + 3 = 8 .$$
+:::
+
+It also works in the other direction. Give me an expression, and I give you a type. What is $1 + a$? An alternative without fields, or one with a value of $a$. This is a value that may be missing: `Option A` in Lean 4, and in Python `A | None` if $A$ does not contain `None` already. The expression $1 + a$ is our first type with a letter in it. In the language of the first lecture it is a type constructor: a pattern with a gap, and the gap is called $a$.
+
+::: {.callout-warning title="Check yourself: from types to expressions and back" icon=false}
+1. Which expression belongs to this type, and how many values has it?
+
+```python
+@dataclass(frozen=True)
+class Walk:
+    pass
+
+@dataclass(frozen=True)
+class Bus:
+    with_ticket: bool
+    seat: Literal["window", "aisle", "standing"]
+
+type Way = Walk | Bus
+```
+
+2. Write a type in Lean 4 for the expression $2 \cdot a + 1$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $1 + 2 \cdot 3 = 7$.
+2. For example this one. The names are free, because the expression does not know them.
+
+```lean
+inductive Reading (α : Type) where
+  | measured (isReliable : Bool) (value : α)
+  | failed
+```
+:::
+:::
+
+## What does "$=$" mean? {#equality}
+
+[Required]{.label .required}
+
+We want to write $1 + 1 = 2$. On the left stands the sum of `None` with itself, on the right stands `bool`. Are they equal? Certainly not in the eyes of a type checker. `Left(None)` is not `False`, and if you pass one where the other is expected, mypy and Lean 4 will both complain.
+
+And yet they are "the same" in some sense. In the first lecture we said it about cats and pairs: we can turn each into the other, and nothing is lost on the way. Now we make this precise.
+
+::: {.callout-note title="Definition: isomorphism" icon=false}
+Two types $A$ and $B$ are **isomorphic** if there are two functions
+
+$$\mathit{there} : A \to B \qquad \text{and} \qquad \mathit{back} : B \to A$$
+
+that undo each other: $\mathit{back}(\mathit{there}(a)) = a$ for every $a$ in $A$, and $\mathit{there}(\mathit{back}(b)) = b$ for every $b$ in $B$.
+
+In this lecture a sign $=$ between two type expressions always means "isomorphic". Mathematicians often write it as $\cong$, and in our Lean 4 programs we shall write `≅`. (Mathlib, the large library of mathematics for Lean 4, uses the sign `≃`.)
+:::
+
+The word comes from Greek and means "of equal form". McCarthy was careful about this too. He says that he will not regard $A \times (B \times C)$ and $(A \times B) \times C$ as the same, but that there is a "canonical" mapping between them, and he gives this relation a sign of its own.
+
+Here is $1 + 1 = 2$ as a pair of programs.
+
+**Python**
+
+```python
+from collections.abc import Callable
+
+def there(s: Either[None, None]) -> bool:
+    match s:
+        case Left(_):
+            return False
+        case Right(_):
+            return True
+
+def back(b: bool) -> Either[None, None]:
+    return Right(None) if b else Left(None)
+
+def round_trips[A, B](
+    there: Callable[[A], B], back: Callable[[B], A], all_a: list[A], all_b: list[B]
+) -> bool:
+    return (
+        all(back(there(a)) == a for a in all_a)
+        and all(there(back(b)) == b for b in all_b)
+    )
+
+one_plus_one: list[Either[None, None]] = [Left(None), Right(None)]
+print(round_trips(there, back, one_plus_one, [False, True]))    # True
+```
+
+**Lean 4**
+
+```lean
+structure Iso (α β : Type) where
+  there : α → β
+  back : β → α
+  there_and_back : ∀ a, back (there a) = a
+  back_and_there : ∀ b, there (back b) = b
+
+infix:25 " ≅ " => Iso
+
+def onePlusOne : Unit ⊕ Unit ≅ Bool where
+  there
+    | Sum.inl () => false
+    | Sum.inr () => true
+  back
+    | false => Sum.inl ()
+    | true => Sum.inr ()
+  there_and_back
+    | Sum.inl () => rfl
+    | Sum.inr () => rfl
+  back_and_there
+    | false => rfl
+    | true => rfl
+```
+
+Look at the Lean 4 version. The structure `Iso` has four fields. The first two are the functions. The other two are *proofs*: they say that for every value the round trip returns to where it started. (`∀ a` means "for all $a$".) The proofs go through the cases, and in each case `rfl` says: calculate both sides, they are the same. If you forget one of the four, or if one of them is wrong, there is no `Iso`.
+
+> **Not possible in Python.** We can write the two functions and test the round trips, as `round_trips` does, but Python has no place for a proof. Here the test happens to be complete, because each type has only two values and we have tried them all. For types with letters, such as $a + b$, we can only test examples.
+
+Are the types of the two functions not enough? No. This function has the right type for one half of an isomorphism, and it destroys information:
+
+```python
+def collapse[A](s: Either[A, A]) -> Either[A, A]:
+    return Left(s.value)            # the type is right, and the tag is lost
+```
+
+What makes an isomorphism is the round trip.
+
+### Counting and converting
+
+How do the two readings of "$=$" fit together? For finite types they agree. If two types have the same number of values, we write the values in two columns and connect them line by line. If the numbers are different, no such connection exists: somebody is left over.
+
+::: {.callout-important title="Two readings of the same sign"}
+For finite types, $A = B$ means **equally many values**, and it means **two conversions that undo each other**. One is true exactly when the other is.
+:::
+
+But be careful. Equal numbers promise that a conversion *exists*. They do not say which one is right. Suppose that two types have three values each. In how many ways can we connect them? The first value has three possible partners, the second has two left, and the third must take the last one: $3 \cdot 2 \cdot 1 = 6$ ways. For $n$ values there are $n!$ of them. Even between `bool` and `bool` there are two: leave everything as it is, or exchange `True` and `False`. If one program stores `is_open` and the other stores `is_closed`, only one of the two conversions keeps your shop out of trouble. The arithmetic cannot know which.
+
+For infinite types counting no longer helps us much, and we need the conversions. We shall see how strange it becomes when we come to the numerals.
+
+## The laws {#laws}
+
+[Required]{.label .required}
+
+Now we can write down the laws. Every line of this table is familiar. Read it once as a statement about numbers, and then once more as a statement about types.
+
+| Law | What it says about types |
+|---|---|
+| $0 + a = a$ | An alternative that can never occur may be left out |
+| $0 \cdot a = 0$ | A pair with an impossible part is impossible |
+| $1 \cdot a = a$ | A field that can have only one value says nothing |
+| $a + b = b + a$ | The order of the alternatives does not matter |
+| $a \cdot b = b \cdot a$ | The order of the fields does not matter |
+| $(a + b) + c = a + (b + c)$ | Alternatives can be grouped as we like |
+| $(a \cdot b) \cdot c = a \cdot (b \cdot c)$ | Fields can be grouped as we like |
+| $a \cdot (b + c) = a \cdot b + a \cdot c$ | A field that all alternatives share can be taken out |
+| $a + a = 2 \cdot a$ | Two alternatives with the same contents are one alternative and a `bool` |
+
+"Does not matter" means: we lose no information if we change it. For the type checker it matters very much, and somebody has to write the conversions.
+
+::: {.callout-important title="Every law is a program"}
+A law of the algebra is a pair of functions. To prove the law is to write the two functions and to show that they undo each other.
+:::
+
+Let us do the most interesting one in full: the distributive law.
+
+**Python**
+
+```python
+def distribute[A, B, C](p: tuple[A, Either[B, C]]) -> Either[tuple[A, B], tuple[A, C]]:
+    match p:
+        case (a, Left(b)):
+            return Left((a, b))
+        case (a, Right(c)):
+            return Right((a, c))
+
+def collect[A, B, C](s: Either[tuple[A, B], tuple[A, C]]) -> tuple[A, Either[B, C]]:
+    match s:
+        case Left((a, b)):
+            return (a, Left(b))
+        case Right((a, c)):
+            return (a, Right(c))
+```
+
+**Lean 4**
+
+```lean
+def distributive {α β γ : Type} : α × (β ⊕ γ) ≅ (α × β) ⊕ (α × γ) where
+  there
+    | (a, Sum.inl b) => Sum.inl (a, b)
+    | (a, Sum.inr c) => Sum.inr (a, c)
+  back
+    | Sum.inl (a, b) => (a, Sum.inl b)
+    | Sum.inr (a, c) => (a, Sum.inr c)
+  there_and_back
+    | (_, Sum.inl _) => rfl
+    | (_, Sum.inr _) => rfl
+  back_and_there
+    | Sum.inl (_, _) => rfl
+    | Sum.inr (_, _) => rfl
+```
+
+> **Not possible in Python:** the proof. The Lean 4 version is a theorem for *all* types $\alpha$, $\beta$ and $\gamma$ at once.
+
+You have used this law many times without calling it by its name. Think of an address book. Every contact has a name, and is reached by e-mail or by phone. We can write "a name, and then either an e-mail or a phone number", $n \cdot (e + p)$. Or we can write "either a name with an e-mail, or a name with a phone number", $n \cdot e + n \cdot p$. A programmer who changes one into the other calls it *refactoring*. A pupil calls it "taking $n$ out of the bracket". It is the same step.
+
+### Laws that do not hold
+
+Not everything you can write is a law. Is $a + a = a$? For numbers obviously not, unless $a$ is zero. So it cannot be a law for sums. But for *unions* it is one: `bool | bool` is `bool`. A programmer who takes a union for a sum works in a different algebra without noticing, one in which $1 + 1 = 1$. This is why we took so much trouble about the tags.
+
+And look at what is not in the table at all. There is no minus and there is no division. A sum puts two types together, but no operation takes one out again. An algebra like ours, with a plus, a times, a zero and a one, but without a minus, is called a *semiring*. Half a ring, so to speak. Keep this in mind. In the opening we used a minus and a fraction as if they belonged to us.
+
+::: {.callout-warning title="Check yourself: two laws as programs" icon=false}
+1. Write the two functions for $a + a = 2 \cdot a$ in Lean 4, that is, `there : α ⊕ α → Bool × α` and `back`.
+2. Your colleague proposes the "law" $1 + a = a$. Show with one example that it is wrong. Where does the attempt to write `there` get stuck?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. We must decide which tag becomes `false`. Both decisions are fine, as long as `back` agrees with `there`.
+
+```lean
+def double {α : Type} : α ⊕ α ≅ Bool × α where
+  there
+    | Sum.inl a => (false, a)
+    | Sum.inr a => (true, a)
+  back
+    | (false, a) => Sum.inl a
+    | (true, a) => Sum.inr a
+  there_and_back
+    | Sum.inl _ => rfl
+    | Sum.inr _ => rfl
+  back_and_there
+    | (false, _) => rfl
+    | (true, _) => rfl
+```
+
+2. Take $a = 2$. Then $1 + a$ has three values and $a$ has two. In the program we get stuck at the value `Sum.inl ()`. We should return some value of $a$, and we have none.
+
+```lean
+def wrongLaw {α : Type} : Unit ⊕ α → α
+  | Sum.inr a => a              -- error: Missing cases
+```
+:::
+:::
+
+### The 31st of February {#february}
+
+And now we have everything we need for an old debt. In the first lecture we met [the 31st of February](01-types-and-other-animals.qmd#the-31st-of-february). A date was a day from $1$ to $31$ and a month from $1$ to $12$, and with these two numbers side by side we could not get rid of dates that do not exist. Let us take one ordinary year with $365$ days, and calculate.
+
+A day *and* a month: this is a product, $31 \cdot 12 = 372$. We are $7$ values away from the truth. Here they are: the 29th, 30th and 31st of February, and the 31st of April, June, September and November.
+
+Can we find another expression, one that gives $365$? But we have known it since childhood! Seven months have $31$ days, four months have $30$, and February has $28$:
+
+$$7 \cdot 31 + 4 \cdot 30 + 28 = 217 + 120 + 28 = 365 .$$
+
+And an expression is a type. We only have to read it.
+
+**Python**
+
+```python
+type UpTo28 = Literal[
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
+    15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28
+]
+type UpTo30 = UpTo28 | Literal[29, 30]
+type UpTo31 = UpTo30 | Literal[31]
+
+@dataclass(frozen=True)
+class InLongMonth:
+    month: Literal["January", "March", "May", "July", "August", "October", "December"]
+    day: UpTo31
+
+@dataclass(frozen=True)
+class InShortMonth:
+    month: Literal["April", "June", "September", "November"]
+    day: UpTo30
+
+@dataclass(frozen=True)
+class InFebruary:
+    day: UpTo28
+
+type Date = InLongMonth | InShortMonth | InFebruary
+
+valentine: Date = InFebruary(14)
+nonsense: Date = InFebruary(31)                 # mypy: error
+also_nonsense: Date = InShortMonth("April", 31)     # mypy: error
+```
+
+**Lean 4**
+
+```lean
+abbrev Day (last : Nat) := { d : Nat // 1 ≤ d ∧ d ≤ last }
+
+inductive LongMonth where
+  | january | march | may | july | august | october | december
+
+inductive ShortMonth where
+  | april | june | september | november
+
+inductive Date where
+  | inLongMonth (month : LongMonth) (day : Day 31)
+  | inShortMonth (month : ShortMonth) (day : Day 30)
+  | inFebruary (day : Day 28)
+
+def valentine : Date := Date.inFebruary ⟨14, by decide⟩
+def nonsense : Date := Date.inFebruary ⟨31, by decide⟩          -- error
+```
+
+(In Lean 4 a value of `Day 28` is a number together with a proof that it lies between $1$ and $28$. The words `by decide` ask Lean 4 to find this proof by calculation. For $14$ it finds one. For $31$ there is none to find.)
+
+The checker rejects the 31st of February. Nobody has written a check, and nobody can forget one. The type simply has no place for this date. What did we do? We replaced *a product* by *a sum of products*. The day and the month are not independent, so they may not be multiplied blindly.
+
+::: {.callout-important title="Too many values? Look for a sum"}
+A product says that its parts are independent of each other. If they are not, the product has too many values. Then split the cases that behave differently, and add them up.
+:::
+
+What about leap years? They are one more sum. A year is either common or a leap year, so the dates of a whole period are
+
+$$c \cdot 365 + l \cdot 366$$
+
+with $c$ common years and $l$ leap years. Tony Hoare's example ran from 1900 to 1969. These are $53$ common years and $17$ leap years, and $53 \cdot 365 + 17 \cdot 366 = 25\,567$. This is exactly the number of days that we gave for these seventy years in the first lecture. Hoare's type had $26\,040$ values, and ours has none too many.
+
+To be honest, few people write their calendars like this. The type is exact, but try to write the function "the next day" for it, and you will miss the three plain numbers. The usual libraries keep the numbers and check them at the door: in Python the call `date(2027, 2, 31)` raises an exception. The algebra tells us which type is *right*. It does not tell us which one is *convenient*. But it shows precisely what we pay for the convenience: seven wrong values in a common year, and a check that somebody must not forget.
+
+> **Partly in Python.** Python itself does not look at the annotations. The type protects us only from mistakes in the text of the program. If a day comes from a form on a web page, it is an `int`, and we need one function that checks it and returns a `Date` or an error. After this one place the type does the work.
+
+Lean 4 has a second way to write this type, and it is shorter. There the type of one field may depend on the *value* of another:
+
+```lean
+inductive Month where
+  | january | february | march | april | may | june
+  | july | august | september | october | november | december
+
+def Month.length : Month → Nat
+  | february => 28
+  | april | june | september | november => 30
+  | _ => 31
+
+structure DateInYear where
+  month : Month
+  day : Day month.length
+```
+
+It looks like a product again, and it is in truth a sum with twelve terms, one for each month: $31 + 28 + 31 + \ldots + 31 = 365$.
+
+> **Not possible in Python.** The annotation of a field cannot use the value of another field.
+
+## Functions are powers {#powers}
+
+[Required]{.label .required}
+
+So far we have added and multiplied. At school the next operation was the power, and for types it is the function. In the first lecture we [counted the functions](01-types-and-other-animals.qmd#hm) from `bool` to `bool`. There are four:
+
+| Argument | identity | negation | always `True` | always `False` |
+|---|---|---|---|---|
+| `False` | `False` | `True` | `True` | `False` |
+| `True` | `True` | `False` | `True` | `False` |
+
+A function is completely described by its table. For each argument we choose one result, and the choices are independent, so we multiply.
+
+::: {.callout-note title="Definition: power" icon=false}
+The **power** $b^a$ is the type of functions $A \to B$. If $A$ has $a$ values and $B$ has $b$ values, there are
+
+$$\underbrace{b \cdot b \cdot \ldots \cdot b}_{a \text{ times}} = b^a$$
+
+such functions. We count only pure functions that always return, and two functions count as the same if they give the same result for every argument.
+:::
+
+Look closely at the direction, because everybody gets it wrong once. The type that stands *before* the arrow goes *up*. How many functions are there from a type with three values to `bool`, and how many from `bool` to a type with three values? In the first case we make three choices between two results: $2^3 = 8$. In the second we make two choices between three results: $3^2 = 9$.
+
+**Python**
+
+```python
+from itertools import product
+
+def all_functions[A, B](arguments: list[A], results: list[B]) -> list[dict[A, B]]:
+    """Every function, written as its table."""
+    rows = product(results, repeat=len(arguments))
+    return [dict(zip(arguments, row)) for row in rows]
+
+print(len(all_functions(["a", "b", "c"], [False, True])))     # 8
+print(len(all_functions([False, True], ["a", "b", "c"])))     # 9
+print(all_functions([False, True], [False, True]))            # the four tables
+```
+
+**Lean 4**
+
+```lean
+-- A function from Bool is a pair: its two results.
+def fromBool {α : Type} : (Bool → α) ≅ α × α where
+  there f := (f false, f true)
+  back p b := match b with
+    | false => p.1
+    | true => p.2
+  there_and_back _ := funext fun b => match b with
+    | false => rfl
+    | true => rfl
+  back_and_there _ := rfl
+```
+
+The Lean 4 program says it without counting: a function from `Bool` to $\alpha$ is a pair of two values of $\alpha$. In our language, $a^2 = a \cdot a$. The power is what it was at school.
+
+(One word in it is new. When are two functions equal? We have said: if they give equal results for every argument. In Lean 4 this principle has the name `funext`, for *function extensionality*. The proof uses it and then looks at the two arguments one by one.)
+
+### The laws of powers
+
+At school one learns a small table of laws for powers, and one forgets it soon. Here every line of it is something that programmers do every day.
+
+| Law | What it says about programs |
+|---|---|
+| $a^1 = a$ | A function from the one-value type is just a value that has to be asked for |
+| $1^a = 1$ | There is only one function into the one-value type: it says `None`, whatever it gets |
+| $a^0 = 1$ | There is exactly one function from the empty type |
+| $(b \cdot c)^a = b^a \cdot c^a$ | A function that returns a pair is a pair of functions |
+| $c^{a + b} = c^a \cdot c^b$ | A function from a sum is a pair of functions, one for each case |
+| $c^{a \cdot b} = (c^b)^a$ | A function of two arguments is a function that returns a function |
+
+Three of them are worth a closer look.
+
+**Pattern matching.** The law $c^{a+b} = c^a \cdot c^b$ is the reason why `match` works. Suppose that you must write a function whose argument is a `Left` or a `Right`. What do you do? You write one piece of code for `Left` and one for `Right`. That is a pair of functions, and the law promises that nothing is missing: whoever has the two pieces has the whole function.
+
+**Python**
+
+```python
+def handle[A, B, C](
+    on_left: Callable[[A], C], on_right: Callable[[B], C]
+) -> Callable[[Either[A, B]], C]:
+    def f(s: Either[A, B]) -> C:
+        match s:
+            case Left(a):
+                return on_left(a)
+            case Right(b):
+                return on_right(b)
+    return f
+
+def is_even(n: int) -> bool:
+    return n % 2 == 0
+
+def is_empty(s: str) -> bool:
+    return s == ""
+
+is_boring = handle(is_even, is_empty)
+print(is_boring(Left(42)), is_boring(Right("cat")))     # True False
+```
+
+**Lean 4**
+
+```lean
+def fromSum {α β γ : Type} : (α ⊕ β → γ) ≅ (α → γ) × (β → γ) where
+  there f := (fun a => f (Sum.inl a), fun b => f (Sum.inr b))
+  back p s := match s with
+    | Sum.inl a => p.1 a
+    | Sum.inr b => p.2 b
+  there_and_back _ := funext fun s => match s with
+    | Sum.inl _ => rfl
+    | Sum.inr _ => rfl
+  back_and_there _ := rfl
+```
+
+**One argument at a time.** The law $c^{a \cdot b} = (c^b)^a$ has a name of its own. A function takes an $a$ and a $b$ together and returns a $c$. The same work can be done by a function that takes only the $a$ and returns *another function*, which waits for the $b$.
+
+**Python**
+
+```python
+def curry[A, B, C](f: Callable[[A, B], C]) -> Callable[[A], Callable[[B], C]]:
+    return lambda a: lambda b: f(a, b)
+
+def uncurry[A, B, C](g: Callable[[A], Callable[[B], C]]) -> Callable[[A, B], C]:
+    return lambda a, b: g(a)(b)
+
+def price(tax_percent: int, net: int) -> int:
+    return net + net * tax_percent // 100
+
+with_vat = curry(price)(20)         # a function that still waits for the net price
+print(with_vat(100), with_vat(250)) # 120 300
+```
+
+**Lean 4**
+
+```lean
+def currying {α β γ : Type} : (α × β → γ) ≅ (α → β → γ) where
+  there f a b := f (a, b)
+  back g p := g p.1 p.2
+  there_and_back _ := rfl
+  back_and_there _ := rfl
+```
+
+This is *currying*, which the [historical overview](../../opening/01-historical-overview.qmd#two-more-roads) told about: Frege saw it in 1893, Moses Schönfinkel from Katerynoslav, today's Dnipro, built on it, and it bears the name of Haskell Curry. But as a law of arithmetic it has one more discoverer. In 1895 Georg Cantor needed powers of infinite numbers. What should it mean to multiply something by itself infinitely many times? He defined the power by *counting functions*, exactly as we do. Then he stated three theorems about sets of functions. They are the last three lines of our table. The last of them is currying, found long before there was a computer.
+
+In Lean 4 functions are curried from the beginning. This is why the type of a function with two arguments has two arrows, $\alpha \to \beta \to \gamma$.
+
+**Nothing to do.** The law $a^0 = 1$ says that there is exactly one function from the empty type into any type. Which one? The one that does nothing, because it will never be called. In the first lecture we met it as `fromEmpty`. Its table has no rows, and there is only one table without rows. In particular $0^0 = 1$. Teachers of mathematics sometimes hesitate at this point. We need not. We can count.
+
+```python
+nobody: list[Never] = []
+print(len(all_functions(nobody, [False, True])))    # 1: two to the power of zero
+print(len(all_functions(nobody, nobody)))           # 1: zero to the power of zero
+print(len(all_functions([False, True], nobody)))    # 0: zero to the power of two
+```
+
+The last line is right too. A function from `bool` into the empty type would have to return something, and there is nothing to return. So $0^a = 0$ if $a$ has at least one value.
+
+### Sets are functions
+
+Here is a small reward. How many subsets has the set $\{a, b, c\}$? We could list them. But think of what a subset *is*. For each element we decide: inside or outside. That is a function to `bool`. So the subsets of a type with $x$ values are the functions $x \to 2$, and there are $2^x$ of them. For three elements, $2^3 = 8$.
+
+Taylor's talk ended with this formula. And Cantor used it to climb from one infinity to the next. The [diagonal argument](../../opening/01-historical-overview.qmd#how-many-and-what-is-a-number) from the historical overview shows that $2^x$ is always larger than $x$, even if $x$ is infinite.
+
+### The small print
+
+We have counted *pure functions that always return*. Real functions do other things too. A Python function with the type `Callable[[None], bool]` should be one of $2^1 = 2$. But it can also raise an exception, run for ever, or toss a coin.
+
+> **Partly in Python.** The laws of powers hold for the functions that behave. For the others the count is wrong, and no checker will warn us. In Lean 4 an ordinary function always returns, and the laws are theorems.
+
+Does this make the algebra useless for Python? No. Nils Anders Danielsson and three colleagues studied this question in 2006 for languages such as Haskell, where a function may also run for ever. They showed when one may calculate as if everything terminated, and still trust the result for the part of the language that does. Their paper has one of the best titles in the field: *Fast and Loose Reasoning is Morally Correct*.
+
+::: {.callout-warning title="Check yourself: powers" icon=false}
+1. How many values has the type `Callable[[bool, bool], bool]`?
+2. A function from `bool` to $a$: is it the same as a pair $(a, a)$, or as an $a$ with a tag "left" or "right"?
+3. Compute the number of functions from `Either[bool, None]` to `bool`, once directly and once with the law $c^{a+b} = c^a \cdot c^b$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. There are $2 \cdot 2 = 4$ possible arguments and $2$ results, so $2^4 = 16$. These are the sixteen logical connectives with two inputs, such as "and" and "or".
+2. A pair: $a^2$. One result for `False` and one for `True`. The tagged version is $2 \cdot a$. For $a = 2$ both numbers are $4$, and this is a trap. For $a = 3$ they are $9$ and $6$.
+3. Directly: the argument type has $2 + 1 = 3$ values, so $2^3 = 8$. With the law: $2^2 \cdot 2^1 = 4 \cdot 2 = 8$.
+:::
+:::
+
+### Are these all the laws? {#tarski}
+
+[Optional]{.label .optional}
+
+Hm. We have copied the laws from our school books. Has the school told us all of them? Or is there an equation with $+$, $\cdot$ and powers that is true for all positive whole numbers, and that nobody can derive from the school laws?
+
+The logician Alfred Tarski asked this question about numbers, and it is known as his *high school algebra problem*. He expected that nothing is missing. In 1981 Alex Wilkie showed that something is. Take
+
+$$A = 1 + x, \quad B = 1 + x + x^2, \quad C = 1 + x^3, \quad D = 1 + x^2 + x^4 .$$
+
+Then for all positive whole numbers $x$ and $y$
+
+$$(A^x + B^x)^y \cdot (C^y + D^y)^x = (A^y + B^y)^x \cdot (C^x + D^x)^y ,$$
+
+and this cannot be derived from the school laws. But it is not hard to see why it is true. Let $E = 1 - x + x^2$. Multiply out, and you find $C = A \cdot E$ and $D = B \cdot E$. So on the left we can take $E^y$ out of the second bracket, which gives $E^{xy}$ in front, and on the right we can take out $E^x$, which gives $E^{xy}$ too. What remains is the same on both sides. Did you notice the trick? The expression $E$ has a *minus* in it. The equation speaks only about plus, times and powers. But to prove it we have to leave this world for a moment, and come back.
+
+And for types? If we use only the one-value type, products and functions, then the school laws are complete: two such types are isomorphic exactly when the school laws say so. When we add sums, this breaks. Marcelo Fiore, Roberto Di Cosmo and Vincent Balat proved that equations of Wilkie's kind also hold for types, and that then *no finite list* of laws is enough. There will always be two types that can be converted into each other, although our list does not know it.
+
+## Types that mention themselves {#recursion}
+
+[Required]{.label .required}
+
+All types so far were finite, if their letters were. But numbers and lists have no upper limit. How do we describe infinitely many values with a declaration of three lines? We let the declaration mention itself.
+
+### The numerals
+
+The [historical overview](../../opening/01-historical-overview.qmd#how-many-and-what-is-a-number) told how Dedekind and Peano described the natural numbers: there is a zero, and every number has a successor. Written as a type this is
+
+**Python**
+
+```python
+@dataclass(frozen=True)
+class Zero:
+    pass
+
+@dataclass(frozen=True)
+class Succ:
+    previous: "Numeral"
+
+type Numeral = Zero | Succ
+
+three: Numeral = Succ(Succ(Succ(Zero())))
+```
+
+**Lean 4**
+
+```lean
+inductive Numeral where
+  | zero
+  | succ (previous : Numeral)
+
+def three : Numeral := Numeral.succ (Numeral.succ (Numeral.succ Numeral.zero))
+```
+
+Now read the declaration as an expression, with the rules from above. One alternative without fields: $1$. One alternative with one field, and its type is $N$ itself. So
+
+$$N = 1 + N .$$
+
+If you are the reader who sees numbers, you will protest. No number is equal to itself plus one! And you are right: no *finite* number is. So the equation tells us at once that the type of numerals is not finite. The other reader is quite calm. The sign $=$ means two conversions. From left to right: zero becomes "left", and the successor of $n$ becomes "right $n$". From right to left we put the constructors back. Nothing is lost. There are as many numerals as there are numerals and one more thing.
+
+And now the mathematician from the opening arrives and subtracts $N$ on both sides:
+
+$$0 = 1 .$$
+
+What went wrong? Every type with no value would have one value! The mistake is easy to name: we have used a minus. Our algebra has none, and here we see that this is not a formality. With a minus the whole building falls down.
+
+So what *may* we do with the equation? We may replace $N$ by what it is equal to. This is always allowed.
+
+$$N = 1 + N = 1 + (1 + N) = 1 + (1 + (1 + N)) = \ldots$$
+
+If we go on for ever, we get
+
+$$N = 1 + 1 + 1 + 1 + \ldots$$
+
+One term for zero, one for one, one for two, and so on. Each numeral has its own place in the sum, because each is reached from zero in finitely many steps. This deserves to be a part of the definition.
+
+::: {.callout-note title="Definition: recursive type" icon=false}
+A **recursive type** is given by an equation $T = F(T)$ in which $T$ also stands on the right side. Its values are exactly those that can be built with its constructors in finitely many steps.
+:::
+
+The second sentence is important. The equation alone does not decide everything. It would still hold if we added one more number "infinity", which is its own successor. We say that we do not want it: only what can be built from zero step by step is a numeral. This is Dedekind's last clause, and it is why induction works.
+
+### The list
+
+The next equation is our old friend. We make our own list, to have it in front of us.
+
+**Python**
+
+```python
+@dataclass(frozen=True)
+class Nil:
+    pass
+
+@dataclass(frozen=True)
+class Cons[T]:
+    head: T
+    tail: "MyList[T]"
+
+type MyList[T] = Nil | Cons[T]
+
+one_two: MyList[int] = Cons(1, Cons(2, Nil()))
+```
+
+**Lean 4**
+
+```lean
+inductive MyList (α : Type) where
+  | nil
+  | cons (head : α) (tail : MyList α)
+
+def oneTwo : MyList Nat := MyList.cons 1 (MyList.cons 2 MyList.nil)
+```
+
+An alternative without fields, or an element together with a list: $L = 1 + x \cdot L$. This time we stay on the legal path. We replace $L$, and we multiply out with the distributive law:
+
+$$
+\begin{aligned}
+L &= 1 + x \cdot L \\
+  &= 1 + x \cdot (1 + x \cdot L) = 1 + x + x^2 \cdot L \\
+  &= 1 + x + x^2 \cdot (1 + x \cdot L) = 1 + x + x^2 + x^3 \cdot L \\
+  &= 1 + x + x^2 + x^3 + x^4 + \ldots
+\end{aligned}
+$$
+
+There it is, the line from the opening, and this time without any minus and without any fraction. Every replacement was a conversion between types. The last line needs one thing more: every list is built in finitely many steps, so sooner or later it appears in the sum. A list is empty, or one element, or a pair, or a triple, and so on.
+
+It is also a line that we can test. The term $x^n$ stands for the lists of length $n$. If there are $k$ possible elements, there should be $k^n$ such lists.
+
+**Python**
+
+```python
+def lists[T](elements: list[T], n: int) -> list[MyList[T]]:
+    """All lists of length n."""
+    if n == 0:
+        return [Nil()]
+    return [Cons(head, tail) for head in elements for tail in lists(elements, n - 1)]
+
+print([len(lists([False, True], n)) for n in range(6)])     # [1, 2, 4, 8, 16, 32]
+print([len(lists([None], n)) for n in range(6)])            # [1, 1, 1, 1, 1, 1]
+```
+
+**Lean 4**
+
+```lean
+def lists {α : Type} (elements : List α) : Nat → List (MyList α)
+  | 0 => [MyList.nil]
+  | n + 1 => elements.flatMap fun head => (lists elements n).map (MyList.cons head)
+
+#eval (List.range 6).map fun n => (lists [false, true] n).length    -- [1, 2, 4, 8, 16, 32]
+#eval (List.range 6).map fun n => (lists [()] n).length             -- [1, 1, 1, 1, 1, 1]
+```
+
+Look at the second result. If there is only one possible element, there is exactly one list of each length. Put $x = 1$ into the equation of the list, and you get $L = 1 + L$. This is the equation of the numerals! A list of `None`s contains no information except its length. So a numeral is a list whose elements say nothing, or, if you like, a list is a numeral that carries something at every step.
+
+### Through the wall {#counting-series}
+
+We have the right result by legal means. But why did the *illegal* calculation give the same? Let us look at it again:
+
+$$L \cdot (1 - x) = 1, \qquad L = \frac{1}{1 - x} .$$
+
+Let us test it with a number. Suppose there are four possible elements, $x = 4$. Then the formula says that the number of lists is
+
+$$\frac{1}{1 - 4} = -\frac{1}{3} .$$
+
+Minus one third of a list! In truth there are infinitely many: $1 + 4 + 16 + 64 + \ldots$ So if the formula speaks about the number of values, it is simply false. Here the two readings from the beginning no longer agree.
+
+What does it speak about? Look once more at the long line $1 + x + x^2 + x^3 + \ldots$ For the programmer it is a list of cases. But we can also look only at the *numbers in front* of the powers. There is one shape of a list with no element, one with one element, one with two:
+
+$$1, \; 1, \; 1, \; 1, \; 1, \ldots$$
+
+::: {.callout-note title="Definition: counting series" icon=false}
+Let $T$ be a type that contains elements of a type $x$. The **counting series** of $T$ is
+
+$$c_0 + c_1 x + c_2 x^2 + c_3 x^3 + \ldots ,$$
+
+where the coefficient $c_n$ says how many different *shapes* with exactly $n$ elements there are. We assume that each $c_n$ is finite.
+
+If there are $k$ possible elements, then $T$ has $c_n \cdot k^n$ values with $n$ elements.
+:::
+
+Think of a shape as a value in which every element has been replaced by the same grey dot. The letter $x$ in the series is not a number that we want to know. It is a hook on which the coefficients hang. Nobody will ever put $x = 4$.
+
+Now comes the point. If we add two types, their counting series are added. If we multiply two types, their series are multiplied. The second needs a moment of thought. How can a pair have three elements in total? None in the first part and three in the second, or one and two, or two and one, or three and none. So we multiply $c_0$ with $d_3$, $c_1$ with $d_2$, and so on, and add up. And this is exactly what you do when you multiply out two brackets and collect the terms with $x^3$.
+
+So every calculation with $+$ and $\cdot$ that we can do with the types can also be done with their series. When a law turns one type into another by moving the elements around, for any $x$ and without looking at the elements, both types have the same series. All laws in our tables for $+$ and $\cdot$ are of this kind. In particular, the equation $L = 1 + x \cdot L$ holds for the series too.
+
+But the series can do *more*. Their coefficients are ordinary whole numbers, and with whole numbers one can subtract. In the world of series the expression $1 - x$ makes perfect sense: it is the series with the coefficients $1, -1, 0, 0, \ldots$ We can even divide by it. (One may divide by any series that begins with $1$.) The fraction $\frac{1}{1 - x}$ is the series that gives $1$ when it is multiplied by $1 - x$. Let us check that we know this series:
+
+$$
+\begin{aligned}
+(1 - x) \cdot (1 + x + x^2 + \ldots) &= 1 + x + x^2 + x^3 + \ldots \\
+&\phantom{= 1} - x - x^2 - x^3 - \ldots \\
+&= 1 .
+\end{aligned}
+$$
+
+Everything cancels except the $1$. No limits, no question about which $x$ is allowed.
+
+::: {.callout-important title="Where the wall has a door"}
+There is no type $1 - x$ and no type $\frac{1}{1-x}$. But a type with finitely many shapes of each size has a **counting series**. Series can be subtracted, and one may divide by a series such as $1 - x$. The equation $L = \frac{1}{1-x}$ is not true for the type. It is true for its counting series, and there it is a theorem.
+:::
+
+The road leads in one direction only. From a type we get its series, we calculate as wildly as we like, and at the end we have numbers that count something in the type. We do not come back with a new type. In particular, "minus one third of a list" was a double mistake: we took the series for the number of all values, and then we put a number on the hook.
+
+Mathematicians know this method well. It is called the *symbolic method*, and Philippe Flajolet and Robert Sedgewick have built a book of more than eight hundred pages on it. In its first chapter stands a table that could be from this lecture: a sum of two classes gives the sum of the series, a pair gives the product, and a sequence gives $\frac{1}{1 - B(z)}$. So McCarthy was right to call his calculation formal, and he was right to trust it.
+
+::: {.callout-warning title="Check yourself: legal and illegal steps" icon=false}
+Which of these steps are operations on types, and which are possible only for the counting series?
+
+1. From $L = 1 + x \cdot L$ to $L = 1 + x \cdot (1 + x \cdot L)$.
+2. From $L = 1 + x \cdot L$ to $L - x \cdot L = 1$.
+3. From $x \cdot (1 + x \cdot L)$ to $x + x^2 \cdot L$.
+4. From $L = 1 + x \cdot L$ to "over a type with one value, $L = 1 + L$".
+
+And one more question. A recursive type is given by $P = 1 + 2 \cdot P$. What are its values? Unfold it, and say what each of the first three terms counts.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. Types. We replace a type by an isomorphic one.
+2. Only the series. There is no minus for types.
+3. Types. This is the distributive law, and $x \cdot 1 = x$.
+4. Types. We put a particular type in the place of the letter.
+
+$P = 1 + 2 \cdot P$: a value is an end, or a `bool` together with another value. So $P$ is a list of `bool`s. Unfolded: $P = 1 + 2 + 4 + 8 + \ldots$ One empty list, two lists with one `bool`, four with two. If you read `False` and `True` as the digits $0$ and $1$, these are binary numerals. Compare them with $N = 1 + N$. There is only one unary numeral of each length, but there are $2^n$ binary numerals with $n$ digits. This is why nobody writes a phone number with strokes.
+
+(If you want to be strict: binary numerals with zeros in front, such as $01$ and $1$, are different values for the same number. A better type starts from the leading digit $1$.)
+:::
+:::
+
+## Trees and an old letter {#trees}
+
+[Required]{.label .required}
+
+Now we have a method, and we want to use it on something whose answer we do not know yet. A binary tree is empty, or it is an element between two trees, a left one and a right one.
+
+**Python**
+
+```python
+@dataclass(frozen=True)
+class Leaf:
+    pass
+
+@dataclass(frozen=True)
+class Node[T]:
+    left: "Tree[T]"
+    value: T
+    right: "Tree[T]"
+
+type Tree[T] = Leaf | Node[T]
+```
+
+**Lean 4**
+
+```lean
+inductive Tree (α : Type) where
+  | leaf
+  | node (left : Tree α) (value : α) (right : Tree α)
+```
+
+(The empty tree is called "leaf" here, although it carries nothing. The elements sit in the nodes.) The equation is
+
+$$T = 1 + x \cdot T^2 .$$
+
+How many shapes of trees are there with $0$, $1$, $2$, $3$ nodes? The equation is a recipe. A tree with $n + 1$ nodes has one node at the top, and the other $n$ are divided between left and right. So if $c_n$ is the number of trees with $n$ nodes,
+
+$$c_0 = 1, \qquad c_{n+1} = c_0 c_n + c_1 c_{n-1} + \ldots + c_n c_0 .$$
+
+This gives $c_1 = 1$ and $c_2 = 1 + 1 = 2$. Then $c_3 = c_0 c_2 + c_1 c_1 + c_2 c_0 = 2 + 1 + 2 = 5$. Here are the five. (What the brackets below them mean we shall see in a moment.)
+
+```{=html}
+<svg viewBox="0 0 650 130" role="img" aria-label="The five binary trees with three nodes, each with its bracket word" style="width:100%;max-width:650px;height:auto;display:block;margin:1rem auto">
+<line x1="43" y1="18" x2="65" y2="50" stroke="currentColor" stroke-width="1.5"/>
+<line x1="65" y1="50" x2="87" y2="82" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="87" cy="82" r="6" fill="currentColor"/>
+<circle cx="65" cy="50" r="6" fill="currentColor"/>
+<circle cx="43" cy="18" r="6" fill="currentColor"/>
+<text x="65" y="120" text-anchor="middle" font-size="15" font-family="monospace" fill="currentColor">()()()</text>
+<line x1="184" y1="18" x2="206" y2="50" stroke="currentColor" stroke-width="1.5"/>
+<line x1="206" y1="50" x2="184" y2="82" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="184" cy="82" r="6" fill="currentColor"/>
+<circle cx="206" cy="50" r="6" fill="currentColor"/>
+<circle cx="184" cy="18" r="6" fill="currentColor"/>
+<text x="195" y="120" text-anchor="middle" font-size="15" font-family="monospace" fill="currentColor">()(())</text>
+<line x1="325" y1="18" x2="303" y2="50" stroke="currentColor" stroke-width="1.5"/>
+<line x1="325" y1="18" x2="347" y2="50" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="303" cy="50" r="6" fill="currentColor"/>
+<circle cx="347" cy="50" r="6" fill="currentColor"/>
+<circle cx="325" cy="18" r="6" fill="currentColor"/>
+<text x="325" y="120" text-anchor="middle" font-size="15" font-family="monospace" fill="currentColor">(())()</text>
+<line x1="466" y1="18" x2="444" y2="50" stroke="currentColor" stroke-width="1.5"/>
+<line x1="444" y1="50" x2="466" y2="82" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="466" cy="82" r="6" fill="currentColor"/>
+<circle cx="444" cy="50" r="6" fill="currentColor"/>
+<circle cx="466" cy="18" r="6" fill="currentColor"/>
+<text x="455" y="120" text-anchor="middle" font-size="15" font-family="monospace" fill="currentColor">(()())</text>
+<line x1="607" y1="18" x2="585" y2="50" stroke="currentColor" stroke-width="1.5"/>
+<line x1="585" y1="50" x2="563" y2="82" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="563" cy="82" r="6" fill="currentColor"/>
+<circle cx="585" cy="50" r="6" fill="currentColor"/>
+<circle cx="607" cy="18" r="6" fill="currentColor"/>
+<text x="585" y="120" text-anchor="middle" font-size="15" font-family="monospace" fill="currentColor">((()))</text>
+</svg>
+```
+
+And the next one is $c_4 = 5 + 2 + 2 + 5 = 14$. So
+
+$$T = 1 + x + 2x^2 + 5x^3 + 14x^4 + \ldots$$
+
+We need not believe the formula. A program can build all the trees and count them.
+
+**Python**
+
+```python
+from functools import cache
+
+@cache
+def trees(n: int) -> list[Tree[None]]:
+    """All shapes of trees with n nodes."""
+    if n == 0:
+        return [Leaf()]
+    return [
+        Node(left, None, right)
+        for i in range(n)
+        for left in trees(i)
+        for right in trees(n - 1 - i)
+    ]
+
+print([len(trees(n)) for n in range(9)])    # [1, 1, 2, 5, 14, 42, 132, 429, 1430]
+```
+
+**Lean 4**
+
+```lean
+-- From the shapes with 0, 1, ..., n nodes we get the shapes with n + 1 nodes.
+def nextShapes (smaller : List (List (Tree Unit))) : List (Tree Unit) :=
+  (smaller.zip smaller.reverse).flatMap fun (lefts, rights) =>
+    lefts.flatMap fun l => rights.map fun r => Tree.node l () r
+
+def shapesUpTo : Nat → List (List (Tree Unit))
+  | 0 => [[Tree.leaf]]
+  | n + 1 => shapesUpTo n ++ [nextShapes (shapesUpTo n)]
+
+#eval (shapesUpTo 8).map List.length    -- [1, 1, 2, 5, 14, 42, 132, 429, 1430]
+```
+
+### A quadratic equation for a tree
+
+Can we also "solve" the equation, as we did for the list? Not for the type, we know that now. But for its counting series we may. Bring everything to one side:
+
+$$x \cdot T^2 - T + 1 = 0 .$$
+
+This is a quadratic equation for $T$. The school formula gives
+
+$$T = \frac{1 - \sqrt{1 - 4x}}{2x} .$$
+
+Why the minus sign before the root, and not a plus? Our series must begin with $1$, because there is one empty tree. With the plus sign the solution would begin with $\frac{1}{x}$, and this counts nothing. (With the minus sign everything fits: the $1$ and the first term of the root cancel, the series above the line begins with $2x$, and we can divide.) If you expand the root into a series (there is a formula for this, found by Newton), you get $1 + x + 2x^2 + 5x^3 + 14x^4 + \ldots$ once more. A square root of a type is absurd. The square root of a series is a calculation, and it counts trees.
+
+On 4 September 1751 Leonhard Euler wrote about this very series, from Berlin, in a letter to his friend Christian Goldbach. He knew nothing about programs or binary trees, of course. He asked in how many ways a polygon can be cut into triangles by lines from corner to corner. A square can be cut in $2$ ways, a pentagon in $5$, a hexagon in $14$. He went on as far as $1430$, which is also the last number of our program. And he gave the formula for the series, with the root $\sqrt{1 - 4x}$ in it. Goldbach saw that the series satisfies a quadratic equation.
+
+Today these are called the **Catalan numbers**, after the Belgian mathematician Eugène Catalan, who met them in the nineteenth century when he counted brackets. The name became common only after 1968. They have an explicit formula:
+
+$$c_n = \frac{(2n)!}{n! \, (n + 1)!} .$$
+
+They are famous for appearing where nobody expects them. Richard Stanley has collected dozens of things that they count. Here are three:
+
+- binary trees with $n$ nodes;
+- correct sequences of $n$ pairs of brackets, such as `(())()`;
+- paths in a square grid from the bottom left corner to the top right corner, with $n$ steps to the right and $n$ steps up, that never go above the diagonal.
+
+Why should trees and brackets be equally many? You know by now what kind of answer to expect: a conversion. Put the left subtree inside a pair of brackets, and the right one after it.
+
+**Python**
+
+```python
+def brackets[T](tree: Tree[T]) -> str:
+    match tree:
+        case Leaf():
+            return ""
+        case Node(left, _, right):
+            return "(" + brackets(left) + ")" + brackets(right)
+
+print([brackets(tree) for tree in trees(3)])
+# ['()()()', '()(())', '(())()', '(()())', '((()))']
+```
+
+**Lean 4**
+
+```lean
+def brackets {α : Type} : Tree α → String
+  | Tree.leaf => ""
+  | Tree.node left _ right => "(" ++ brackets left ++ ")" ++ brackets right
+
+#eval (shapesUpTo 3).getLast!.map brackets
+```
+
+These are the words under the pictures. Every correct sequence of brackets comes from exactly one tree: its first bracket has a partner, what stands between them is the left subtree, and what stands after them is the right one. And if you now read "(" as "one step to the right" and ")" as "one step up", you have a path that never goes above the diagonal, because no bracket is closed before it is opened. Three pictures, one type.
+
+### Change the type, change the numbers {#change}
+
+[Optional]{.label .optional}
+
+What happens to the numbers if we change the type a little? Let us collect a few cases.
+
+| Type | Equation | Coefficients of $1, x, x^2, x^3, \ldots$ |
+|---|---|---|
+| binary trees, elements in the nodes | $T = 1 + x \cdot T^2$ | $1, 1, 2, 5, 14, 42, \ldots$ |
+| binary trees, elements only at the ends | $T = x + T^2$ | $0, 1, 1, 2, 5, 14, \ldots$ |
+| trees with three subtrees | $T = 1 + x \cdot T^3$ | $1, 1, 3, 12, 55, 273, \ldots$ |
+| lists of blocks with one or two elements | $T = 1 + x \cdot T + x^2 \cdot T$ | $1, 1, 2, 3, 5, 8, \ldots$ |
+
+If we move the elements from the nodes to the ends, the Catalan numbers only shift by one place. And in the last line another old friend arrives. How many ways are there to go up a staircase with $n$ steps, if one takes one or two steps at a time? The Fibonacci numbers. A type for such a walk has an alternative for "I have arrived", one for a single step and one for a double step, and the equation is ready.
+
+::: {.callout-caution title="Try it" icon=false}
+Write the right side of an equation $T = \ldots$ and see its counting series. You may use `T`, `x`, whole numbers, `+`, `*`, powers such as `T^2`, and brackets.
+
+```{=html}
+<form id="series-form">
+  <label for="series-in">T =</label>
+  <input id="series-in" type="text" value="1 + x*T^2" size="26" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button type="submit" class="btn btn-sm btn-primary">Unfold</button>
+</form>
+<p id="series-out" aria-live="polite" style="margin-top:0.75rem"></p>
+<script>
+(function () {
+  var DEGREE = 8, ROUNDS = 40;
+  function constant(n) { var p = zero(); p[0] = n; return p; }
+  function zero() { var p = [], i; for (i = 0; i <= DEGREE; i += 1) { p.push(0); } return p; }
+  function add(a, b) { return a.map(function (v, i) { return v + b[i]; }); }
+  function mul(a, b) {
+    var p = zero(), i, j;
+    for (i = 0; i <= DEGREE; i += 1) {
+      for (j = 0; i + j <= DEGREE; j += 1) { if (a[i] !== 0 && b[j] !== 0) { p[i + j] += a[i] * b[j]; } }
+    }
+    return p;
+  }
+  function parse(text) {
+    var tokens = text.match(/[0-9]+|[A-Za-z]+|\S/g) || [], at = 0;
+    function sum() {
+      var left = product();
+      while (tokens[at] === "+") { at += 1; left = join(add, left, product()); }
+      if (tokens[at] === "-" || tokens[at] === "/") { throw new Error("There is no \"" + tokens[at] + "\" for types."); }
+      return left;
+    }
+    function join(op, l, r) { return function (t) { return op(l(t), r(t)); }; }
+    function product() {
+      var left = power();
+      while (tokens[at] === "*") { at += 1; left = join(mul, left, power()); }
+      return left;
+    }
+    function power() {
+      var base = atom(), n;
+      if (tokens[at] !== "^") { return base; }
+      at += 1;
+      if (!/^[0-9]$/.test(tokens[at] || "")) { throw new Error("After ^ I expect one digit."); }
+      n = Number(tokens[at]);
+      at += 1;
+      return function (t) { var p = constant(1), b = base(t), i; for (i = 0; i < n; i += 1) { p = mul(p, b); } return p; };
+    }
+    function atom() {
+      var token = tokens[at], inner;
+      at += 1;
+      if (token === "T") { return function (t) { return t; }; }
+      if (token === "x") { return function () { var p = zero(); p[1] = 1; return p; }; }
+      if (/^[0-9]{1,3}$/.test(token || "")) { return function () { return constant(Number(token)); }; }
+      if (token === "(") {
+        inner = sum();
+        if (tokens[at] !== ")") { throw new Error("A closing bracket is missing."); }
+        at += 1;
+        return inner;
+      }
+      throw new Error(token === undefined ? "Something is missing at the end." : "I do not understand \"" + token + "\".");
+    }
+    var result = sum();
+    if (at < tokens.length) { throw new Error("I do not understand \"" + tokens[at] + "\". Write * between factors."); }
+    return result;
+  }
+  function run() {
+    var out = document.getElementById("series-out"), step, now = zero(), before, i, bad = -1, parts = [];
+    try {
+      step = parse(document.getElementById("series-in").value);
+      for (i = 0; i < ROUNDS; i += 1) { before = now; now = step(now); }
+      for (i = 0; i <= DEGREE; i += 1) {
+        if (bad < 0 && (now[i] !== before[i] || !isFinite(now[i]))) { bad = i; }
+      }
+      if (bad >= 0) {
+        out.textContent = "There are infinitely many shapes with " + bad + (bad === 1 ? " element" : " elements") + ". This type has no counting series.";
+        return;
+      }
+      if (now.every(function (v) { return v === 0; })) {
+        out.textContent = "All coefficients up to x^" + DEGREE + " are 0. Can you build any value of this type at all?";
+        return;
+      }
+      for (i = 0; i <= DEGREE && Number.isSafeInteger(now[i]); i += 1) { parts.push(now[i]); }
+      out.textContent = "Shapes with 0, 1, 2, … elements: " + parts.join(", ") + ", …";
+    } catch (e) {
+      out.textContent = e.message;
+    }
+  }
+  document.getElementById("series-form").addEventListener("submit", function (e) { e.preventDefault(); run(); });
+  run();
+})();
+</script>
+```
+
+Begin with the four equations of the table. Then try `1 + T`, the equation of the numerals, and `1 + x*T + x*T^2`, a tree whose nodes may also have a single child. What happens with `x*T`?
+:::
+
+### Seven trees in one {#seven-trees}
+
+[Optional]{.label .optional}
+
+The best story about trees is this one. Take trees whose elements say nothing, so $x = 1$ and only the shape is left:
+
+$$T = 1 + T^2 .$$
+
+Now we go nuts again, and more than before. Forget for a minute that $T$ is a type, bring everything to one side, and multiply by $T + 1$:
+
+$$T^2 - T + 1 = 0, \qquad (T + 1)(T^2 - T + 1) = T^3 + 1 = 0, \qquad T^3 = -1 .$$
+
+So $T^6 = 1$. A six-tuple of trees is the same as nothing? This is plainly wrong, there are many six-tuples of trees and only one value in $1$. But multiply by $T$ once more:
+
+$$T^7 = T .$$
+
+Seven trees are the same as one tree. Is this nonsense too?
+
+It is true, and in a strong sense. In a weak sense it is boring: there are infinitely many trees and infinitely many seven-tuples of trees, both can be numbered $0, 1, 2, \ldots$, and so they can be matched somehow. But Andreas Blass showed in 1995, starting from a remark by William Lawvere, that there is a conversion that one can write down as a program *without any recursion*. It looks at the top few levels of the seven trees, rearranges them, and copies everything below without looking at it. Here is the whole program.
+
+**Python**
+
+```python
+type Shape = tuple[Shape, Shape] | None     # None is the empty tree
+
+def seven_to_one(
+    t1: Shape, t2: Shape, t3: Shape, t4: Shape, t5: Shape, t6: Shape, t7: Shape
+) -> Shape:
+    match (t1, t2, t3, t4, t5, t6, t7):
+        case (None, None, None, None, None, None, ((((a, b), c), d), e)):
+            return ((((((None, a), b), c), d), e))
+        case (None, None, None, None, None, None, _):
+            return t7
+        case (None, None, None, None, None, _, _):
+            return (((((t6, t7), None), None), None), None)
+        case (None, None, None, None, (a, b), _, _):
+            return ((((None, t7), t6), a), b)
+        case _:
+            return ((((((t7, t6), t5), t4), t3), t2), t1)
+```
+
+**Lean 4**
+
+```lean
+inductive Shape where
+  | o                               -- the empty tree
+  | n (left right : Shape)
+
+open Shape in
+def sevenToOne : Shape → Shape → Shape → Shape → Shape → Shape → Shape → Shape
+  | o, o, o, o, o, o, n (n (n (n a b) c) d) e => n (n (n (n (n o a) b) c) d) e
+  | o, o, o, o, o, o, t7 => t7
+  | o, o, o, o, o, t6, t7 => n (n (n (n (n t6 t7) o) o) o) o
+  | o, o, o, o, n a b, t6, t7 => n (n (n (n o t7) t6) a) b
+  | t1, t2, t3, t4, t5, t6, t7 => n (n (n (n (n (n t7 t6) t5) t4) t3) t2) t1
+```
+
+Different seven-tuples always give different trees, and every tree is reached. (I have checked it by program for all small trees. Blass proves it for all.)
+
+So why did the nonsense give a true result, and also a false one? Fiore and Tom Leinster answered this in 2005. Under certain conditions, whatever follows from such an equation *for numbers*, complex numbers included, also holds for the types. One of the conditions is that neither side of the result is a plain constant. It lets $T^7 = T$ pass, and it stops $T^6 = 1$.
+
+You need not remember the cases. Remember the pattern. Wilkie's equation, the geometric series, the quadratic formula, the seven trees: again and again we leave the world of types, calculate where a minus is allowed, and come back with something true. But each time somebody had to *prove* that one may come back.
+
+## Holes {#holes}
+
+[Required]{.label .required}
+
+We have added types, multiplied them and taken powers. For their counting series we have even taken a root. What else did we do at school? We took derivatives. Surely that must be the end of it. The derivative is about slopes and speeds, about changes that become infinitely small. A list has no slope.
+
+Let us leave the question for a moment, and solve a practical problem.
+
+### A cursor in a list {#zipper}
+
+You write a text editor. The text is a list of characters, and somewhere in it is a cursor. The user moves the cursor one step to the right, changes a character, moves on. Our lists cannot be changed, we can only build new ones. If the cursor is at position one million, must we walk through a million elements and copy them for every key that is pressed?
+
+There is a beautiful way out. We do not store the list and a position. We store the list *as it looks from the cursor*: the element under the cursor, everything to the left of it, and everything to the right.
+
+$$[1, 2, 3, 4, 5, 6] \text{ with the cursor at } 3: \qquad [2, 1] \quad 3 \quad [4, 5, 6]$$
+
+Do you see that the left part is written backwards? This is the whole trick. In a list the first element is easy to reach, and the last one is far away. So on both sides the element *nearest to the cursor* should come first. Then one step to the right only moves two elements, no matter how long the list is:
+
+$$[3, 2, 1] \quad 4 \quad [5, 6]$$
+
+**Python**
+
+```python
+@dataclass(frozen=True)
+class Zipper[T]:
+    left: MyList[T]         # the nearest element first
+    focus: T
+    right: MyList[T]
+
+def move_right[T](z: Zipper[T]) -> Zipper[T]:
+    match z.right:
+        case Nil():
+            return z        # we are at the end: stay there
+        case Cons(head, tail):
+            return Zipper(Cons(z.focus, z.left), head, tail)
+
+def write[T](z: Zipper[T], value: T) -> Zipper[T]:
+    return Zipper(z.left, value, z.right)
+```
+
+**Lean 4**
+
+```lean
+structure Zipper (α : Type) where
+  left : List α             -- the nearest element first
+  focus : α
+  right : List α
+deriving Repr
+
+def Zipper.toList {α : Type} (z : Zipper α) : List α :=
+  z.left.reverse ++ z.focus :: z.right
+
+def Zipper.moveRight {α : Type} (z : Zipper α) : Zipper α :=
+  match z.right with
+  | [] => z
+  | next :: rest => { left := z.focus :: z.left, focus := next, right := rest }
+
+def atThree : Zipper Nat := { left := [2, 1], focus := 3, right := [4, 5, 6] }
+
+#eval atThree.moveRight     -- { left := [3, 2, 1], focus := 4, right := [5, 6] }
+
+theorem moving_changes_nothing {α : Type} (z : Zipper α) :
+    z.moveRight.toList = z.toList := by
+  cases h : z.right <;> simp [Zipper.moveRight, Zipper.toList, h]
+```
+
+The theorem says that a move never changes the list itself, only our place in it. (You need not understand its proof yet. It looks at the two cases of `moveRight` and lets Lean 4 simplify both sides.)
+
+> **Not possible in Python:** the theorem. We can test it on many lists.
+
+This data structure is called a **zipper**. Gérard Huet described it in 1997, in a paper of six pages, for trees rather than for lists. It was needed for an editor in a proof assistant. The name comes from clothes. Going up in the tree, says the paper, is like closing a zipper, and going down is like opening it. The author is modest about the idea. It "must have been invented on numerous occasions by creative programmers", and the only reason to publish it was that nobody seemed to have written it down.
+
+You have used zippers without knowing it. The buttons "undo" and "redo" are one: what you did, where you are, what you took back. So are "back" and "forward" in a browser. The window manager xmonad stores the windows of a screen in a zipper, and the window in focus is the one in the middle. The language Clojure has zippers for trees in its standard library.
+
+### One element is missing {#contexts}
+
+Now look at the zipper with the eyes of an algebraist. It has a focus and a rest. What *is* the rest? It is a list from which one element has been taken out, and we still know where it was.
+
+::: {.callout-note title="Definition: one-hole context" icon=false}
+A **one-hole context** of a type $T$ is a value of $T$ from which *one* element has been removed, together with the information from which place it was removed. We write $\partial T$ for the type of one-hole contexts.
+
+An element together with a context, $x \cdot \partial T$, is a value of $T$ in which one place is marked. A zipper is such a value, arranged so that the neighbours of the marked place are easy to reach.
+:::
+
+Let us begin small. We draw the hole as $\ast$.
+
+**One element**, the type $x$. We take it out, and nothing remains: $\ast$. How many contexts are there? One.
+
+**A pair**, the type $x^2$. We can take out the first element, and the second one remains: $(\ast, x)$. Or we take out the second, and the first remains: $(x, \ast)$. In both cases an $x$ is left: $x + x = 2x$.
+
+**A triple**, the type $x^3$. There are three places for the hole: $(\ast, x, x)$, $(x, \ast, x)$ and $(x, x, \ast)$. Each time a pair is left: $x^2 + x^2 + x^2 = 3x^2$.
+
+Let us write this down in order.
+
+| Type | One-hole contexts |
+|---|---|
+| $x$ | $1$ |
+| $x^2$ | $2x$ |
+| $x^3$ | $3x^2$ |
+
+What comes next, for $x^4$? Take a moment. Have you seen this table before?
+
+$x^4$ gives $4x^3$. This is the derivative! The table that you learned in the first weeks of calculus, about slopes and speeds, counts the ways to make a hole in a tuple.
+
+Conor McBride discovered it around 2001. The acknowledgements of the paper even name the place: it was while changing trains at Shrewsbury. The goal was to find general rules that give the type of the contexts for any type. McBride wrote them down, one after the other, and then reports:
+
+> I was astonished to find that Leibniz had beaten me to them by several centuries: they were exactly the rules of differentiation I had learned as a child.
+>
+> (Conor McBride)
+
+The paper was never formally published. But everybody in the field knows it, and its title says everything:
+
+::: {.callout-important title="McBride's discovery"}
+*The Derivative of a Regular Type is its Type of One-Hole Contexts.*
+
+(A *regular* type is one that is built from $0$, $1$, letters, sums, products and recursion.)
+:::
+
+### The rules, once more {#rules}
+
+Let us look at the rules of differentiation as if we had never seen them. We ask of each: where can the hole be?
+
+| Rule | Where can the hole be? |
+|---|---|
+| $\partial 0 = 0$, $\partial 1 = 0$ | Nowhere. There is no $x$ in it |
+| $\partial c = 0$ if $c$ does not contain $x$ | Nowhere, for the same reason |
+| $\partial x = 1$ | In the only place there is. Nothing is left |
+| $\partial (f + g) = \partial f + \partial g$ | The value is an $f$ or a $g$. The hole is in the one that we have |
+| $\partial (f \cdot g) = \partial f \cdot g + f \cdot \partial g$ | In the first part, and the second stays whole. Or in the second, and the first stays whole |
+| $\partial \big( f(g) \big) = (\partial f)(g) \cdot \partial g$ | We have an $f$ full of $g$s. Choose one of the $g$s. Then make the hole inside it |
+
+Perhaps you once had to learn the product rule by heart, and it looked arbitrary. Now read its line again. Two boxes, one hole. Either it is in the first box or in the second. What else could the rule be?
+
+::: {.callout-tip title="Worked example: a hole in a type" icon=false}
+**Problem.** A type is given by $F = 1 + x^2 + 3 \cdot x$. Find its one-hole contexts by the rules, and then by looking.
+
+**Solution.** By the rules: $\partial F = 0 + 2x + 3$.
+
+By looking: a value of $F$ is empty, or a pair, or one element with one of three tags. In the empty case there is nowhere to make a hole. In a pair there are two places, and one element is left: $2x$. In the third case we take the only element out. What remains is the tag, and there are three of them: $3$. Together $2x + 3$.
+:::
+
+### A hole in a list {#list-hole}
+
+Now the list. We do not differentiate the fraction $\frac{1}{1 - x}$. That would be allowed for the counting series, but we want to know the *type*. So we take the equation of the type, $L = 1 + x \cdot L$, and apply the rules for the sum and the product:
+
+$$\partial L = \partial 1 + \partial x \cdot L + x \cdot \partial L = L + x \cdot \partial L .$$
+
+Read it: the hole is at the head, and then the whole tail is left. Or the head stays, and the hole is somewhere in the tail. This is again a recursive type, and we unfold it:
+
+$$
+\begin{aligned}
+\partial L &= L + x \cdot \partial L \\
+&= L + x \cdot L + x^2 \cdot \partial L \\
+&= L + x \cdot L + x^2 \cdot L + x^3 \cdot L + \ldots \\
+&= (1 + x + x^2 + x^3 + \ldots) \cdot L \\
+&= L \cdot L .
+\end{aligned}
+$$
+
+A list with a hole is *a pair of lists*. Which two? The elements before the hole, and the elements after it. Of course.
+
+And the zipper is an element together with a context, $x \cdot L \cdot L$: a focus, a left list and a right list. We have calculated the cursor of our text editor.
+
+::: {.callout-important title="The pattern behind the calculation"}
+If a recursive type is given by $D = A + B \cdot D$, then
+
+$$D = \operatorname{List}(B) \cdot A .$$
+
+Its values are built in finitely many steps: some number of $B$s, and at the end one $A$. This replaces the division, which we do not have.
+:::
+
+**Python**
+
+```python
+@dataclass(frozen=True)
+class ListContext[T]:
+    before: tuple[T, ...]
+    after: tuple[T, ...]
+
+def plug[T](context: ListContext[T], element: T) -> tuple[T, ...]:
+    return (*context.before, element, *context.after)
+
+def holes[T](items: tuple[T, ...]) -> list[tuple[T, ListContext[T]]]:
+    """Every way to take one element out: the element, and what is left."""
+    return [(x, ListContext(items[:i], items[i + 1:])) for i, x in enumerate(items)]
+
+for x, context in holes((1, 2, 3, 4, 5)):
+    print(context.before, "*", context.after, " taken out:", x)
+```
+
+```text
+() * (2, 3, 4, 5)  taken out: 1
+(1,) * (3, 4, 5)  taken out: 2
+(1, 2) * (4, 5)  taken out: 3
+(1, 2, 3) * (5,)  taken out: 4
+(1, 2, 3, 4) * ()  taken out: 5
+```
+
+**Lean 4**
+
+```lean
+structure ListContext (α : Type) where
+  before : List α
+  after : List α
+deriving Repr
+
+def plug {α : Type} (c : ListContext α) (x : α) : List α := c.before ++ x :: c.after
+
+def holes {α : Type} : List α → List (α × ListContext α)
+  | [] => []
+  | x :: rest => (x, { before := [], after := rest }) ::
+      (holes rest).map fun (y, c) => (y, { c with before := x :: c.before })
+
+#eval holes [1, 2, 3, 4, 5]
+```
+
+(In Python we use tuples here, so that the contexts are easy to print and to read. The left part stands in reading order. In the zipper it is reversed, and the zipper also holds the focus.)
+
+A last check with numbers. For the counting series we may differentiate the fraction, and the school rule gives
+
+$$\left( \frac{1}{1 - x} \right)' = \frac{1}{(1 - x)^2} = 1 + 2x + 3x^2 + 4x^3 + \ldots$$
+
+The coefficient of $x^4$ is $5$. If four elements are left, there were five, and the hole was in one of five places. The program above has printed them.
+
+::: {.callout-warning title="Check yourself: holes" icon=false}
+1. Find the one-hole contexts of $2 \cdot x^3$ by the rules. What does the $2$ mean, and what does it mean in the answer?
+2. A list of pairs is $L(x^2)$. Find its one-hole contexts with the last rule of the table.
+3. Somebody defines the zipper with two alternatives: an empty zipper, or a focus with a left and a right list. Which expression is this? Is it still "an element together with a context"?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $\partial(2 \cdot x^3) = 2 \cdot 3x^2 = 6x^2$. The $2$ is a `bool` that stands beside the triple. It contains no $x$, so the hole is never in it, and it is still there afterwards. In the answer there are six cases: two values of the `bool` times three places for the hole.
+2. $\partial \big( L(x^2) \big) = (\partial L)(x^2) \cdot \partial (x^2) = L(x^2) \cdot L(x^2) \cdot 2x$. The pairs before, the pairs after, and one damaged pair in the middle: a tag for "first" or "second", and the element that is left.
+3. $1 + x \cdot L^2$. No: the empty zipper has no focus. It is a zipper or nothing, `Option (Zipper α)`. This is useful when one converts a list that may be empty. But one should know that one has added a $1$.
+:::
+:::
+
+### A hole in a tree {#tree-hole}
+
+[Optional]{.label .optional}
+
+How does it look for the tree? We differentiate $T = 1 + x \cdot T^2$:
+
+$$\partial T = T^2 + x \cdot 2T \cdot \partial T = T^2 + (2 \cdot x \cdot T) \cdot \partial T .$$
+
+This has the form $D = A + B \cdot D$ with $A = T^2$ and $B = 2 \cdot x \cdot T$. So by our pattern
+
+$$\partial T = \operatorname{List}(2 \cdot x \cdot T) \cdot T^2 .$$
+
+What does this mean? Here is a tree in which the element between $5$ and $8$ has been taken out.
+
+```{=html}
+<svg viewBox="0 0 620 245" role="img" aria-label="A binary tree with one element cut out. Below the hole are two subtrees, with the elements 5 and 8. The path from the hole to the root goes through 4, 2 and 10." style="width:100%;max-width:620px;height:auto;display:block;margin:1rem auto">
+<line x1="330" y1="22" x2="170" y2="72" stroke="currentColor" stroke-width="4"/>
+<line x1="330" y1="22" x2="490" y2="72" stroke="currentColor" stroke-width="1.5"/>
+<line x1="170" y1="72" x2="80" y2="122" stroke="currentColor" stroke-width="1.5"/>
+<line x1="170" y1="72" x2="260" y2="122" stroke="currentColor" stroke-width="4"/>
+<line x1="490" y1="72" x2="440" y2="122" stroke="currentColor" stroke-width="1.5"/>
+<line x1="490" y1="72" x2="540" y2="122" stroke="currentColor" stroke-width="1.5"/>
+<line x1="260" y1="122" x2="205" y2="172" stroke="currentColor" stroke-width="1.5"/>
+<line x1="260" y1="122" x2="330" y2="172" stroke="currentColor" stroke-width="4"/>
+<line x1="330" y1="172" x2="290" y2="222" stroke="currentColor" stroke-width="1.5"/>
+<line x1="330" y1="172" x2="390" y2="222" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="330" cy="22" r="15" fill="#1f5fa8"/><text x="330" y="27" text-anchor="middle" font-size="14" fill="#ffffff">10</text>
+<circle cx="170" cy="72" r="15" fill="#1f5fa8"/><text x="170" y="77" text-anchor="middle" font-size="14" fill="#ffffff">2</text>
+<circle cx="490" cy="72" r="15" fill="#6b6b6b"/><text x="490" y="77" text-anchor="middle" font-size="14" fill="#ffffff">12</text>
+<circle cx="80" cy="122" r="15" fill="#6b6b6b"/><text x="80" y="127" text-anchor="middle" font-size="14" fill="#ffffff">1</text>
+<circle cx="260" cy="122" r="15" fill="#1f5fa8"/><text x="260" y="127" text-anchor="middle" font-size="14" fill="#ffffff">4</text>
+<circle cx="440" cy="122" r="15" fill="#6b6b6b"/><text x="440" y="127" text-anchor="middle" font-size="14" fill="#ffffff">11</text>
+<circle cx="540" cy="122" r="15" fill="#6b6b6b"/><text x="540" y="127" text-anchor="middle" font-size="14" fill="#ffffff">13</text>
+<circle cx="205" cy="172" r="15" fill="#6b6b6b"/><text x="205" y="177" text-anchor="middle" font-size="14" fill="#ffffff">3</text>
+<circle cx="330" cy="172" r="15" fill="#ffffff" stroke="#c0392b" stroke-width="3" stroke-dasharray="5 4"/>
+<circle cx="290" cy="222" r="15" fill="#2e7d4f"/><text x="290" y="227" text-anchor="middle" font-size="14" fill="#ffffff">5</text>
+<circle cx="390" cy="222" r="15" fill="#2e7d4f"/><text x="390" y="227" text-anchor="middle" font-size="14" fill="#ffffff">8</text>
+</svg>
+```
+
+Below the hole hang two trees, here with the elements $5$ and $8$ (green). They are the factor $T^2$. And above it is the path to the root (blue): $4$, then $2$, then $10$. To put the tree together again we must know three things at every step of this path. Did we come from the left or from the right? That is the $2$. Which element stands there? That is the $x$. And which subtree hangs on the *other* side? That is the $T$. A path is a list of such steps: $\operatorname{List}(2 \cdot x \cdot T)$.
+
+In the picture the first step up from the hole is: we came from the right, the element is $4$, and on the other side hangs the tree with the $3$.
+
+**Python**
+
+```python
+@dataclass(frozen=True)
+class Step[T]:                          # 2 · x · T
+    came_from: Literal["left", "right"]
+    element: T
+    other_side: Tree[T]
+
+@dataclass(frozen=True)
+class TreeContext[T]:                   # List(2 · x · T) · T²
+    path: tuple[Step[T], ...]           # from the hole up to the root
+    left: Tree[T]
+    right: Tree[T]
+
+def plug_tree[T](context: TreeContext[T], element: T) -> Tree[T]:
+    tree: Tree[T] = Node(context.left, element, context.right)
+    for step in context.path:
+        if step.came_from == "left":
+            tree = Node(tree, step.element, step.other_side)
+        else:
+            tree = Node(step.other_side, step.element, tree)
+    return tree
+```
+
+**Lean 4**
+
+```lean
+inductive Side where
+  | left
+  | right
+
+structure Step (α : Type) where         -- 2 · x · T
+  cameFrom : Side
+  element : α
+  otherSide : Tree α
+
+structure TreeContext (α : Type) where  -- List(2 · x · T) · T²
+  path : List (Step α)                  -- from the hole up to the root
+  left : Tree α
+  right : Tree α
+
+def Step.up {α : Type} (below : Tree α) (step : Step α) : Tree α :=
+  match step.cameFrom with
+  | Side.left => Tree.node below step.element step.otherSide
+  | Side.right => Tree.node step.otherSide step.element below
+
+def plugTree {α : Type} (c : TreeContext α) (x : α) : Tree α :=
+  c.path.foldl Step.up (Tree.node c.left x c.right)
+```
+
+This is what Huet had found by thinking about editors. (The zipper of the paper points at a whole subtree and not at one element, so it needs only the path.) And we have found it by differentiating a quadratic equation.
+
+### Where it stops
+
+How far does this go? The theorem is about regular types: sums, products, recursion. If the letter $x$ stands on the left side of an arrow, as in $x \to 2$, the rules above say nothing. What should it mean to take one element out of a function that *asks* for elements?
+
+And there are types that are not regular and still have a derivative, if one extends the theory a little. Think of a *bag*: a collection in which the order does not matter. Take one element out of a bag, and what is left is a bag. There is no place to remember. So the type of bags is its own derivative. Is there a function in calculus with this property?
+
+(There is: $e^x$. Michael Abbott, Thorsten Altenkirch, Neil Ghani and McBride make this remark in a paper of 2003.)
+
+## What is algebraic about it? {#what-is-algebraic}
+
+[Required]{.label .required}
+
+Let us go back to the question at the beginning. Somebody looks at $L = 1 + x \cdot L$ and wants to rearrange it at will. May one do this? Now we can give an answer in three parts.
+
+1. **Adding, multiplying, taking powers, and replacing equals by equals** are operations on types. Behind every such step stand two conversions, and in Lean 4 two proofs.
+2. **Subtracting, dividing and taking roots** are not operations on types. They are operations on the counting series, and there they are honest mathematics. What we learn from them are numbers.
+3. **Differentiating** is an operation on types again. It makes a hole.
+
+Here is the whole lecture on one page.
+
+| Expression | Python | Lean 4 | Number of values |
+|---|---|---|---|
+| $0$ | `Never` | `Empty` | $0$ |
+| $1$ | `None` | `Unit` | $1$ |
+| $a + b$ | union of dataclasses without common values, `Either[A, B]` | `inductive`, `A ⊕ B` | $a + b$ |
+| $a \cdot b$ | dataclass, `tuple[A, B]` | `structure`, `A × B` | $a \cdot b$ |
+| $b^a$ | `Callable[[A], B]` (pure, always returns) | `A → B` | $b^a$ |
+| $1 + a$ | <code>A &#124; None</code> if `None` is not in $A$ | `Option A` | $1 + a$ |
+| $N = 1 + N$ | `Numeral` | `Nat` | $1 + 1 + 1 + \ldots$ |
+| $L = 1 + x \cdot L$ | `MyList[T]` | `List α` | $x^n$ with $n$ elements |
+| $T = 1 + x \cdot T^2$ | `Tree[T]` | `Tree α` | $c_n \cdot x^n$ with $n$ elements, $c_n$ a Catalan number |
+| $\partial L = L^2$ | `ListContext[T]` | `ListContext α` | $(n + 1) \cdot x^n$ with $n$ elements left |
+
+There is one more thing to say about the name. If you ask experts why these types are called algebraic, you may get another answer. Taylor's talk began with it, in a sentence by Don Stewart: they "correspond to an initial algebra in category theory", which gives us "some laws, some operations and some symbols". The talk then takes only three words from this sentence, the *laws*, the *operations* and the *symbols*, and is built on them. The other answer is about how one *calculates with* the values of such a type: for each constructor one says what to do, and this determines a function on the whole type. We shall not need the category theory. But the idea behind it has a familiar name, *fold*, and it is waiting in the next lecture.
+
+There we stop looking at types from the outside and begin to work with them: `Option`, `List`, `map`, `flatMap`, `filter`, `fold`. You will write your own versions, and the equations from this lecture will tell you which cases you must not forget.
+
+## Check yourself {#check-yourself}
+
+[Required]{.label .required}
+
+These questions go through the whole lecture. Try to answer before you open the solution, on paper if you can.
+
+::: {.callout-warning title="Check yourself 1: read and count" icon=false}
+Write each type as an expression and count its values.
+
+1. `tuple[bool, None, bool]`
+2. `Either[tuple[bool, bool], None]`
+3. In Lean 4: `Option (Option Bool)`
+4. `Callable[[bool], Literal["a", "b", "c", "d"]]`
+5. In Lean 4: `Empty × Bool`
+6. In Lean 4: `(Bool ⊕ Unit) → Bool × Bool`
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $2 \cdot 1 \cdot 2 = 4$.
+2. $2 \cdot 2 + 1 = 5$.
+3. $1 + (1 + 2) = 4$.
+4. $4^2 = 16$.
+5. $0 \cdot 2 = 0$.
+6. $(2 \cdot 2)^{2 + 1} = 4^3 = 64$.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 2: name the law" icon=false}
+Which law of the algebra stands behind each of these changes in a program?
+
+1. Every case of a type has a field `id`. Somebody moves `id` out, into a record that contains the rest.
+2. A field that always contains `None` is deleted.
+3. Instead of `send(user, text)` one can write `send(user)(text)`.
+4. A function that returns a pair of a price and a name is split into two functions.
+5. The order of two fields in a dataclass is changed.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $a \cdot b + a \cdot c = a \cdot (b + c)$, the distributive law.
+2. $1 \cdot a = a$.
+3. $c^{a \cdot b} = (c^b)^a$, currying.
+4. $(b \cdot c)^a = b^a \cdot c^a$.
+5. $a \cdot b = b \cdot a$.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 3: a law as a program" icon=false}
+Write the law $a \cdot b = b \cdot a$ in both languages: the two conversions, and in Lean 4 also the proofs. How many functions do you really have to think of?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Only one. To exchange the parts back, we exchange them again.
+
+```python
+def swap[A, B](pair: tuple[A, B]) -> tuple[B, A]:
+    a, b = pair
+    return (b, a)
+
+print(swap(swap((1, "one"))))       # (1, 'one')
+```
+
+```lean
+def swapping {α β : Type} : α × β ≅ β × α where
+  there p := (p.2, p.1)
+  back p := (p.2, p.1)
+  there_and_back _ := rfl
+  back_and_there _ := rfl
+```
+:::
+:::
+
+::: {.callout-warning title="Check yourself 4: too many values" icon=false}
+A programmer describes a lamp with a dimmer: `is_on: bool` and `brightness: Literal[1, 2, 3]`. When the lamp is off, the brightness has no meaning.
+
+1. How many values has the description, and how many states has the lamp?
+2. Find an expression with the right number, and write the type.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $2 \cdot 3 = 6$ values, but only $4$ states: off, and on with one of three levels. The three values with `is_on=False` all describe the same state.
+2. $1 + 3 = 4$.
+
+```python
+@dataclass(frozen=True)
+class Off:
+    pass
+
+@dataclass(frozen=True)
+class On:
+    brightness: Literal[1, 2, 3]
+
+type Lamp = Off | On
+```
+
+(Here the numbers $6$ and $4$ differ for another reason than for the dates. No value is nonsense, but one state has three names. Two lamps that are both off could compare as different.)
+:::
+:::
+
+::: {.callout-warning title="Check yourself 5: which way does the power go?" icon=false}
+A game has a map with $5$ regions. A colouring gives every region one of $3$ colours. How many colourings are there? Write the type.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+A colouring is a function from regions to colours, `Region → Colour`. There are $3^5 = 243$ of them, and not $5^3 = 125$. For each *region* we choose a colour, so there are five choices.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 6: two mistakes" icon=false}
+What do you answer?
+
+1. A friend says: "$N = 1 + N$, so I subtract $N$, and $0 = 1$. Your algebra is contradictory."
+2. Another friend says: "A type and its double have the same number of values if the type is infinite. So $N = 2 \cdot N$ cannot be true, because one of them has twice as many."
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. The algebra has no subtraction, and this is exactly the reason. From $a + c = b + c$ it does not follow that $a = b$ if $c$ is infinite.
+2. The friend says two things that contradict each other. The first one is right here: $N = 2 \cdot N$ is true. A number is even or odd, so it is a `bool` together with its half. There: $n \mapsto (n \bmod 2, \lfloor n / 2 \rfloor)$. Back: $(r, m) \mapsto 2m + r$.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 7: a typing error" icon=false}
+Somebody wants to define a binary tree and writes `List` in the wrong place:
+
+```lean
+inductive Oops (α : Type) where
+  | leaf
+  | node (left : Oops α) (value : α) (right : List α)
+```
+
+1. Write the equation.
+2. How many shapes with $0$, $1$, $2$ and $3$ elements are there? Which number shows that this is not a tree?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $O = 1 + O \cdot x \cdot L$, where $L = 1 + x + x^2 + \ldots$
+2. One element is the `value`, and the others are divided between `left` and `right`. In the list there is only one shape for each length. So $o_{n+1} = o_0 + o_1 + \ldots + o_n$, and this gives $1, 1, 2, 4$. For three elements a tree has $5$ shapes, and this type has only $4$. Counting has found a mistake that the checker cannot see.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 8: what does it count?" icon=false}
+The counting series of a type begins with $1 + x + 2x^2 + 5x^3$. How many values with exactly three elements has the type if the elements are `bool`s? And how many values are there with at most two elements?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+With three elements: $5$ shapes, and in each of them three places with two possibilities, $5 \cdot 2^3 = 40$.
+
+With at most two: $1 + 1 \cdot 2 + 2 \cdot 2^2 = 11$.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 9: make a hole" icon=false}
+Find the one-hole contexts.
+
+1. $x^4$
+2. $1 + x$, the type `Option`
+3. $x \cdot L$, a list that is not empty
+4. $2^3$, that is, `ThreeValues → Bool`
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $4x^3$.
+2. $0 + 1 = 1$. If there was an element, we take it out, and nothing is left to say.
+3. $\partial (x \cdot L) = L + x \cdot L^2$. The hole is at the head, and the rest of the list stays. Or it is in the rest: then the head stays, with the elements before the hole and those after it. If you multiply out $L^2 = (1 + x \cdot L) \cdot L = L + x \cdot L^2$, you see that this is $\partial L$. Of course: in an empty list one cannot make a hole, so it makes no difference whether it is allowed.
+4. $0$. There is no $x$ in it.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 10: a hole in a tree (optional)" icon=false}
+Use the picture [above](#tree-hole). Write the path from the hole to the root as a list of three steps. For binary trees, how many shapes of one-hole contexts with exactly two remaining elements are there?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+The steps are: (from the right, $4$, the tree with $3$), (from the right, $2$, the tree with $1$), (from the left, $10$, the tree with $11$, $12$ and $13$).
+
+If two elements are left, the tree had three. There are $5$ shapes with three nodes, and each has three places for the hole: $5 \cdot 3 = 15$.
+:::
+:::
+
+## Sources and references
+
+Every source below was opened for this lecture on 27 December 2026. The list follows the order of the text.
+
+The question, the talk and the beginnings:
+
+- C. Taylor, [The Algebra of Algebraic Data Types](https://github.com/chris-taylor/LondonHUG), slides of the talk of 28 November 2012: the path of this lecture from the symbols to the derivative of a tree, the question from Stack Overflow, and the remark on initial algebras. The recording was not watched.
+- D. Wright, [announcement of the talk](https://mail.haskell.org/pipermail/haskell/2012-November/023569.html), Haskell mailing list, 23 November 2012: date, place and abstract.
+- J. McCarthy, [A Basis for a Mathematical Theory of Computation](http://www-formal.stanford.edu/jmc/basis1.pdf), 1963, the section "Recursive Definitions of Sets": products, sums, powers, the laws, and the list as $1/(1 - A)$.
+- P. Hudak, J. Hughes, S. Peyton Jones and P. Wadler, [A History of Haskell: Being Lazy with Class](https://www.cse.sc.edu/~mgv/csce590f20/haskell/historyOfHaskell2007.pdf), 2007, section 5.1: the remark on the empty type.
+
+Laws and powers:
+
+- D. T. Christiansen, *Functional Programming in Lean*, [Polymorphism](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Polymorphism/): sums, products and the numbers of their values.
+- C. A. R. Hoare, [Notes on Data Structuring](https://www.dcs.gla.ac.uk/~pat/cpM/weekByWeek/week5/nqueens/cb-sp-dahl.pdf), in *Structured Programming*, 1972: the type of dates.
+- G. Cantor, [Contributions to the Founding of the Theory of Transfinite Numbers](https://archive.org/stream/contributionstot003626mbp/contributionstot003626mbp_djvu.txt), 1895, translated by P. E. B. Jourdain, 1915, section 4: the power defined by functions, and its three laws.
+- J. B. Rosser, [Highlights of the History of the Lambda-Calculus](https://lawrencecpaulson.github.io/papers/Rosser-Lambda-Calculus.pdf), 1984: Frege and Schönfinkel on functions of one argument.
+- N. A. Danielsson, J. Hughes, P. Jansson and J. Gibbons, [Fast and Loose Reasoning is Morally Correct](https://www.cse.chalmers.se/~nad/publications/danielsson-et-al-popl2006.pdf), 2006: the abstract.
+- R. Di Cosmo, [A Short Survey of Isomorphisms of Types](http://www.dicosmo.org/Articles/mscs-survey.pdf), 2005: Tarski's question, Wilkie's equation, and what is known for types.
+- M. Fiore, R. Di Cosmo and V. Balat, [Remarks on Isomorphisms in Typed Lambda Calculi with Empty and Sum Types](http://www.dicosmo.org/Articles/2006-BalatDiCosmoFiore-Apal.pdf), 2006: no finite list of laws is enough when sums are present.
+
+Series and trees:
+
+- P. Flajolet and R. Sedgewick, [Analytic Combinatorics](https://algo.inria.fr/flajolet/Publications/book.pdf), 2009, chapter I: the rules for counting series (Theorem I.1), binary trees.
+- S. Wlaschin, [Algebraic type sizes and domain modelling](https://fsharpforfunandprofit.com/posts/type-size-and-design/), 2015: minus one third of a list.
+- I. Pak, [History of Catalan numbers](https://arxiv.org/abs/1408.5711), 2014: Euler's letter, Goldbach's answer, Catalan, and the name.
+- R. P. Stanley, [Exercises on Catalan and Related Numbers](https://math.mit.edu/~rstan/ec/catalan.pdf), 1998: what the Catalan numbers count.
+- The On-Line Encyclopedia of Integer Sequences, [A000108](https://oeis.org/A000108) and [A001764](https://oeis.org/A001764): the Catalan numbers, and the numbers of trees with three subtrees.
+- A. Blass, [Seven Trees in One](https://arxiv.org/abs/math/9405205), 1995: the conversion and its proof.
+- M. Fiore and T. Leinster, [Objects of Categories as Complex Numbers](https://arxiv.org/abs/math/0212377), 2005: when a calculation with numbers may be carried over.
+
+Holes:
+
+- G. Huet, [The Zipper](https://www.cs.tufts.edu/~nr/cs257/archive/gerard-huet/zipper.pdf), *Journal of Functional Programming* 7(5), 1997.
+- C. McBride, [The Derivative of a Regular Type is its Type of One-Hole Contexts](http://strictlypositive.org/diff.pdf), extended abstract, unpublished. The paper has no date. Later papers of the same author and others give the year 2001.
+- M. Abbott, T. Altenkirch, N. Ghani and C. McBride, [Derivatives of Containers](https://people.cs.nott.ac.uk/psztxa/publ/tlca03.pdf), 2003: a wider class of types, and the bag that is its own derivative.
+- Documentation of [XMonad.StackSet](https://hackage.haskell.org/package/xmonad/docs/XMonad-StackSet.html) and [clojure.zip](https://clojure.github.io/clojure/clojure.zip-api.html): zippers in daily use.
+
+Some statements rest on running the code and not on a page that says so. The code was run with Python 3.13, mypy 2.3.1 and Lean 4.37.1.
