@@ -181,6 +181,65 @@ They pass. What do we know now?
 
 Strictly speaking we know three things, one for each line: on this input the program gave this output. Every passed test is one entry in the middle column. Nothing follows about any fourth list. Of course we *believe* more than that. A function that puts three different lists in order probably has the right idea, and it would be odd if it failed on the next one. This belief is not foolish. It has reasons. But it is a belief about the third column that rests on a few entries in the second, and no rule of logic leads from one to the other.
 
+::: {.callout-caution title="Try it" icon=false}
+Now you are the tester. Enter a list of whole numbers and see what `my_sort` returns. Decide for yourself whether the answer is right. The page will not tell you.
+
+```{=html}
+<form id="mysort-form">
+  <label for="mysort-in">List:</label>
+  <input id="mysort-in" type="text" value="[3, 1, 2]" size="30" maxlength="300" autocomplete="off" spellcheck="false">
+  <button type="submit" class="btn btn-sm btn-primary">Run my_sort</button>
+</form>
+<p id="mysort-msg" role="status" style="margin-top:0.75rem"></p>
+<ol id="mysort-log" style="overflow-wrap:anywhere"></ol>
+<script>
+(function () {
+  var MAX_NUMBERS = 50, MAX_ROWS = 10;
+  // The same algorithm as my_sort in the text, line by line.
+  function mySort(xs) {
+    if (xs.length === 0) { return []; }
+    var first = xs[0];
+    var smaller = xs.filter(function (x) { return x < first; });
+    var larger = xs.filter(function (x) { return x > first; });
+    return mySort(smaller).concat([first], mySort(larger));
+  }
+  function show(xs) { return "[" + xs.join(", ") + "]"; }
+  function read(text) {
+    var inner = text.trim().replace(/^\[/, "").replace(/\]$/, "").trim();
+    if (inner === "") { return []; }
+    var parts = inner.replace(/,\s*$/, "").split(/\s*,\s*|\s+/);
+    if (parts.length > MAX_NUMBERS) { throw new Error("Please enter at most " + MAX_NUMBERS + " numbers."); }
+    return parts.map(function (part) {
+      if (!/^[+-]?[0-9]{1,15}$/.test(part)) {
+        throw new Error("Please enter whole numbers separated by commas, for example [3, 1, 2]. I cannot read \"" + part + "\".");
+      }
+      return Number(part) + 0;
+    });
+  }
+  var tests = 0;
+  function run() {
+    var msg = document.getElementById("mysort-msg"), log = document.getElementById("mysort-log"), xs;
+    try { xs = read(document.getElementById("mysort-in").value); }
+    catch (e) { msg.textContent = e.message; return; }
+    var row = document.createElement("li"), code = document.createElement("code");
+    tests += 1;
+    row.value = tests;
+    code.textContent = "my_sort(" + show(xs) + ") returns " + show(mySort(xs));
+    code.style.whiteSpace = "normal";
+    code.style.overflowWrap = "anywhere";
+    row.appendChild(code);
+    log.insertBefore(row, log.firstChild);
+    while (log.children.length > MAX_ROWS) { log.removeChild(log.lastChild); }
+    msg.textContent = "You have tried " + tests + (tests === 1 ? " list." : " lists.") + " Is every answer right?";
+  }
+  document.getElementById("mysort-form").addEventListener("submit", function (e) { e.preventDefault(); run(); });
+})();
+</script>
+```
+
+Every line that you add is one entry in the column "About one run". How many lines would you need before you could say *now I know*?
+:::
+
 The most famous sentence on the matter was spoken at a conference on software engineering in Rome in October 1969. Alan Perlis had suggested that a number of well-chosen test cases would exhaust the testing problem. Edsger Dijkstra answered:
 
 > Testing shows the presence, not the absence of bugs.
@@ -230,7 +289,7 @@ Failing test case: test_same_as_reference(
 )
 ```
 
-There it is. For the list `[0, 0]` our function returns `[0]`. The comparison `x < first` throws away the numbers that are equal to `first`, and so does `x > first`. Every number that occurs twice comes out once. Perhaps you saw it on the first reading. But none of our three hand-written tests had a repeated number, and nothing in them would ever have told us.
+There it is. For the list `[0, 0]` our function returns `[0]`. The comparison `x < first` throws away the numbers that are equal to `first`, and so does `x > first`. Every number that occurs twice comes out once. Perhaps you saw it on the first reading, or met it when you tried your own lists. But none of our three hand-written tests had a repeated number, and nothing in them would ever have told us.
 
 Lean 4, the language that we shall use later in this course, has such a tool as well. It is a library called Plausible. Suppose that we have written the same wrong function in Lean 4, under the name `mySort`. We state that it agrees with the sorting function of Lean 4's own library, `mergeSort`, and ask Plausible to look for a counterexample:
 
