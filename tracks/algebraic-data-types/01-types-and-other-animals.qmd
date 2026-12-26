@@ -1637,6 +1637,195 @@ And these are the *other* animals, which look like types and are not:
 | `list`, `List` | a type constructor: it needs a type to become one |
 | `type CanClose = bool` | a second name for a type that already exists |
 
+## Check yourself
+
+[Required]{.label .required}
+
+The small boxes on the way asked about one answer at a time. These questions go through the whole lecture. Try to answer before you open the solution, on paper if you can.
+
+::: {.callout-warning title="Check yourself 1: who is speaking?" icon=false}
+Five people talk about types. Which of the fourteen answers does each of them have in mind?
+
+1. "I do not care what it is. It has a method `read`, and that is enough for me."
+2. "These four bytes are not a number, they are a colour."
+3. "Do not pass me a `float`. Tell me whether it is euros or dollars."
+4. "The signature tells me that I must be ready to get nothing."
+5. "You may give me a `bool` here. Every `bool` is an `int`."
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. A combination of properties (answer 3). This is the duck.
+2. An interpretation (answer 5). The bytes stay the same, and we read them differently.
+3. A meaning (answer 11).
+4. A warning (answer 8). The type is something like `str | None`.
+5. A place in a hierarchy (answer 6).
+:::
+:::
+
+::: {.callout-warning title="Check yourself 2: one type, many answers" icon=false}
+Take the type `bool` and describe it from the point of view of at least five different answers.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Here are seven. You may have found others.
+
+- *A particle:* it is built into the language.
+- *A set of values:* it has exactly two, `True` and `False`.
+- *An interpretation:* in the memory of the computer there is only a number, and we read it as "yes" or "no".
+- *A place in a hierarchy:* in Python it stands below `int`.
+- *A choice:* true or false.
+- *A meaning:* none! This is the trouble with the seven permissions. A `bool` does not say which question it answers.
+- *An algebraic expression:* one of two possibilities without further parts, $1 + 1 = 2$.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 3: type or not?" icon=false}
+Which of these are types, and what are the others: `dict`, `dict[str, int]`, `Any`, `type(42)`, `int | str`, `{"age": 14}`, `None`?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+- `dict[str, int]` and `int | str` are types.
+- `dict` alone is a type constructor. It needs two types to become a type.
+- `Any` is written like a type, but it is a switch that turns the checker off.
+- `type(42)` is an expression that we evaluate at run time. Its value is the class `int`.
+- `{"age": 14}` is a value.
+- `None` is both. It is a value, and in an annotation it is the name of the type that has only this value.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 4: which lines does mypy reject?" icon=false}
+```python
+from typing import NewType
+
+type Euro = float
+Dollar = NewType("Dollar", float)
+
+def pay_in_dollars(amount: Dollar) -> None: ...
+def pay_in_euros(amount: Euro) -> None: ...
+
+price: Euro = 5.0
+pay_in_dollars(price)           # 1
+pay_in_dollars(Dollar(5.0))     # 2
+pay_in_euros(Dollar(5.0))       # 3
+```
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Only line 1. `Euro` is an alias, a second name for `float`, and a `float` is not a `Dollar`.
+
+Line 3 is accepted, and this is dangerous: we pay dollars where euros are expected. For mypy every `Dollar` is also a `float`, and `Euro` *is* `float`. The repair is to make `Euro` a `NewType` as well. Then lines 1 and 3 are both rejected.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 5: counting" icon=false}
+How many values has each type? For functions count only pure functions that always return.
+
+1. `tuple[bool, None]`
+2. `bool | Literal[True]`
+3. `bool | Never`
+4. `Callable[[None], bool]`
+5. In Lean 4: `Bool ⊕ Bool ⊕ Bool`
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $2 \cdot 1 = 2$. The second part tells us nothing new.
+2. $2$. The value `True` belongs to both parts and is counted once.
+3. $2 + 0 = 2$.
+4. $2^1 = 2$. There is one possible argument, and the function returns `True` or `False` for it.
+5. $2 + 2 + 2 = 6$. Every value has a tag, so nothing is counted twice.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 6: what a type gives away" icon=false}
+You see only the header of a function:
+
+```python
+def mystery[T](xs: list[T]) -> list[T]: ...
+```
+
+You know that it is pure, that it always returns, and that it does not try to find out what `T` is. Which of these can it be: a function that reverses the list, one that sorts it, one that removes every second element, one that adds a zero at the end, one that always returns the empty list?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+It can reverse the list, remove every second element, or return the empty list. For this it only has to move elements around or drop them, and it need not know what they are.
+
+It cannot sort, because it would have to compare two elements, and it knows no comparison for `T`. It cannot add a zero, because a zero is not a `T`.
+
+This is a small example of Wadler's trick from answer 10. The type alone already excludes a great deal.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 7: a parcel" icon=false}
+A shop describes a parcel like this:
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Parcel:
+    is_sent: bool
+    is_delivered: bool
+    tracking_code: str | None
+```
+
+A parcel is first packed, then sent, then delivered. It gets its tracking code when it is sent. Which nonsense can be written down with this type? Find a better one.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+A parcel can be delivered without having been sent. It can be sent without a tracking code, or have a code although it is still in the shop.
+
+The parcel is in *one of* three states, so we take a sum. Every state has only the parts that make sense in it.
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Packed:
+    pass
+
+@dataclass(frozen=True)
+class Sent:
+    tracking_code: str
+
+@dataclass(frozen=True)
+class Delivered:
+    tracking_code: str
+
+type Parcel = Packed | Sent | Delivered
+```
+
+```lean
+inductive Parcel where
+  | packed
+  | sent (trackingCode : String)
+  | delivered (trackingCode : String)
+```
+
+The nonsense cannot be written down any more. (The tracking code is still only a string. You know by now what one could do about this.)
+:::
+:::
+
+::: {.callout-warning title="Check yourself 8: two mistakes" icon=false}
+What do you answer?
+
+1. A friend says: "I have written `x: int`, so there is certainly an integer in `x`."
+2. Another friend says: "`None` and `Never` are the same. Both mean that a function returns nothing."
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. In Python not necessarily. The annotation is a static type, and it belongs to the text. Python itself does not check it. If the value comes from a function with the result type `Any`, such as `json.loads`, not even mypy will notice that there is a string in `x`. In Lean 4 your friend would be right.
+2. No. A function with the result type `None` comes back and has nothing to tell. A function with the result type `Never` does not come back at all: it raises an exception or runs for ever. One has one value, the other has none.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 9: a program and a proof (optional)" icon=false}
+This question belongs to answer 13. In logic, "$A$ and $B$" implies "$B$ and $A$". Which program corresponds to the proof?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+A function that takes a pair and exchanges its two parts.
+
+```lean
+def swap {A B : Type} : A × B → B × A := fun (a, b) => (b, a)
+
+theorem and_swap {A B : Prop} : A ∧ B → B ∧ A := fun ⟨a, b⟩ => ⟨b, a⟩
+```
+
+Except for the shape of the brackets the two are the same.
+:::
+:::
+
 ## Sources and references
 
 Every source below was opened for this lecture on 26 December 2026. The list follows the order of the text.
