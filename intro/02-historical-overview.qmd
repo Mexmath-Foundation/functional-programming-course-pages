@@ -7,7 +7,7 @@ subtitle: "Opening lecture 2"
 
 There is no separate exam on this lecture. But two of its topics [can appear in the exam on any required track](../syllabus.qmd#topics-of-the-opening-lectures):
 
-- the undecidability of the [halting problem](#what-a-computation-is);
+- the undecidability of the [halting problem](#what-a-computation-is), and what it means for [testing](#what-no-tool-can-tell);
 - the informal statement of [Rice's theorem](#what-no-tool-can-tell).
 
 The next opening lecture, [Rice's theorem, informally](03-rice-theorem-informally.qmd), explains both in more detail and adds two more topics.
