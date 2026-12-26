@@ -86,17 +86,19 @@ flowchart BT
 ::::
 
 :::: {.g-col-12 .g-col-lg-6}
-::: {.callout-tip title="Worked example: decomposing a λ-term into subterms" icon=false}
+::: {.callout-tip title="Worked example: decomposing a λ-term" icon=false}
 ```{mermaid}
 flowchart TD
     tlabs(["(λx.(x (y z)))"])
     s_abs["Sub(M) ∪ {λx.M}"]
     txyz(["(x (y z))"])
-    s_app1["Sub(M) ∪ Sub(N) ∪ {M N}"]
+    s_app1["Sub(M) ∪ Sub(N)
+∪ {M N}"]
     tx(["x"])
     s_vx["Sub(x) = {x}"]
     tyz(["(y z)"])
-    s_app2["Sub(M) ∪ Sub(N) ∪ {M N}"]
+    s_app2["Sub(M) ∪ Sub(N)
+∪ {M N}"]
     ty(["y"])
     s_vy["Sub(y) = {y}"]
     tz(["z"])
