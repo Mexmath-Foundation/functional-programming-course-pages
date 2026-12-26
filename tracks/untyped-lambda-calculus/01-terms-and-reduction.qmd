@@ -1648,11 +1648,18 @@ From now on we **identify $\alpha$-equivalent terms**: when we write $M \equiv N
 Both side conditions in the renaming rule prevent **variable capture**: requiring $y \notin \mathrm{FV}(M)$ stops the new $\lambda y$ from capturing an existing free $y$ inside $M$, and requiring that $y$ is not a binding variable in $M$ stops an inner $\lambda y$ from capturing the newly renamed $y$.
 
 ::: {.callout-tip title="Worked example: α-equivalence" icon=false}
-Comparing against $\lambda x.\, \lambda y.\, x z$ (where $z$ is free and $y$ is binding):
+**$\alpha$-equivalent:**
 
 - $\lambda x.\, \lambda y.\, x z =_\alpha \lambda u.\, \lambda y.\, u z$ — valid renaming ($u$ is neither free nor binding).
-- $\lambda x.\, \lambda y.\, x z \neq_\alpha \lambda z.\, \lambda y.\, z z$ — invalid: captures the free variable $z$.
-- $\lambda x.\, \lambda y.\, x z \neq_\alpha \lambda y.\, \lambda y.\, y z$ — invalid: the inner $\lambda y$ captures the renamed $x$.
+- $\lambda x y.\, x z y =_\alpha \lambda u v.\, u z v$ — valid: both bound variables $x, y$ are renamed to fresh $u, v$.
+- $(\lambda x.\, x (\lambda y.\, x y)) z =_\alpha (\lambda u.\, u (\lambda v.\, u v)) z$ — valid: bound variables are renamed inside a subterm while the free $z$ stays unchanged.
+
+**Not $\alpha$-equivalent:**
+
+- $\lambda x.\, \lambda y.\, x z \neq_\alpha \lambda z.\, \lambda y.\, z z$ — captures the free variable $z$.
+- $\lambda x.\, \lambda y.\, x z \neq_\alpha \lambda y.\, \lambda y.\, y z$ — the inner $\lambda y$ captures the renamed $x$.
+- $(\lambda x.\, x y) z \neq_\alpha (\lambda u.\, u y) v$ — free variables ($z \to v$) cannot be renamed by $\alpha$-conversion.
+- $\lambda x y.\, x \neq_\alpha \lambda x y.\, y$ — different binding structure (returns the first argument vs. the second).
 
 *Source: Adapted from Nederpelt & Geuvers, §1.5 and Ex. 1.5.3.*
 :::
