@@ -49,7 +49,7 @@ Imagine stripping a programming language down to almost nothing: no built-in num
 
 The answer to the opening question is yes: functions alone are enough to encode data, branching, and recursion, forming a complete model of computation that underpins modern functional programming languages. Once you see how much can be built with no restrictions at all, the next track — Typed λ-calculus ([\[TBD: link to Typed λ-calculus track\]]{.tbd}) — adds types to see what guarantees we gain and what we give up.
 
-## References
+## Sources and references
 
 - [Introduction to Lambda Calculus](https://www.cse.chalmers.se/research/group/logic/TypesSS05/Extra/geuvers.pdf) by Henk Barendregt and Erik Barendsen
 - [Lambda Calculi with Types](https://home.ttic.edu/~dreyer/course/papers/barendregt.pdf) by Henk Barendregt

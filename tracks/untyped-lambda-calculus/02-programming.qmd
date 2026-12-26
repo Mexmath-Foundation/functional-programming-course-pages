@@ -70,28 +70,6 @@ Notice how $\mathrm{and}$ works: if $p$ is $\mathrm{true}$, it returns $q$; if $
 *Source: Course notes (applying Barendregt & Barendsen, Def. 3.1).*
 :::
 
-::: {.callout-warning title="Check yourself" icon=false}
-1. Reduce $\mathrm{not}\,\mathrm{false}$ to $\mathrm{true}$ step by step.
-2. Define exclusive or as $\mathrm{xor} \equiv \lambda p q.\, p\,(\mathrm{not}\,q)\,q$ and verify that $\mathrm{xor}\,\mathrm{true}\,\mathrm{true} \twoheadrightarrow_\beta \mathrm{false}$.
-
-::: {.callout-note collapse="true" title="Answer" icon=false}
-1. $$\mathrm{not}\,\mathrm{false} \equiv (\lambda b.\, b\,\mathrm{false}\,\mathrm{true})\,\mathrm{false} \to_\beta \mathrm{false}\,\mathrm{false}\,\mathrm{true} \equiv (\lambda x y.\, y)\,\mathrm{false}\,\mathrm{true} \to_\beta (\lambda y.\, y)\,\mathrm{true} \to_\beta \mathrm{true}.$$
-2. $$\begin{aligned}
-   \mathrm{xor}\,\mathrm{true}\,\mathrm{true}
-   &\equiv (\lambda p q.\, p\,(\mathrm{not}\,q)\,q)\,\mathrm{true}\,\mathrm{true} \\
-   &\to_\beta (\lambda q.\, \mathrm{true}\,(\mathrm{not}\,q)\,q)\,\mathrm{true} \\
-   &\to_\beta \mathrm{true}\,(\mathrm{not}\,\mathrm{true})\,\mathrm{true} \\
-   &\to_\beta (\lambda y.\, \mathrm{not}\,\mathrm{true})\,\mathrm{true} \\
-   &\to_\beta \mathrm{not}\,\mathrm{true} \\
-   &\to_\beta \mathrm{true}\,\mathrm{false}\,\mathrm{true} \\
-   &\to_\beta (\lambda y.\, \mathrm{false})\,\mathrm{true} \\
-   &\to_\beta \mathrm{false}.
-   \end{aligned}$$
-:::
-
-*Source: Course notes (applying Barendregt & Barendsen, Def. 3.1).*
-:::
-
 ## Ordered pairs
 
 [Required]{.label .required}
@@ -136,22 +114,6 @@ $$\begin{aligned}
 &\to_\beta (\lambda y.\, y)\, b \\
 &\to_\beta b.
 \end{aligned}$$
-
-*Source: Course notes (applying Barendregt & Barendsen, Def. 3.2).*
-:::
-
-::: {.callout-warning title="Check yourself" icon=false}
-Pairs can be nested to build tuples or lists. Reduce $\mathrm{fst}\,(\mathrm{snd}\,[a, [b, c]])$ step by step.
-
-::: {.callout-note collapse="true" title="Answer" icon=false}
-First apply $\mathrm{snd}$ to the outer pair $[a, [b, c]]$:
-$$\mathrm{snd}\,[a, [b, c]] \to_\beta [a, [b, c]]\,\mathrm{false} \to_\beta \mathrm{false}\, a\, [b, c] \to_\beta (\lambda y.\, y)\,[b, c] \to_\beta [b, c].$$
-
-Now apply $\mathrm{fst}$ to the result:
-$$\mathrm{fst}\,[b, c] \to_\beta [b, c]\,\mathrm{true} \to_\beta \mathrm{true}\, b\, c \to_\beta (\lambda y.\, b)\, c \to_\beta b.$$
-
-Thus $\mathrm{fst}\,(\mathrm{snd}\,[a, [b, c]]) \twoheadrightarrow_\beta b$.
-:::
 
 *Source: Course notes (applying Barendregt & Barendsen, Def. 3.2).*
 :::
@@ -213,34 +175,6 @@ S^+_c c_2
 *Source: Course notes (applying Barendregt & Barendsen, Def. 2.14 and Thm. 3.14).*
 :::
 
-::: {.callout-warning title="Check yourself" icon=false}
-Verify that $\mathrm{Zero}_c c_0 \twoheadrightarrow_\beta \mathrm{true}$ and $\mathrm{Zero}_c c_2 \twoheadrightarrow_\beta \mathrm{false}$.
-
-::: {.callout-note collapse="true" title="Answer" icon=false}
-1. For $c_0 \equiv \lambda f x.\, x$:
-   $$\begin{aligned}
-   \mathrm{Zero}_c c_0
-   &\to_\beta c_0 (K\,\mathrm{false})\,\mathrm{true} \\
-   &\equiv (\lambda f x.\, x)\,(K\,\mathrm{false})\,\mathrm{true} \\
-   &\to_\beta (\lambda x.\, x)\,\mathrm{true} \\
-   &\to_\beta \mathrm{true}.
-   \end{aligned}$$
-
-2. For $c_2 \equiv \lambda f x.\, f(f x)$, note that $K\,\mathrm{false} \equiv (\lambda u v.\, u)\,\mathrm{false} \to_\beta \lambda v.\, \mathrm{false}$:
-   $$\begin{aligned}
-   \mathrm{Zero}_c c_2
-   &\to_\beta c_2 (K\,\mathrm{false})\,\mathrm{true} \\
-   &\equiv (\lambda f x.\, f(f x))\,(K\,\mathrm{false})\,\mathrm{true} \\
-   &\to_\beta (\lambda x.\, (K\,\mathrm{false})\,((K\,\mathrm{false})\, x))\,\mathrm{true} \\
-   &\to_\beta (K\,\mathrm{false})\,((K\,\mathrm{false})\,\mathrm{true}) \\
-   &\to_\beta (\lambda v.\, \mathrm{false})\,((K\,\mathrm{false})\,\mathrm{true}) \\
-   &\to_\beta \mathrm{false}.
-   \end{aligned}$$
-:::
-
-*Source: Course notes (applying Barendregt & Barendsen, Def. 2.14 and Thm. 3.14).*
-:::
-
 ## Arithmetic on Church numerals
 
 [Required]{.label .required}
@@ -287,32 +221,6 @@ A_+ c_1 c_2
 \end{aligned}$$
 
 *Source: Course notes (applying Barendregt & Barendsen, Prop. 2.15(i) and Exercise 2.4).*
-:::
-
-::: {.callout-warning title="Check yourself" icon=false}
-Reduce $A_* c_2 c_2$ step by step to $c_4$.
-
-::: {.callout-note collapse="true" title="Answer" icon=false}
-$$\begin{aligned}
-A_* c_2 c_2
-&\equiv (\lambda m n f.\, m (n f))\, c_2\, c_2 \\
-&\to_\beta (\lambda n f.\, c_2 (n f))\, c_2 \\
-&\to_\beta \lambda f.\, c_2 (c_2 f) \\
-&\equiv \lambda f.\, (\lambda g x.\, g(g x))\,(c_2 f) \\
-&\to_\beta \lambda f x.\, (c_2 f)\,((c_2 f)\, x).
-\end{aligned}$$
-
-Since $c_2 f \equiv (\lambda h y.\, h(h y))\, f \to_\beta \lambda y.\, f(f y)$, reducing the inner application gives $(c_2 f)\, x \to_\beta f(f x)$ and reducing the outer application gives:
-
-$$\begin{aligned}
-\lambda f x.\, (c_2 f)\,((c_2 f)\, x)
-&\twoheadrightarrow_\beta \lambda f x.\, (\lambda y.\, f(f y))\,(f(f x)) \\
-&\to_\beta \lambda f x.\, f(f(f(f x))) \\
-&\equiv c_4.
-\end{aligned}$$
-:::
-
-*Source: Course notes (applying Barendregt & Barendsen, Prop. 2.15(ii) and Exercise 2.4).*
 :::
 
 ## Predecessor and Barendregt numerals
@@ -382,7 +290,103 @@ They satisfy $S^+ \ulcorner n \urcorner \twoheadrightarrow_\beta \ulcorner n + 1
 *Source: Course notes (applying Barendregt & Barendsen, Def. 3.3 and Lem. 3.4).*
 :::
 
-::: {.callout-warning title="Check yourself" icon=false}
+We now have booleans, pairs, and numerals in the untyped λ-calculus. What we are still missing is a way for a term to call itself recursively—without giving it a name. That is the subject of [Recursion and definability](03-recursion-and-definability.qmd).
+
+## Check yourself
+
+::: {.callout-warning title="Check yourself 1" icon=false}
+1. Reduce $\mathrm{not}\,\mathrm{false}$ to $\mathrm{true}$ step by step.
+2. Define exclusive or as $\mathrm{xor} \equiv \lambda p q.\, p\,(\mathrm{not}\,q)\,q$ and verify that $\mathrm{xor}\,\mathrm{true}\,\mathrm{true} \twoheadrightarrow_\beta \mathrm{false}$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $$\mathrm{not}\,\mathrm{false} \equiv (\lambda b.\, b\,\mathrm{false}\,\mathrm{true})\,\mathrm{false} \to_\beta \mathrm{false}\,\mathrm{false}\,\mathrm{true} \equiv (\lambda x y.\, y)\,\mathrm{false}\,\mathrm{true} \to_\beta (\lambda y.\, y)\,\mathrm{true} \to_\beta \mathrm{true}.$$
+2. $$\begin{aligned}
+   \mathrm{xor}\,\mathrm{true}\,\mathrm{true}
+   &\equiv (\lambda p q.\, p\,(\mathrm{not}\,q)\,q)\,\mathrm{true}\,\mathrm{true} \\
+   &\to_\beta (\lambda q.\, \mathrm{true}\,(\mathrm{not}\,q)\,q)\,\mathrm{true} \\
+   &\to_\beta \mathrm{true}\,(\mathrm{not}\,\mathrm{true})\,\mathrm{true} \\
+   &\to_\beta (\lambda y.\, \mathrm{not}\,\mathrm{true})\,\mathrm{true} \\
+   &\to_\beta \mathrm{not}\,\mathrm{true} \\
+   &\to_\beta \mathrm{true}\,\mathrm{false}\,\mathrm{true} \\
+   &\to_\beta (\lambda y.\, \mathrm{false})\,\mathrm{true} \\
+   &\to_\beta \mathrm{false}.
+   \end{aligned}$$
+:::
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 3.1).*
+:::
+
+::: {.callout-warning title="Check yourself 2" icon=false}
+Pairs can be nested to build tuples or lists. Reduce $\mathrm{fst}\,(\mathrm{snd}\,[a, [b, c]])$ step by step.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+First apply $\mathrm{snd}$ to the outer pair $[a, [b, c]]$:
+$$\mathrm{snd}\,[a, [b, c]] \to_\beta [a, [b, c]]\,\mathrm{false} \to_\beta \mathrm{false}\, a\, [b, c] \to_\beta (\lambda y.\, y)\,[b, c] \to_\beta [b, c].$$
+
+Now apply $\mathrm{fst}$ to the result:
+$$\mathrm{fst}\,[b, c] \to_\beta [b, c]\,\mathrm{true} \to_\beta \mathrm{true}\, b\, c \to_\beta (\lambda y.\, b)\, c \to_\beta b.$$
+
+Thus $\mathrm{fst}\,(\mathrm{snd}\,[a, [b, c]]) \twoheadrightarrow_\beta b$.
+:::
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 3.2).*
+:::
+
+::: {.callout-warning title="Check yourself 3" icon=false}
+Verify that $\mathrm{Zero}_c c_0 \twoheadrightarrow_\beta \mathrm{true}$ and $\mathrm{Zero}_c c_2 \twoheadrightarrow_\beta \mathrm{false}$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. For $c_0 \equiv \lambda f x.\, x$:
+   $$\begin{aligned}
+   \mathrm{Zero}_c c_0
+   &\to_\beta c_0 (K\,\mathrm{false})\,\mathrm{true} \\
+   &\equiv (\lambda f x.\, x)\,(K\,\mathrm{false})\,\mathrm{true} \\
+   &\to_\beta (\lambda x.\, x)\,\mathrm{true} \\
+   &\to_\beta \mathrm{true}.
+   \end{aligned}$$
+
+2. For $c_2 \equiv \lambda f x.\, f(f x)$, note that $K\,\mathrm{false} \equiv (\lambda u v.\, u)\,\mathrm{false} \to_\beta \lambda v.\, \mathrm{false}$:
+   $$\begin{aligned}
+   \mathrm{Zero}_c c_2
+   &\to_\beta c_2 (K\,\mathrm{false})\,\mathrm{true} \\
+   &\equiv (\lambda f x.\, f(f x))\,(K\,\mathrm{false})\,\mathrm{true} \\
+   &\to_\beta (\lambda x.\, (K\,\mathrm{false})\,((K\,\mathrm{false})\, x))\,\mathrm{true} \\
+   &\to_\beta (K\,\mathrm{false})\,((K\,\mathrm{false})\,\mathrm{true}) \\
+   &\to_\beta (\lambda v.\, \mathrm{false})\,((K\,\mathrm{false})\,\mathrm{true}) \\
+   &\to_\beta \mathrm{false}.
+   \end{aligned}$$
+:::
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.14 and Thm. 3.14).*
+:::
+
+::: {.callout-warning title="Check yourself 4" icon=false}
+Reduce $A_* c_2 c_2$ step by step to $c_4$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+$$\begin{aligned}
+A_* c_2 c_2
+&\equiv (\lambda m n f.\, m (n f))\, c_2\, c_2 \\
+&\to_\beta (\lambda n f.\, c_2 (n f))\, c_2 \\
+&\to_\beta \lambda f.\, c_2 (c_2 f) \\
+&\equiv \lambda f.\, (\lambda g x.\, g(g x))\,(c_2 f) \\
+&\to_\beta \lambda f x.\, (c_2 f)\,((c_2 f)\, x).
+\end{aligned}$$
+
+Since $c_2 f \equiv (\lambda h y.\, h(h y))\, f \to_\beta \lambda y.\, f(f y)$, reducing the inner application gives $(c_2 f)\, x \to_\beta f(f x)$ and reducing the outer application gives:
+
+$$\begin{aligned}
+\lambda f x.\, (c_2 f)\,((c_2 f)\, x)
+&\twoheadrightarrow_\beta \lambda f x.\, (\lambda y.\, f(f y))\,(f(f x)) \\
+&\to_\beta \lambda f x.\, f(f(f(f x))) \\
+&\equiv c_4.
+\end{aligned}$$
+:::
+
+*Source: Course notes (applying Barendregt & Barendsen, Prop. 2.15(ii) and Exercise 2.4).*
+:::
+
+::: {.callout-warning title="Check yourself 5" icon=false}
 Trace the pair-stepping predecessor $P^-_c c_2$ starting from $[c_0, c_0]$ to confirm that it reduces to $c_1$.
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
@@ -403,9 +407,7 @@ By definition, $P^-_c c_2 \to_\beta \mathrm{fst}\,(c_2\,\Phi\,[c_0, c_0]) \twohe
 *Source: Course notes (applying Barendregt & Barendsen, Def. 2.14 and Def. 3.2).*
 :::
 
-We now have booleans, pairs, and numerals in the untyped λ-calculus. What we are still missing is a way for a term to call itself recursively—without giving it a name. That is the subject of [Recursion and definability](03-recursion-and-definability.qmd).
+## Sources and references
 
-## Sources
-
-- Barendregt & Barendsen, *Introduction to Lambda Calculus*, sections 2.14–2.16, 3.1–3.4, and 3.14 (see [track references](index.qmd#references)).
-- Nederpelt & Geuvers, *Type Theory and Formal Proof: An Introduction*, section 1.10 (see [track references](index.qmd#references)).
+- Barendregt & Barendsen, *Introduction to Lambda Calculus*, sections 2.14–2.16, 3.1–3.4, and 3.14 (see [track references](index.qmd#sources-and-references)).
+- Nederpelt & Geuvers, *Type Theory and Formal Proof: An Introduction*, section 1.10 (see [track references](index.qmd#sources-and-references)).

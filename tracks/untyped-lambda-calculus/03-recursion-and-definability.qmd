@@ -60,27 +60,6 @@ Notice the subtle difference between $Y$ and $\Theta$: with $Y$, the two terms $
 *Source: Adapted from Barendregt & Barendsen, Thm. 2.12 and Prop. 4.25; Nederpelt & Geuvers, §1.10 and Ex. 1.10.3(1).*
 :::
 
-::: {.callout-warning title="Check yourself" icon=false}
-Construct a closed term $E$ (sometimes called an "eater") such that $E x =_\beta E$ for every term $x$. Use $\Theta$ and verify the reduction $E x \twoheadrightarrow_\beta E$.
-
-::: {.callout-note collapse="true" title="Answer" icon=false}
-We want $E =_\beta \lambda x.\, E =_\beta (\lambda e x.\, e)\, E \equiv K E$. Set $E \equiv \Theta K$. Then:
-
-$$\begin{aligned}
-E x
-&\equiv \Theta K x \\
-&\twoheadrightarrow_\beta K (\Theta K) x \\
-&\equiv (\lambda u v.\, u)\, E\, x \\
-&\to_\beta (\lambda v.\, E)\, x \\
-&\to_\beta E.
-\end{aligned}$$
-
-So $E x \twoheadrightarrow_\beta E$ (and in particular $E x =_\beta E$) for every term $x$.
-:::
-
-*Source: Adapted from Barendregt & Barendsen, Exercise 2.10(i) and Prop. 4.25.*
-:::
-
 ## Recursive functions via fixed points
 
 [Required]{.label .required}
@@ -140,32 +119,6 @@ $$\mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 1 \urcorner \twoheadrightarrow_
 
 Notice the crucial role of reduction order: in the base case we discard the recursive branch $S^+(\mathrm{Add}\,(P^-\,\ulcorner 0 \urcorner)\,\ulcorner 1 \urcorner)$ without evaluating it. Evaluating that branch eagerly would loop forever—a point we return to in [The Church-Rosser theorem, reduction strategies, Scott's theorem](04-church-rosser-strategies-scott.qmd).
 
-::: {.callout-warning title="Check yourself" icon=false}
-Write a combinator $\mathrm{Mult}$ for multiplication on Barendregt numerals using $\Theta$, $\mathrm{Add}$, $\mathrm{Zero}$, $P^-$, and $\ulcorner 0 \urcorner$. Trace $\mathrm{Mult}\,\ulcorner 1 \urcorner\,\ulcorner 2 \urcorner \twoheadrightarrow_\beta \ulcorner 2 \urcorner$.
-
-::: {.callout-note collapse="true" title="Answer" icon=false}
-Multiplication satisfies $0 \cdot y = 0$ and $(k + 1) \cdot y = y + k \cdot y$:
-
-$$\mathrm{Mult} \equiv \Theta\,(\lambda f x y.\, \mathrm{Zero}\, x\,\ulcorner 0 \urcorner\,(\mathrm{Add}\, y\,(f(P^- x) y))).$$
-
-Trace $\mathrm{Mult}\,\ulcorner 1 \urcorner\,\ulcorner 2 \urcorner$:
-
-$$\begin{aligned}
-\mathrm{Mult}\,\ulcorner 1 \urcorner\,\ulcorner 2 \urcorner
-&\twoheadrightarrow_\beta \mathrm{Zero}\,\ulcorner 1 \urcorner\,\ulcorner 0 \urcorner\,(\mathrm{Add}\,\ulcorner 2 \urcorner\,(\mathrm{Mult}\,(P^-\,\ulcorner 1 \urcorner)\,\ulcorner 2 \urcorner)) \\
-&\twoheadrightarrow_\beta \mathrm{Add}\,\ulcorner 2 \urcorner\,(\mathrm{Mult}\,\ulcorner 0 \urcorner\,\ulcorner 2 \urcorner) \\
-&\twoheadrightarrow_\beta \mathrm{Add}\,\ulcorner 2 \urcorner\,(\mathrm{Zero}\,\ulcorner 0 \urcorner\,\ulcorner 0 \urcorner\,(\cdots)) \\
-&\twoheadrightarrow_\beta \mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 0 \urcorner \\
-&\twoheadrightarrow_\beta S^+(\mathrm{Add}\,\ulcorner 1 \urcorner\,\ulcorner 0 \urcorner) \\
-&\twoheadrightarrow_\beta S^+(S^+(\mathrm{Add}\,\ulcorner 0 \urcorner\,\ulcorner 0 \urcorner)) \\
-&\twoheadrightarrow_\beta S^+(S^+\,\ulcorner 0 \urcorner) \\
-&\twoheadrightarrow_\beta \ulcorner 2 \urcorner.
-\end{aligned}$$
-:::
-
-*Source: Adapted from Barendregt & Barendsen, Exercise 3.1(i).*
-:::
-
 ## λ-definability, initial functions, and composition
 
 [Required]{.label .required}
@@ -213,20 +166,6 @@ F\,\ulcorner 5 \urcorner\,\ulcorner 3 \urcorner
 \end{aligned}$$
 
 *Source: Course notes (applying Barendregt & Barendsen, Lem. 3.9 and Lem. 3.10).*
-:::
-
-::: {.callout-warning title="Check yourself" icon=false}
-Write down the combinators for the projection $U^3_2$ and the zero function $Z$, and verify that $U^3_2\,\ulcorner 4 \urcorner\,\ulcorner 7 \urcorner\,\ulcorner 1 \urcorner \twoheadrightarrow_\beta \ulcorner 7 \urcorner$.
-
-::: {.callout-note collapse="true" title="Answer" icon=false}
-$$U^3_2 \equiv \lambda x_1 x_2 x_3.\, x_2, \qquad Z \equiv \lambda x.\, \ulcorner 0 \urcorner.$$
-
-Reduction:
-
-$$U^3_2\,\ulcorner 4 \urcorner\,\ulcorner 7 \urcorner\,\ulcorner 1 \urcorner \to_\beta (\lambda x_2 x_3.\, x_2)\,\ulcorner 7 \urcorner\,\ulcorner 1 \urcorner \to_\beta (\lambda x_3.\, \ulcorner 7 \urcorner)\,\ulcorner 1 \urcorner \to_\beta \ulcorner 7 \urcorner.$$
-:::
-
-*Source: Course notes (applying Barendregt & Barendsen, Def. 3.6 and Lem. 3.9).*
 :::
 
 ## Primitive recursion, minimization, and Kleene's theorem
@@ -300,7 +239,72 @@ Hence $H\,\ulcorner 0 \urcorner \twoheadrightarrow_\beta \ulcorner 2 \urcorner$,
 *Source: Course notes (applying Barendregt & Barendsen, Lem. 3.12).*
 :::
 
-::: {.callout-warning title="Check yourself" icon=false}
+In both our $\mathrm{Add}$ and minimization traces, we relied on discarding unused branches rather than evaluating them—and we have not yet proved that two different reduction paths from the same term can never produce different answers. We settle those questions in [The Church-Rosser theorem, reduction strategies, Scott's theorem](04-church-rosser-strategies-scott.qmd).
+
+## Check yourself
+
+::: {.callout-warning title="Check yourself 1" icon=false}
+Construct a closed term $E$ (sometimes called an "eater") such that $E x =_\beta E$ for every term $x$. Use $\Theta$ and verify the reduction $E x \twoheadrightarrow_\beta E$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+We want $E =_\beta \lambda x.\, E =_\beta (\lambda e x.\, e)\, E \equiv K E$. Set $E \equiv \Theta K$. Then:
+
+$$\begin{aligned}
+E x
+&\equiv \Theta K x \\
+&\twoheadrightarrow_\beta K (\Theta K) x \\
+&\equiv (\lambda u v.\, u)\, E\, x \\
+&\to_\beta (\lambda v.\, E)\, x \\
+&\to_\beta E.
+\end{aligned}$$
+
+So $E x \twoheadrightarrow_\beta E$ (and in particular $E x =_\beta E$) for every term $x$.
+:::
+
+*Source: Adapted from Barendregt & Barendsen, Exercise 2.10(i) and Prop. 4.25.*
+:::
+
+::: {.callout-warning title="Check yourself 2" icon=false}
+Write a combinator $\mathrm{Mult}$ for multiplication on Barendregt numerals using $\Theta$, $\mathrm{Add}$, $\mathrm{Zero}$, $P^-$, and $\ulcorner 0 \urcorner$. Trace $\mathrm{Mult}\,\ulcorner 1 \urcorner\,\ulcorner 2 \urcorner \twoheadrightarrow_\beta \ulcorner 2 \urcorner$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Multiplication satisfies $0 \cdot y = 0$ and $(k + 1) \cdot y = y + k \cdot y$:
+
+$$\mathrm{Mult} \equiv \Theta\,(\lambda f x y.\, \mathrm{Zero}\, x\,\ulcorner 0 \urcorner\,(\mathrm{Add}\, y\,(f(P^- x) y))).$$
+
+Trace $\mathrm{Mult}\,\ulcorner 1 \urcorner\,\ulcorner 2 \urcorner$:
+
+$$\begin{aligned}
+\mathrm{Mult}\,\ulcorner 1 \urcorner\,\ulcorner 2 \urcorner
+&\twoheadrightarrow_\beta \mathrm{Zero}\,\ulcorner 1 \urcorner\,\ulcorner 0 \urcorner\,(\mathrm{Add}\,\ulcorner 2 \urcorner\,(\mathrm{Mult}\,(P^-\,\ulcorner 1 \urcorner)\,\ulcorner 2 \urcorner)) \\
+&\twoheadrightarrow_\beta \mathrm{Add}\,\ulcorner 2 \urcorner\,(\mathrm{Mult}\,\ulcorner 0 \urcorner\,\ulcorner 2 \urcorner) \\
+&\twoheadrightarrow_\beta \mathrm{Add}\,\ulcorner 2 \urcorner\,(\mathrm{Zero}\,\ulcorner 0 \urcorner\,\ulcorner 0 \urcorner\,(\cdots)) \\
+&\twoheadrightarrow_\beta \mathrm{Add}\,\ulcorner 2 \urcorner\,\ulcorner 0 \urcorner \\
+&\twoheadrightarrow_\beta S^+(\mathrm{Add}\,\ulcorner 1 \urcorner\,\ulcorner 0 \urcorner) \\
+&\twoheadrightarrow_\beta S^+(S^+(\mathrm{Add}\,\ulcorner 0 \urcorner\,\ulcorner 0 \urcorner)) \\
+&\twoheadrightarrow_\beta S^+(S^+\,\ulcorner 0 \urcorner) \\
+&\twoheadrightarrow_\beta \ulcorner 2 \urcorner.
+\end{aligned}$$
+:::
+
+*Source: Adapted from Barendregt & Barendsen, Exercise 3.1(i).*
+:::
+
+::: {.callout-warning title="Check yourself 3" icon=false}
+Write down the combinators for the projection $U^3_2$ and the zero function $Z$, and verify that $U^3_2\,\ulcorner 4 \urcorner\,\ulcorner 7 \urcorner\,\ulcorner 1 \urcorner \twoheadrightarrow_\beta \ulcorner 7 \urcorner$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+$$U^3_2 \equiv \lambda x_1 x_2 x_3.\, x_2, \qquad Z \equiv \lambda x.\, \ulcorner 0 \urcorner.$$
+
+Reduction:
+
+$$U^3_2\,\ulcorner 4 \urcorner\,\ulcorner 7 \urcorner\,\ulcorner 1 \urcorner \to_\beta (\lambda x_2 x_3.\, x_2)\,\ulcorner 7 \urcorner\,\ulcorner 1 \urcorner \to_\beta (\lambda x_3.\, \ulcorner 7 \urcorner)\,\ulcorner 1 \urcorner \to_\beta \ulcorner 7 \urcorner.$$
+:::
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 3.6 and Lem. 3.9).*
+:::
+
+::: {.callout-warning title="Check yourself 4" icon=false}
 Verify that $T c_2 \twoheadrightarrow_\beta \ulcorner 2 \urcorner$ for $T \equiv \lambda x.\, x S^+\,\ulcorner 0 \urcorner$, and briefly explain why $T c_n \twoheadrightarrow_\beta \ulcorner n \urcorner$ holds for every $n \in \mathbb{N}$.
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
@@ -323,9 +327,7 @@ In general, $T c_n \to_\beta c_n S^+\,\ulcorner 0 \urcorner \twoheadrightarrow_\
 *Source: Course notes (applying Barendregt & Barendsen, Prop. 3.15).*
 :::
 
-In both our $\mathrm{Add}$ and minimization traces, we relied on discarding unused branches rather than evaluating them—and we have not yet proved that two different reduction paths from the same term can never produce different answers. We settle those questions in [The Church-Rosser theorem, reduction strategies, Scott's theorem](04-church-rosser-strategies-scott.qmd).
+## Sources and references
 
-## Sources
-
-- Barendregt & Barendsen, *Introduction to Lambda Calculus*, sections 2.12–2.13, 3.5–3.16, and 4.24–4.25 (see [track references](index.qmd#references)).
-- Nederpelt & Geuvers, *Type Theory and Formal Proof: An Introduction*, section 1.10 (see [track references](index.qmd#references)).
+- Barendregt & Barendsen, *Introduction to Lambda Calculus*, sections 2.12–2.13, 3.5–3.16, and 4.24–4.25 (see [track references](index.qmd#sources-and-references)).
+- Nederpelt & Geuvers, *Type Theory and Formal Proof: An Introduction*, section 1.10 (see [track references](index.qmd#sources-and-references)).
