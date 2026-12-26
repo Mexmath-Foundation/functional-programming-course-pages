@@ -715,7 +715,11 @@ It is different with a question like "stops on input $5$ within $1\,000$ steps".
 
 The theorem is named after Henry Gordon Rice, who found it as a student. It was part of a doctoral thesis at Syracuse University in 1951, written under Paul Rosenbloom, and was published in 1953. If you open the paper you will not find the word *program* in the statement. Rice writes about classes of recursively enumerable sets, and says in the introduction that perhaps the most interesting result is that "no nontrivial class is completely recursive". In the body of the paper this result comes as a corollary, the second of four after Theorem 6. The sentence that carries Rice's name today was, on the page, a small consequence of something else.
 
-You can see where it belongs. The historical overview told how mathematics proved limits about itself: Gödel in 1931 about what can be proved, Church and Turing in 1936 about what can be calculated. Rice turned the same strength on programs. It is easy to hear only bad news in this. But consider how unusual the news is. For most things that we cannot do, we do not know whether we are too slow, too stupid or too early. Here we know. Mathematics cannot give us the checker, but it can say exactly which questions about pure behaviour have one: the trivial ones, and no others.
+::: {.callout-important title="Mathematics can say exactly where the limit is"}
+You can see where it belongs. The historical overview told how mathematics proved limits about itself: Gödel in 1931 about what can be proved, Church and Turing in 1936 about what can be calculated. Rice turned the same strength on programs.
+
+It is easy to hear only bad news in this. But consider how unusual the news is. For most things that we cannot do, we do not know whether we are too slow, too stupid or too early. Here we know. Mathematics cannot give us the checker, but it can say exactly which questions about pure behaviour have one: the trivial ones, and no others.
+:::
 
 ### The same wall in other places
 
