@@ -26,3 +26,25 @@
 main {
   overflow-wrap: break-word;
 }
+
+/* Equal-height callout boxes placed side by side in a Quarto .grid */
+.grid.equal-height > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.grid.equal-height > div > .callout {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.grid.equal-height > div > .callout > .callout-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.grid.equal-height > div > .callout > .callout-body > p:last-child {
+  margin-top: auto;
+}
