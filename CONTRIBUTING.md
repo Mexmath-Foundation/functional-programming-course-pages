@@ -20,7 +20,7 @@ They live in the internal repository. Worked examples and "check yourself" quest
 
 ```
 index.qmd, syllabus.qmd        home page and syllabus
-intro/                         the opening lectures, which belong to no track
+opening/                       the opening lectures, which belong to no track
 tracks/<track>/                one folder per track
     _metadata.yml              settings for every page of the track (draft status)
     index.qmd                  the track page
@@ -45,7 +45,7 @@ Start from `_templates/track/index.qmd`. The sections, in this order:
 | Track card | Status, required or optional, lectures, homework, exam, Capstone Project, prerequisites, what the track opens | yes |
 | After this track you can | The skills the exam asks for, one per line, each labelled required or optional | yes |
 | The question of this track | A gentle introduction: one question or puzzle that a school student can follow, and why it matters. No formal definitions | yes |
-| A short history | Five to seven lines: who, when, what changed. Links to the historical overview in `intro/` | when it helps |
+| A short history | Five to seven lines: who, when, what changed. Links to the historical overview in `opening/` | when it helps |
 | Lectures | The lectures of the track with their labels | yes |
 | Homework | One paragraph and a link to `homework.qmd` | if the track has homework |
 | Capstone Project | One paragraph and a link | if the track has one |

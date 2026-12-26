@@ -356,7 +356,7 @@ There is no separate exam on the opening lectures. But four of their topics can 
 
 These topics are a foundation for many theoretical and practical problems of the course, so every student should understand the basics: what each of them says, what it means for programming, and a simple example. For the halting problem this means to understand that no program can decide it for all programs, that this is why we have to test our programs, and that tests are the standard in industry because they are much easier than proofs. The proofs of the halting problem and of Rice's theorem belong to the Computability track and are not required here.
 
-All four topics are explained in the lecture notes of the opening lecture [Rice's theorem, informally](intro/03-rice-theorem-informally.qmd). The third and the fourth are also in [Proofs and computations: a short history](intro/02-historical-overview.qmd). [\[TBD: in which part of the exam these topics appear, and for how many points\]]{.tbd}
+All four topics are explained in the lecture notes of the opening lecture [Rice's theorem, informally](opening/03-rice-theorem-informally.qmd). The third and the fourth are also in [Proofs and computations: a short history](opening/02-historical-overview.qmd). [\[TBD: in which part of the exam these topics appear, and for how many points\]]{.tbd}
 
 #### Exam slots and admission
 
