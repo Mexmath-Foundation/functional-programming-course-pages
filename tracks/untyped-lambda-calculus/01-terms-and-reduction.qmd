@@ -1647,18 +1647,12 @@ From now on we **identify $\alpha$-equivalent terms**: when we write $M \equiv N
 
 Both side conditions in the renaming rule prevent **variable capture**: requiring $y \notin \mathrm{FV}(M)$ stops the new $\lambda y$ from capturing an existing free $y$ inside $M$, and requiring that $y$ is not a binding variable in $M$ stops an inner $\lambda y$ from capturing the newly renamed $y$.
 
-::: {.callout-tip title="Worked example" icon=false}
-**Problem.** Determine whether $\lambda x.\, \lambda y.\, x z$ is $\alpha$-equivalent to each of the following terms, and justify your answer:
+::: {.callout-tip title="Worked example: α-equivalence" icon=false}
+Comparing against $\lambda x.\, \lambda y.\, x z$ (where $z$ is free and $y$ is binding):
 
-1. $\lambda u.\, \lambda y.\, u z$
-2. $\lambda z.\, \lambda y.\, z z$
-3. $\lambda y.\, \lambda y.\, y z$
-
-**Solution.** For the body $M \equiv \lambda y.\, x z$, we have $\mathrm{FV}(M) = \{x, z\}$ and the only binding variable in $M$ is $y$.
-
-1. **Yes ($\lambda x.\, \lambda y.\, x z =_\alpha \lambda u.\, \lambda y.\, u z$).** The variable $u$ is neither in $\mathrm{FV}(M)$ nor a binding variable in $M$, and replacing the free $x$ in $M$ with $u$ gives $\lambda y.\, u z$.
-2. **No ($\lambda x.\, \lambda y.\, x z \neq_\alpha \lambda z.\, \lambda y.\, z z$).** Here $z \in \mathrm{FV}(M)$, so renaming $x$ to $z$ violates the first condition: the originally free variable $z$ is captured by the new outer $\lambda z$.
-3. **No ($\lambda x.\, \lambda y.\, x z \neq_\alpha \lambda y.\, \lambda y.\, y z$).** Here $y$ is already a binding variable in $M$, so renaming $x$ to $y$ violates the second condition: the renamed variable becomes captured by the inner $\lambda y$.
+- $\lambda x.\, \lambda y.\, x z =_\alpha \lambda u.\, \lambda y.\, u z$ — valid renaming ($u$ is neither free nor binding).
+- $\lambda x.\, \lambda y.\, x z \neq_\alpha \lambda z.\, \lambda y.\, z z$ — invalid: captures the free variable $z$.
+- $\lambda x.\, \lambda y.\, x z \neq_\alpha \lambda y.\, \lambda y.\, y z$ — invalid: the inner $\lambda y$ captures the renamed $x$.
 
 *Source: Adapted from Nederpelt & Geuvers, §1.5 and Ex. 1.5.3.*
 :::
