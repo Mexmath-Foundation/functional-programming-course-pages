@@ -1144,6 +1144,497 @@ flowchart BT
 
 :::::
 
+::: {.callout-caution title="Try it" icon=false}
+```{=html}
+<div id="fv-game" class="fg-root">
+  <div class="fg-modes" role="tablist" aria-label="Language mode">
+    <button type="button" class="fg-tab fg-active" data-mode="lambda" role="tab" aria-selected="true">λ-calculus</button>
+    <button type="button" class="fg-tab" data-mode="python" role="tab" aria-selected="false">Python</button>
+    <span class="fg-progress" id="fg-progress"></span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="fg-fullscreen" title="Toggle fullscreen">Fullscreen</button>
+  </div>
+
+  <div class="fg-hint-row">
+    <p class="fg-hint">Click each variable to cycle <strong>Free</strong> / <strong>Bound</strong>, then press <strong>Check</strong>.</p>
+    <div class="fg-legend" aria-label="Legend">
+      <span class="fg-swatch fg-swatch-binder">Binder</span>
+      <span class="fg-swatch fg-swatch-free">Free (F)</span>
+      <span class="fg-swatch fg-swatch-bound">Bound (B)</span>
+    </div>
+  </div>
+
+  <div class="fg-expr-box" id="fg-expr" aria-label="Expression with clickable variables"></div>
+
+  <div class="fg-actions">
+    <button type="button" class="btn btn-sm btn-primary" id="fg-check" title="Check (Enter)">Check</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="fg-reset">Reset</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="fg-reveal">Show answer</button>
+    <span class="fg-spacer"></span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="fg-prev" title="Previous (←)">← Prev</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="fg-next" title="Next (→)">Next →</button>
+  </div>
+
+  <div id="fg-feedback" class="fg-feedback" aria-live="polite"></div>
+</div>
+
+<style>
+  #fv-game {
+    --fg-bg: var(--bs-tertiary-bg, #f6f8fa);
+    --fg-border: var(--bs-border-color, #d0d7de);
+    --fg-text: var(--bs-body-color, #1f2328);
+    --fg-accent: var(--bs-primary, #0d6efd);
+    --fg-ok: var(--bs-success, #198754);
+    --fg-err: var(--bs-danger, #dc3545);
+    --fg-warn: var(--bs-warning-text-emphasis, #997404);
+    --fg-free: #0a58ca;
+    --fg-free-bg: rgba(13, 110, 253, 0.14);
+    --fg-bound: #6f42c1;
+    --fg-bound-bg: rgba(111, 66, 193, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.9rem;
+    color: var(--fg-text);
+  }
+  [data-bs-theme="dark"] #fv-game {
+    --fg-free: #6ea8fe;
+    --fg-free-bg: rgba(110, 168, 254, 0.2);
+    --fg-bound: #c29ffa;
+    --fg-bound-bg: rgba(194, 159, 250, 0.22);
+  }
+  #fv-game .fg-modes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #fv-game .fg-tab {
+    border: 1px solid var(--fg-border);
+    background: transparent;
+    color: var(--fg-text);
+    padding: 0.45rem 0.95rem;
+    border-radius: 0.375rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  #fv-game .fg-tab.fg-active {
+    background: var(--fg-accent);
+    border-color: var(--fg-accent);
+    color: #fff;
+  }
+  #fv-game .fg-progress {
+    margin-left: auto;
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+  #fv-game .fg-hint-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  #fv-game .fg-hint {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+  #fv-game .fg-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+  }
+  #fv-game .fg-swatch {
+    padding: 0.12rem 0.45rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--fg-border);
+  }
+  #fv-game .fg-swatch-binder {
+    opacity: 0.7;
+    font-style: italic;
+  }
+  #fv-game .fg-swatch-free {
+    color: var(--fg-free);
+    border-color: var(--fg-free);
+    background: var(--fg-free-bg);
+  }
+  #fv-game .fg-swatch-bound {
+    color: var(--fg-bound);
+    border-color: var(--fg-bound);
+    background: var(--fg-bound-bg);
+  }
+  #fv-game .fg-expr-box {
+    background: var(--fg-bg);
+    border: 1px solid var(--fg-border);
+    border-radius: 0.5rem;
+    padding: 0.9rem 1.05rem;
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 1.12rem;
+    line-height: 1.85;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #fv-game .fg-binder {
+    opacity: 0.68;
+    font-style: italic;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+  }
+  #fv-game .fg-var {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.18rem;
+    padding: 0.04rem 0.32rem;
+    margin: 0 0.06rem;
+    border-radius: 0.3rem;
+    border: 1.5px dashed var(--fg-border);
+    background: var(--bs-body-bg, #fff);
+    cursor: pointer;
+    transition: border-color 0.12s, background-color 0.12s;
+  }
+  #fv-game .fg-var:hover {
+    border-color: var(--fg-accent);
+  }
+  #fv-game .fg-var.fg-is-free {
+    border-style: solid;
+    border-color: var(--fg-free);
+    background: var(--fg-free-bg);
+    color: var(--fg-free);
+  }
+  #fv-game .fg-var.fg-is-bound {
+    border-style: solid;
+    border-color: var(--fg-bound);
+    background: var(--fg-bound-bg);
+    color: var(--fg-bound);
+  }
+  #fv-game .fg-var.fg-wrong {
+    border-style: solid;
+    border-color: var(--fg-err);
+    box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.25);
+  }
+  #fv-game .fg-badge {
+    font-size: 0.65em;
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0.9;
+  }
+  #fv-game .fg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  #fv-game .fg-spacer {
+    flex: 1 1 auto;
+  }
+  #fv-game .fg-feedback {
+    min-height: 1.4rem;
+    font-size: 0.92rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.375rem;
+    display: none;
+  }
+  #fv-game .fg-feedback.fg-ok {
+    display: block;
+    border: 1px solid var(--fg-ok);
+    color: var(--fg-ok);
+  }
+  #fv-game .fg-feedback.fg-warn {
+    display: block;
+    border: 1px solid var(--fg-warn);
+    color: var(--fg-warn);
+  }
+  #fv-game .fg-feedback.fg-err {
+    display: block;
+    border: 1px solid var(--fg-err);
+    color: var(--fg-err);
+  }
+  #fv-game:fullscreen,
+  #fv-game.fg-fullscreen {
+    background: var(--bs-body-bg, #fff);
+    padding: 2rem clamp(1rem, 6vw, 4rem);
+    overflow-y: auto;
+    justify-content: center;
+    gap: 1rem;
+  }
+  #fv-game.fg-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+  }
+  #fv-game:fullscreen .fg-expr-box,
+  #fv-game.fg-fullscreen .fg-expr-box {
+    font-size: 1.4rem;
+    padding: 1.25rem 1.4rem;
+  }
+</style>
+
+<script>
+(function () {
+  function t(s) { return { k: 'text', s: s }; }
+  function b(s) { return { k: 'binder', s: s }; }
+  function F(s) { return { k: 'var', s: s, ans: 'free' }; }
+  function B(s) { return { k: 'var', s: s, ans: 'bound' }; }
+
+  var puzzles = {
+    lambda: [
+      [t('λ'), b('x'), t('. '), B('x'), t(' '), F('y')],
+      [t('λ'), b('x'), t(' '), b('y'), t('. '), B('y'), t(' '), B('x')],
+      [t('(λ'), b('x'), t('. '), B('x'), t(' '), F('y'), t(') '), F('x')],
+      [t('λ'), b('x'), t('. '), B('x'), t(' (λ'), b('y'), t('. '), B('y'), t(' '), F('z'), t(')')],
+      [t('(λ'), b('x'), t('. '), B('x'), t(' '), F('y'), t(')(λ'), b('y'), t('. '), B('y'), t(' '), F('z'), t(')')],
+      [t('λ'), b('x'), t('. '), B('x'), t(' (λ'), b('x'), t('. '), B('x'), t(' '), F('y'), t(')')],
+      [t('λ'), b('f'), t('. (λ'), b('x'), t('. '), B('f'), t(' ('), B('x'), t(' '), B('x'), t(')) (λ'), b('y'), t('. '), B('f'), t(' ('), B('y'), t(' '), B('y'), t('))')],
+      [t('(λ'), b('x'), t('. '), B('x'), t(' (λ'), b('y'), t('. '), B('y'), t(' '), B('x'), t(') '), F('z'), t(') (λ'), b('u'), t('. '), B('u'), t(' ('), F('v'), t(' '), F('w'), t('))')]
+    ],
+    python: [
+      [t('lambda '), b('x'), t(': '), B('x'), t(' + '), F('y')],
+      [t('lambda '), b('x'), t(': lambda '), b('y'), t(': '), B('x'), t(' * '), B('y'), t(' + '), F('z')],
+      [t('def scale('), b('k'), t('):\n    return lambda '), b('x'), t(': '), B('k'), t(' * '), B('x'), t(' + '), F('offset')],
+      [t('def add_bias('), b('f'), t('):\n    def '), b('wrapped'), t('('), b('x'), t('):\n        return '), B('f'), t('('), B('x'), t(') + '), F('bias'), t('\n    return '), B('wrapped')],
+      [t('def shadow('), b('x'), t('):\n    '), b('g'), t(' = lambda '), b('x'), t(': '), B('x'), t(' + '), F('y'), t('\n    return '), B('x'), t(' + '), B('g'), t('('), F('z'), t(')')],
+      [t('def make_filter('), b('limit'), t('):\n    return ['), B('n'), t(' for '), b('n'), t(' in '), F('data'), t(' if '), B('n'), t(' > '), B('limit'), t(']')]
+    ]
+  };
+
+  function expectedFV(segs) {
+    var seen = [];
+    for (var i = 0; i < segs.length; i++) {
+      if (segs[i].k === 'var' && segs[i].ans === 'free' && seen.indexOf(segs[i].s) === -1) {
+        seen.push(segs[i].s);
+      }
+    }
+    return seen;
+  }
+
+  var mode = 'lambda';
+  var idx = { lambda: 0, python: 0 };
+  var marks = {};
+  var wrongSet = new Set();
+
+  var elRoot = document.getElementById('fv-game');
+  var elTabs = document.querySelectorAll('#fv-game .fg-tab');
+  var elProgress = document.getElementById('fg-progress');
+  var elExpr = document.getElementById('fg-expr');
+  var elFeedback = document.getElementById('fg-feedback');
+  var elFullscreen = document.getElementById('fg-fullscreen');
+
+  function setFeedback(kind, text) {
+    elFeedback.className = 'fg-feedback' + (kind ? ' fg-' + kind : '');
+    elFeedback.textContent = text || '';
+  }
+
+  function currentSegs() {
+    return puzzles[mode][idx[mode]];
+  }
+
+  function formatFV(fv) {
+    if (fv.length === 0) {
+      return mode === 'lambda' ? 'FV = ∅ (closed / combinator!)' : 'FV = ∅ (no free variables)';
+    }
+    return 'FV = { ' + fv.join(', ') + ' }';
+  }
+
+  function renderExpr() {
+    var segs = currentSegs();
+    elExpr.textContent = '';
+    for (var i = 0; i < segs.length; i++) {
+      var seg = segs[i];
+      if (seg.k === 'text') {
+        elExpr.appendChild(document.createTextNode(seg.s));
+      } else if (seg.k === 'binder') {
+        var bSpan = document.createElement('span');
+        bSpan.className = 'fg-binder';
+        bSpan.textContent = seg.s;
+        bSpan.title = 'Binding occurrence';
+        elExpr.appendChild(bSpan);
+      } else {
+        var vSpan = document.createElement('span');
+        var val = marks[i] || null;
+        var cls = 'fg-var';
+        if (val === 'free') cls += ' fg-is-free';
+        else if (val === 'bound') cls += ' fg-is-bound';
+        if (wrongSet.has(i)) cls += ' fg-wrong';
+        vSpan.className = cls;
+        vSpan.setAttribute('role', 'button');
+        vSpan.setAttribute('tabindex', '0');
+        vSpan.setAttribute('aria-label', 'Variable ' + seg.s + ', marked ' + (val || 'unmarked'));
+        vSpan.appendChild(document.createTextNode(seg.s));
+        if (val) {
+          var badge = document.createElement('span');
+          badge.className = 'fg-badge';
+          badge.textContent = val === 'free' ? 'F' : 'B';
+          vSpan.appendChild(badge);
+        }
+        (function (pos) {
+          vSpan.addEventListener('click', function () {
+            var cur = marks[pos] || null;
+            if (cur === null) marks[pos] = 'free';
+            else if (cur === 'free') marks[pos] = 'bound';
+            else delete marks[pos];
+            wrongSet.delete(pos);
+            setFeedback('', '');
+            renderExpr();
+          });
+          vSpan.addEventListener('keydown', function (e) {
+            if (e.key === ' ') {
+              e.preventDefault();
+              vSpan.click();
+            }
+          });
+        })(i);
+        elExpr.appendChild(vSpan);
+      }
+    }
+  }
+
+  function render() {
+    elTabs.forEach(function (btn) {
+      var active = btn.getAttribute('data-mode') === mode;
+      btn.classList.toggle('fg-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    elProgress.textContent = (idx[mode] + 1) + ' / ' + puzzles[mode].length;
+    setFeedback('', '');
+    renderExpr();
+  }
+
+  elTabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      mode = btn.getAttribute('data-mode');
+      marks = {};
+      wrongSet = new Set();
+      render();
+    });
+  });
+
+  document.getElementById('fg-check').addEventListener('click', function () {
+    var segs = currentSegs();
+    var unmarked = 0;
+    var bad = new Set();
+    for (var i = 0; i < segs.length; i++) {
+      if (segs[i].k !== 'var') continue;
+      if (!marks[i]) unmarked++;
+      else if (marks[i] !== segs[i].ans) bad.add(i);
+    }
+    if (unmarked > 0) {
+      wrongSet = new Set();
+      setFeedback('warn', 'Mark every variable occurrence as Free or Bound first (' + unmarked + ' left).');
+      renderExpr();
+      return;
+    }
+    if (bad.size > 0) {
+      wrongSet = bad;
+      setFeedback('err', 'Not quite — ' + bad.size + ' occurrence' + (bad.size === 1 ? ' is' : 's are') + ' misclassified (highlighted in red).');
+      renderExpr();
+      return;
+    }
+    wrongSet = new Set();
+    setFeedback('ok', 'Correct! ' + formatFV(expectedFV(segs)));
+    renderExpr();
+  });
+
+  document.getElementById('fg-reset').addEventListener('click', function () {
+    marks = {};
+    wrongSet = new Set();
+    setFeedback('', '');
+    renderExpr();
+  });
+
+  document.getElementById('fg-reveal').addEventListener('click', function () {
+    var segs = currentSegs();
+    marks = {};
+    wrongSet = new Set();
+    for (var i = 0; i < segs.length; i++) {
+      if (segs[i].k === 'var') marks[i] = segs[i].ans;
+    }
+    setFeedback('ok', 'Answer: ' + formatFV(expectedFV(segs)));
+    renderExpr();
+  });
+
+  document.getElementById('fg-prev').addEventListener('click', function () {
+    var len = puzzles[mode].length;
+    idx[mode] = (idx[mode] - 1 + len) % len;
+    marks = {};
+    wrongSet = new Set();
+    render();
+  });
+
+  document.getElementById('fg-next').addEventListener('click', function () {
+    var len = puzzles[mode].length;
+    idx[mode] = (idx[mode] + 1) % len;
+    marks = {};
+    wrongSet = new Set();
+    render();
+  });
+
+  function isFullscreenActive() {
+    return document.fullscreenElement === elRoot || elRoot.classList.contains('fg-fullscreen');
+  }
+
+  function syncFullscreenButton() {
+    var active = isFullscreenActive();
+    elFullscreen.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
+    elFullscreen.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
+  elFullscreen.addEventListener('click', function () {
+    if (document.fullscreenElement === elRoot) {
+      document.exitFullscreen().catch(function () {});
+      return;
+    }
+    if (elRoot.classList.contains('fg-fullscreen')) {
+      elRoot.classList.remove('fg-fullscreen');
+      syncFullscreenButton();
+      return;
+    }
+    if (elRoot.requestFullscreen) {
+      elRoot.requestFullscreen().catch(function () {
+        elRoot.classList.add('fg-fullscreen');
+        syncFullscreenButton();
+      });
+    } else {
+      elRoot.classList.add('fg-fullscreen');
+      syncFullscreenButton();
+    }
+  });
+
+  document.addEventListener('fullscreenchange', syncFullscreenButton);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && elRoot.classList.contains('fg-fullscreen')) {
+      elRoot.classList.remove('fg-fullscreen');
+      syncFullscreenButton();
+      return;
+    }
+    if (e.key === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      var btnTag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (btnTag === 'button') return;
+      if (!isFullscreenActive() && !elRoot.contains(document.activeElement)) return;
+      e.preventDefault();
+      document.getElementById('fg-check').click();
+      return;
+    }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (!isFullscreenActive() && !elRoot.contains(document.activeElement)) return;
+    e.preventDefault();
+    document.getElementById(e.key === 'ArrowLeft' ? 'fg-prev' : 'fg-next').click();
+  });
+
+  render();
+})();
+</script>
+```
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.4; Nederpelt & Geuvers, Def. 1.4.1).*
+:::
+
 ## α-conversion and the Barendregt convention
 
 [Required]{.label .required}
