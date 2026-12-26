@@ -3,7 +3,14 @@ title: "Rice's theorem, informally"
 subtitle: "Opening lecture 3"
 ---
 
-No exam · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+[Topics for required exams]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+
+There is no separate exam on this lecture. But the following topics [can appear in the exam on any required track](../syllabus.qmd#topics-of-the-opening-lectures):
+
+- the [requirement of Liskov and Wing](#where-types-stop): when one type is a subtype of another;
+- [trivial and non-trivial properties](#the-theorem) of programs;
+- the undecidability of the [halting problem](#one-checker-falls), and why it leads us to [test our programs](#why-everybody-tests);
+- the informal statement of [Rice's theorem](#the-theorem).
 
 Here is a function that sorts a list of numbers. It is short, it is clear, and it uses an idea you know: take the first element, put everything smaller to the left and everything larger to the right, and sort the two sides in the same way.
 
@@ -810,6 +817,18 @@ You have already met all three in this lecture. Tests let `my_sort` pass, althou
 The third row needs a word of explanation, for proofs seem to have a problem of their own. If somebody has to find the proof, who tells us that it is correct? Here the asymmetry helps that we know from the historical overview. *Finding* a proof cannot be left to a machine that always succeeds. *Checking* one can. Each step follows a rule, and a small program goes through them one by one. We have moved a question about behaviour into a text once more. This time the text is the proof.
 
 (Even here something is lost. The historical overview told of [Gödel's theorem](02-historical-overview.qmd#the-sentence-that-speaks-about-itself), and it has an echo in this place: for any fixed system of proof there are correct programs whose correctness cannot be proved in it. Otherwise we could go through all possible proofs, one after the other, and would have our perfect checker after all.)
+
+### Why everybody tests
+
+If you go to work as a programmer, you will meet the first row of the table every day and the third one hardly ever. Now we can say why.
+
+A tool that simply tells us whether a program is right cannot exist, and not even the question whether it stops can be decided in general. So we have to choose from what is left. A proof gives certainty, but it is expensive. The people who verified seL4 also counted what it cost. Designing and writing the kernel took a little more than two person-years. The proof took about twenty, a part of which went into tools that can be used again. A test, on the other hand, can be written in minutes, by any programmer, for almost any program. It gives no certainty, but it finds many mistakes for little money.
+
+::: {.callout-important title="Why testing is the standard"}
+No program can decide for all programs whether they stop, or whether they do what they should. That is why we need tests or proofs. Tests are much easier and cheaper than proofs, and that is why they are the standard in industry.
+:::
+
+Martin Kleppmann wrote in 2025 that formal proofs are used mostly in research projects, and that it is uncommon for software engineers in industry to use them, even for medical devices and aircraft. This is a statement about costs and not about mathematics, and costs can change. We shall come back to this at the end.
 
 ### A fourth way out
 

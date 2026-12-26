@@ -3,7 +3,14 @@ title: "Proofs and computations: a short history"
 subtitle: "Opening lecture 2"
 ---
 
-No exam · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+[Topics for required exams]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+
+There is no separate exam on this lecture. But two of its topics [can appear in the exam on any required track](../syllabus.qmd#topics-of-the-opening-lectures):
+
+- the undecidability of the [halting problem](#what-a-computation-is), and what it means for [testing](#what-no-tool-can-tell);
+- the informal statement of [Rice's theorem](#what-no-tool-can-tell).
+
+The next opening lecture, [Rice's theorem, informally](03-rice-theorem-informally.qmd), explains both in more detail and adds two more topics.
 
 In November 2026 a proof of one of the best-known open problems in mathematics was released, and nobody had read it. Nobody could have. It was some seventeen million lines long, it was written in a programming language, and its author said openly that he had not yet mastered all the mathematics around it. Within a day, people who had every professional reason to be careful declared that it was correct.
 

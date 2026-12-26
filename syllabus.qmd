@@ -146,7 +146,7 @@ The course consists of three opening lectures and eight tracks. A track is a seq
 
 | Track                | Lectures | Homework | Exam       | Capstone Project    | Status                                                                                                     |
 |----------------------|----------|----------|------------|---------------------|------------------------------------------------------------------------------------------------------------|
-| Opening lectures     | 3        | No       | No         | No                  | Not assessed                                                                                               |
+| Opening lectures     | 3        | No       | No exam of their own | No        | [Four topics](#topics-of-the-opening-lectures) can appear in the exam on any required track                |
 | Algebraic data types | 6        | Yes      | No         | No                  | Required                                                                                                   |
 | Recursive functions  | 3        | Yes      | Yes        | No                  | Required, except Kleene's normal form theorem                                                              |
 | Untyped λ-calculus   | 4        | Yes      | Yes        | Yes                 | Required                                                                                                   |
@@ -233,8 +233,8 @@ The plan can change during the semester. The current version is published on the
 | Week | Dates | Format | Lecture | Exam |
 |---|---|---|---|---|
 | 1 | 4 to 10 January | In person | Introduction to the course | No exam |
-|  |  |  | Historical overview | No exam |
-|  |  |  | Thematic introduction: Rice's theorem informally | No exam |
+|  |  |  | Historical overview | No separate exam. Two [topics](#topics-of-the-opening-lectures) for the exams on all required tracks |
+|  |  |  | Thematic introduction: Rice's theorem informally | No separate exam. Four [topics](#topics-of-the-opening-lectures) for the exams on all required tracks |
 |  |  |  | Algebraic data types: kinds of types | No exam (homework of Algebraic data types) |
 | 2 | 11 to 17 January | Online | Computability 1: algorithms, decidable and enumerable sets | Computability |
 |  |  |  | Computability 2: the universal function, the diagonal argument, the halting problem | Computability |
@@ -311,7 +311,7 @@ The course uses a 100-point scale. The course is passed from 60 points. More tha
 | Capstone Project in Python       | [\[TBD: between 10 and 15\]]{.tbd}                        |
 | Homework                         | None. Feedback only. Required for admission to the exam on its track. |
 
-Six tracks have an exam: Recursive functions, Untyped λ-calculus, Typed λ-calculus, Computability, Turing machines and Lean. Six exams at 100% give 120 points.
+Six tracks have an exam: Recursive functions, Untyped λ-calculus, Typed λ-calculus, Computability, Turing machines and Lean. Six exams at 100% give 120 points. The opening lectures have no exam of their own, but some of their topics can appear in the exams on the required tracks: see "Topics of the opening lectures" below.
 
 ### Pass marks
 
@@ -345,7 +345,21 @@ The theoretical and the practical part together are the **main part** of the exa
 
 If either condition does not hold, the optional tasks are not checked at all and give no points.
 
-**Exam slots and admission.**
+#### Topics of the opening lectures
+
+There is no separate exam on the opening lectures. But four of their topics can appear in the exam on **any required track**, that is, Recursive functions, Untyped λ-calculus and Typed λ-calculus:
+
+1.  the requirement of Liskov and Wing: when one type is a subtype of another;
+2.  trivial and non-trivial properties of programs;
+3.  the undecidability of the halting problem, and why it leads us to test our programs;
+4.  the informal statement of Rice's theorem.
+
+These topics are a foundation for many theoretical and practical problems of the course, so every student should understand the basics: what each of them says, what it means for programming, and a simple example. For the halting problem this means to understand that no program can decide it for all programs, that this is why we have to test our programs, and that tests are the standard in industry because they are much easier than proofs. The proofs of the halting problem and of Rice's theorem belong to the Computability track and are not required here.
+
+All four topics are explained in the lecture notes of the opening lecture [Rice's theorem, informally](intro/03-rice-theorem-informally.qmd). The third and the fourth are also in [Proofs and computations: a short history](intro/02-historical-overview.qmd). [\[TBD: in which part of the exam these topics appear, and for how many points\]]{.tbd}
+
+#### Exam slots and admission
+
 
 - No track is tied to a particular exam slot. The exam on any open track can be written at any exam slot, required tracks included.
 - At one exam slot a student writes the exams on at most two tracks, and in addition at most one free repeat.

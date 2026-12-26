@@ -94,6 +94,14 @@ The site is static: it cannot receive or store an answer. Do not promise student
 
 Put the label on its own line right under the heading, not inside the heading. A label on a subtopic must agree with the label of the skill it trains. Which tracks and parts are required is decided in the syllabus, not here.
 
+**Topics for required exams.** The opening lectures belong to no track and have no exam of their own, so they are neither required nor optional. An opening lecture with topics that can appear in the exams on the required tracks carries this label in its first line:
+
+```
+[Topics for required exams]{.label .required}
+```
+
+Right under that line the page lists these topics, each with a link to its section. The full list and the expected level are in the syllabus, under "Topics of the opening lectures", and the lists on the pages must agree with it. Whoever prepares an exam on a required track (Recursive functions, Untyped λ-calculus, Typed λ-calculus) may include these topics, although they are not in the "After this track you can" list of the track.
+
 **Draft and release.** The status belongs to the track as a whole.
 
 | Status | Meaning | How it is set |
