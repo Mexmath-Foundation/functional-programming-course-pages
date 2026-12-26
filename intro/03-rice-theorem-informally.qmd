@@ -586,17 +586,62 @@ Let us check that this would be a perfect checker for halting.
 In both cases `halts(p, x)` gives an answer, and the right one. But we know that there is no such `halts`. Building the wrapper is certainly possible, it is five lines long. So the thing that is not possible is `always_sorts`.
 :::
 
-Now take another property from the third column: "returns an ordered list for every list". This is weaker, and we remember that even our wrong `my_sort` has it. Does the argument still work? We need a program $g$ that has the property. We may take `sorted` again, or `my_sort`, or the function that always returns the empty list. The program that never answers does not have the property, since it does not return any list. The two faces differ, the checker would tell them apart, and so there is no such checker. Not one word of the argument had to be changed. We only exchanged $g$.
+Does this work only for sorting? Let us try another question about all behaviour: *does the program return an ordered list for every list?* This asks for less than sorting. The result has to be in order, but it need not contain the right numbers. Our wrong `my_sort` passes, although it loses duplicates.
 
-Sometimes the roles are reversed. Take the property "never raises an exception". The program that never answers *has* it: it does nothing at all, so in particular it raises nothing. Now we choose for $g$ a program that does *not* have the property, for example `lambda y: 1 // 0`. Again the faces differ. If $p$ stops on $x$, the wrapper raises an exception, and the checker says *no*. If $p$ runs for ever, the wrapper is quiet, and the checker says *yes*. We read its answer the other way round, and once more we have decided halting.
+Suppose that somebody has a perfect checker `always_ordered` for this question. We follow the same steps as before.
 
-And this covers all cases. Take any property of behaviour, and ask first whether the program that never answers has it. If it does not, choose a $g$ that does. If it does, choose a $g$ that does not. Either way the wrapper has two different faces, and the checker would decide halting. The only thing we ever need is that such a $g$ exists. In other words, *some* programs must have the property and *some* must not.
+1. *Choose a program $g$ that has the property.* We take `my_sort`. It need not be a correct sorting function. It only has to return ordered lists, and it does.
+2. *Build the wrapper* `make(p, x, my_sort)`.
+3. *Ask the checker about the wrapper.* If $p$ stops on $x$, the wrapper behaves like `my_sort`, so it always returns an ordered list, and the checker says `True`. If $p$ runs for ever on $x$, the wrapper never returns any list, so it does not have the property, and the checker says `False`.
+
+So the answer of the checker tells us whether $p$ stops on $x$:
+
+```python
+def halts(p, x):
+    return always_ordered(make(p, x, my_sort))
+```
+
+This is again the impossible halting checker, and therefore `always_ordered` cannot exist either. Compare this with the worked example. The argument is the same, step by step. Only the property has changed, and with it the program that we put in the place of $g$.
+
+In both examples the program that never answers did *not* have the property. Sometimes it does. Take the question: *does the program never raise an exception?* A program that runs for ever does nothing that we could observe, so in particular it raises no exception. It has the property. If we now chose a $g$ that has the property too, the wrapper would have it in both cases. The checker would always say `True`, and we should learn nothing about $p$. So this time we need a $g$ *without* the property.
+
+Suppose that somebody has a perfect checker `never_raises`.
+
+1. *Choose a program $g$ that does not have the property.* We take `lambda y: 1 // 0`, which raises an exception on every input.
+2. *Build the wrapper* `make(p, x, lambda y: 1 // 0)`.
+3. *Ask the checker about the wrapper.* If $p$ stops on $x$, the wrapper goes on to `1 // 0` and raises an exception, so the checker says `False`. If $p$ runs for ever on $x$, the wrapper never gets to `1 // 0`. It raises nothing, and the checker says `True`.
+
+The answer again tells us whether $p$ stops on $x$, only the other way round: `False` means that $p$ stops. So we put a `not` in front of it:
+
+```python
+def halts(p, x):
+    return not never_raises(make(p, x, lambda y: 1 // 0))
+```
+
+This is the impossible halting checker once more, and `never_raises` cannot exist.
+
+These two patterns cover all cases. Take any property of behaviour, and ask first whether the program that never answers has it.
+
+- If it does *not*, choose a $g$ that has the property, as we did for sorting. The checker says `True` exactly if $p$ stops.
+- If it does, choose a $g$ that does *not* have the property, as we did for exceptions. The checker says `False` exactly if $p$ stops.
+
+Either way a checker for the property would give us a checker for halting. The only thing we need is that a suitable $g$ exists. For this, *some* programs must have the property and *some* must not.
 
 Three remarks, because this is the place where everybody stumbles at first.
 
 **The wrapper is written, but never run.** To build `make(p, x, sorted)` we need no more time than it takes to write down five lines. We do not wait for $p$. We hand the finished text to the checker and ask what it thinks. That is why the argument works even if $p$ runs for ever.
 
-**The direction matters.** We did not use a halting checker to build a checker for sorting. That would prove nothing: from an impossible thing one can build what one likes. We went the other way. *If* there were a checker for sorting, *then* there would be one for halting. Since the second does not exist, neither does the first. An argument of this form is called a *reduction*, and you will practise it in Computability 3.
+**The direction matters.** Each time we built a halting checker out of a checker for the property, and not the other way round. This way of arguing has a name.
+
+::: {.callout-note title="Definition: reduction" icon=false}
+To **reduce** a problem $A$ to a problem $B$ means to show how a solution of $B$ would give us a solution of $A$.
+
+If $A$ is reduced to $B$ and $A$ cannot be solved, then $B$ cannot be solved either.
+:::
+
+In our examples $A$ is the halting problem and $B$ is the question about the property. So we *reduced the halting problem to* sorting, to ordered lists and to exceptions. It is easy to say it the wrong way round, because it is the property that we want to know something about. Think of it like this: the problem that we already know to be impossible comes first. *If* there were a checker for sorting, *then* there would be one for halting. There is none for halting, so there is none for sorting.
+
+The opposite direction would prove nothing. Suppose we showed how to check sorting with the help of `halts`. Then we should only know that one impossible tool would give us another. You will practise reductions in the lecture "Computability 3".
 
 **Nothing about sorting was used.** Not how one compares numbers, not what a list is. That is the warning sign that we are looking at something general.
 
@@ -629,6 +674,12 @@ A property of programs is **trivial** if all programs have it, or if no program 
 :::
 
 "On input $5$ it either stops or does not stop" is trivial: every program has this property. "On input $5$ it stops and also does not stop" is trivial too: none has it. For such questions there is a perfect checker, and it is very short. It always says yes, or always says no, without looking at the program. The theorem says that these are the *only* questions about behaviour that have a perfect checker.
+
+You have met this idea before, in the section [Can your test fail?](#can-your-test-fail). A test, too, is a question about programs, and its answers are green and red. Suppose that a test is green for *every* program that we could give it, or red for every program. Then it asks a trivial question. We know its answer before we run it, and so it tells us nothing about our program. A test is worth running only if some programs pass it and some do not. In other words, *"passes this test" must itself be a non-trivial property.*
+
+Two things should not be confused here. A good test may well be green every time we run it on *our* program, because our program is correct. What matters is that there are *other* programs on which it would be red. This is why it was useful to spoil the program on purpose: it gives us one of them.
+
+So a test collects evidence about a non-trivial property. If a correct test is red, the program does not have the property, and the question is settled. If it is green, we have a reason to believe that the program has it, but no proof. The theorem now tells us why we have to be content with evidence: for a non-trivial property of behaviour there is no checker that always gives the final answer.
 
 "Programs" means programs in a general-purpose language such as Python, in which every computation can be written. In the last act we shall see what happens if we give that up.
 
@@ -664,7 +715,11 @@ It is different with a question like "stops on input $5$ within $1\,000$ steps".
 
 The theorem is named after Henry Gordon Rice, who found it as a student. It was part of a doctoral thesis at Syracuse University in 1951, written under Paul Rosenbloom, and was published in 1953. If you open the paper you will not find the word *program* in the statement. Rice writes about classes of recursively enumerable sets, and says in the introduction that perhaps the most interesting result is that "no nontrivial class is completely recursive". In the body of the paper this result comes as a corollary, the second of four after Theorem 6. The sentence that carries Rice's name today was, on the page, a small consequence of something else.
 
-You can see where it belongs. The historical overview told how mathematics proved limits about itself: Gödel in 1931 about what can be proved, Church and Turing in 1936 about what can be calculated. Rice turned the same strength on programs. It is easy to hear only bad news in this. But consider how unusual the news is. For most things that we cannot do, we do not know whether we are too slow, too stupid or too early. Here we know. Mathematics cannot give us the checker, but it can say exactly which questions about pure behaviour have one: the trivial ones, and no others.
+::: {.callout-important title="Mathematics can say exactly where the limit is"}
+You can see where it belongs. The historical overview told how mathematics proved limits about itself: Gödel in 1931 about what can be proved, Church and Turing in 1936 about what can be calculated. Rice turned the same strength on programs.
+
+It is easy to hear only bad news in this. But consider how unusual the news is. For most things that we cannot do, we do not know whether we are too slow, too stupid or too early. Here we know. Mathematics cannot give us the checker, but it can say exactly which questions about pure behaviour have one: the trivial ones, and no others.
+:::
 
 ### The same wall in other places
 
@@ -789,7 +844,7 @@ The reason is the diagonal once more. Suppose that the interpreter could be writ
 
 $$d(p) = \text{run}(p, p) + 1 .$$
 
-This is a program of the language, so it always stops. Give it to itself. By the definition of $d$ we have $d(d) = \text{run}(d, d) + 1$. By the meaning of the interpreter $\text{run}(d, d) = d(d)$. So $d(d) = d(d) + 1$, and no number does that. Python can interpret Python only because Python programs are allowed to run for ever. The [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd} track is about exactly this step: functions that certainly stop, a function that shows that they are not enough, and the one additional tool that brings back everything, and with it the trouble.
+This is a program of the language, so it always stops. Give it to itself. By the definition of $d$ we have $d(d) = \text{run}(d, d) + 1$. By the meaning of the interpreter $\text{run}(d, d) = d(d)$. So $d(d) = d(d) + 1$, and no number does that. Python can interpret Python only because Python programs are allowed to run for ever. The [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd} track is about exactly this step. It begins with the *primitive recursive* functions, which always stop. The Ackermann function shows that they are not enough: it always stops too, but it is not primitive recursive. Then one more tool is added, the $\mu$ operator, which searches for the first number with a given property. With it we can write everything that can be computed. But the search may never end, and so programs that run for ever are back, and Rice's theorem with them.
 
 ### A map of the course
 
@@ -799,7 +854,7 @@ We can now read the course as a list of answers to one theorem.
 |---|---|
 | Computability | Proves it |
 | [Turing machines](#tbd-track-turing-machines){.tbd-link} [\[TBD: link to the track\]]{.tbd} and [Untyped λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} | The languages it is about. Everything can be written, nothing is guaranteed |
-| Recursive functions | A language in which everything stops, and what it costs to leave it |
+| Recursive functions | Both sides of the border. Primitive recursive functions always stop, but not everything can be written with them. With the $\mu$ operator everything can be written, and the theorem applies again |
 | Property-based testing | Gives up certainty |
 | [Algebraic data types](#tbd-track-algebraic-data-types){.tbd-link} [\[TBD: link to the track\]]{.tbd} and Typed λ-calculus | Give up accepting every correct program |
 | The Curry–Howard correspondence and Lean | Give up automation: we write the proof, the machine checks it |
@@ -913,6 +968,16 @@ Whether a type error *will ever occur* when the program runs is indeed about beh
 :::
 :::
 
+::: {.callout-warning title="Check yourself 10" icon=false}
+A friend wants to prove that there is no perfect checker for "returns $0$ on every input", and says: "Suppose we had a perfect checker `halts`. With its help I shall write the checker `always_zero`. But `halts` does not exist, so `always_zero` does not exist either." What is wrong?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+The direction. Your friend tries to reduce `always_zero` to halting. This would show that *if* we had `halts`, *then* we should have `always_zero`. But we do not have `halts`, so nothing follows. There might be a quite different way to write `always_zero`.
+
+The proof has to reduce halting to `always_zero`: suppose that we have `always_zero`, and write `halts` with its help, as `always_zero(make(p, x, lambda y: 0))`. Since `halts` cannot exist, `always_zero` cannot exist.
+:::
+:::
+
 ## Sources and references
 
 Every source below was opened for this lecture on 25 December 2026, unless it is marked otherwise. The list follows the order of the text.
@@ -975,8 +1040,9 @@ What is left standing:
 - P. Cousot, [Abstract Interpretation in a Nutshell](https://www.di.ens.fr/~cousot/AI/IntroAbsInt.html): tests forget some runs, sound analyses give false alarms.
 - H. Geuvers, [Introduction to Type Theory](https://www.cs.ru.nl/~herman/onderwijs/provingwithCA/paper-lncs.pdf), 2008: section 2.1, on checking and finding proofs.
 - [The Lean Language Reference](https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/), "Recursive Definitions".
+- W. Dean and A. Naibo, [Recursive Functions](https://plato.stanford.edu/entries/recursive-functions/), Stanford Encyclopedia of Philosophy: primitive recursion, the Ackermann function and unbounded minimisation.
 - D. A. Turner, [Total Functional Programming](https://www.jucs.org/jucs_10_7/total_functional_programming/jucs_10_07_0751_0768_turner.pdf), *Journal of Universal Computer Science* 10, 2004: section 6.
 - M. Kleppmann, [Prediction: AI will make formal verification go mainstream](https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html), 2025.
 - L. de Moura, [When AI Writes the World's Software, Who Verifies It?](https://leodemoura.github.io/blog/2026-2-28-when-ai-writes-the-worlds-software-who-verifies-it/), 2026.
 
-Some steps are this course's own reasoning and come from no source: that the properties written for Hypothesis are instances of the theorem, that purity cannot be decided for Python functions, the advice to turn the condition of a green test round and its comparison with Popper, the pairing of referential transparency with the requirement of Liskov and Wing, the answer to the objection about finite computers, and the link between Rice's theorem and programs written by language models. The code was run with Python 3.11, mypy 2.3.1, Hypothesis 6.179.0, Lean 4.37.1 and Plausible 4.37.0.
+Some steps are this course's own reasoning and come from no source: that the properties written for Hypothesis are instances of the theorem, that purity cannot be decided for Python functions, the advice to turn the condition of a green test round and its comparison with Popper, the pairing of referential transparency with the requirement of Liskov and Wing, the answer to the objection about finite computers, the comparison of a test that is always green with a trivial property, and the link between Rice's theorem and programs written by language models. The code was run with Python 3.11, mypy 2.3.1, Hypothesis 6.179.0, Lean 4.37.1 and Plausible 4.37.0.
