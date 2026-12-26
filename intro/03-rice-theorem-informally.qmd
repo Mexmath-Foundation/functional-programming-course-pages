@@ -3,7 +3,14 @@ title: "Rice's theorem, informally"
 subtitle: "Opening lecture 3"
 ---
 
-No exam · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+[Topics for required exams]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+
+There is no separate exam on this lecture. But the following topics [can appear in the exam on any required track](../syllabus.qmd#topics-of-the-opening-lectures):
+
+- the [requirement of Liskov and Wing](#where-types-stop): when one type is a subtype of another;
+- [trivial and non-trivial properties](#the-theorem) of programs;
+- the undecidability of the [halting problem](#one-checker-falls);
+- the informal statement of [Rice's theorem](#the-theorem).
 
 Here is a function that sorts a list of numbers. It is short, it is clear, and it uses an idea you know: take the first element, put everything smaller to the left and everything larger to the right, and sort the two sides in the same way.
 
