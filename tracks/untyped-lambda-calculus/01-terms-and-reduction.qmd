@@ -127,14 +127,20 @@ $$\mathrm{Sub}((\lambda x.\, (x (y z)))) = \{(\lambda x.\, (x (y z))),\, (x (y z
 *Source: Adapted from Nederpelt & Geuvers, §1.3 (Ex. 1.3.7 and Fig. 1.1).*
 :::
 
-To omit clutter, we use four shorthand conventions:
+::: {.callout-note title="Convention: omitting parentheses" icon=false}
+To omit clutter, we follow four shorthand rules:
 
-1. **Outermost parentheses** may be dropped: $M N$ stands for $(M N)$ and $\lambda x.\, M$ for $(\lambda x.\, M)$.
-2. **Application is left-associative:** $M_1 M_2 \cdots M_n$ stands for $(\cdots ((M_1 M_2) M_3) \cdots M_n)$.
-3. **Application binds tighter than abstraction:** $\lambda x.\, M N$ stands for $(\lambda x.\, (M N))$, never $((\lambda x.\, M) N)$. The body of an abstraction extends as far to the right as possible.
-4. **Iterated abstraction is right-associative (currying):** $\lambda x_1 x_2 \cdots x_n.\, M$ stands for $(\lambda x_1.\, (\lambda x_2.\, (\cdots (\lambda x_n.\, M) \cdots)))$.
+| Rule | Shorthand | Stands for |
+|---|---|---|
+| Outermost parentheses | $M N$, $\lambda x.\, M$ | $(M N)$, $(\lambda x.\, M)$ |
+| Application is left-associative | $M_1 M_2 \cdots M_n$ | $(\cdots ((M_1 M_2) M_3) \cdots M_n)$ |
+| Application binds tighter than abstraction | $\lambda x.\, M N$ | $(\lambda x.\, (M N))$ (never $((\lambda x.\, M) N)$) |
+| Iterated abstraction is right-associative (currying) | $\lambda x_1 x_2 \cdots x_n.\, M$ | $(\lambda x_1.\, (\lambda x_2.\, (\cdots (\lambda x_n.\, M) \cdots)))$ |
+
+The body of an abstraction extends as far to the right as possible.
 
 *Source: Barendregt & Barendsen, Conv. 2.3; Nederpelt & Geuvers, Not. 1.3.10.*
+:::
 
 ::: {.callout-tip title="Worked example" icon=false}
 **Problem.** Restore all omitted parentheses in $\lambda x y.\, x (y z) w$ and identify its top-level construct.
