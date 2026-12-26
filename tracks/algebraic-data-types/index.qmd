@@ -22,12 +22,13 @@ subtitle: "Track"
 
 ## After this track you can
 
-1. [Say what the static type of a Python expression is and what the class of its value is at run time, and explain why the two can differ.]{#skill-type-and-class} [Required]{.label .required}
-2. [Say how many values a given type has.]{#skill-count} [Required]{.label .required}
-3. [Tell apart a union, an intersection and a sum, and write a value that may be absent as `X | None`.]{#skill-union} [Required]{.label .required}
-4. [Tell a type from a type constructor, write the type of a generic function, and say what this type promises.]{#skill-generic} [Required]{.label .required}
-5. [Redesign a function with several `bool` or `str` parameters so that a checker rejects a swapped call.]{#skill-domain} [Required]{.label .required}
-6. [Recognise a product and a closed sum in Python and in Lean 4.]{#skill-product-sum} [Required]{.label .required}
+1. [Give several answers to the question "What is a type?" and say which point of view each of them comes from.]{#skill-what-is-a-type} [Required]{.label .required}
+2. [Say what the static type of a Python expression is and what the class of its value is at run time, and explain why the two can differ.]{#skill-type-and-class} [Required]{.label .required}
+3. [Say how many values a given type has.]{#skill-count} [Required]{.label .required}
+4. [Tell apart a union, an intersection and a sum, and write a value that may be absent as `X | None`.]{#skill-union} [Required]{.label .required}
+5. [Tell a type from a type constructor, write the type of a generic function, and say what this type promises.]{#skill-generic} [Required]{.label .required}
+6. [Redesign a function with several `bool` or `str` parameters so that a checker rejects a swapped call.]{#skill-domain} [Required]{.label .required}
+7. [Recognise a product and a closed sum in Python and in Lean 4.]{#skill-product-sum} [Required]{.label .required}
 
 These are the skills of the first lecture. [\[TBD: the skills of lectures 2 to 6\]]{.tbd}
 

@@ -5,7 +5,7 @@ subtitle: "Algebraic data types, lecture 1"
 
 [Required]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
 
-**Skills trained:** [type and class](index.qmd#skill-type-and-class), [counting values](index.qmd#skill-count), [unions and missing values](index.qmd#skill-union), [generic types](index.qmd#skill-generic), [types that carry meaning](index.qmd#skill-domain), [products and sums](index.qmd#skill-product-sum).
+**Skills trained:** [what a type is](index.qmd#skill-what-is-a-type), [type and class](index.qmd#skill-type-and-class), [counting values](index.qmd#skill-count), [unions and missing values](index.qmd#skill-union), [generic types](index.qmd#skill-generic), [types that carry meaning](index.qmd#skill-domain), [products and sums](index.qmd#skill-product-sum).
 
 ## What is a type?
 
