@@ -1054,7 +1054,7 @@ A term $M$ is called **closed**, or a **combinator**, if $\mathrm{FV}(M) = \empt
 *Source: Barendregt & Barendsen, Def. 2.4(i)–(ii); Nederpelt & Geuvers, Def. 1.4.1 and Def. 1.4.3.*
 :::
 
-Notice that the same variable name can occur both free and bound inside one term: $\mathrm{FV}(M)$ records whether the variable has *at least one* free occurrence somewhere in $M$.
+Notice that the same variable name can occur both free and bound inside one term: $\mathrm{FV}(M)$ records whether the variable has *at least one* free occurrence somewhere in $M$. On a syntax tree, you can test any variable occurrence by walking from its leaf up to the root: if you pass a binder for that variable name, the occurrence is **bound**; otherwise it is **free**.
 
 ::::: {.grid .equal-height style="--bs-gap: 0.75rem;"}
 
@@ -1062,9 +1062,21 @@ Notice that the same variable name can occur both free and bound inside one term
 ::: {.callout-tip title="Worked example: in an integral" icon=false}
 Consider $\int_a^b f(x, y)\,dx$.
 
-The $dx$ binds $x$: $x$ is **bound**, while $y$ (and the limits $a, b$) are **free**. Substituting $y := 7$ makes sense and gives $\int_a^b f(x, 7)\,dx$; substituting $x := 7$ yields the meaningless $\int_a^b f(7, y)\,d7$. Renaming the bound variable to $u$ leaves the integral unchanged: $\int_a^b f(u, y)\,du$.
+```{mermaid}
+flowchart TD
+    int["∫ dx (binds x)"]
+    f["f(·, ·)"]
+    vx(["x (bound)"])
+    vy(["y (free)"])
 
-*Source: Adapted from Barendregt & Barendsen, ch. 1 (p. 7).*
+    int --> f
+    f --> vx
+    f --> vy
+```
+
+Walking up from $x$ hits `∫ dx` (**bound**: substituting $x := 7$ gives the meaningless $\int_a^b f(7, y)\,d7$, while renaming $x \to u$ preserves the value). Walking up from $y$ reaches the root (**free**: substituting $y := 7$ gives $\int_a^b f(x, 7)\,dx$).
+
+*Source: Adapted from Barendregt & Barendsen, ch. 1 (p. 7), and Nederpelt & Geuvers, §1.4.*
 :::
 ::::
 
@@ -1076,33 +1088,66 @@ f = lambda x: x + y
 assert f(3) == 10
 ```
 
-In `lambda x: x + y`, the first `x` is a **binding** occurrence, the `x` in `x + y` is **bound**, and `y` is **free** (looked up outside `f`). Changing `y` outside changes what `f` computes, whereas renaming the bound parameter to `u` (`lambda u: u + y`) leaves `f` unchanged.
+```{mermaid}
+flowchart TD
+    lam["lambda x (binds x)"]
+    add["+"]
+    vx(["x (bound)"])
+    vy(["y (free)"])
 
-*Source: Course notes.*
+    lam --> add
+    add --> vx
+    add --> vy
+```
+
+Walking up from `x` hits `lambda x` (**bound**: renaming to `u` leaves `f` unchanged). Walking up from `y` reaches the root (**free**: looked up outside `f`).
+
+*Source: Course notes (applying Nederpelt & Geuvers, §1.4).*
 :::
 ::::
 
 :::::
 
 ::: {.callout-tip title="Worked example" icon=false}
-**Problem.** Compute $\mathrm{FV}((\lambda x.\, x y)(\lambda y.\, y z))$ using the inductive definition, and classify every occurrence of $y$ in the term.
+**Problem.** Using the syntax tree of $(\lambda x.\, x y)(\lambda y.\, y z)$, classify every occurrence of $y$ and compute $\mathrm{FV}((\lambda x.\, x y)(\lambda y.\, y z))$.
 
-**Solution.** Split the top-level application into its two parts:
+**Solution.**
 
-- Left side:
-  $$\mathrm{FV}(\lambda x.\, x y) = (\mathrm{FV}(x) \cup \mathrm{FV}(y)) \setminus \{x\} = \{x, y\} \setminus \{x\} = \{y\}.$$
-- Right side:
-  $$\mathrm{FV}(\lambda y.\, y z) = (\mathrm{FV}(y) \cup \mathrm{FV}(z)) \setminus \{y\} = \{y, z\} \setminus \{y\} = \{z\}.$$
-- Whole term:
-  $$\mathrm{FV}((\lambda x.\, x y)(\lambda y.\, y z)) = \{y\} \cup \{z\} = \{y, z\}.$$
+```{mermaid}
+flowchart TD
+    root["Application"]
+    lamx["λx (binds x)"]
+    lamy["λy (binds y)"]
+    app1["Application"]
+    app2["Application"]
+    lx(["x (bound)"])
+    ly(["y (free)"])
+    ry(["y (bound)"])
+    rz(["z (free)"])
 
-The term contains three occurrences of $y$:
+    root --> lamx
+    root --> lamy
+    lamx --> app1
+    app1 --> lx
+    app1 --> ly
+    lamy --> app2
+    app2 --> ry
+    app2 --> rz
+```
 
-1. The $y$ in $x y$ is **free** (it is not under any $\lambda y$).
-2. The $y$ directly after the second $\lambda$ is a **binding occurrence**.
-3. The $y$ in $y z$ is **bound** by that $\lambda y$.
+Walk up from each occurrence of $y$:
 
-*Source: Course notes (applying Barendregt & Barendsen, Def. 2.4(i); Nederpelt & Geuvers, Def. 1.4.1).*
+1. The left $y$ passes `λx` and the root without seeing `λy` → **free**.
+2. The $y$ inside `λy` is a **binding occurrence**.
+3. The right $y$ hits `λy` immediately → **bound**.
+
+The inductive definition gives the exact same free variables:
+
+- $\mathrm{FV}(\lambda x.\, x y) = (\{x\} \cup \{y\}) \setminus \{x\} = \{y\}$;
+- $\mathrm{FV}(\lambda y.\, y z) = (\{y\} \cup \{z\}) \setminus \{y\} = \{z\}$;
+- $\mathrm{FV}((\lambda x.\, x y)(\lambda y.\, y z)) = \{y\} \cup \{z\} = \{y, z\}$.
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.4(i); Nederpelt & Geuvers, Def. 1.4.1 and §1.4).*
 :::
 
 ## α-conversion and the Barendregt convention
