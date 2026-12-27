@@ -71,7 +71,7 @@ As before, every example comes in Python and in Lean 4, and lines that are wrong
 
 [Required]{.label .required}
 
-What is algebra? At school it consists of three things. There are *symbols*: $0$, $1$, $2$, $x$, $y$. There are *operations* that make new expressions from old ones: $+$ and $\cdot$. And there are *laws* that say when two expressions are the same, for example $x + y = y + x$. For an algebra of types we need the same three. This section is about the symbols and the operations. The laws come next.
+What is algebra? At school it consists of three things. There are *symbols*: $0$, $1$, $2$, $x$, $y$. There are *operations* that make new expressions from old ones: $+$ and $\cdot$. And there are *laws* that say when two expressions are the same, for example $x + y = y + x$. For an algebra of types we need the same three. In this section we first look at algebras in general, with their laws. Then we find the symbols and the operations for types. The laws for types come in a later section.
 
 ### What is an algebra? {#what-is-an-algebra}
 
@@ -83,7 +83,7 @@ An **algebra** consists of
 1. a set $A$ that is not empty, called the **underlying set**;
 2. one or more **operations** on $A$. An operation takes a fixed number of elements of $A$ and returns *an element of $A$*. It is defined for all elements, and it never leads out of the set. We say that $A$ is **closed** under the operation.
 
-What *kind* of algebra it is, is decided by its **laws**: equations between the operations and the elements that hold for *all* elements of $A$.
+What *kind* of algebra it is, is decided by its operations and its **laws**. Most laws are equations that hold for *all* elements of $A$.
 :::
 
 A programmer can read the definition like this: a type, some functions whose arguments and results all have this type, and some promises about these functions.
@@ -144,7 +144,7 @@ So a monoid has two operations, one binary and one constant. Examples:
 - Booleans with `and` and `True`, and also with `or` and `False`;
 - the functions from a type to itself, with "first one, then the other" and the identity function.
 
-Programmers use monoids every day, mostly without the name. The whole numbers with `max` are not a monoid. The neutral element would have to be smaller than every whole number, and there is no such number.
+Programmers use monoids every day, mostly without the name. The whole numbers with `max` are not a monoid. The neutral element would have to be the smallest whole number, and there is no smallest one.
 
 ::: {.callout-note title="Definition: group" icon=false}
 A **group** is a monoid in which every element $a$ has an *inverse* $a^{-1}$, which takes us back to the neutral element:
@@ -169,7 +169,7 @@ A **field** is a set with two binary operations, $+$ and $\cdot$, and two differ
 - the two operations are tied together by the *distributive law*: $a \cdot (b + c) = a \cdot b + a \cdot c$.
 :::
 
-In a field one can add, subtract, multiply and divide, only not by $0$. This is the algebra that you know from school. Examples:
+In a field one can add, subtract, multiply and divide, only not by $0$. This is the algebra that you know from school. (Strictly speaking, "one divided by" is not an operation on a field, because it is not defined for $0$. So the operations are $+$, $-$, $\cdot$, $0$ and $1$, and the inverse for $\cdot$ is an extra promise about all elements except $0$.) Examples:
 
 - the rational numbers, and the real numbers;
 - the two bits $0$ and $1$. Add with "exactly one of the two", so that $1 + 1 = 0$, and multiply with "and". This is the smallest field, and much of cryptography and of error correction is built on it.
@@ -182,12 +182,14 @@ print((0.1 + 0.2) + 0.3 == 0.1 + (0.2 + 0.3))   # False
 
 Addition of `float`s is not even associative. So `float` with $+$ is not a semigroup, let alone a field. A law is a promise, and it is worth knowing which promises our types keep.
 
-| | Associative | Neutral element | Inverse | Second operation |
-|---|---|---|---|---|
-| Semigroup | yes | | | |
-| Monoid | yes | yes | | |
-| Group | yes | yes | yes | |
-| Field | yes | yes | yes | yes, with inverses except for $0$, and the distributive law |
+| | Operations | Associative | Neutral element | Inverse | $a \ast b = b \ast a$ |
+|---|---|---|---|---|---|
+| Semigroup | one | yes | | | |
+| Monoid | one | yes | yes | | |
+| Group | one | yes | yes | yes | |
+| Field | two, tied by the distributive law | yes, both | yes, both | yes, for $\cdot$ except for $0$ | yes, both |
+
+(An empty place means "not promised". Many groups and monoids have the last property too. They are called *commutative*.)
 
 How do we write such a definition in a program? We need the set, the operations and the laws.
 
@@ -346,7 +348,7 @@ This explains the names. Haskell and Scala call this type `Either`: either the o
 
 **Write it down.** In Lean 4 the sum is built in. Its name is `Sum`, and `Bool ⊕ Size` is a short way to write `Sum Bool Size`. For Python we make our own.
 
-In mathematics this type is also called the **coproduct**. The little word *co* means "dual to": the sum is the product with all arrows turned round. From a pair we can go *out* to each of its two parts, $A \times B \to A$ and $A \times B \to B$. Into a sum we can go *in* from each of its two sides, $A \to A + B$ and $B \to A + B$. These two ways in are `Left` and `Right` in Python, and `Sum.inl` and `Sum.inr` in Lean 4.
+In mathematics this type is also called the **coproduct**. The little word *co* means "dual to": draw every function as an arrow. If we turn round the arrows that belong to the product, we get those that belong to the sum. From a pair we can go *out* to each of its two parts, $A \times B \to A$ and $A \times B \to B$. Into a sum we can go *in* from each of its two sides, $A \to A + B$ and $B \to A + B$. These two ways in are `Left` and `Right` in Python, and `Sum.inl` and `Sum.inr` in Lean 4.
 
 In the code we first give the type a name. Then we write down its values, one in each line. After the colon stands the type, and at the end of the line stands one value of it.
 
@@ -710,9 +712,9 @@ You have used this law many times without calling it by its name. Think of an ad
 
 Not everything you can write is a law. Is $a + a = a$? For numbers obviously not, unless $a$ is zero. So it cannot be a law for sums. But for *unions* it is one: `bool | bool` is `bool`. A programmer who takes a union for a sum works in a different algebra without noticing, one in which $1 + 1 = 1$. This is why we took so much trouble about the tags.
 
-And look at what is not in the table at all. There is no minus and there is no division. A sum puts two types together, but no operation takes one out again. So here is the answer to the question where types belong in the [family of algebras](#family). With $+$ and $0$ they are a monoid, and with $\cdot$ and $1$ they are a monoid too. The distributive law ties the two together. But neither of them is a group, because there are no inverses: no type can be added to `bool` so that nothing is left. So types are not a field. An algebra like ours, with a plus, a times, a zero and a one, but without a minus, is called a *semiring*. Half a ring, so to speak. (A *ring* is what one gets if the minus is there and the division is not, like the whole numbers.)
+And look at what is not in the table at all. There is no minus and there is no division. A sum puts two types together, but no operation takes one out again. So here is the answer to the question where types belong in the [family of algebras](#family). With $+$ and $0$ they are a monoid, and with $\cdot$ and $1$ they are a monoid too. The distributive law ties the two together. But neither of them is a group, because there are no inverses: no type can be added to `bool` so that nothing is left. So types are not a field. An algebra like ours, with a plus, a times, a zero and a one, in which nobody promises a minus, is called a *semiring*. Half a ring, so to speak. (If there is always a minus, it is a *ring*, like the whole numbers. A ring need not have a division.)
 
-One thing should be said precisely. The elements of this algebra are the types themselves, and the sign $=$ between them means "isomorphic".
+One thing should be said more carefully. $A \times B$ and $B \times A$ are two different types, so the laws hold only if we count isomorphic types as one and the same element. This is what the sign $=$ means here.
 
 Keep this in mind. In the opening we used a minus and a fraction as if they belonged to us. We calculated with types as if they were a field.
 
@@ -888,8 +890,8 @@ Look closely at the direction, because everybody gets it wrong once. The type th
 ```python
 def all_functions[A, B](arguments: list[A], results: list[B]) -> list[dict[A, B]]:
     """All functions from A to B, each written as its table."""
-    rows = product(results, repeat=len(arguments))
-    return [dict(zip(arguments, row)) for row in rows]
+    all_picks = product(results, repeat=len(arguments))
+    return [dict(zip(arguments, picks)) for picks in all_picks]
 
 values_of_size: list[Size] = ["S", "M", "L"]
 values_of_never: list[Never] = []                   # the list of all values is empty
@@ -1064,7 +1066,7 @@ And for types? If we use only the one-value type, products and functions, then t
 
 [Required]{.label .required}
 
-Before we come to lists and trees, let us take apart a smaller type in the same way. You will build it yourself in the homework, and you will use it all the time.
+We have already met the expression $1 + a$, a value that may be missing. Before we come to lists and trees, let us take this type apart with our three steps. You will build it yourself in the homework, and you will use it all the time.
 
 Somebody looks up a phone number in an address book. Perhaps it is there, and perhaps it is not. The answer is *nothing*, or it is *one value*. In Lean 4 and Scala this type is called `Option`. In Haskell it is called `Maybe`, which says very well what it is about.
 
@@ -1138,7 +1140,7 @@ def optionIsASum {α : Type} : MyOption α ≅ Unit ⊕ α where
 
 Why do we need the constructor `Some`? Would `A | None` not be enough? Put one `Option` into another and count. The equation gives $1 + (1 + a)$, which is $2 + a$. For `bool` these are four values: `Nothing()`, `Some(Nothing())`, `Some(Some(False))` and `Some(Some(True))`. But `bool | None | None` has only three. This is the survey from the first lecture: "not asked" and "asked, but no answer" are two different things. The union forgets the difference, and the sum remembers it.
 
-There is no recursion in this type. The letter $O$ does not stand on the right side of its equation, so there is nothing to unfold. An `Option` holds no element or one element, and that is the end. What happens if we do not want to stop there?
+This type does not mention itself: the letter $O$ does not stand on the right side of its equation. An `Option` holds no element or one element, and that is the end. What happens if we do not want to stop there?
 
 ::: {.callout-warning title="Check yourself: Option" icon=false}
 1. How many values has `MyOption[tuple[bool, bool]]`?
@@ -1260,9 +1262,9 @@ $$
 
 There it is, the line from the opening, and this time without any minus and without any fraction. Every replacement was a conversion between types. The last line needs one thing more: every list is built in finitely many steps, so sooner or later it appears in the sum. A list is empty, or one element, or a pair, or a triple, and so on.
 
-Now we can ask our question again. How many lists are there? All together, infinitely many. But we can ask for each length, and pick. For a list of length $n$ I pick an element $n$ times. If there are $k$ possible elements, this gives $k^n$ lists. This is what the term $x^n$ says.
+Now we can ask our question again. How many lists are there? If there is at least one possible element, there are infinitely many lists all together. But we can ask for each length, and pick. For a list of length $n$ I pick an element $n$ times. If there are $k$ possible elements, this gives $k^n$ lists. This is what the term $x^n$ says.
 
-And with zero? Take lists whose elements come from `Never`. A list of length $1$ needs one pick, and there is nothing to pick from, so there is no such list, and no longer one either. For the *empty* list I do not have to pick anything. So there is exactly one list over the empty type: $L = 1 + 0 \cdot L = 1$. A list type is always inhabited, even if its elements are not.
+And with zero? Take lists whose elements come from `Never`. A list of length $1$ needs one pick, and there is nothing to pick from, so there is no list of length $1$. For the same reason there is no list of length $2$, $3$ or more. For the *empty* list I do not have to pick anything. So there is exactly one list over the empty type: $L = 1 + 0 \cdot L = 1$. A list type is always inhabited, even if its elements are not.
 
 A program can check it.
 
@@ -2251,7 +2253,7 @@ If two elements are left, the tree had three. There are $5$ shapes with three no
 
 ## Sources and references
 
-Every source below was opened for this lecture on 27 December 2026. The list follows the order of the text.
+Every source below was opened for this lecture on 27 or 28 December 2026. The list follows the order of the text.
 
 The question, the talk and the beginnings:
 
@@ -2262,8 +2264,11 @@ The question, the talk and the beginnings:
 
 Laws and powers:
 
-- S. Burris and H. P. Sankappanavar, [A Course in Universal Algebra](https://math.uwaterloo.ca/~snburris/htdocs/UALG/univ-algebra2012.pdf), the Millennium Edition, chapter II, § 1: the definition of an algebra, arity, semigroups, monoids and groups. Opened on 27 December 2026.
-- V. Pratt, [Algebra](https://plato.stanford.edu/entries/algebra/), Stanford Encyclopedia of Philosophy: semigroups, groups and fields with examples, and the words of odd length. Opened on 27 December 2026.
+- S. Burris and H. P. Sankappanavar, [A Course in Universal Algebra](https://math.uwaterloo.ca/~snburris/htdocs/UALG/univ-algebra2012.pdf), the Millennium Edition, chapter II, § 1: the definition of an algebra, arity, semigroups, monoids and groups.
+- V. Pratt, [Algebra](https://plato.stanford.edu/entries/algebra/), Stanford Encyclopedia of Philosophy: semigroups, groups and fields with examples, and the words of odd length.
+- D. Speyer and B. Sturmfels, [Tropical Mathematics](https://arxiv.org/abs/math/0408099), 2004: the tropical numbers.
+- [Data.Either](https://hackage.haskell.org/package/base/docs/Data-Either.html), documentation of the Haskell library *base*: the type `Either` with `Left` and `Right`.
+- [Coproduct](https://ncatlab.org/nlab/show/coproduct), nLab: the coproduct as a general form of the sum, and its duality with the product.
 - D. T. Christiansen, *Functional Programming in Lean*, [Polymorphism](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Polymorphism/): sums, products and the numbers of their values.
 - C. A. R. Hoare, [Notes on Data Structuring](https://www.dcs.gla.ac.uk/~pat/cpM/weekByWeek/week5/nqueens/cb-sp-dahl.pdf), in *Structured Programming*, 1972: the type of dates.
 - G. Cantor, [Contributions to the Founding of the Theory of Transfinite Numbers](https://archive.org/stream/contributionstot003626mbp/contributionstot003626mbp_djvu.txt), 1895, translated by P. E. B. Jourdain, 1915, section 4: the power defined by functions, and its three laws.
