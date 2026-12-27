@@ -291,23 +291,23 @@ In this algebra a number stands for a type with that many values. You know the f
 | $1$ | `None` | `Unit` | `None`, in Lean 4 `()` |
 | $2$ | `bool` | `Bool` | `False` and `True` |
 
-For the examples we also want a type with $3$ values. Let us take the sizes of a T-shirt.
+For the examples we also want a type with $3$ values. Let us take the colours of a T-shirt. The shop has red, green and blue ones.
 
 **Python**
 
 ```python
 from typing import Literal, Never
 
-type Size = Literal["S", "M", "L"]
+type Colour = Literal["red", "green", "blue"]
 ```
 
 **Lean 4**
 
 ```lean
-inductive Size where
-  | S
-  | M
-  | L
+inductive Colour where
+  | red
+  | green
+  | blue
 ```
 
 The symbol $0$ looks like a joke. Who needs a type without values? The designers of the language Haskell asked themselves the same question. They looked back in 2007, twenty years after the beginning, and explained that their algebraic types are sums of "one or more" alternatives. Then they added:
@@ -340,13 +340,13 @@ def noInhabitant : Bool × Empty → Empty := fun pair => pair.2
 
 ### Plus: pick from one *or* from the other {#plus}
 
-**Pick.** Take the two types `bool` and `Size`. The type $\text{Bool} + \text{Size}$ is the one where I may pick *either* a Boolean *or* a size. I pick only once. How many ways are there? I can pick `False` or `True`, or I can pick `S`, `M` or `L`. Two on the left side and three on the right side: $2 + 3 = 5$ values in total.
+**Pick.** Take the two types `bool` and `Colour`. The type $\text{Bool} + \text{Colour}$ is the one where I may pick *either* a Boolean *or* a colour. I pick only once. How many ways are there? I can pick `False` or `True`, or I can pick red, green or blue. Two on the left side and three on the right side: $2 + 3 = 5$ values in total.
 
 This explains the names. Haskell and Scala call this type `Either`: either the one or the other. Lean 4 calls it `Sum`, because the numbers are added.
 
 **Try zero.** How many values has $\text{Never} + \text{Bool}$? We follow the same rule. I may pick a value of `Never` or a value of `bool`. But from `Never` I cannot pick anything, this type is uninhabited. So the only values I can pick are `False` and `True`: $0 + 2 = 2$. The zero is not a decoration. It says that this side of the choice is closed.
 
-**Write it down.** In Lean 4 the sum is built in. Its name is `Sum`, and `Bool ⊕ Size` is a short way to write `Sum Bool Size`. For Python we make our own.
+**Write it down.** In Lean 4 the sum is built in. Its name is `Sum`, and `Bool ⊕ Colour` is a short way to write `Sum Bool Colour`. For Python we make our own.
 
 In mathematics this type is also called the **coproduct**. The little word *co* means "dual to": draw every function as an arrow. If we turn round the arrows that belong to the product, we get those that belong to the sum. From a pair we can go *out* to each of its two parts, $A \times B \to A$ and $A \times B \to B$. Into a sum we can go *in* from each of its two sides, $A \to A + B$ and $B \to A + B$. These two ways in are `Left` and `Right` in Python, and `Sum.inl` and `Sum.inr` in Lean 4.
 
@@ -367,30 +367,30 @@ class Right[B]:
 
 type Either[A, B] = Left[A] | Right[B]
 
-type BoolPlusSize = Either[bool, Size]          # the type
+type BoolPlusColour = Either[bool, Colour]  # the type
 
-v1: BoolPlusSize = Left(False)                  # its values: a Boolean ...
-v2: BoolPlusSize = Left(True)
-v3: BoolPlusSize = Right("S")                   # ... or a size
-v4: BoolPlusSize = Right("M")
-v5: BoolPlusSize = Right("L")
+v1: BoolPlusColour = Left(False)            # its values: a Boolean ...
+v2: BoolPlusColour = Left(True)
+v3: BoolPlusColour = Right("red")           # ... or a colour
+v4: BoolPlusColour = Right("green")
+v5: BoolPlusColour = Right("blue")
 
-type NeverPlusBool = Either[Never, bool]        # the type
+type NeverPlusBool = Either[Never, bool]    # the type
 
-w1: NeverPlusBool = Right(False)                # its values. There is no Left(...),
-w2: NeverPlusBool = Right(True)                 # because Never has no value to put in
+w1: NeverPlusBool = Right(False)            # its values. There is no Left(...),
+w2: NeverPlusBool = Right(True)             # because Never has no value to put in
 ```
 
 **Lean 4**
 
 ```lean
-abbrev BoolPlusSize := Bool ⊕ Size              -- the type
+abbrev BoolPlusColour := Bool ⊕ Colour          -- the type
 
-example : BoolPlusSize := Sum.inl false         -- its values: a Boolean ...
-example : BoolPlusSize := Sum.inl true
-example : BoolPlusSize := Sum.inr Size.S        -- ... or a size
-example : BoolPlusSize := Sum.inr Size.M
-example : BoolPlusSize := Sum.inr Size.L
+example : BoolPlusColour := Sum.inl false       -- its values: a Boolean ...
+example : BoolPlusColour := Sum.inl true
+example : BoolPlusColour := Sum.inr Colour.red  -- ... or a colour
+example : BoolPlusColour := Sum.inr Colour.green
+example : BoolPlusColour := Sum.inr Colour.blue
 
 abbrev EmptyPlusBool := Empty ⊕ Bool            -- the type
 
@@ -402,18 +402,18 @@ example : EmptyPlusBool := Sum.inr true         -- because Empty has no value to
 
 Count the lines: five values for the first type and two for the second.
 
-Why do we write `Left` and `Right`? They record from which side I have picked. With a Boolean and a size one could perhaps guess it. With `bool` on both sides one could not, and two of the four values would be lost.
+Why do we write `Left` and `Right`? They record from which side I have picked. With a Boolean and a colour one could perhaps guess it. With `bool` on both sides one could not, and two of the four values would be lost.
 
 (The bar in the definition of `Either` is the union of Python. We may use it here, because no value is a `Left` and a `Right` at once. The class is the tag.)
 
 ### Times: pick from one *and* from the other {#times}
 
-**Pick.** We take the same two types. The type $\text{Bool} \cdot \text{Size}$ is the one where I must pick a Boolean *and* a size. Think of an order for a T-shirt: with a print or without, and in which size? I pick twice. For the first pick there are $2$ ways, and for each of them there are $3$ ways for the second:
+**Pick.** We take the same two types. The type $\text{Bool} \cdot \text{Colour}$ is the one where I must pick a Boolean *and* a colour. Think of an order for a T-shirt: with a print or without, and in which colour? I pick twice. For the first pick there are $2$ ways, and for each of them there are $3$ ways for the second:
 
-| | `"S"` | `"M"` | `"L"` |
+| | `"red"` | `"green"` | `"blue"` |
 |---|---|---|---|
-| `False` | `(False, "S")` | `(False, "M")` | `(False, "L")` |
-| `True` | `(True, "S")` | `(True, "M")` | `(True, "L")` |
+| `False` | `(False, "red")` | `(False, "green")` | `(False, "blue")` |
+| `True` | `(True, "red")` | `(True, "green")` | `(True, "blue")` |
 
 Two rows with three values each: $2 \cdot 3 = 6$ values in total. This is why the type is called a **product**.
 
@@ -426,33 +426,33 @@ And what does a $1$ do? In $\text{None} \cdot \text{Bool}$ the first pick has on
 **Python**
 
 ```python
-type BoolTimesSize = tuple[bool, Size]          # the type
+type BoolTimesColour = tuple[bool, Colour]  # the type
 
-p1: BoolTimesSize = (False, "S")                # its values: a Boolean and a size
-p2: BoolTimesSize = (False, "M")
-p3: BoolTimesSize = (False, "L")
-p4: BoolTimesSize = (True, "S")
-p5: BoolTimesSize = (True, "M")
-p6: BoolTimesSize = (True, "L")
+p1: BoolTimesColour = (False, "red")        # its values: a Boolean and a colour
+p2: BoolTimesColour = (False, "green")
+p3: BoolTimesColour = (False, "blue")
+p4: BoolTimesColour = (True, "red")
+p5: BoolTimesColour = (True, "green")
+p6: BoolTimesColour = (True, "blue")
 
-type BoolTimesNever = tuple[bool, Never]        # the type. It has no values:
-                                                # what should stand after "(True, "?
+type BoolTimesNever = tuple[bool, Never]    # the type. It has no values:
+                                            # what should stand after "(True, "?
 ```
 
 **Lean 4**
 
 ```lean
-abbrev BoolTimesSize := Bool × Size             -- the type
+abbrev BoolTimesColour := Bool × Colour           -- the type
 
-example : BoolTimesSize := (false, Size.S)      -- its values: a Boolean and a size
-example : BoolTimesSize := (false, Size.M)
-example : BoolTimesSize := (false, Size.L)
-example : BoolTimesSize := (true, Size.S)
-example : BoolTimesSize := (true, Size.M)
-example : BoolTimesSize := (true, Size.L)
+example : BoolTimesColour := (false, Colour.red)  -- its values: a Boolean and a colour
+example : BoolTimesColour := (false, Colour.green)
+example : BoolTimesColour := (false, Colour.blue)
+example : BoolTimesColour := (true, Colour.red)
+example : BoolTimesColour := (true, Colour.green)
+example : BoolTimesColour := (true, Colour.blue)
 
-abbrev BoolTimesEmpty := Bool × Empty           -- the type. It has no values:
-                                                -- what should stand after "(true, "?
+abbrev BoolTimesEmpty := Bool × Empty             -- the type. It has no values:
+                                                  -- what should stand after "(true, "?
 ```
 
 The third operation, the power, needs a section of its own. It will follow [the same three steps](#powers).
@@ -581,12 +581,12 @@ def round_trips[A, B](
         and all(there(back(b)) == b for b in all_b)
     )
 
-type OnePlusOne = Either[None, None]                            # the type
+type OnePlusOne = Either[None, None]                                     # the type
 
-values_of_one_plus_one: list[OnePlusOne] = [Left(None), Right(None)]    # a list of its values
+values_of_one_plus_one: list[OnePlusOne] = [Left(None), Right(None)]     # a list of its values
 values_of_bool = [False, True]
 
-print(round_trips(there, back, values_of_one_plus_one, values_of_bool))     # True
+print(round_trips(there, back, values_of_one_plus_one, values_of_bool))  # True
 ```
 
 **Lean 4**
@@ -858,7 +858,7 @@ It looks like a product again, and it is in truth a sum with twelve terms, one f
 
 So far we have added and multiplied. At school the next operation was the power, and for types it is the function. We ask our question once more: how many values has this type?
 
-**Pick.** What do I have to pick, if I want a function from `bool` to `Size`? For the argument `False` I pick one of the $3$ sizes. Then for the argument `True` I pick one of the $3$ sizes again. After these two picks the function is complete, because there is no other argument. So I pick once *for every argument*, and the picks are independent: $3 \cdot 3 = 3^2 = 9$ ways.
+**Pick.** What do I have to pick, if I want a function from `bool` to `Colour`? For the argument `False` I pick one of the $3$ colours. Then for the argument `True` I pick one of the $3$ colours again. After these two picks the function is complete, because there is no other argument. So I pick once *for every argument*, and the picks are independent: $3 \cdot 3 = 3^2 = 9$ ways.
 
 We can write a function down as the table of its picks. In the first lecture we [counted the functions](01-types-and-other-animals.qmd#hm) from `bool` to `bool`. There were four, and here are their tables:
 
@@ -875,7 +875,7 @@ $$\underbrace{b \cdot b \cdot \ldots \cdot b}_{a \text{ times}} = b^a$$
 such functions. We count only pure functions that always return, and two functions count as the same if they give the same result for every argument.
 :::
 
-Look closely at the direction, because everybody gets it wrong once. The type that stands *before* the arrow goes *up*. From `bool` to `Size` we picked twice, each time one of three sizes: $3^2 = 9$. And from `Size` to `bool`? Now there are three arguments, so I pick three times, each time one of two results: $2^3 = 8$.
+Look closely at the direction, because everybody gets it wrong once. The type that stands *before* the arrow goes *up*. From `bool` to `Colour` we picked twice, each time one of three colours: $3^2 = 9$. And from `Colour` to `bool`? Now there are three arguments, so I pick three times, each time one of two results: $2^3 = 8$.
 
 **Try zero.** This time a zero can stand in two places, and it makes a great difference in which.
 
@@ -893,11 +893,11 @@ def all_functions[A, B](arguments: list[A], results: list[B]) -> list[dict[A, B]
     all_picks = product(results, repeat=len(arguments))
     return [dict(zip(arguments, picks)) for picks in all_picks]
 
-values_of_size: list[Size] = ["S", "M", "L"]
+values_of_colour: list[Colour] = ["red", "green", "blue"]
 values_of_never: list[Never] = []                   # the list of all values is empty
 
-print(len(all_functions(values_of_size, values_of_bool)))       # 8: Size → bool
-print(len(all_functions(values_of_bool, values_of_size)))       # 9: bool → Size
+print(len(all_functions(values_of_colour, values_of_bool)))       # 8: Colour → bool
+print(len(all_functions(values_of_bool, values_of_colour)))       # 9: bool → Colour
 print(all_functions(values_of_bool, values_of_bool))            # the four tables
 
 print(len(all_functions(values_of_never, values_of_bool)))      # 1: Never → bool
@@ -1093,15 +1093,15 @@ class Some[A]:
 
 type MyOption[A] = Nothing | Some[A]
 
-type OptionOfBool = MyOption[bool]              # the type
+type OptionOfBool = MyOption[bool]    # the type
 
-o1: OptionOfBool = Nothing()                    # its three values
+o1: OptionOfBool = Nothing()          # its three values
 o2: OptionOfBool = Some(False)
 o3: OptionOfBool = Some(True)
 
-type OptionOfNever = MyOption[Never]            # the type
+type OptionOfNever = MyOption[Never]  # the type
 
-n1: OptionOfNever = Nothing()                   # its only value
+n1: OptionOfNever = Nothing()         # its only value
 ```
 
 **Lean 4**
@@ -1111,11 +1111,15 @@ inductive MyOption (α : Type) where
   | none
   | some (value : α)
 
-example : MyOption Bool := MyOption.none        -- the three values of MyOption Bool
-example : MyOption Bool := MyOption.some false
-example : MyOption Bool := MyOption.some true
+abbrev OptionOfBool := MyOption Bool      -- the type
 
-example : MyOption Empty := MyOption.none       -- the only value of MyOption Empty
+example : OptionOfBool := MyOption.none   -- its three values
+example : OptionOfBool := MyOption.some false
+example : OptionOfBool := MyOption.some true
+
+abbrev OptionOfEmpty := MyOption Empty    -- the type
+
+example : OptionOfEmpty := MyOption.none  -- its only value
 ```
 
 The equation says that `Option` is nothing new. It is the sum of the one-value type and $A$, with better names. Here are the two conversions:
@@ -2231,7 +2235,7 @@ Find the one-hole contexts.
 1. $x^4$
 2. $1 + x$, the type `Option`
 3. $x \cdot L$, a list that is not empty
-4. $2^3$, that is, `Size → Bool`
+4. $2^3$, that is, `Colour → Bool`
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 1. $4x^3$.
