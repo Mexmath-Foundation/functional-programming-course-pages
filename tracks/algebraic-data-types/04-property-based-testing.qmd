@@ -1,0 +1,1024 @@
+---
+title: "Property-Based Testing: the Concept"
+subtitle: "Algebraic data types, lecture 4"
+---
+
+[Required]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+
+**After this lecture you can:**
+
+1. Say what a property, a generator and shrinking are, and how a property-based test differs from an example test. [Required]{.label .required}
+2. Say what a passed property test tells you, and what it does not. [Required]{.label .required}
+3. Name the five patterns of this lecture and, for a given function, propose a property of each kind where one exists. [Required]{.label .required}
+4. Write a property for Hypothesis, state the same property in Lean 4, and read the counterexample that the tool prints. [Required]{.label .required}
+5. Check that a property test is alive: that its cases are not trivial, and that it fails when the program is spoiled. [Required]{.label .required}
+6. Say in which situations an example test is the better tool, and keep a found counterexample as an example test. [Required]{.label .required}
+7. Turn a tested sentence into a theorem in Lean 4. [Optional]{.label .optional}
+
+## A game against a malicious programmer {#game}
+
+[Required]{.label .required}
+
+Let us play a game. You write tests, and somebody else writes the program. The other player is lazy, tireless and malicious. They will do *exactly* what your tests demand, and nothing more. Scott Wlaschin, who invented this figure, calls it the Enterprise Developer from Hell.
+
+You want a function that adds two numbers. You begin with a test:
+
+```python
+def test_add() -> None:
+    assert add(1, 2) == 3
+```
+
+The other player smiles and sends this:
+
+```python
+def add(x: int, y: int) -> int:
+    return 3
+```
+
+The test is green. You are annoyed, and you add another test: `add(2, 2) == 4`. A minute later you get
+
+```python
+def add_again(x: int, y: int) -> int:
+    if x == 1 and y == 2:
+        return 3
+    if x == 2 and y == 2:
+        return 4
+    return 0
+```
+
+Green again. You can go on like this for the whole evening. For every example that you write, the other player adds two lines. You will never win, because every test says something about *one* pair of numbers, and there are infinitely many.
+
+Of course nobody at your work is so malicious. But look at what the game shows. These tests do not say what addition *is*. They say it so badly that a program which knows nothing about addition can pass them all. An honest mistake of an honest programmer can get through in the same way.
+
+### A better move
+
+How can you win? You must say something that is true for *all* numbers. But what? You cannot write "the result must be `x + y`", because then you have written the function a second time, and if you could do that without mistakes, you would not need the test.
+
+Do you remember the [family of algebras](02-the-algebra-of-algebraic-data-types.qmd#family) from lecture 2? Addition of whole numbers is a monoid. We know its laws, and none of them is a list of examples:
+
+$$x + y = y + x, \qquad (x + y) + z = x + (y + z), \qquad x + 0 = x .$$
+
+(The first law does not belong to every monoid, but it does belong to this one.) So let us demand these three. The malicious programmer reads them, thinks for a while, and sends
+
+```python
+def add_strange(x: int, y: int) -> int:
+    return x ^ y                # the bits of x and y, combined with "exactly one of the two"
+```
+
+All three laws hold! `x ^ y` works on the binary digits, and we met "exactly one of the two" in lecture 2: it makes a group. We asked for a monoid with the neutral element $0$, and we got one. It was only not the one that we had in mind.
+
+What distinguishes addition from this strange operation? Let us say what happens when the second number grows by one:
+
+$$x + (y + 1) = (x + y) + 1 .$$
+
+Now the malicious programmer is lost. For $x = 1$ and $y = 0$ this law demands $1 + 1 = (1 + 0) + 1$, so the result must be $2$. But `1 ^ 1` is $0$. And more than that: together with $x + 0 = x$ this law leaves *only one* function on the natural numbers, the real addition. These are the two lines with which the historical overview [defined addition](../../opening/01-historical-overview.qmd#counting-down-to-zero).
+
+::: {.callout-important title="Two ways to talk about a program"}
+An **example** says what the program does on one input. A **property** says something that is true for every input. A few well-chosen properties can describe a function completely. Examples never can, if there are infinitely many inputs.
+:::
+
+But we are not finished. We have written down sentences about *all* numbers. How can a computer check them?
+
+::: {.callout-warning title="Check yourself: one more round" icon=false}
+You demand only $x + y = y + x$ and $x + 0 = x$, and only for natural numbers. The malicious programmer sends `max(x, y)`.
+
+1. Does it pass?
+2. Does it also pass if you allow negative numbers?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. Yes. The larger of two numbers does not depend on their order, and the larger of $x$ and $0$ is $x$, if $x$ is a natural number.
+2. No. `max(-1, 0)` is $0$ and not $-1$. In lecture 2 we said the same in other words: the whole numbers with `max` have no neutral element.
+:::
+:::
+
+## What a property is {#concept}
+
+[Required]{.label .required}
+
+The opening lecture on Rice's theorem [let the machine choose](../../opening/02-rice-theorem-informally.qmd#let-the-machine-choose) the cases for `my_sort`, and found the list `[0, 0]` that nobody had thought of. It promised that you would learn the method. Here it is.
+
+::: {.callout-note title="Definition: example test and property" icon=false}
+An **example test** for a function $f$ fixes one input $a$ and one expected output $b$, and checks that $f(a) = b$.
+
+A **property** is a statement that begins with "for every":
+
+$$\text{for every } x \text{ in } A: \quad P(x)$$
+
+Here $A$ is the type of the inputs, and $P(x)$ is a condition that a program can calculate for a given $x$. Usually it calls the function $f$ and says how the result is related to the input, or to another result.
+:::
+
+The important difference is what is *missing* in the second one. There is no expected output. And this is good news, because for a random input we do not know it. Take a random list of thirty numbers. What should `my_sort` return? To answer, we would have to sort the list, and then we are back where we began. This is called the *oracle problem*: a test needs somebody who knows the right answer.
+
+One way out is wrong, and it is tempting. One writes the function a second time inside the test. John Hughes, one of the two authors of QuickCheck, calls this expensive, because you do the same work twice, and of low value, because whoever has misunderstood the task once will misunderstand it the same way the second time. The rule in Hughes's guide is short: "Avoid replicating your code in your tests."
+
+### The four parts of the machine
+
+No computer can check a sentence about infinitely many numbers by trying them all. So a tool for property-based testing does something more modest.
+
+1. **A generator** invents inputs, a hundred of them if we do not say otherwise.
+2. **The property** is checked for each of them.
+3. **Shrinking.** If one of them fails, the tool looks for a smaller input that fails too, and then for a still smaller one, until it finds none.
+4. **Memory.** The failing input is stored, and it is tried again in the next run.
+
+```{mermaid}
+%%| fig-alt: "The generator makes an input. The property is checked on it. If it holds, the next input is made, up to a hundred. If it fails, the input is shrunk and reported."
+flowchart TD
+    G["The generator invents an input"] --> P{{"Does the property hold?"}}
+    P -->|no| S["Shrink the input as long as it still fails"]
+    P -->|yes| N{{"Was this the hundredth?"}}
+    S --> R["Report the smallest one and remember it"]
+    N -->|no| G
+    N -->|yes| OK["No counterexample was found"]
+```
+
+In Python we use the library Hypothesis. A property is an ordinary test function with parameters, and the line above it, which begins with `@given`, says which generator to use for each of them. (Hypothesis calls a generator a *strategy*.)
+
+```python
+from hypothesis import given
+from hypothesis import strategies as st
+
+def reverse(xs: list[int]) -> list[int]:
+    return xs[::-1]
+
+def test_reverse_example() -> None:                     # an example test
+    assert reverse([3, 1, 2]) == [2, 1, 3]
+
+@given(st.lists(st.integers()))
+def test_reverse_twice(xs: list[int]) -> None:          # a property
+    assert reverse(reverse(xs)) == xs
+```
+
+If you save this in a file `test_lists.py`, the command `pytest test_lists.py` runs both. Read the second test aloud: *for every list `xs` of whole numbers, reversing it twice gives `xs` back.*
+
+### Three verbs in Lean 4 {#three-verbs}
+
+In Lean 4 the same thing is done by the library Plausible. And here we can see something that Python cannot show us. The *same kind of sentence* can be checked on one case, tested on a hundred cases, or proved for all of them.
+
+```lean
+import Plausible
+
+-- Check one case. This is an example test, and Lean 4 calculates it.
+example : [3, 1, 2].reverse = [2, 1, 3] := by decide
+
+-- Test a hundred cases. The sentence is now about every list.
+example (xs : List Nat) : xs.reverse.reverse = xs := by
+  plausible
+
+-- Prove all cases.
+theorem reverse_twice (xs : List Nat) : xs.reverse.reverse = xs := by
+  simp
+```
+
+What does Lean 4 say to this? About the first and the third it says nothing, and silence means: accepted. About the second it says
+
+```text
+Unable to find a counter-example
+warning: declaration uses `sorry`
+```
+
+`sorry` is the word of Lean 4 for "the proof is missing". The library has looked at a hundred lists and found nothing wrong. Lean 4 thanks it politely and reminds us that nothing has been proved.
+
+> **Not possible in Python:** the third verb. A property can be tested there, but there is no place for its proof.
+
+> **Partly in Lean 4.** Plausible is not a part of Lean 4 itself. It is a separate library, and a project has to name it in its settings. It also has fewer ready generators than Hypothesis, and it does not remember failing cases.
+
+## What a green run tells you {#green-run}
+
+[Required]{.label .required}
+
+A hundred cases, all green. What do we know now?
+
+Strictly speaking, we know a hundred facts, as [the opening lecture](../../opening/02-rice-theorem-informally.qmd#can-your-test-fail) said. But we can say a little more, because the cases were not chosen by the author of the program. They were drawn by a generator. Suppose that the program is wrong for a part $p$ of the inputs that the generator makes, for example for one input in a hundred, $p = 0.01$. With each case the mistake has the chance $1 - p$ to stay hidden. If the cases are independent of each other, the chance that we find it with $n$ cases is
+
+$$1 - (1 - p)^n .$$
+
+| The mistake shows in … | found with $100$ cases | found with $1000$ cases |
+|---|---|---|
+| one input in $10$ | $99.997\,\%$ | almost certainly |
+| one input in $100$ | $63\,\%$ | $99.996\,\%$ |
+| one input in $1000$ | $10\,\%$ | $63\,\%$ |
+
+(Real tools do not choose their cases quite independently of each other, so take these numbers as a guide.)
+
+So a green run says: a mistake that shows up *often* is probably not there. It says very little about a mistake that shows up rarely. And notice what "often" means here. It does not mean "often in the life of the program". It means "often among the inputs that *this generator* makes". We shall come back to the generator.
+
+### Is it worth the trouble? {#evidence}
+
+Two studies have looked at how the method works in practice, and it is worth knowing what they found.
+
+In 2025 Savitha Ravi and Michael Coblenz published a study of Python projects that use Hypothesis. In 40 projects they planted small mistakes in the programs and watched which tests noticed. On average one property-based test found about $50$ times as many of these mistakes as one ordinary unit test. That sounds like a triumph. But read on, because the authors are careful people. In their collection $98.4\,\%$ of all tests were unit tests, and so all unit tests *together* found more mistakes than all properties together. And here is the surprise: more than half of the mistakes that properties found, $55\,\%$, were found with the very *first* input. So perhaps the strength does not come only from the many random cases. One possible explanation, they write, is that thinking in properties helps people to write better tests. Another is that the more skilled developers choose this kind of test.
+
+A year earlier Harrison Goldstein and four colleagues had asked 30 developers at the company Jane Street, which uses the method a lot. Ten of them told of mistakes that no other method had found. But 16 of the 30 also said that writing down the properties had slowed them down. The most common difficulty, one of them said, is "actually not knowing what properties to test".
+
+That is what the rest of this lecture is about.
+
+## Five ways to find a property {#five-ways}
+
+[Required]{.label .required}
+
+You sit in front of a function and want to write a property. What could be true for every input? The empty page is the real enemy here. Fortunately the same few ideas help again and again. Wlaschin has collected seven of them and has given them memorable names, and I shall borrow some.
+
+We go through five. Each time we begin with a small problem and with tests that a sensible person would write. They are all green. Then we state a property, and something comes to light.
+
+### There and back again {#round-trip}
+
+**The problem.** We write a number as binary text, and we read it back.
+
+```python
+def to_binary(n: int) -> str:
+    digits = ""
+    while n > 0:
+        digits = str(n % 2) + digits
+        n = n // 2
+    return digits
+
+def from_binary(text: str) -> int:
+    return int(text, 2)
+
+def test_binary_examples() -> None:
+    assert to_binary(5) == "101"
+    assert to_binary(6) == "110"
+    assert from_binary("1010") == 10
+```
+
+All three are green. Now look for a property. We have two functions, and one should undo the other. In lecture 2 this had a name, [isomorphism](02-the-algebra-of-algebraic-data-types.qmd#equality), and it needed *two* round trips. Let us state both.
+
+```python
+@given(st.integers(min_value=0))
+def test_number_text_number(n: int) -> None:
+    assert from_binary(to_binary(n)) == n
+
+@given(st.text(alphabet="01", min_size=1))
+def test_text_number_text(text: str) -> None:
+    assert to_binary(from_binary(text)) == text
+```
+
+Both fail. Hypothesis reports:
+
+```text
+ValueError: invalid literal for int() with base 2: ''
+Failing test case: test_number_text_number(
+    n=0,
+)
+
+AssertionError
+Failing test case: test_text_number_text(
+    text='0',
+)
+```
+
+Zero! For $n = 0$ the loop never runs, and `to_binary(0)` is the empty text. Nobody had written a test for zero, because when we think of "a number" we think of $5$ or $6$. We repair the function:
+
+```python
+def to_binary_repaired(n: int) -> str:
+    return "0" if n == 0 else to_binary(n)
+```
+
+Now the first round trip is green. The second one still fails, this time with
+
+```text
+Failing test case: test_text_number_text(
+    text='00',
+)
+```
+
+Is this another mistake in the program? Think about it for a moment. The text `"00"` is read as the number $0$, and $0$ is written as `"0"`. There is nothing to repair. `"00"` and `"0"` are simply two texts for *one* number. So our two functions do not form an isomorphism: one round trip holds, and the other does not. This time it was not the program that was wrong but our idea of the format. The property that is really true has to speak about texts without zeros in front:
+
+```python
+@given(st.text(alphabet="01", min_size=1))
+def test_text_number_text_true(text: str) -> None:
+    without_zeros = text.lstrip("0") or "0"
+    assert to_binary_repaired(from_binary(text)) == without_zeros
+```
+
+::: {.callout-important title="Pattern 1: there and back again"}
+If two functions are meant to undo each other, state the round trip. Ask about both directions. Typical pairs are write and read, encode and decode, compress and expand, save and load.
+:::
+
+The beauty of this pattern is that no expected output is needed. The input is its own expected output.
+
+In Lean 4 we take a list of digits in place of the text, with the lowest digit first.
+
+```lean
+def toBinary (n : Nat) : List Bool :=
+  if n = 0 then [] else (n % 2 == 1) :: toBinary (n / 2)
+
+def fromBinary : List Bool → Nat
+  | [] => 0
+  | digit :: rest => (if digit then 1 else 0) + 2 * fromBinary rest
+
+example (n : Nat) : fromBinary (toBinary n) = n := by
+  plausible
+
+example (digits : List Bool) : toBinary (fromBinary digits) = digits := by
+  plausible                                     -- error: a counterexample
+```
+
+Plausible cannot break the first sentence. For the second it answers `digits := [false]`: a single zero is read as the number $0$, and $0$ is written as the empty list.
+
+> **Partly in Lean 4.** Only one of the two findings comes back. With a list of digits the empty list is a perfectly good way to write zero, so the mistake of our Python program cannot be made. The choice of the format has removed it.
+
+::: {.callout-note collapse="true" title="And the proof? (optional)" icon=false}
+Plausible could not break the first round trip. In Lean 4 we can now go on and prove it, for every number. You need not understand the proof yet. The lectures on Lean 4 will explain the words. But you can see that it is short, and Lean 4 accepts it without a `sorry`.
+
+```lean
+theorem number_digits_number (n : Nat) : fromBinary (toBinary n) = n := by
+  induction n using Nat.strongRecOn with
+  | _ n ih =>
+    unfold toBinary
+    split
+    · simp [fromBinary]; omega
+    · have := ih (n / 2) (by omega)
+      simp [fromBinary, this]
+      split <;> omega
+```
+
+It is a good habit to work in this order: first test, then prove. It would be a pity to spend an evening on the proof of a sentence that is false.
+:::
+
+### Different paths, same destination {#two-paths}
+
+**The problem.** A colleague wants to make a program simpler and says: "To reverse two lists that are joined together, I can reverse each of them and join the results." Is this right?
+
+The colleague has even tested it:
+
+```python
+def test_reverse_append_examples() -> None:
+    assert reverse([] + [1, 2]) == reverse([]) + reverse([1, 2])
+    assert reverse([7] + [7]) == reverse([7]) + reverse([7])
+```
+
+Both are green. Before you read on, decide: do you believe it?
+
+We have two ways to the same result: join first and then reverse, or reverse first and then join. The claim is that they always meet. Such a claim is a property.
+
+```python
+@given(st.lists(st.integers()), st.lists(st.integers()))
+def test_same_order(xs: list[int], ys: list[int]) -> None:
+    assert reverse(xs + ys) == reverse(xs) + reverse(ys)
+
+@given(st.lists(st.integers()), st.lists(st.integers()))
+def test_swapped_order(xs: list[int], ys: list[int]) -> None:
+    assert reverse(xs + ys) == reverse(ys) + reverse(xs)
+```
+
+The first fails with the smallest case one can think of, `xs=[0]` and `ys=[1]`. The second is green. The order has to be swapped: if you turn a whole queue round, the people from the back part come first.
+
+The two tests of the colleague were not stupid. They were *special*. In one of them a list was empty, and in the other both lists were equal. In special cases false laws like to be true.
+
+In Lean 4 we can test both and then prove the true one.
+
+```lean
+example (xs ys : List Nat) : (xs ++ ys).reverse = xs.reverse ++ ys.reverse := by
+  plausible                                     -- error: a counterexample
+
+example (xs ys : List Nat) : (xs ++ ys).reverse = ys.reverse ++ xs.reverse := by
+  plausible
+
+theorem reverse_append (xs ys : List Nat) :
+    (xs ++ ys).reverse = ys.reverse ++ xs.reverse := by
+  simp
+```
+
+::: {.callout-important title="Pattern 2: different paths, same destination"}
+If a result can be reached in two ways, state that both ways agree. Try two orders of the same steps, or one operation before and after another one. The laws of an algebra, such as $x + y = y + x$, all have this form.
+:::
+
+### The oracle {#oracle}
+
+**The problem.** We want the largest number of a list. We go through the list and always remember the best number so far.
+
+```python
+from functools import reduce
+
+def largest(xs: list[int]) -> int:
+    return reduce(max, xs, 0)           # begin with 0, then combine with each element
+
+def test_largest_examples() -> None:
+    assert largest([3, 1, 2]) == 3
+    assert largest([5]) == 5
+    assert largest([2, 9, 4]) == 9
+```
+
+We said that a random input has no known answer. But sometimes there *is* somebody who knows it. Python has a function `max` that works on whole lists, and thousands of programs rely on it. We can ask it.
+
+```python
+@given(st.lists(st.integers(), min_size=1))
+def test_same_as_max(xs: list[int]) -> None:
+    assert largest(xs) == max(xs)
+```
+
+```text
+Failing test case: test_same_as_max(
+    xs=[-1],
+)
+```
+
+All our examples had positive numbers. For a list with only negative numbers the starting value $0$ wins, and it is not even in the list.
+
+Which starting value would be right? It would have to be smaller than or equal to every whole number, and there is no such number. This is exactly the sentence from lecture 2 that [the whole numbers with `max` have no neutral element](02-the-algebra-of-algebraic-data-types.qmd#family). An algebraic fact has become a mistake in a program. The honest repair is to change the *type*. The largest element of an empty list does not exist, so the answer is "perhaps a number":
+
+```python
+def largest_repaired(xs: list[int]) -> int | None:
+    return reduce(max, xs) if xs else None      # begin with the first element
+
+@given(st.lists(st.integers()))
+def test_same_as_max_repaired(xs: list[int]) -> None:
+    assert largest_repaired(xs) == max(xs, default=None)
+```
+
+Look at what has disappeared: `min_size=1`. The first property had to leave out the empty list, because the function had no answer for it. The new one speaks about every list without exception. If a property needs a condition, it is worth asking whether the type of the function tells the whole truth.
+
+```lean
+def largest (xs : List Int) : Int :=
+  xs.foldl max 0
+
+example (xs : List Int) (h : xs ≠ []) : some (largest xs) = xs.max? := by
+  plausible                                     -- error: a counterexample
+
+def largestRepaired : List Int → Option Int
+  | [] => none
+  | x :: rest => some (rest.foldl max x)
+
+example (xs : List Int) : largestRepaired xs = xs.max? := by
+  plausible
+```
+
+(`foldl` goes through a list from the left, just like `reduce`. The function `max?` from the library of Lean 4 has the result type `Option Int` from the beginning.)
+
+::: {.callout-important title="Pattern 3: the oracle"}
+If somebody already knows the answer, ask them. The oracle can be a function from a library, a slow version that is obviously right, or the old version of a program that you are making faster.
+:::
+
+This pattern is popular for a good reason. In the interviews at Jane Street it was the most common kind of property that people described ($17$ of $30$). Hughes planted eight mistakes in a search tree and measured seven of them. Where a property of this kind could find the mistake, it needed on average about $6$ random cases. The two other kinds in the comparison needed $56$ and $77$.
+
+Is this not the forbidden second copy? No, as long as the oracle is *independent*. If you write both versions yourself on the same afternoon, they will share your misunderstanding. A library function does not know what you have misunderstood.
+
+### Some things never change {#invariant}
+
+**The problem.** Friends want to split a bill. To avoid trouble with fractions we calculate in cents.
+
+```python
+def split(amount: int, people: int) -> list[int]:
+    return [amount // people] * people
+
+def test_split_examples() -> None:
+    assert split(100, 4) == [25, 25, 25, 25]
+    assert split(90, 3) == [30, 30, 30]
+    assert split(0, 2) == [0, 0]
+```
+
+For a random bill we do not know the parts in advance. But we know something about them *all together*: they must add up to the bill. No cent may appear or disappear.
+
+```python
+amounts = st.integers(min_value=0)
+groups = st.integers(min_value=1, max_value=50)
+
+@given(amounts, groups)
+def test_nothing_is_lost(amount: int, people: int) -> None:
+    assert sum(split(amount, people)) == amount
+```
+
+```text
+Failing test case: test_nothing_is_lost(
+    amount=1,
+    people=2,
+)
+```
+
+One cent, two people. Each of them pays nothing, and the restaurant loses its cent. Look again at the examples above: $100$ by $4$, $90$ by $3$. People like numbers that divide without a remainder. The machine does not know that some numbers are beautiful.
+
+In the repaired version some people pay one cent more. How do we know that it is right? We have the sum. But a function that gives the whole bill to the first person also has the right sum. So let us say everything that we want:
+
+```python
+def split_repaired(amount: int, people: int) -> list[int]:
+    share, rest = divmod(amount, people)
+    return [share + 1] * rest + [share] * (people - rest)
+
+@given(amounts, groups)
+def test_split_repaired(amount: int, people: int) -> None:
+    parts = split_repaired(amount, people)
+    assert sum(parts) == amount                 # nothing is lost
+    assert len(parts) == people                 # everybody has a part
+    assert max(parts) - min(parts) <= 1         # the split is fair
+```
+
+Three short sentences, and none of them contains an expected output. Together they leave almost no freedom: they fix how many people pay which amount, and only the order is open. This is no longer only a test. It is a precise answer to the question "what does it mean to split a bill fairly?"
+
+```lean
+def split (amount people : Nat) : List Nat :=
+  List.replicate people (amount / people)
+
+example (amount people : Nat) (h : people > 0) : (split amount people).sum = amount := by
+  plausible                                     -- error: a counterexample
+```
+
+::: {.callout-important title="Pattern 4: some things never change"}
+Ask what must be preserved, or what is easy to check afterwards: a sum, a length, the set of elements, an order. The result may be hard to find and still easy to check.
+:::
+
+### Twice is the same as once {#idempotence}
+
+**The problem.** A sensor often sends the same value several times in a row. We want to keep only one of them: `[1, 1, 2]` becomes `[1, 2]`.
+
+```python
+def collapse(xs: list[int]) -> list[int]:
+    match xs:
+        case [a, b, *rest] if a == b:
+            return [a] + collapse(rest)
+        case [a, *rest]:
+            return [a] + collapse(rest)
+        case _:
+            return []
+
+def test_collapse_examples() -> None:
+    assert collapse([1, 1, 2]) == [1, 2]
+    assert collapse([1, 2, 2, 3]) == [1, 2, 3]
+    assert collapse([4, 4]) == [4]
+    assert collapse([]) == []
+```
+
+Four sensible examples, all green. Now imagine that you know nothing about the right answer. Can you still say something? Yes. After `collapse` the list is clean. If we clean it once more, nothing should happen.
+
+```python
+@given(st.lists(st.integers()))
+def test_twice_is_once(xs: list[int]) -> None:
+    assert collapse(collapse(xs)) == collapse(xs)
+```
+
+```text
+Failing test case: test_twice_is_once(
+    xs=[0, 0, 0],
+)
+```
+
+*Three* equal neighbours. The function finds a pair, keeps one of the two, and goes on behind the pair. It has forgotten that the third one may be equal too. When we write an example of a repeated value, we usually write it two times, and not three.
+
+::: {.callout-important title="Pattern 5: twice is the same as once"}
+If an operation brings something into a clean or final form, doing it twice must give the same as doing it once. Examples are sorting, removing duplicates, trimming spaces and formatting a program. Mathematicians call such an operation *idempotent*.
+:::
+
+But be careful, this property is weak when it stands alone. A function that always returns the empty list passes it as well. It is a cheap first question, and not the last one.
+
+```lean
+def collapse {α : Type} [DecidableEq α] : List α → List α
+  | a :: b :: rest => if a = b then a :: collapse rest else a :: collapse (b :: rest)
+  | xs => xs
+
+example (xs : List Bool) : collapse (collapse xs) = collapse xs := by
+  plausible                                     -- error: a counterexample
+```
+
+(`[DecidableEq α]` says that we can find out for two elements whether they are equal.) Why does the Lean 4 version test lists of *Booleans*, and not of numbers? We shall see in a moment. It is not a matter of taste.
+
+### A law that everybody believes {#believed-law}
+
+[Optional]{.label .optional}
+
+In lecture 2 one line of Python showed that addition of `float`s is not associative. How would you have found it, if nobody had told you? You could have *tested the law*:
+
+```python
+numbers = st.floats(allow_nan=False, allow_infinity=False)
+
+@given(numbers, numbers, numbers)
+def test_float_addition_is_associative(a: float, b: float, c: float) -> None:
+    assert (a + b) + c == a + (b + c)
+```
+
+It fails at once, for example with $1.0$, $2.0$ and $9007199254740991.0$. Yet with "ordinary" numbers it looks fine: $(1.0 + 2.0) + 3.0$ and $(0.5 + 0.25) + 0.125$ give the same in either order. The moral is a sixth question that you can always ask: *which laws does my program silently rely on?* If you add up a long column of `float`s in several parts, on several computers, you rely on this one.
+
+> **Not possible in Lean 4 in this form.** Plausible has no generator for `Float`, so the question about all of them cannot be put. For whole numbers there is nothing to test: `Int.add_assoc` is a theorem of the library.
+
+## A generator follows the shape of a type {#generators}
+
+[Required]{.label .required}
+
+So far the inputs were numbers, texts and lists, and the library knew how to make them. But in this track we build our *own* types. Where does a random `Payment` come from, or a random tree?
+
+Here the algebra of lecture 2 pays off in an unexpected way. There we asked for every type: how do I *pick* a value? A generator is somebody who picks. So for every way to build a type there is a way to build a generator.
+
+| Type | How to pick | Hypothesis |
+|---|---|---|
+| $0$ | impossible | `st.nothing()` |
+| $1$ | there is only one way | `st.just(value)` |
+| $a + b$ | pick a side, then pick from it | `st.one_of(a, b)` |
+| $a \cdot b$ | pick from both | `st.tuples(a, b)` |
+| $1 + a$ | nothing, or pick from $a$ | `st.one_of(st.none(), a)` |
+| $T = 1 + x \cdot T^2$ | an end, or a node with two smaller trees | `st.recursive(ends, bigger)` |
+
+One warning belongs to the third line. `st.one_of` picks from one side, but it does not write down from which. In the words of lecture 2, it makes a union and not a sum. This is harmless if the two types have no value in common. Otherwise wrap each side in a class of its own, such as `Left` and `Right`.
+
+Hypothesis really has a generator for the empty type. Its documentation says that it "never successfully draws a value".
+
+Let us take the `Payment` from [the café of lecture 2](02-the-algebra-of-algebraic-data-types.qmd#signs), $1 + 2 \cdot 2 + 3$, and translate the expression sign by sign.
+
+```python
+from dataclasses import dataclass
+from typing import Literal
+
+@dataclass(frozen=True)
+class Cash:
+    pass
+
+@dataclass(frozen=True)
+class Card:
+    is_debit: bool
+    is_contactless: bool
+
+@dataclass(frozen=True)
+class Voucher:
+    item: Literal["coffee", "tea", "cake"]
+
+type Payment = Cash | Card | Voucher
+
+payments: st.SearchStrategy[Payment] = st.one_of(           # +
+    st.just(Cash()),                                        # 1
+    st.builds(Card, st.booleans(), st.booleans()),          # 2 · 2
+    st.builds(Voucher, st.sampled_from(["coffee", "tea", "cake"])),     # 3
+)
+```
+
+(`st.builds` picks a value for every field and calls the class with them.) Recursive types work in the same way. For the binary tree, $1 + x \cdot T^2$, we say how to make an end, and how to make a bigger tree from smaller ones:
+
+```python
+@dataclass(frozen=True)
+class Leaf:
+    pass
+
+@dataclass(frozen=True)
+class Node[T]:
+    left: "Tree[T]"
+    value: T
+    right: "Tree[T]"
+
+type Tree[T] = Leaf | Node[T]
+
+ends: st.SearchStrategy[Tree[int]] = st.just(Leaf())                        # 1
+trees = st.recursive(ends, lambda t: st.builds(Node, t, st.integers(), t))  # x · T²
+```
+
+The structure is so regular that a machine can do all this. In Lean 4 one line is enough:
+
+```lean
+inductive Item where
+  | coffee
+  | tea
+  | cake
+deriving Repr, DecidableEq, Plausible.Arbitrary, Plausible.Shrinkable
+
+inductive Payment where
+  | cash
+  | card (isDebit : Bool) (isContactless : Bool)
+  | voucher (item : Item)
+deriving Repr, DecidableEq, Plausible.Arbitrary, Plausible.Shrinkable
+
+#sample Payment         -- prints some random payments
+```
+
+`Arbitrary` is the generator and `Shrinkable` says how to make a value smaller. Both are derived from the declaration of the type. Hypothesis can do something similar: `st.from_type(Card)` reads the annotations of the class.
+
+### Generators have habits {#habits}
+
+A generator is not neutral. It makes some inputs often and others hardly ever, and the formula from [above](#green-run) told us what this means: a mistake that hides among the rare ones stays hidden.
+
+Here is an experiment. I ran the wrong function `collapse` in Lean 4 twenty times, each time with a hundred new random lists. First with lists of numbers, and then with lists of Booleans.
+
+| Random lists of … | The mistake was found in |
+|---|---|
+| `Nat` | $14$ of $20$ runs |
+| `Bool` | $20$ of $20$ runs |
+
+The program is the same, the property is the same, and the tool is the same. In six of the twenty runs with numbers everything was green, and the function was wrong. Why? To see the mistake we need three equal neighbours. Among random numbers they are rare. Among Booleans they are everywhere. (Hypothesis found the mistake in all of my twenty runs with numbers. It seems to repeat values more often. But that is a habit too, and it can be the wrong one for your problem.)
+
+::: {.callout-important title="Make the interesting cases likely"}
+Ask which inputs could reveal a mistake, and make sure that the generator produces them often. If equal values matter, choose from few values. If long lists matter, ask for long lists.
+:::
+
+The same thing happens with *conditions*. Suppose that a property holds only for ordered lists. One can write "if the list is ordered, then …". But a random list is hardly ever ordered, except when it is very short. You remember what Claessen and Hughes found: $43\,\%$ of their hundred green cases were the empty list. Do not wait until a suitable input comes by chance. *Build* one:
+
+```python
+@given(st.lists(st.integers()).map(sorted), st.integers())
+def test_insertion_keeps_the_order(xs: list[int], x: int) -> None:
+    out = sorted([*xs, x])              # here stands your own insertion
+    assert out == sorted(out)
+```
+
+In the extreme case the generator does not find a *single* input that fulfils the condition. Then nothing is checked at all. In Lean 4 one gets a warning:
+
+```lean
+example (x y : Nat) (h : x = y + 1000) : x = 5 := by
+  plausible
+```
+
+```text
+Gave up after failing to generate values that fulfill the preconditions 100 times.
+```
+
+The sentence is false for every pair of numbers that fulfils the condition, and still no counterexample is reported. Always read the message, and do not only look for the colour.
+
+## How strong are your properties? {#strength}
+
+[Required]{.label .required}
+
+Now we have some properties, and they are all green. Are they enough? Let us return to the malicious programmer and turn the question round. *Which wrong programs would still get through?*
+
+This can be tried out. Take a correct program, spoil it in several ways, and run the properties against each spoiled version. If a version survives, the properties have a hole, and you can see its shape. This method is called **mutation testing**. The two researchers whom we met above used it to compare the tests of 40 projects.
+
+::: {.callout-caution title="Try it" icon=false}
+Eight programs claim to sort a list. Only the first one is right. Choose your properties, and see which programs they catch. Each property is tried on two hundred random lists.
+
+```{=html}
+<form id="mut-form">
+  <fieldset style="border:0;padding:0;margin:0">
+    <legend style="font-size:1em">Properties, for every list <code>xs</code>:</legend>
+    <div><label><input type="checkbox" value="ordered" checked> The result is ordered</label></div>
+    <div><label><input type="checkbox" value="length"> The result has as many elements as <code>xs</code></label></div>
+    <div><label><input type="checkbox" value="known"> Every element of the result occurs in <code>xs</code></label></div>
+    <div><label><input type="checkbox" value="same"> The result has the same elements as <code>xs</code>, each equally often</label></div>
+    <div><label><input type="checkbox" value="twice"> Sorting twice gives the same as sorting once</label></div>
+  </fieldset>
+  <button type="submit" class="btn btn-sm btn-primary" style="margin-top:0.5rem">Run the properties</button>
+</form>
+<p id="mut-msg" role="status" style="margin-top:0.75rem"></p>
+<ul id="mut-out"></ul>
+<script>
+(function () {
+  function sort(xs) { return xs.slice().sort(function (a, b) { return a - b; }); }
+  function eq(a, b) { return a.length === b.length && a.every(function (v, i) { return v === b[i]; }); }
+  var programs = [
+    ["sorts correctly", sort],
+    ["returns the list unchanged", function (xs) { return xs.slice(); }],
+    ["always returns the empty list", function () { return []; }],
+    ["throws repeated numbers away", function (xs) { return sort(xs).filter(function (v, i, s) { return i === 0 || v !== s[i - 1]; }); }],
+    ["sorts in the wrong direction", function (xs) { return sort(xs).reverse(); }],
+    ["replaces every number by 0", function (xs) { return xs.map(function () { return 0; }); }],
+    ["replaces every number by the smallest one", function (xs) { var s = sort(xs); return s.map(function () { return s[0]; }); }],
+    ["forgets the largest number", function (xs) { return sort(xs).slice(0, -1); }]
+  ];
+  var properties = {
+    ordered: function (xs, f) { return f(xs).every(function (v, i, o) { return i === 0 || o[i - 1] <= v; }); },
+    length: function (xs, f) { return f(xs).length === xs.length; },
+    known: function (xs, f) { return f(xs).every(function (v) { return xs.indexOf(v) >= 0; }); },
+    same: function (xs, f) { return eq(sort(f(xs)), sort(xs)); },
+    twice: function (xs, f) { return eq(f(f(xs)), f(xs)); }
+  };
+  function lists() {
+    var all = [], i, n, xs;
+    for (i = 0; i < 200; i += 1) {
+      xs = [];
+      for (n = Math.floor(Math.random() * 7); n > 0; n -= 1) { xs.push(Math.floor(Math.random() * 11) - 5); }
+      all.push(xs);
+    }
+    return all.sort(function (a, b) { return a.length - b.length; });
+  }
+  function run() {
+    var out = document.getElementById("mut-out"), msg = document.getElementById("mut-msg"), survivors = 0, inputs = lists(), chosen;
+    chosen = Array.prototype.filter.call(document.querySelectorAll("#mut-form input"), function (b) { return b.checked; }).map(function (b) { return b.value; });
+    while (out.firstChild) { out.removeChild(out.firstChild); }
+    programs.forEach(function (p, k) {
+      var bad = null, item = document.createElement("li");
+      inputs.some(function (xs) {
+        if (chosen.some(function (name) { return !properties[name](xs, p[1]); })) { bad = xs; return true; }
+        return false;
+      });
+      if (!bad && k > 0) { survivors += 1; }
+      item.textContent = "Program " + (k + 1) + ", which " + p[0] + ": " + (bad ? "caught with [" + bad.join(", ") + "], result [" + p[1](bad).join(", ") + "]" : (k === 0 ? "passes, as it should" : "SURVIVES"));
+      out.appendChild(item);
+    });
+    msg.textContent = survivors === 0 ? "All seven wrong programs are caught." : "Wrong programs that survive: " + survivors + " of 7.";
+  }
+  document.getElementById("mut-form").addEventListener("submit", function (e) { e.preventDefault(); run(); });
+  run();
+})();
+</script>
+```
+
+1. Begin with "the result is ordered" alone. Who survives?
+2. Which *two* properties together catch all seven?
+3. Add "sorting twice gives the same as sorting once" to the first one. Does it help?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. Five of the seven, among them the program that always returns the empty list, and `my_sort` from the opening lecture, which throws repeated numbers away.
+2. "The result is ordered" and "the result has the same elements, each equally often".
+3. A little. It catches only the program that forgets the largest number. The others pass it easily.
+:::
+:::
+
+The two properties of the second question are also a complete description of sorting: *the result is ordered, and it has the same elements as the input, each equally often.* The malicious programmer cannot do anything any more, except to sort.
+
+So here are three habits for a green property.
+
+1. **Look at the cases.** What did the generator really make? Print some of them.
+2. **Turn the condition round.** The opening lecture showed [why](../../opening/02-rice-theorem-informally.qmd#can-your-test-fail): if the opposite is green too, nothing was checked.
+3. **Spoil the program.** Put in a mistake on purpose. If the property does not notice, it is too weak.
+
+## When an example is the better test {#examples-win}
+
+[Required]{.label .required}
+
+After all this one could think that examples are for beginners. This is not so, and the people at Jane Street did not think so either. They wanted both. There are situations in which an example is simply the better tool.
+
+**When there is no rule except the function itself.** A bus ticket costs $20$ for adults, $10$ for pupils and nothing for children under six. What could you say "for every passenger"? Hardly more than the table itself. Three examples say it clearly.
+
+**When you want to explain.** An example is easy to read. `collapse([1, 1, 2]) == [1, 2]` tells a new colleague more in one second than a property about idempotence.
+
+**When a mistake has been found.** This is the most important one. A counterexample is a treasure, and it should not depend on chance whether we meet it again. In Hypothesis one line keeps it for ever:
+
+```python
+from hypothesis import example
+
+@given(st.integers(min_value=0))
+@example(0)                             # found on 28 December, must never come back
+def test_number_text_number_repaired(n: int) -> None:
+    assert from_binary(to_binary_repaired(n)) == n
+```
+
+The case $0$ is now tried in every run, before the random ones.
+
+**When a run takes long.** A property runs a hundred times. If one case needs a second, a hundred cases need more than a minute and a half. (Hypothesis even reports a case that takes longer than $200$ milliseconds as a failure, unless you change its `deadline`.) At Jane Street the time that people allowed for one property lay between $50$ milliseconds and $30$ seconds.
+
+There is one more limit. A property is easiest to write for a [pure function](../../opening/02-rice-theorem-informally.qmd#functions-without-secrets), whose result depends only on its arguments. If a function reads a file, sends a message or changes something behind your back, then "the same input" does not mean much. One can test such programs with properties too, but it takes more work. It is one more reason to keep as much of a program pure as possible.
+
+::: {.callout-important title="Properties find, examples remember"}
+Use properties to look for mistakes that nobody has thought of. Use examples to explain what you mean, and to keep the mistakes that you have found from coming back.
+:::
+
+## The questions on one page {#catalogue}
+
+[Required]{.label .required}
+
+The next time you sit in front of the empty page, go through these questions. The first one that has an answer gives you a property.
+
+| Ask yourself | Pattern | From this lecture |
+|---|---|---|
+| Is there a function that undoes this one? | [There and back again](#round-trip) | numbers and binary text |
+| Can I reach the result in two ways? | [Different paths, same destination](#two-paths) | reverse and join |
+| Does somebody already know the answer? | [The oracle](#oracle) | the largest number |
+| What must stay the same? What is easy to check? | [Some things never change](#invariant) | the bill |
+| What happens if I do it twice? | [Twice is the same as once](#idempotence) | equal neighbours |
+| Which law do I silently rely on? | an algebraic law | `float` |
+| Does it at least not crash? | no exception | `from_binary(to_binary(0))` |
+
+The last line is the cheapest of all. You call the function on random inputs and check nothing. It is surprising how often this is enough. Our first mistake, the number zero, showed itself as an exception as soon as we tried to read the text back.
+
+There is one more pattern in Wlaschin's list, "solve a smaller problem first": how does the answer for a long list follow from the answer for a shorter one? We leave it out here, because it is the beginning of something bigger. In the lectures on Lean 4 it will return under the name *induction*, and there it will not test sentences but prove them.
+
+## Check yourself {#check-yourself}
+
+[Required]{.label .required}
+
+These questions go through the whole lecture. Try to answer before you open the solution, on paper if you can.
+
+::: {.callout-warning title="Check yourself 1: example or property?" icon=false}
+Which of these are example tests, and which are properties?
+
+1. `assert len("abc") == 3`
+2. For every text `s`, `len(s + s)` is `2 * len(s)`.
+3. `assert sorted([2, 1]) == [1, 2]` and `assert sorted([]) == []`
+4. The absolute value of a whole number is never negative.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1 and 3 are example tests, 3 is simply two of them. 2 and 4 are properties. The word "never" in 4 hides a "for every".
+:::
+:::
+
+::: {.callout-warning title="Check yourself 2: name the pattern" icon=false}
+Which of the five patterns does each property use?
+
+1. Zipping a file and unzipping it gives the same file.
+2. Shuffling a deck of cards does not change which cards are in it.
+3. Your new, fast search gives the same answers as the old, slow one.
+4. Filtering a list and then sorting it gives the same as sorting it and then filtering it.
+5. Removing the spaces at both ends of a text a second time changes nothing.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. There and back again.
+2. Some things never change.
+3. The oracle.
+4. Different paths, same destination.
+5. Twice is the same as once.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 3: find properties" icon=false}
+Python's `s.upper()` turns all letters of a text into capitals. Find a property for two different patterns. Is there a pattern that does not fit?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Twice is the same as once: `s.upper().upper() == s.upper()`.
+
+Different paths, same destination: `(s + t).upper() == s.upper() + t.upper()`.
+
+"There and back again" does not fit. `s.upper().lower()` is not always `s`: the text `"Kyiv"` comes back as `"kyiv"`. We have lost the information which letters were capitals.
+
+And "some things never change"? You might think that the length stays the same. Try it, and Hypothesis will show you a surprise: the German letter `"ß"` becomes `"SS"`.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 4: what did we learn?" icon=false}
+A property was checked with a hundred random inputs and is green. Which of these statements follow?
+
+1. The function is correct.
+2. For these hundred inputs the property holds.
+3. If the function is wrong for half of the inputs that the generator makes, we would almost certainly have noticed.
+4. Other properties of the function hold too.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+2 and 3. For 3, the chance to miss such a mistake a hundred times is $0.5^{100}$, which is as good as nothing. 1 does not follow, and it would not follow even after a million cases. 4 has nothing to do with it.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 5: two suspicious tests" icon=false}
+What is wrong with each of these properties?
+
+```python
+@given(st.lists(st.integers()))
+def test_total(xs: list[int]) -> None:
+    expected = 0
+    for x in xs:
+        expected = expected + x
+    assert total(xs) == expected
+```
+
+```python
+@given(st.integers(), st.integers())
+def test_division(a: int, b: int) -> None:
+    if a == b * 1000003 and b > 0:
+        assert divide(a, b) == 1000003
+```
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+The first one writes the function `total` a second time inside the test. If the author has misunderstood the task, both copies are wrong in the same way. Here it would be better to ask Python's `sum`, or to test a law: the total of two joined lists is the sum of their totals.
+
+The second one is hardly ever alive. Two random numbers almost never fulfil the condition, so nothing is checked and the test is green. It is better to build the case: take a random `b > 0` and a random `q`, and check that `divide(b * q, b) == q`.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 6: a generator" icon=false}
+A traffic sign shows a speed limit, or it shows an arrow to the left or to the right, or it is empty. The type is $a + 2 + 1$, where $a$ stands for the possible limits. Write a generator in Hypothesis. You may use texts for the arrows and `None` for the empty sign.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+```python
+signs = st.one_of(
+    st.sampled_from([30, 50, 90, 130]),         # a
+    st.sampled_from(["left", "right"]),         # 2
+    st.none(),                                  # 1
+)
+```
+:::
+:::
+
+::: {.callout-warning title="Check yourself 7: play the malicious programmer" icon=false}
+Somebody wants a function `middle(xs)` that returns the middle element of an ordered list with an odd number of elements. The only property is: "the result is an element of `xs`". Write the laziest program that passes. Then add a property that stops you.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+`xs[0]` is an element of `xs`, and the property is happy.
+
+A property that stops it: there are as many elements before the result as after it. For example, if no two elements are equal, "the number of elements that are smaller than the result equals the number of elements that are larger". This is easy to check, and it does not repeat the program.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 8: when is it green?" icon=false}
+A mistake shows itself for one in fifty inputs of your generator. How large is the chance that a run with a hundred cases finds it? What can you do if this is not enough?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+If the cases are independent, $1 - 0.98^{100} \approx 0.87$. In about one run of eight the mistake stays hidden.
+
+You can ask for more cases (in Hypothesis `@settings(max_examples=1000)`). It is usually better to change the generator so that the critical inputs appear more often.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 9: from a test to a theorem (optional)" icon=false}
+In Lean 4 you write `example (a b : Nat) : a + b = b + a := by plausible`, and you get a warning that the declaration uses `sorry`. What does the warning mean? What do you have to change to make it disappear?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Plausible found no counterexample, but nothing has been proved, and Lean 4 says so. You have to give a proof in the place of `by plausible`. The library already has one:
+
+```lean
+example (a b : Nat) : a + b = b + a := Nat.add_comm a b
+```
+:::
+:::
+
+## Sources and references
+
+Every source below was opened for this lecture on 28 December 2026. The list follows the order of the text.
+
+The method:
+
+- S. Wlaschin, [The Enterprise Developer from Hell](https://fsharpforfunandprofit.com/posts/property-based-testing/), 2014: the malicious programmer, and properties of addition.
+- S. Wlaschin, [Choosing properties for property-based testing](https://fsharpforfunandprofit.com/posts/property-based-testing-2/), 2014: the patterns and most of their names.
+- J. Hughes, [How to Specify It! A Guide to Writing Properties of Pure Functions](https://research.chalmers.se/publication/517894/file/517894_Fulltext.pdf), 2019: the oracle problem, the advice not to repeat the code, and the experiment with eight mistakes (figures 8 and 9).
+- K. Claessen and J. Hughes, [QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs](https://www.cs.tufts.edu/comp/150FP/archive/john-hughes/quick.pdf), 2000: the laws of `reverse` (section 2.1) and the $43\,\%$ of trivial cases (section 2.4).
+
+How it works in practice:
+
+- S. Ravi and M. Coblenz, [An Empirical Evaluation of Property-Based Testing in Python](https://doi.org/10.1145/3764068), 2025: the study of Python projects.
+- H. Goldstein, J. W. Cutler, D. Dickstein, B. C. Pierce and A. Head, [Property-Based Testing in Practice](https://andrewhead.info/assets/pdf/pbt-in-practice.pdf), 2024: the interviews at Jane Street.
+
+The tools:
+
+- Hypothesis, [Quickstart](https://hypothesis.readthedocs.io/en/latest/quickstart.html), [Replaying failed tests](https://hypothesis.readthedocs.io/en/latest/tutorial/replaying-failures.html), [Strategies Reference](https://hypothesis.readthedocs.io/en/latest/reference/strategies.html) and [API Reference](https://hypothesis.readthedocs.io/en/latest/reference/api.html): generators, the database of failing cases, `@example`.
+- D. R. MacIver, [Anatomy of a Hypothesis Based Test](https://hypothesis.works/articles/anatomy-of-a-test/), 2016: what happens in one run, and shrinking.
+- [Plausible](https://github.com/leanprover-community/plausible), a library for Lean 4: how to use it, and derived generators.
+
+The counterexamples and the numbers of runs come from my own runs, with Python 3.13, Hypothesis 6.179, Lean 4.37.1 and Plausible for Lean 4.37. Random tools can print other numbers on your computer.

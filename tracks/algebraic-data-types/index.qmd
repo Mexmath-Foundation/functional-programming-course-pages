@@ -43,7 +43,7 @@ Nobody made a mistake in a calculation. The mistake is in the description: it al
 1. [Types and Other Animals](01-types-and-other-animals.qmd) [Required]{.label .required}
 2. [The Algebra of Algebraic Data Types](02-the-algebra-of-algebraic-data-types.qmd): sums, products, counting, numerals [Required]{.label .required}
 3. Option, List, map, flatMap, filter, fold [Required]{.label .required}
-4. Property-based testing: the concept [Required]{.label .required}
+4. [Property-Based Testing: the Concept](04-property-based-testing.qmd) [Required]{.label .required}
 5. Lean 1: first programs and recursion [Required]{.label .required}
 6. Lean 2: inductive types [Required]{.label .required}
 
