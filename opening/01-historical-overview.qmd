@@ -37,7 +37,7 @@ The first of them to matter for us was George Boole, the son of a shoemaker from
 
 Boole's idea was to take ordinary algebra, the algebra of numbers, and let the letters stand for something else. Let $x$ stand for a class of things, say everything that is red, and $y$ for another, say everything that is round. Then the product $xy$ stands for what is in both, the red round things. Many familiar rules survive the change of meaning, but one appears that school algebra does not have. The things that are red and also red are simply the red things, so $x \cdot x = x$. Among ordinary numbers that equation holds only for $0$ and $1$.
 
-With such laws Boole could take the kind of argument that logicians had studied since Aristotle, write its premises as equations, and obtain the conclusion by calculating. Take the oldest example: all Greeks are human, and all humans are mortal. Let $g$, $h$ and $m$ stand for the classes of Greeks, humans and mortals. If all Greeks are human, then the Greeks who are human are simply all the Greeks. In his first book Boole writes this as $g = gh$. In the same way the second premise is $h = hm$. Now put the second equation into the first:
+With such laws Boole could take the kind of argument that logicians had studied since Aristotle, write its premises as equations, and obtain the conclusion by calculating. Take a standard textbook example: all Greeks are human, and all humans are mortal. Let $g$, $h$ and $m$ stand for the classes of Greeks, humans and mortals. If all Greeks are human, then the Greeks who are human are simply all the Greeks. In his first book Boole writes this as $g = gh$. In the same way the second premise is $h = hm$. Now put the second equation into the first (this is a little shorter than Boole's own way):
 
 $$g = g\,h = g\,(h\,m) = (g\,h)\,m = g\,m$$
 
@@ -65,7 +65,7 @@ She is often called the first programmer. The title does not fit well, since nob
 The engine "might act upon other things besides number", Lovelace wrote in 1843, if the relations between those things can be expressed by operations that it is able to carry out. Her example was music: such an engine might compose pieces of any complexity.
 :::
 
-Her example can be made concrete, in a modern way that is ours and not hers. Number the keys of a piano, with $0$ for C, $2$ for D and $4$ for E. A melody that goes C, D, E, C is then $0, 2, 4, 0$. To play it five keys higher, add $5$ to every number: $5, 7, 9, 5$, that is F, G, A, F. The machine has only added. For the listener it has transposed a melody.
+Her example can be made concrete, in a modern way that is ours and not hers. Number the keys of a piano, with $0$ for C, $2$ for D and $4$ for E. A melody that goes C, D, E, C is then $0, 2, 4, 0$. To play it five keys higher (the black keys count too), add $5$ to every number: $5, 7, 9, 5$, that is F, G, A, F. The machine has only added. For the listener it has transposed a melody.
 
 Today a computer works on texts, pictures and sounds, and we find it natural that all of them are numbers inside. In 1843 this was a leap. We shall see others make it again: Gödel will turn formulas into numbers, and Turing will turn machines into texts.
 
@@ -119,7 +119,7 @@ A year later the Italian mathematician Giuseppe Peano published the same descrip
 
 So by 1889 mathematicians had a precise account of what numbers are. But it leaned on words such as *collection* and *every*, whose own rules nobody had settled. Dedekind had even felt obliged to prove that infinite collections exist, and to do it he appealed to the totality of all things that could be objects of his thought. If arithmetic was to stand on something firm, somebody had to say what the rules of reasoning are, and what a collection is allowed to be.
 
-**To take away.** There are more real numbers than whole numbers, and the diagonal argument proves it. The whole numbers themselves are described by a first element and a successor.
+**To take away.** There are more real numbers than whole numbers, and the diagonal argument proves it. The whole numbers themselves are described by a first element, a successor for every element, and the condition that nothing else belongs to them.
 
 ## A script for pure thought
 
@@ -301,7 +301,7 @@ Notice that the theorem itself is not a paradox. It is a plain truth of logic: s
 
 So we know what a repair has to do. Either the system must no longer prove that $R$ exists, or it must no longer be possible to write down the question whether $R$ is a member of itself. Both ways were taken.
 
-**To take away.** No. The same short argument is behind all these paradoxes: nothing can be related to exactly those things that are not related to themselves.
+**To take away.** No. One short argument is behind Russell's paradox and its relatives: nothing can be related to exactly those things that are not related to themselves.
 
 ## Two repairs
 
@@ -374,7 +374,7 @@ The three are easy to mix up. Consistency says that $S$ never proves too much, a
 One word is missing in the box, and it is the word that everybody expects there: *true*. Hilbert's method leaves it out on purpose. If we forget what the formulas mean, we can still ask whether a formula can be derived. We cannot ask whether it is true. For this the signs must speak about something.
 
 ::: {.callout-important title="Truth needs a model"}
-An *interpretation* of a formal language says which objects the formulas speak about, and what each sign means for these objects. Then every statement $\varphi$ of the language is either true or false. If $\varphi$ is true in the interpretation $M$, we write
+An *interpretation* of a formal language says which objects the formulas speak about, and what signs such as $>$ mean for these objects. The logical signs, such as $\forall$ and $\neg$, always keep their meaning. Then every statement $\varphi$ of the language is either true or false. If $\varphi$ is true in the interpretation $M$, we write
 
 $$M \models \varphi$$
 
@@ -403,13 +403,13 @@ Is $\varphi$ true? The question has no answer until we say what we speak about.
 
 Now we can find out something about *proofs* by looking at *models*. The rules of logic lead from true statements only to true statements. So whatever $S$ proves is true in every model of $S$. Could $S$ prove $\varphi$? No, because $\varphi$ is false in $M_2$. Could $S$ prove $\neg\varphi$? No, because $\neg\varphi$ is false in $M_1$. So $S$ is not complete. We have shown that something cannot be proved, and we did not have to search through any proofs. And we see at once that $S$ is consistent, because no statement can be true and false in the same model.
 
-There are two worlds here. In one there are signs, rules and proofs: this is *syntax*. In the other there are objects, and statements that are true or false of them: this is *semantics*. Much of logic is about the bridge between the two. It took a long time until the second world was described as exactly as the first. The decisive step was a paper by Alfred Tarski, published in 1933. Before that, people mostly used the word *true* without a definition.
+There are two worlds here. In one there are signs, rules and proofs: this is *syntax*. In the other there are objects, and statements that are true or false of them: this is *semantics*. Much of logic is about the bridge between the two. It took a long time until the second world was described as exactly as the first. A decisive step was a paper by Alfred Tarski, published in 1933. It showed how *true sentence* can be defined exactly for a formal language. The definition for models, as we use it here, was published by Tarski and Robert Vaught in 1956.
 
-This gap in our tiny system is easy to close. If we want to speak about all the natural numbers, we add $\varphi$ as a third axiom. Other gaps remain, but for the sign $>$ alone a few more axioms are enough to settle every statement. Hilbert hoped that the same would be possible for the whole of arithmetic.
+Our tiny system could not settle $\varphi$. This gap is easy to close. If we want to speak about all the natural numbers, we add $\varphi$ as a third axiom. Other gaps remain, but for the sign $>$ alone a few more axioms are enough to settle every statement. Hilbert hoped that the same would be possible for the whole of arithmetic.
 
 By the end of the 1920s it seemed to be a matter of time. There were decision procedures for simpler fragments of logic, and proofs of consistency for limited systems. In 1929 a doctoral student in Vienna answered one of the open questions in the way that Hilbert had hoped. He showed that the rules of basic logic are sufficient: every formula that is true under all interpretations can be derived by them. More than this: whatever is true in *every* model of a system can be proved in the system. So the bridge carries in both directions. This result is called the completeness theorem, but the word has another meaning there than in the box above. It says that logic proves every *logical truth*. It does not say that a system of axioms settles every statement in its language. The student's name was Kurt Gödel.
 
-**To take away.** Provable and true are two different notions. A proof is made of signs and rules inside the system. Truth needs a world that the signs speak about.
+**To take away.** We can ask whether a system is consistent, complete and decidable. All three are about what can be *proved*. What is *true* is a different matter: truth needs a world that the signs speak about.
 
 ## The sentence that speaks about itself
 
@@ -453,7 +453,7 @@ This second theorem struck Hilbert's programme at its centre. He had wanted to e
 
 The third of Hilbert's questions was still open. Even if some statements can be neither proved nor refuted, there might be a mechanical procedure that recognises which statements are provable. To answer *yes* it would be enough to present one. To answer *no* one would have to show that among all possible procedures none does the work. But what is a procedure? People had been calculating for thousands of years, and nobody had needed to say.
 
-**To take away.** No. Every consistent system with enough arithmetic, whose axioms a machine can recognise, leaves some statements about numbers open, and its own consistency is one of them.
+**To take away.** No. Every consistent system with enough arithmetic, whose axioms a machine can recognise, leaves some statements about numbers open. And it cannot prove its own consistency.
 
 ## Counting down to zero
 
@@ -535,7 +535,7 @@ The idea behind the formula is worth more than the formula. The number $e$ is th
 
 The Recursive functions track tells this story in full. But one doubt remained. The first definition had turned out to be too narrow. How could anyone be sure that the second was not?
 
-**To take away.** Many, but not all. A language in which every computable function can be written must also contain programs that never stop.
+**To take away.** Very many, among them most of elementary arithmetic, but not every function that can be calculated. A language in which every computable function can be written must also contain programs that never stop.
 
 ## What a computation is
 
@@ -599,7 +599,7 @@ One more detour, because there was a third man. Emil Post, who taught in New Yor
 
 The theory of 1936 was about paper. The design that von Neumann described in 1945, with the program held in the same memory as the data, became the model for the first generation of modern computers, and in June 1948 the first general-purpose electronic machine of this kind ran its first program in Manchester. How much of this came from Turing's universal machine is disputed. Martin Davis and Jack Copeland see it as the source of the idea. Thomas Haigh and Mark Priestley, who found that von Neumann knew Turing's paper well in 1945, see no evidence that he took the design from it. Turing himself was arrested in 1952 for a relationship with a man and made to undergo hormone treatment; he died two years later, most probably by his own hand.
 
-**To take away.** A computation is what a Turing machine can do. No program can tell for all programs whether they stop.
+**To take away.** By Turing's analysis, a computation is what a Turing machine can do. No program can tell for all programs whether they stop.
 
 ## Two more roads
 
@@ -779,7 +779,7 @@ The computer scientist Philip Wadler, whose essay "Propositions as Types" is the
 
 Our two questions have now met. What is a proof? It is a program. What does it prove? Its type. And so there is a new answer to the question how one checks a proof. Whether a program does what you hoped may be very hard to say. But whether it has the type that it claims to have is something a compiler tells you, and it does not have to be clever to do it. It compares, at every function call, the type that is expected with the type that is given. So checking a proof is type-checking. No machine can decide which statements are provable. But the other half of Leibniz's plan, the accountants going over the columns, was suddenly within reach.
 
-**To take away.** A statement is a type, and a proof of it is a program of this type. To check a proof is to check a type.
+**To take away.** A statement is a type, and a proof of it is a program of this type. To check a proof is to check that the program has this type.
 
 ## A small judge
 
@@ -810,7 +810,7 @@ Nobody was to blame. What had given way was the method itself, the one that Cant
 
 The meaning of *certain* had shifted. For Frege a proof was certain because every step in it was evident to a thinking mind. For Hales it was certain because every step had been compared with a rule by a program small enough to be examined itself. We no longer look at the proof but at the judge. So far, though, this had been a matter for special cases, for proofs with monstrous calculations inside. Mathematicians who worked with ideas could still think that it was none of their business.
 
-**To take away.** Only the kernel. It is small, and it checks every step again, whoever or whatever has found the proof.
+**To take away.** For the correctness of the proof, only the kernel and its rules. The kernel is small, and it checks every step again, whoever or whatever has found the proof. Whether the statement says what we meant, people must check.
 
 ## Mathematicians ask to be checked
 
@@ -828,7 +828,7 @@ The last detour goes back to Russell, by way of a philosopher whose name you hav
 
 In all of these cases the roles were clear. People had the ideas, and people wrote the formal proofs, with much labour. The machine was the referee. But a judge of this kind has a property that we have not used yet. It does not care who is speaking. It would treat a proof from an unreliable source exactly as it treats one from Scholze.
 
-**To take away.** Even the best mathematicians cannot always be sure of a long proof. A formal proof removes this doubt, and writing it can also show why the theorem is true.
+**To take away.** Even the best mathematicians cannot always be sure of a long proof. A formal proof removes the doubt about the theorem, and writing it can also show why the theorem is true.
 
 ## The machine as prover
 
@@ -838,7 +838,7 @@ The wish to have machines find proofs, and not only check them, is nearly as old
 
 A language model is a program that has acquired something like this sense from a vast quantity of text. Ask it for a proof, and it will produce one that looks right. Often it is right. Sometimes it is wrong in a way that is hard to notice. But put the pieces of this lecture together. If the model writes its proof in Lean, every attempt goes to the kernel. A bad proof is rejected, and the model can try again. A good proof is accepted, and then it does not matter how unreliable the author was. A prover that may be wrong, joined to a judge that is small and strict, gives results that one can rely on.
 
-Here is the whole game in miniature. The statement is our old friend: for every number there is a larger one. In Lean a proof has to name the larger number and to show that it is larger. Suppose that a careless prover makes two attempts:
+Here is the whole game in miniature. The statement is our old friend: for every number there is a larger one. The direct way to prove this in Lean is to name the larger number and to show that it is larger. Suppose that a careless prover makes two attempts:
 
 ```lean
 theorem first_try (n : Nat) : ∃ m, m > n := ⟨n, Nat.le_refl n⟩            -- error
