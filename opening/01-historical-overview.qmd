@@ -717,7 +717,7 @@ For programmers this is perhaps the most important theorem in this lecture. The 
 
 | We give up | We get | In this course |
 |---|---|---|
-| certainty | tests: they find mistakes, but cannot show that there are none | property-based testing |
+| certainty | tests: they find mistakes, but cannot show that there are none | [property-based testing](../tracks/algebraic-data-types/04-property-based-testing.qmd) |
 | accepting every correct program | types: whole classes of errors are excluded, and some good programs with them | [Typed λ-calculus](#tbd-track-typed-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} |
 | automation | proofs: a program can be shown to be correct, but somebody has to find the proof | [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} |
 
