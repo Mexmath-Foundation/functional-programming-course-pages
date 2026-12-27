@@ -109,7 +109,12 @@ A comparison such as $x < y$ is *not* an operation on numbers. It takes two numb
 
 ### A small family of algebras {#family}
 
-We begin with very little, one operation and one law, and add more step by step. In the definitions the sign $\ast$ stands for any binary operation.
+There are many more kinds of algebras than we can show here. Mathematicians have given names to dozens of them: rings, lattices, Boolean algebras, quasigroups, loops and so on. Anybody may choose a set, some operations and some laws, and look at what follows. Some of these algebras look very exotic. Here are two.
+
+- *Rock, paper, scissors.* The set has three elements, and $a \ast b$ is the one that wins. If both are the same, it is that one. The operation never leads out of the set, and the order does not matter. But the brackets do: (rock $\ast$ paper) $\ast$ scissors $=$ paper $\ast$ scissors $=$ scissors, while rock $\ast$ (paper $\ast$ scissors) $=$ rock $\ast$ scissors $=$ rock.
+- *The tropical numbers.* Take the numbers, but let "plus" mean "the smaller of the two", and let "times" mean the usual addition. Then $2$ "plus" $3$ is $2$, and $2$ "times" $3$ is $5$. It looks like a joke, but it is the arithmetic of shortest paths: along a road we add the distances, and between two roads we choose the shorter one.
+
+We shall look at four kinds that are not exotic at all and that you will meet again and again. We begin with very little, one operation and one law, and add more step by step. In the definitions the sign $\ast$ stands for any binary operation.
 
 ::: {.callout-note title="Definition: semigroup" icon=false}
 A **semigroup** is a set with one binary operation $\ast$ that is *associative*:
@@ -335,11 +340,15 @@ def noInhabitant : Bool × Empty → Empty := fun pair => pair.2
 
 **Pick.** Take the two types `bool` and `Size`. The type $\text{Bool} + \text{Size}$ is the one where I may pick *either* a Boolean *or* a size. I pick only once. How many ways are there? I can pick `False` or `True`, or I can pick `S`, `M` or `L`. Two on the left side and three on the right side: $2 + 3 = 5$ values in total.
 
-This explains the names. Haskell and Scala call this type `Either`: either the one or the other. Lean 4 calls it `Sum`, because the numbers are added. And in mathematics you may meet it under the name *coproduct*.
+This explains the names. Haskell and Scala call this type `Either`: either the one or the other. Lean 4 calls it `Sum`, because the numbers are added.
 
 **Try zero.** How many values has $\text{Never} + \text{Bool}$? We follow the same rule. I may pick a value of `Never` or a value of `bool`. But from `Never` I cannot pick anything, this type is uninhabited. So the only values I can pick are `False` and `True`: $0 + 2 = 2$. The zero is not a decoration. It says that this side of the choice is closed.
 
-**Write it down.** In Lean 4 the sum is built in and is written `⊕`. For Python we make our own.
+**Write it down.** In Lean 4 the sum is built in. Its name is `Sum`, and `Bool ⊕ Size` is a short way to write `Sum Bool Size`. For Python we make our own.
+
+In mathematics this type is also called the **coproduct**. The little word *co* means "dual to": the sum is the product with all arrows turned round. From a pair we can go *out* to each of its two parts, $A \times B \to A$ and $A \times B \to B$. Into a sum we can go *in* from each of its two sides, $A \to A + B$ and $B \to A + B$. These two ways in are `Left` and `Right` in Python, and `Sum.inl` and `Sum.inr` in Lean 4.
+
+In the code we first give the type a name. Then we write down its values, one in each line. After the colon stands the type, and at the end of the line stands one value of it.
 
 **Python**
 
@@ -356,25 +365,40 @@ class Right[B]:
 
 type Either[A, B] = Left[A] | Right[B]
 
-bool_plus_size: list[Either[bool, Size]] = [
-    Left(False), Left(True),                    # a Boolean
-    Right("S"), Right("M"), Right("L"),         # or a size
-]
-never_plus_bool: list[Either[Never, bool]] = [Right(False), Right(True)]
+type BoolPlusSize = Either[bool, Size]          # the type
 
-print(len(bool_plus_size), len(never_plus_bool))    # 5 2
+v1: BoolPlusSize = Left(False)                  # its values: a Boolean ...
+v2: BoolPlusSize = Left(True)
+v3: BoolPlusSize = Right("S")                   # ... or a size
+v4: BoolPlusSize = Right("M")
+v5: BoolPlusSize = Right("L")
+
+type NeverPlusBool = Either[Never, bool]        # the type
+
+w1: NeverPlusBool = Right(False)                # its values. There is no Left(...),
+w2: NeverPlusBool = Right(True)                 # because Never has no value to put in
 ```
 
 **Lean 4**
 
 ```lean
-def boolPlusSize : List (Bool ⊕ Size) :=
-  [Sum.inl false, Sum.inl true, Sum.inr Size.S, Sum.inr Size.M, Sum.inr Size.L]
+abbrev BoolPlusSize := Bool ⊕ Size              -- the type
 
-def emptyPlusBool : List (Empty ⊕ Bool) := [Sum.inr false, Sum.inr true]
+example : BoolPlusSize := Sum.inl false         -- its values: a Boolean ...
+example : BoolPlusSize := Sum.inl true
+example : BoolPlusSize := Sum.inr Size.S        -- ... or a size
+example : BoolPlusSize := Sum.inr Size.M
+example : BoolPlusSize := Sum.inr Size.L
 
-#eval (boolPlusSize.length, emptyPlusBool.length)   -- (5, 2)
+abbrev EmptyPlusBool := Empty ⊕ Bool            -- the type
+
+example : EmptyPlusBool := Sum.inr false        -- its values. There is no Sum.inl ...,
+example : EmptyPlusBool := Sum.inr true         -- because Empty has no value to put in
 ```
+
+(In Lean 4 `example : T := v` says: here is a value `v` of the type `T`. It is like `def`, but without a name.)
+
+Count the lines: five values for the first type and two for the second.
 
 Why do we write `Left` and `Right`? They record from which side I have picked. With a Boolean and a size one could perhaps guess it. With `bool` on both sides one could not, and two of the four values would be lost.
 
@@ -400,25 +424,33 @@ And what does a $1$ do? In $\text{None} \cdot \text{Bool}$ the first pick has on
 **Python**
 
 ```python
-bool_times_size: list[tuple[bool, Size]] = [
-    (False, "S"), (False, "M"), (False, "L"),
-    (True, "S"), (True, "M"), (True, "L"),
-]
-bool_times_never: list[tuple[bool, Never]] = []       # nothing can be written here
+type BoolTimesSize = tuple[bool, Size]          # the type
 
-print(len(bool_times_size), len(bool_times_never))      # 6 0
+p1: BoolTimesSize = (False, "S")                # its values: a Boolean and a size
+p2: BoolTimesSize = (False, "M")
+p3: BoolTimesSize = (False, "L")
+p4: BoolTimesSize = (True, "S")
+p5: BoolTimesSize = (True, "M")
+p6: BoolTimesSize = (True, "L")
+
+type BoolTimesNever = tuple[bool, Never]        # the type. It has no values:
+                                                # what should stand after "(True, "?
 ```
 
 **Lean 4**
 
 ```lean
-def boolTimesSize : List (Bool × Size) :=
-  [(false, Size.S), (false, Size.M), (false, Size.L),
-   (true, Size.S), (true, Size.M), (true, Size.L)]
+abbrev BoolTimesSize := Bool × Size             -- the type
 
-def boolTimesEmpty : List (Bool × Empty) := []
+example : BoolTimesSize := (false, Size.S)      -- its values: a Boolean and a size
+example : BoolTimesSize := (false, Size.M)
+example : BoolTimesSize := (false, Size.L)
+example : BoolTimesSize := (true, Size.S)
+example : BoolTimesSize := (true, Size.M)
+example : BoolTimesSize := (true, Size.L)
 
-#eval (boolTimesSize.length, boolTimesEmpty.length)   -- (6, 0)
+abbrev BoolTimesEmpty := Bool × Empty           -- the type. It has no values:
+                                                -- what should stand after "(true, "?
 ```
 
 The third operation, the power, needs a section of its own. It will follow [the same three steps](#powers).
@@ -547,8 +579,12 @@ def round_trips[A, B](
         and all(there(back(b)) == b for b in all_b)
     )
 
-one_plus_one: list[Either[None, None]] = [Left(None), Right(None)]
-print(round_trips(there, back, one_plus_one, [False, True]))    # True
+type OnePlusOne = Either[None, None]                            # the type
+
+values_of_one_plus_one: list[OnePlusOne] = [Left(None), Right(None)]    # a list of its values
+values_of_bool = [False, True]
+
+print(round_trips(there, back, values_of_one_plus_one, values_of_bool))     # True
 ```
 
 **Lean 4**
@@ -576,6 +612,8 @@ def onePlusOne : Unit ⊕ Unit ≅ Bool where
     | false => rfl
     | true => rfl
 ```
+
+(For the test we need the values of both types, so that the program can go through them. This is why they stand in two lists. The list is not the type. It is a list of *all values* of the type.)
 
 Look at the Lean 4 version. The structure `Iso` has four fields. The first two are the functions. The other two are *proofs*: they say that for every value the round trip returns to where it started. (`∀ a` means "for all $a$".) The proofs go through the cases, and in each case `rfl` says: calculate both sides, they are the same. If you forget one of the four, or if one of them is wrong, there is no `Iso`.
 
@@ -843,24 +881,26 @@ Look closely at the direction, because everybody gets it wrong once. The type th
 - *No results:* `bool` $\to$ `Never`. For the argument `False` I must pick a result, and there is none. I am stuck at the first pick. So $0^2 = 0$.
 - *Neither:* `Never` $\to$ `Never`. No arguments, so nothing to pick, and I never notice that there are no results either. One way: $0^0 = 1$. Teachers of mathematics sometimes hesitate at this point. We need not. We can count.
 
-**Write it down.** For finite types a program can make all the picks and list all the tables.
+**Write it down.** For finite types a program can make all the picks and list all the tables. The function `all_functions` gets two lists: all values of the type of the arguments, and all values of the type of the results.
 
 **Python**
 
 ```python
 def all_functions[A, B](arguments: list[A], results: list[B]) -> list[dict[A, B]]:
-    """Every function, written as its table."""
+    """All functions from A to B, each written as its table."""
     rows = product(results, repeat=len(arguments))
     return [dict(zip(arguments, row)) for row in rows]
 
-print(len(all_functions(["S", "M", "L"], [False, True])))     # 8
-print(len(all_functions([False, True], ["S", "M", "L"])))     # 9
-print(all_functions([False, True], [False, True]))            # the four tables
+values_of_size: list[Size] = ["S", "M", "L"]
+values_of_never: list[Never] = []                   # the list of all values is empty
 
-nobody: list[Never] = []
-print(len(all_functions(nobody, [False, True])))    # 1: two to the power of zero
-print(len(all_functions(nobody, nobody)))           # 1: zero to the power of zero
-print(len(all_functions([False, True], nobody)))    # 0: zero to the power of two
+print(len(all_functions(values_of_size, values_of_bool)))       # 8: Size → bool
+print(len(all_functions(values_of_bool, values_of_size)))       # 9: bool → Size
+print(all_functions(values_of_bool, values_of_bool))            # the four tables
+
+print(len(all_functions(values_of_never, values_of_bool)))      # 1: Never → bool
+print(len(all_functions(values_of_never, values_of_never)))     # 1: Never → Never
+print(len(all_functions(values_of_bool, values_of_never)))      # 0: bool → Never
 ```
 
 **Lean 4**
@@ -1051,10 +1091,15 @@ class Some[A]:
 
 type MyOption[A] = Nothing | Some[A]
 
-option_of_bool: list[MyOption[bool]] = [Nothing(), Some(False), Some(True)]
-option_of_never: list[MyOption[Never]] = [Nothing()]
+type OptionOfBool = MyOption[bool]              # the type
 
-print(len(option_of_bool), len(option_of_never))    # 3 1
+o1: OptionOfBool = Nothing()                    # its three values
+o2: OptionOfBool = Some(False)
+o3: OptionOfBool = Some(True)
+
+type OptionOfNever = MyOption[Never]            # the type
+
+n1: OptionOfNever = Nothing()                   # its only value
 ```
 
 **Lean 4**
@@ -1064,12 +1109,11 @@ inductive MyOption (α : Type) where
   | none
   | some (value : α)
 
-def optionOfBool : List (MyOption Bool) :=
-  [MyOption.none, MyOption.some false, MyOption.some true]
+example : MyOption Bool := MyOption.none        -- the three values of MyOption Bool
+example : MyOption Bool := MyOption.some false
+example : MyOption Bool := MyOption.some true
 
-def optionOfEmpty : List (MyOption Empty) := [MyOption.none]
-
-#eval (optionOfBool.length, optionOfEmpty.length)   -- (3, 1)
+example : MyOption Empty := MyOption.none       -- the only value of MyOption Empty
 ```
 
 The equation says that `Option` is nothing new. It is the sum of the one-value type and $A$, with better names. Here are the two conversions:
@@ -1226,14 +1270,16 @@ A program can check it.
 
 ```python
 def lists[T](elements: list[T], n: int) -> list[MyList[T]]:
-    """All lists of length n."""
+    """All lists of length n. The argument elements holds all values of T."""
     if n == 0:
         return [Nil()]
     return [Cons(head, tail) for head in elements for tail in lists(elements, n - 1)]
 
-print([len(lists([False, True], n)) for n in range(6)])     # [1, 2, 4, 8, 16, 32]
-print([len(lists([None], n)) for n in range(6)])            # [1, 1, 1, 1, 1, 1]
-print([len(lists(nobody, n)) for n in range(6)])            # [1, 0, 0, 0, 0, 0]
+values_of_none = [None]
+
+print([len(lists(values_of_bool, n)) for n in range(6)])    # [1, 2, 4, 8, 16, 32]
+print([len(lists(values_of_none, n)) for n in range(6)])    # [1, 1, 1, 1, 1, 1]
+print([len(lists(values_of_never, n)) for n in range(6)])   # [1, 0, 0, 0, 0, 0]
 ```
 
 **Lean 4**
