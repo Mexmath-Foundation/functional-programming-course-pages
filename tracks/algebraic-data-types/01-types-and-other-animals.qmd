@@ -1438,7 +1438,7 @@ Let us put everything that we have collected into one table.
 
 | | both | one of | from … to … | one value | no value |
 |---|---|---|---|---|---|
-| Python | `tuple[A, B]`, dataclass | `A \| B` without common values | `Callable[[A], B]` | `None` | `Never` |
+| Python | `tuple[A, B]`, dataclass | <code>A &#124; B</code> without common values | `Callable[[A], B]` | `None` | `Never` |
 | Lean 4 | `A × B`, `structure` | `A ⊕ B`, `inductive` | `A → B` | `Unit` | `Empty` |
 | Name | product | sum | function type | unit type | empty type |
 | Number of values | $\lvert A \rvert \cdot \lvert B \rvert$ | $\lvert A \rvert + \lvert B \rvert$ | $\lvert B \rvert^{\lvert A \rvert}$ | $1$ | $0$ |
@@ -1618,9 +1618,9 @@ Here are the types that we met on the way. The last column says under which answ
 | Everything | `object` | none | all | 6 |
 | No value | `Never` | `Empty` | $0$ | 6 |
 | One value | `None` | `Unit` | $1$ | 6 |
-| Union | `A \| B` | none | at most $a + b$ | 7 |
+| Union | <code>A &#124; B</code> | none | at most $a + b$ | 7 |
 | Intersection | a protocol that inherits from two | none | | 7 |
-| Perhaps | `A \| None` | `Option A` | $a + 1$ (in Python only if `None` is not in $A$ already) | 8 |
+| Perhaps | <code>A &#124; None</code> | `Option A` | $a + 1$ (in Python only if `None` is not in $A$ already) | 8 |
 | Function (pure, always returns) | `Callable[[A], B]` | `A → B` | $b^a$ | 9 |
 | Generic function (pure, always returns, does not ask what `T` is) | `def identity[T](value: T) -> T` | `{α : Type} → α → α` | $1$ | 10 |
 | New type from an old one | `NewType("Closing", bool)` | `structure` with one field | as the old one | 11 |
