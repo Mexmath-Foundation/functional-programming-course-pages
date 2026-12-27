@@ -73,7 +73,194 @@ As before, every example comes in Python and in Lean 4, and lines that are wrong
 
 What is algebra? At school it consists of three things. There are *symbols*: $0$, $1$, $2$, $x$, $y$. There are *operations* that make new expressions from old ones: $+$ and $\cdot$. And there are *laws* that say when two expressions are the same, for example $x + y = y + x$. For an algebra of types we need the same three. This section is about the symbols and the operations. The laws come next.
 
-For every operation we shall ask the same question.
+### What is an algebra? {#what-is-an-algebra}
+
+At school there was only one algebra, the algebra of numbers. Mathematicians noticed long ago that the same pattern appears in many places, with things that are not numbers at all. So they gave the pattern a definition of its own.
+
+::: {.callout-note title="Definition: algebra" icon=false}
+An **algebra** consists of
+
+1. a set $A$ that is not empty, called the **underlying set**;
+2. one or more **operations** on $A$. An operation takes a fixed number of elements of $A$ and returns *an element of $A$*. It is defined for all elements, and it never leads out of the set. We say that $A$ is **closed** under the operation.
+
+What *kind* of algebra it is, is decided by its **laws**: equations between the operations and the elements that hold for *all* elements of $A$.
+:::
+
+A programmer can read the definition like this: a type, some functions whose arguments and results all have this type, and some promises about these functions.
+
+The second point is easy to overlook, so let us test it. Take the whole numbers $\ldots, -2, -1, 0, 1, 2, \ldots$ Addition is an operation on them, because the sum of two whole numbers is a whole number. Division is not. $1$ divided by $2$ leads out of the set, and $1$ divided by $0$ is not defined at all. Or take all words with an *odd* number of letters. Is "put two words together" an operation on this set? No: two odd words together have an even number of letters.
+
+### How many arguments? {#arity}
+
+The number of arguments of an operation is called its **arity**.
+
+| Arity | Name | Examples |
+|---|---|---|
+| $0$ | constant | $0$ and $1$ for numbers, `True` for Booleans, the empty string `""` |
+| $1$ | unary | the minus sign in $-x$ for whole numbers, `not` for Booleans |
+| $2$ | binary | $x + y$ and $x \cdot y$ for numbers, `and` for Booleans, `s + t` for strings |
+| $3$ | ternary | `a if c else b` for Booleans, `s.replace(old, new)` for strings |
+
+Check the ternary examples against the definition. In `a if c else b` we take three Booleans, `c`, `a` and `b`, and get a Boolean. In `s.replace(old, new)` we take three strings: the text, the part that we look for, and what to put in its place. The result is a string again. So both are operations.
+
+The first line may look strange. An operation without arguments has nothing to depend on, so it always returns the same element. It simply points at one element of the set and says: this one is special. In this way the *symbols* $0$ and $1$ of school algebra are operations too.
+
+A comparison such as $x < y$ is *not* an operation on numbers. It takes two numbers, but it returns a Boolean.
+
+### A small family of algebras {#family}
+
+We begin with very little, one operation and one law, and add more step by step. In the definitions the sign $\ast$ stands for any binary operation.
+
+::: {.callout-note title="Definition: semigroup" icon=false}
+A **semigroup** is a set with one binary operation $\ast$ that is *associative*:
+
+$$(a \ast b) \ast c = a \ast (b \ast c)$$
+:::
+
+Associative means that brackets do not matter. We may write $a \ast b \ast c$ and leave them out. Examples:
+
+- the positive whole numbers with $+$;
+- strings that are not empty, with concatenation: `("ab" + "c") + "d"` and `"ab" + ("c" + "d")` are both `"abcd"`;
+- the whole numbers with "the larger of the two", `max`.
+
+The whole numbers with *minus* are not a semigroup: $(5 - 3) - 1 = 1$, but $5 - (3 - 1) = 3$.
+
+::: {.callout-note title="Definition: monoid" icon=false}
+A **monoid** is a semigroup with a special element $e$, the *neutral element*, that changes nothing:
+
+$$e \ast a = a \qquad \text{and} \qquad a \ast e = a$$
+:::
+
+So a monoid has two operations, one binary and one constant. Examples:
+
+- the natural numbers with $+$ and $0$, and the same numbers with $\cdot$ and $1$;
+- all strings with concatenation and the empty string `""`;
+- lists with concatenation and the empty list;
+- Booleans with `and` and `True`, and also with `or` and `False`;
+- the functions from a type to itself, with "first one, then the other" and the identity function.
+
+Programmers use monoids every day, mostly without the name. The whole numbers with `max` are not a monoid. The neutral element would have to be smaller than every whole number, and there is no such number.
+
+::: {.callout-note title="Definition: group" icon=false}
+A **group** is a monoid in which every element $a$ has an *inverse* $a^{-1}$, which takes us back to the neutral element:
+
+$$a \ast a^{-1} = e \qquad \text{and} \qquad a^{-1} \ast a = e$$
+:::
+
+The inverse is a unary operation. In a group everything can be undone. Examples:
+
+- the whole numbers with $+$, $0$ and $-a$;
+- the *rational numbers* (all fractions, positive and negative) without $0$, with $\cdot$, $1$ and $\frac{1}{a}$;
+- the hours on a clock with "so many hours later". The neutral element is $12$ hours, and the inverse of $3$ hours is $9$ hours;
+- Booleans with "exactly one of the two" (in Python `a != b`) and `False`. Here every element is its own inverse.
+
+Strings are not a group. After you have added `"cat"` to a string, there is no string that you could add to make it disappear.
+
+::: {.callout-note title="Definition: field" icon=false}
+A **field** is a set with two binary operations, $+$ and $\cdot$, and two different special elements, $0$ and $1$, such that
+
+- with $+$ and $0$ it is a group, and $a + b = b + a$;
+- without the element $0$, it is a group with $\cdot$ and $1$, and $a \cdot b = b \cdot a$ for all elements;
+- the two operations are tied together by the *distributive law*: $a \cdot (b + c) = a \cdot b + a \cdot c$.
+:::
+
+In a field one can add, subtract, multiply and divide, only not by $0$. This is the algebra that you know from school. Examples:
+
+- the rational numbers, and the real numbers;
+- the two bits $0$ and $1$. Add with "exactly one of the two", so that $1 + 1 = 0$, and multiply with "and". This is the smallest field, and much of cryptography and of error correction is built on it.
+
+The whole numbers are not a field, because $2$ has no inverse among them. And what about the type `float`? It *looks* like the real numbers, but try this in Python:
+
+```python
+print((0.1 + 0.2) + 0.3 == 0.1 + (0.2 + 0.3))   # False
+```
+
+Addition of `float`s is not even associative. So `float` with $+$ is not a semigroup, let alone a field. A law is a promise, and it is worth knowing which promises our types keep.
+
+| | Associative | Neutral element | Inverse | Second operation |
+|---|---|---|---|---|
+| Semigroup | yes | | | |
+| Monoid | yes | yes | | |
+| Group | yes | yes | yes | |
+| Field | yes | yes | yes | yes, with inverses except for $0$, and the distributive law |
+
+How do we write such a definition in a program? We need the set, the operations and the laws.
+
+**Python**
+
+```python
+from collections.abc import Callable
+from itertools import product
+
+def is_monoid[A](samples: list[A], combine: Callable[[A, A], A], neutral: A) -> bool:
+    """Test the laws of a monoid on some samples."""
+    return all(
+        combine(combine(a, b), c) == combine(a, combine(b, c))
+        for a, b, c in product(samples, repeat=3)
+    ) and all(combine(neutral, a) == a == combine(a, neutral) for a in samples)
+
+def join(s: str, t: str) -> str:
+    return s + t
+
+def minus(x: int, y: int) -> int:
+    return x - y
+
+print(is_monoid(["", "a", "bc"], join, ""))     # True
+print(is_monoid([0, 1, 2], minus, 0))           # False
+```
+
+**Lean 4**
+
+```lean
+structure MyMonoid (A : Type) where
+  combine : A → A → A
+  neutral : A
+  associative : ∀ a b c, combine (combine a b) c = combine a (combine b c)
+  neutral_left : ∀ a, combine neutral a = a
+  neutral_right : ∀ a, combine a neutral = a
+
+def additionOfNumbers : MyMonoid Nat where
+  combine := Nat.add
+  neutral := 0
+  associative := Nat.add_assoc
+  neutral_left := Nat.zero_add
+  neutral_right := Nat.add_zero
+
+def joiningLists (α : Type) : MyMonoid (List α) where
+  combine := List.append
+  neutral := []
+  associative := List.append_assoc
+  neutral_left := List.nil_append
+  neutral_right := List.append_nil
+```
+
+The Lean 4 structure is the definition, almost word for word. The type `A` is the underlying set. The type `A → A → A` says that `combine` cannot lead out of it. And the last three fields are the laws. Whoever wants to build a `MyMonoid` has to supply their proofs, and here the library of Lean 4 already has them.
+
+> **Not possible in Python:** the laws as a part of the type. We can test them on samples, as `is_monoid` does. A passed test is evidence and not a proof.
+
+::: {.callout-warning title="Check yourself: which algebra?" icon=false}
+What is the strongest name that each of these deserves: no algebra at all, an algebra that is not even a semigroup, semigroup, monoid or group?
+
+1. The natural numbers with `max`.
+2. Strings with exactly three characters, with concatenation.
+3. The whole numbers with minus.
+4. The natural numbers with $+$.
+5. The even whole numbers with $\cdot$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. A monoid. The neutral element is $0$, because no natural number is smaller. There are no inverses: nothing takes us back from $5$ to $0$.
+2. No algebra. Two such strings together have six characters, so the operation leads out of the set.
+3. An algebra, because the difference of two whole numbers is a whole number. But it is not a semigroup, as we have seen.
+4. A monoid with $0$. It is not a group, because there are no negative numbers in the set.
+5. A semigroup. The product of two even numbers is even, and brackets do not matter. The neutral element would have to be $1$, and $1$ is not even.
+:::
+:::
+
+And where in this family do *types* belong? They will have two operations, a zero and a one, and a distributive law. That sounds like a field. But will there be inverses? Keep the question in mind.
+
+### The question behind every operation {#the-question}
+
+For every operation on types we shall ask the same question.
 
 ::: {.callout-important title="The question behind every operation"}
 **How many values has this type?** In other words: if I have to pick one value of the new type, in how many ways can I do it?
@@ -342,8 +529,6 @@ Here is $1 + 1 = 2$ as a pair of programs.
 **Python**
 
 ```python
-from collections.abc import Callable
-
 def there(s: Either[None, None]) -> bool:
     match s:
         case Left(_):
@@ -487,7 +672,11 @@ You have used this law many times without calling it by its name. Think of an ad
 
 Not everything you can write is a law. Is $a + a = a$? For numbers obviously not, unless $a$ is zero. So it cannot be a law for sums. But for *unions* it is one: `bool | bool` is `bool`. A programmer who takes a union for a sum works in a different algebra without noticing, one in which $1 + 1 = 1$. This is why we took so much trouble about the tags.
 
-And look at what is not in the table at all. There is no minus and there is no division. A sum puts two types together, but no operation takes one out again. An algebra like ours, with a plus, a times, a zero and a one, but without a minus, is called a *semiring*. Half a ring, so to speak. Keep this in mind. In the opening we used a minus and a fraction as if they belonged to us.
+And look at what is not in the table at all. There is no minus and there is no division. A sum puts two types together, but no operation takes one out again. So here is the answer to the question where types belong in the [family of algebras](#family). With $+$ and $0$ they are a monoid, and with $\cdot$ and $1$ they are a monoid too. The distributive law ties the two together. But neither of them is a group, because there are no inverses: no type can be added to `bool` so that nothing is left. So types are not a field. An algebra like ours, with a plus, a times, a zero and a one, but without a minus, is called a *semiring*. Half a ring, so to speak. (A *ring* is what one gets if the minus is there and the division is not, like the whole numbers.)
+
+One thing should be said precisely. The elements of this algebra are the types themselves, and the sign $=$ between them means "isomorphic".
+
+Keep this in mind. In the opening we used a minus and a fraction as if they belonged to us. We calculated with types as if they were a field.
 
 ::: {.callout-warning title="Check yourself: two laws as programs" icon=false}
 1. Write the two functions for $a + a = 2 \cdot a$ in Lean 4, that is, `there : α ⊕ α → Bool × α` and `back`.
@@ -659,8 +848,6 @@ Look closely at the direction, because everybody gets it wrong once. The type th
 **Python**
 
 ```python
-from itertools import product
-
 def all_functions[A, B](arguments: list[A], results: list[B]) -> list[dict[A, B]]:
     """Every function, written as its table."""
     rows = product(results, repeat=len(arguments))
@@ -2029,6 +2216,8 @@ The question, the talk and the beginnings:
 
 Laws and powers:
 
+- S. Burris and H. P. Sankappanavar, [A Course in Universal Algebra](https://math.uwaterloo.ca/~snburris/htdocs/UALG/univ-algebra2012.pdf), the Millennium Edition, chapter II, § 1: the definition of an algebra, arity, semigroups, monoids and groups. Opened on 27 December 2026.
+- V. Pratt, [Algebra](https://plato.stanford.edu/entries/algebra/), Stanford Encyclopedia of Philosophy: semigroups, groups and fields with examples, and the words of odd length. Opened on 27 December 2026.
 - D. T. Christiansen, *Functional Programming in Lean*, [Polymorphism](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Polymorphism/): sums, products and the numbers of their values.
 - C. A. R. Hoare, [Notes on Data Structuring](https://www.dcs.gla.ac.uk/~pat/cpM/weekByWeek/week5/nqueens/cb-sp-dahl.pdf), in *Structured Programming*, 1972: the type of dates.
 - G. Cantor, [Contributions to the Founding of the Theory of Transfinite Numbers](https://archive.org/stream/contributionstot003626mbp/contributionstot003626mbp_djvu.txt), 1895, translated by P. E. B. Jourdain, 1915, section 4: the power defined by functions, and its three laws.
