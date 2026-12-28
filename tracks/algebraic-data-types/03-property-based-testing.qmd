@@ -1,6 +1,8 @@
 ---
 title: "Property-Based Testing: the Concept"
-subtitle: "Algebraic data types, lecture 4"
+subtitle: "Algebraic data types, lecture 3"
+aliases:
+  - /tracks/algebraic-data-types/04-property-based-testing.html
 ---
 
 [Required]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}

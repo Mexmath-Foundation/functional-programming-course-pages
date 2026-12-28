@@ -42,11 +42,11 @@ Nobody made a mistake in a calculation. The mistake is in the description: it al
 
 1. [Types and Other Animals](01-types-and-other-animals.qmd) [Required]{.label .required}
 2. [The Algebra of Algebraic Data Types](02-the-algebra-of-algebraic-data-types.qmd): sums, products, counting, numerals [Required]{.label .required}
-3. Option, List, map, flatMap, filter, fold [Required]{.label .required}
-4. [Property-Based Testing: the Concept](04-property-based-testing.qmd) [Required]{.label .required}
-5. Lean 1: first programs and recursion [Required]{.label .required}
-6. Lean 2: inductive types [Required]{.label .required}
+3. [Property-Based Testing: the Concept](03-property-based-testing.qmd) [Required]{.label .required}
+4. Lean 1: functions and pattern matching; numerals [Required]{.label .required}
+5. Lean 2: recursive data; the set as a tree [Required]{.label .required}
+6. Lean 3: higher-order functions; map, filter, flatMap, fold [Required]{.label .required}
 
 ## Homework
 
-You build your own data structures, in Python and in Lean 4. The interpreters that you write later in the course may use only these data structures. [\[TBD: link to the homework\]]{.tbd} The rules for homework are in the [syllabus](../../syllabus.qmd#homework).
+You build your own data structures, in Python or in Lean 4. The interpreters that you write later in the course may use only these data structures. [\[TBD: link to the homework\]]{.tbd} The rules for homework are in the [syllabus](../../syllabus.qmd#homework).

@@ -358,7 +358,7 @@ Both experiments follow a thought of the philosopher Karl Popper. In his book *L
 A failed test is a fact: here is an input on which the program is wrong. A passed test is a fact about one input. A thousand passed tests are a thousand such facts and a good reason for confidence. They are not a proof.
 :::
 
-You will learn the method in the lecture [Property-Based Testing: the Concept](../tracks/algebraic-data-types/04-property-based-testing.qmd). For today we take a question with us. Tests speak about single runs. Can anything speak about all runs at once?
+You will learn the method in the lecture [Property-Based Testing: the Concept](../tracks/algebraic-data-types/03-property-based-testing.qmd). For today we take a question with us. Tests speak about single runs. Can anything speak about all runs at once?
 
 ## Two things that make us safer
 
