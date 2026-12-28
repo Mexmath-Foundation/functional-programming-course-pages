@@ -1,0 +1,1351 @@
+---
+title: "Lean 1: Functions and Pattern Matching; Numerals"
+subtitle: "Algebraic data types, lecture 4"
+---
+
+[Required]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+
+**After this lecture you can:**
+
+1. Read and write a definition of a function in Lean 4, and evaluate it with `#eval`. [Required]{.label .required}
+2. Write a function on a sum of products by pattern matching, in Lean 4 and in Python, and give names to the fields of a constructor in a pattern. [Required]{.label .required}
+3. Say what happens in Lean 4 and in Python when a case is missing, and make a type checker find the missing case in Python. [Required]{.label .required}
+4. Explain why "plus one" on numerals is a constructor and not a function that has to be programmed, and write `pred`. [Required]{.label .required}
+5. Write a recursive function on numerals with one case for each constructor: on one numeral (`add`), and on two at once (`eq`). [Required]{.label .required}
+6. Say what Lean 4 checks about a recursive definition, and what Python does with a recursion that is too deep. [Required]{.label .required}
+7. State reflexivity, symmetry and transitivity as properties, and say why they do not determine equality. [Required]{.label .required}
+8. Read a proof by recursion in Lean 4. [Optional]{.label .optional}
+
+## From reading to writing {#start}
+
+[Required]{.label .required}
+
+For three lectures you have been a tourist in Lean 4. You could read the street signs, and nobody asked you to say anything. Today you begin to speak.
+
+What shall we say first? In [lecture 2](02-the-algebra-of-algebraic-data-types.qmd) we built types. We counted their values, we multiplied them and even differentiated them. But we have hardly ever *used* a value. Imagine that somebody hands you a closed box and tells you only the type of what is inside. What can you do with it?
+
+There is really only one thing to do. You know all the ways in which such a box could have been packed, because the type lists them. So you open it and ask: in which of these ways was it packed? And then you know what is inside.
+
+::: {.callout-important title="The idea of this lecture"}
+To **build** a value is to choose a constructor. To **use** a value is to ask which constructor was chosen.
+:::
+
+(A **constructor** is one of the alternatives in the declaration of a type: `cash`, `card` and `voucher`, or `zero` and `succ`. In Python our constructors are the dataclasses.)
+
+This sounds almost too simple. But if the type mentions itself, the same idea gives us recursion, and with it addition, equality, and in the end all of arithmetic.
+
+From now on the two languages change places. Until today Python explained Lean 4. In this lecture and the next two we explain Lean 4 line by line, and Python stands next to it for comparison.
+
+All Lean 4 examples of this page together form one file, in the order of the text, and so do all Python examples. The lines that are wrong on purpose are marked, as always.
+
+## Where to write Lean 4, and where to look things up {#setup}
+
+[Required]{.label .required}
+
+Nobody learns to speak by reading a grammar. So, before we begin, choose a place where you can try things out.
+
+| You want to … | Go to | You have to install |
+|---|---|---|
+| try an example at once | the [Lean 4 playground](https://live.lean-lang.org/), an editor in the browser | nothing |
+| play your way into Lean 4 | the [Lean Game Server](https://adam.math.hhu.de/) | nothing |
+| do your homework in Lean 4 | VS Code with the Lean 4 extension, [as described here](https://lean-lang.org/install/) | the editor and Lean 4 |
+
+For the first half of this lecture the playground is enough. (As in the first lecture: do not paste anything private there, because your code runs on a public server.)
+
+### Lean 4 on your computer
+
+The editor does most of the work for you.
+
+1. Install [VS Code](https://code.visualstudio.com/) and in it the extension **Lean 4**. The [installation page](https://lean-lang.org/install/) has the links and pictures.
+2. Open a new empty file, click the sign **∀** at the top right, and choose *Documentation*, then *Docs: Show Setup Guide…*. The guide leads you through the rest.
+3. Click **∀** again and choose *New Project…*, then *Project: Create Standalone Project…*. Give the project a name, for example `numerals`.
+
+When the project is open, make a new file in it, `Lecture4.lean`, and write `#eval 1 + 1`. Put the cursor on this line. If the answer `2` appears on the right, everything works.
+
+If something goes wrong, the [manual of the extension](https://github.com/leanprover/vscode-lean4/blob/master/vscode-lean4/manual/manual.md) has a part on problems with the setup. Those who prefer the command line find the steps under [manual installation](https://lean-lang.org/install/manual/).
+
+::: {.callout-tip title="Worked example: add Plausible to a project" icon=false}
+**Problem.** The part on [the laws of equality](#laws) needs the library Plausible, which is not a part of Lean 4. You also need it for the homework, if you do it in Lean 4. Add it to your project.
+
+**Solution.** Open the file `lakefile.toml` in the folder of your project, and add these lines at the end:
+
+```toml
+[[require]]
+name = "plausible"
+git = "https://github.com/leanprover-community/plausible"
+rev = "v4.37.0"
+```
+
+The version of the library has to fit the version of Lean 4. So look into the file `lean-toolchain` next to it. The examples of this lecture were run with the version below. If your file names another one, replace it:
+
+```text
+leanprover/lean4:v4.37.1
+```
+
+Then open a terminal in this folder and run
+
+```text
+lake update
+lake build Plausible
+```
+
+(`lake` is the program that builds Lean 4 projects. It was installed together with Lean 4.) From now on a file of this project may begin with the line `import Plausible`. Imports always stand at the very top of a file. If the editor has not noticed the change, click **∀** and restart the file.
+:::
+
+### How do I type these signs?
+
+Lean 4 likes signs that are not on your keyboard. In the playground and in VS Code you type a backslash and a short name, and then press the space bar or the Tab key. The editor puts the sign in its place.
+
+| Sign | Type | Read |
+|---|---|---|
+| `→` | `\to` | "to", or "if …, then …" |
+| `∀` | `\all` | "for all" |
+| `α` | `\a` | the Greek letter alpha |
+| `×` | `\x` | "times", the product of two types |
+
+If you see a sign and do not know how to type it, hold the mouse over it in the editor. It will tell you.
+
+### Books and games
+
+You do not have to read any of this for the lecture. But it is good to know where the shelf stands.
+
+- **[Functional Programming in Lean](https://lean-lang.org/functional_programming_in_lean/)** by David Thrane Christiansen is a free book for people who can already program and want to learn Lean 4. If you want to read only one thing next to our lectures, read its first chapter.
+- **[The Lean Language Reference](https://lean-lang.org/doc/reference/latest/)** describes the whole language precisely. It is a place to look something up, and not a book to read from the beginning. It says so itself.
+- **[Theorem Proving in Lean 4](https://lean-lang.org/theorem_proving_in_lean4/)** is the book about proofs. Keep it for later.
+- The page **[Learn Lean](https://lean-lang.org/learn/)** collects these and many others.
+
+And then there are the games. On the [Lean Game Server](https://adam.math.hhu.de/) you solve levels, and Lean 4 checks each of your moves. The best one to begin with is the **[Natural Number Game](https://adam.math.hhu.de/#/g/leanprover-community/nng4)**, which has also been translated into Ukrainian. You will feel at home there. It starts with a type that has two constructors, `zero` and `succ`, exactly like the one in this lecture. But it goes in another direction: we shall *calculate* with these numbers, and the game *proves* things about them.
+
+## Your first functions {#first-functions}
+
+[Required]{.label .required}
+
+Here is a very small program in both languages.
+
+**Lean 4**
+
+```lean
+def double (n : Nat) : Nat := n + n
+
+#eval double 21          -- 42
+#check double            -- double (n : Nat) : Nat
+```
+
+**Python**
+
+```python
+def double(n: int) -> int:
+    return n + n
+
+print(double(21))        # 42
+```
+
+Read the first line of the Lean 4 version from left to right:
+
+| Piece | Meaning |
+|---|---|
+| `def double` | I define something, and its name is `double` |
+| `(n : Nat)` | it takes an argument `n`, a natural number |
+| `: Nat` | the result is a natural number |
+| `:= n + n` | and this is the result |
+
+The other two lines are questions to Lean 4. `#eval` says "calculate this", and `#check` says "tell me only the type".
+
+Now a function with two arguments and a decision.
+
+**Lean 4**
+
+```lean
+def bigger (a b : Nat) : Nat :=
+  if a > b then a else b
+
+#eval bigger 3 8         -- 8
+```
+
+**Python**
+
+```python
+def bigger(a: int, b: int) -> int:
+    return a if a > b else b
+
+print(bigger(3, 8))      # 8
+```
+
+Two things look strange at first. The arguments stand behind the name without brackets and without a comma: `bigger 3 8`. And `if` is not a command, "do this or do that". It is an *expression*, which has a value, like `a if a > b else b` in Python. That is why `else` cannot be left out in Lean 4. What would the value be?
+
+| | Lean 4 | Python |
+|---|---|---|
+| A call | `bigger 3 8` | `bigger(3, 8)` |
+| A call inside a call | `double (bigger 3 8)` | `double(bigger(3, 8))` |
+| The result | the body *is* the result | `return` |
+| `if` | always an expression | a statement, and also an expression |
+| Numbers | `Nat`: $0, 1, 2, \ldots$ | `int`: negative numbers too |
+| Who checks the types? | Lean 4 itself, before anything runs | a separate program, such as mypy |
+
+The brackets in the second row are the mistake that everybody makes in the first week. `double bigger 3 8` does not mean "double the bigger one". Lean 4 reads it as "call `double` with three arguments, `bigger`, `3` and `8`", and complains.
+
+The last row matters most.
+
+**Lean 4**
+
+```lean
+#eval double "ab"        -- compilation error: a Nat is expected
+```
+
+**Python**
+
+```python
+print(double("ab"))      # abab            mypy: error
+```
+
+> **Partly in Python:** the check of the types. mypy finds the mistake if you ask it. Python itself ignores the annotations, runs the program, and `"ab" + "ab"` is a perfectly good string.
+
+::: {.callout-warning title="Check yourself" icon=false}
+What does Lean 4 answer to `#check bigger 3`? The second argument is missing. Is this an error?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+It is not an error. The answer is `bigger 3 : Nat → Nat`. If we give `bigger` only its first argument, we get a function that is still waiting for a number. In Python `bigger(3)` fails with a `TypeError`. We shall make good use of this in the last lecture of this track.
+:::
+:::
+
+## Opening the box {#pattern-matching}
+
+[Required]{.label .required}
+
+### One question, three answers
+
+Let us go back to [the café of lecture 2](02-the-algebra-of-algebraic-data-types.qmd#signs). A payment was made in cash, by card, or with a voucher.
+
+**Lean 4**
+
+```lean
+inductive Item where
+  | coffee
+  | tea
+  | cake
+
+inductive Payment where
+  | cash
+  | card (isDebit : Bool) (isContactless : Bool)
+  | voucher (item : Item)
+```
+
+**Python**
+
+```python
+from dataclasses import dataclass
+from typing import Literal, assert_never
+
+@dataclass(frozen=True)
+class Cash:
+    pass
+
+@dataclass(frozen=True)
+class Card:
+    is_debit: bool
+    is_contactless: bool
+
+@dataclass(frozen=True)
+class Voucher:
+    item: Literal["coffee", "tea", "cake"]
+
+type Payment = Cash | Card | Voucher
+```
+
+::: {.callout-tip title="Worked example: what does a payment cost the café?" icon=false}
+**Problem.** The bank takes a fee for every payment by card: $10$ cents for a debit card, and for other cards $20$ cents if the payment was contactless and $30$ cents if it was not. Cash and vouchers cost nothing. Write a function that takes a payment and returns the fee in cents.
+
+**Solution.** The function receives a `Payment` and does not know which. So it asks, and it has an answer ready for each of the three constructors.
+
+**Lean 4**
+
+```lean
+def fee (payment : Payment) : Nat :=
+  match payment with
+  | Payment.cash => 0
+  | Payment.card isDebit isContactless =>
+      if isDebit then 10 else if isContactless then 20 else 30
+  | Payment.voucher _ => 0
+
+#eval fee (Payment.card false true)      -- 20
+```
+
+**Python**
+
+```python
+def fee(payment: Payment) -> int:
+    match payment:
+        case Cash():
+            return 0
+        case Card(is_debit, is_contactless):
+            if is_debit:
+                return 10
+            return 20 if is_contactless else 30
+        case Voucher(_):
+            return 0
+        case _:
+            assert_never(payment)
+
+print(fee(Card(False, True)))            # 20
+```
+:::
+
+Go through the Lean 4 version slowly.
+
+- `match payment with` asks the question: how was this payment built?
+- Every line that begins with `|` is one answer. On the left of `=>` stands a **pattern**: a constructor, with a place for each of its fields. On the right stands the result for this case.
+- In the pattern `Payment.card isDebit isContactless` the words `isDebit` and `isContactless` are *new names*. You choose them here. If the payment is a card, the first name gets the value of its first field, and the second name gets the value of the second.
+- The sign `_` says: there is a field here, and I do not need it.
+
+::: {.callout-note title="Definition: pattern matching" icon=false}
+To **match** a value against a list of patterns is to find the first pattern that has the shape of the value, and to give the names in this pattern to the corresponding parts of the value.
+:::
+
+Python has the same thing. The pattern `Card(is_debit, is_contactless)` looks like a call that makes a card, but no card is made here. Python asks whether the value is a `Card`, and gives the two names to its fields, in the order in which the dataclass declares them.
+
+(You have to keep this order in mind yourself. If you write `Card(is_contactless, is_debit)`, the names are swapped, both fields are `bool`, and nobody complains, neither Lean 4 nor mypy. We know this trap from [the first lecture](01-types-and-other-animals.qmd#meaning).)
+
+Very often a function does nothing but match on its argument. Lean 4 has a shorter spelling for this, and we shall use it from now on.
+
+```lean
+def fee' : Payment → Nat
+  | .cash => 0
+  | .card isDebit isContactless =>
+      if isDebit then 10 else if isContactless then 20 else 30
+  | .voucher _ => 0
+```
+
+The argument has lost its name, and the type now says "from `Payment` to `Nat`". Then come the cases, without `:=` and without `match`. The dot in `.cash` stands for `Payment.`: Lean 4 knows the type here, so we need not repeat it. (The sign `'` is an ordinary part of the name, as in mathematics: "$f$ prime".)
+
+### The forgotten case
+
+Three constructors, three cases. What happens if we forget the voucher?
+
+**Lean 4**
+
+```lean
+def forgetfulFee : Payment → Nat         -- compilation error: missing cases
+  | .cash => 0
+  | .card isDebit isContactless =>
+      if isDebit then 10 else if isContactless then 20 else 30
+```
+
+```text
+Missing cases:
+(Payment.voucher Item.coffee)
+(Payment.voucher Item.tea)
+(Payment.voucher Item.cake)
+```
+
+Lean 4 does not only refuse. It lists the values for which we have no answer.
+
+**Python**
+
+```python
+def forgetful_fee(payment: Payment) -> int:       # mypy: error
+    match payment:
+        case Cash():
+            return 0
+        case Card(is_debit, is_contactless):
+            if is_debit:
+                return 10
+            return 20 if is_contactless else 30
+
+print(forgetful_fee(Voucher("tea")))     # None
+```
+
+Python runs this without a word. No `case` fits the voucher, so `match` does nothing, the function comes to its end without a `return`, and the result is `None`. The café adds up its fees in the evening, and the program crashes there, far away from the mistake.
+
+mypy does object here: "Missing return statement". But this message helps only because the function promises an `int`. It does not say *what* is missing. In the first lecture we met [the better guard](01-types-and-other-animals.qmd#one-of-several-the-sum): a last case with `assert_never`. That is why `fee` above has one. Remove the voucher from `fee`, and mypy names it:
+
+```text
+error: Argument 1 to "assert_never" has incompatible type "Voucher"; expected "Never"
+```
+
+And if nobody runs mypy, the same line stops the program with an error in the right place, and not in the evening.
+
+> **Partly in Python:** the check that no case is missing. It needs the last case with `assert_never`, and it needs a type checker.
+
+### A name or a constructor? {#name-or-constructor}
+
+Before we go on, let me show you a trap that waits in both languages. We need a very small type for it, our old numerals. They will also be the heroes of the rest of the lecture.
+
+**Lean 4**
+
+```lean
+inductive Numeral where
+  | zero
+  | succ (previous : Numeral)
+deriving Repr, DecidableEq, Plausible.Arbitrary, Plausible.Shrinkable
+
+def three : Numeral := Numeral.succ (Numeral.succ (Numeral.succ Numeral.zero))
+```
+
+**Python**
+
+```python
+@dataclass(frozen=True)
+class Zero:
+    pass
+
+@dataclass(frozen=True)
+class Succ:
+    previous: "Numeral"
+
+type Numeral = Zero | Succ
+
+three: Numeral = Succ(Succ(Succ(Zero())))
+```
+
+(The line `deriving …` asks Lean 4 to write four things for us: how to print a numeral, how to compare two of them, and the generator and the shrinker from [the last lecture](03-property-based-testing.qmd#generators). If you have no project with [Plausible](#setup), leave out the two words that begin with `Plausible`, and later the examples that end with `plausible`.)
+
+Now we want to know whether a numeral is zero. Look closely at the pattern for zero.
+
+**Lean 4**
+
+```lean
+def isZeroWrong : Numeral → Bool
+  | zero => true                         -- accepted, but with a warning
+
+#eval isZeroWrong three                  -- true (!)
+```
+
+**Python**
+
+```python
+def is_zero_wrong(n: Numeral) -> bool:
+    match n:
+        case Succ(_):
+            return False
+        case Zero:                       # accepted. The brackets are missing
+            return True
+
+print(is_zero_wrong("banana"))           # True           mypy: error
+```
+
+Is three equal to zero? And why did Lean 4 not say that the case `succ` is missing?
+
+In a pattern a single word can mean two things: the name of a constructor, or a *new name* for whatever stands there. A new name fits every value. The constructor is called `Numeral.zero`, or `.zero` for short. The bare word `zero` is unknown to Lean 4 at this point, so it takes it for a new name, like `n` or `x`. The pattern fits everything, no case is missing, and every numeral "is zero".
+
+It is the same in Python. `Zero()` with brackets asks "is it a `Zero`?". `Zero` without brackets is a new variable, and it fits everything, even a banana. (The error of mypy is about the banana, which is not a numeral. About the pattern itself it says nothing.)
+
+Lean 4 at least warns us: "Local variable 'zero' resembles constructor 'Numeral.zero'". Read the warnings! Python sometimes helps too: if such a case is not the last one, it reports a `SyntaxError`, because the cases below it can never be reached.
+
+::: {.callout-important title="A pattern asks only if it names a constructor"}
+In Lean 4 write `.zero`, or open the type as below. In Python write `Zero()`, *with* the brackets. In Python *every* bare word in a pattern is a new name, even if there is a class with this name. In Lean 4 it is a new name if Lean 4 does not know a constructor of this name. And a new name does not ask anything. It accepts everything.
+:::
+
+We shall write `zero` and `succ` very often today, so we tell Lean 4 once that it should know these names without the word `Numeral` in front:
+
+```lean
+open Numeral
+```
+
+From this line on `zero` in a pattern *is* the constructor.
+
+## Plus one is not calculated {#plus-one}
+
+[Required]{.label .required}
+
+How does one calculate $n + 1$?
+
+The question sounds silly. But the [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd} track will begin with a list of things that are simply given, and "plus one" is on that list. Many students ask at this point: and who calculates it? Where is the program?
+
+Here is the program.
+
+**Lean 4**
+
+```lean
+def plusOne (n : Numeral) : Numeral := succ n
+```
+
+**Python**
+
+```python
+def plus_one(n: Numeral) -> Numeral:
+    return Succ(n)
+```
+
+There is nothing to calculate. A numeral is a description of how it was built, and `succ n` is the description "one step after `n`". To add one means to write one more `succ` in front. The type has done the work already, when it was declared.
+
+::: {.callout-important title="Plus one is a constructor"}
+On numerals, $+1$ is not an operation that has to be programmed. It is one of the two ways to build a numeral. The first operation that has to be programmed is $+$.
+:::
+
+A constructor can stand in two places, and it is worth looking at both. In an expression it **builds**: `succ n` is a new numeral. In a pattern it **takes apart**: `succ previous` asks "were you built by `succ`, and from what?". The predecessor is the first function that needs the second use.
+
+**Lean 4**
+
+```lean
+def pred : Numeral → Numeral
+  | zero => zero
+  | succ previous => previous
+
+#eval pred three         -- Numeral.succ (Numeral.succ (Numeral.zero))
+#eval pred zero          -- Numeral.zero
+```
+
+**Python**
+
+```python
+def pred(n: Numeral) -> Numeral:
+    match n:
+        case Zero():
+            return Zero()
+        case Succ(previous):
+            return previous
+
+print(pred(three))       # Succ(previous=Succ(previous=Zero()))
+print(pred(Zero()))      # Zero()
+```
+
+To go one step back, we need not subtract. We take off the outer `succ` and look at what was under it.
+
+But what is the predecessor of zero? There is none. The function has promised a numeral, so it has to return something, and we return zero. The function `Nat.pred` of Lean 4 does the same. It is a small lie in the type, and we shall repair it with `Option` in the last lecture of this track.
+
+`pred` undoes `succ`. In Lean 4 we can not only say this, we can prove it, and the proof is one word:
+
+```lean
+example (n : Numeral) : pred (succ n) = n := rfl
+```
+
+`rfl` means: calculate both sides, and you will see that they are the same. On the left, `pred` meets a `succ` and takes it off. What remains is `n`, whatever `n` is.
+
+> **Not possible in Python:** the proof. There we can only test the sentence `pred(plus_one(n)) == n` for many `n`.
+
+::: {.callout-warning title="Check yourself" icon=false}
+Now the other way round. Is `succ (pred n)` always equal to `n`?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+No. For zero the left side is `succ zero`, that is, one. For all other numerals it is true. It is our small lie that shows here: `pred` sends two different numerals, zero and one, to zero, so nobody can undo it.
+:::
+:::
+
+## A function that calls itself {#recursion}
+
+[Required]{.label .required}
+
+### Addition
+
+Plus one is given. Plus two is plus one, twice: `succ (succ m)`. Plus three is three times `succ`. But how do we write "plus $n$"? We do not know how many times to write `succ`. It depends on $n$.
+
+If something depends on $n$, we ask $n$. How were you built?
+
+- **By `zero`.** Then there is nothing to add, and the sum is $m$.
+- **By `succ` from some `previous`.** Then $n$ is one more than `previous`. So the sum is one more than $m + \text{previous}$. And how much is $m + \text{previous}$? This is our question again, but for a *smaller* numeral.
+
+**Lean 4**
+
+```lean
+def add (m : Numeral) : Numeral → Numeral
+  | zero => m
+  | succ previous => succ (add m previous)
+```
+
+**Python**
+
+```python
+def add(m: Numeral, n: Numeral) -> Numeral:
+    match n:
+        case Zero():
+            return m
+        case Succ(previous):
+            return Succ(add(m, previous))
+```
+
+(In Lean 4 the argument `m` stands before the colon, because it stays the same in all calls. Only the second argument is taken apart.)
+
+In the notation of school these two lines are
+
+$$m + 0 = m, \qquad m + (n + 1) = (m + n) + 1 .$$
+
+You have seen them before. They are the two lines on addition in the [historical overview](../../opening/01-historical-overview.qmd#counting-down-to-zero), the simplest example of the kind of definition that Dedekind justified in 1888. There they were mathematics. Now they are a program that you can run.
+
+::: {.callout-tip title="Worked example: two plus two" icon=false}
+**Problem.** Calculate `add two two` by hand.
+
+**Solution.** We write numerals as digits where we do not look inside. (We do this only on paper and in the widget below. In a Lean 4 file `add 2 2` is an error, because the digit `2` is not a `Numeral` there.) The second argument was built as `succ 1`, so the second line of the definition applies, and so on:
+
+$$
+\begin{aligned}
+\text{add}\; 2\; 2 &= \text{succ}\,(\text{add}\; 2\; 1) && \text{because } 2 = \text{succ}\; 1 \\
+&= \text{succ}\,(\text{succ}\,(\text{add}\; 2\; 0)) && \text{because } 1 = \text{succ}\; 0 \\
+&= \text{succ}\,(\text{succ}\; 2) && \text{because the case zero returns } m \\
+&= 4 .
+\end{aligned}
+$$
+
+There are three calls. Each of the first two leaves a `succ` behind, and the third one stops the descent.
+:::
+
+The type `Numeral` has two constructors, and the function has two cases. One of the constructors mentions `Numeral` itself, and exactly in this case the function calls itself. This is no accident. The function has the shape of the type.
+
+::: {.callout-note title="Definition: structural recursion" icon=false}
+A function is defined by **structural recursion** if one of its arguments gets smaller in every call: in the place of this argument, the function calls itself only with a part that a pattern has taken out of it.
+:::
+
+(In `add` this is the second argument. The first one stays as it is. In `eq` both get smaller.)
+
+::: {.callout-important title="A recipe for a function on a recursive type"}
+1. Write one case for every constructor.
+2. In a case without `previous`, give the answer directly.
+3. In a case with `previous`, *assume that the function already works for the smaller value*, and say how to get from that answer to yours.
+:::
+
+The third step is the one that needs some courage. Do not follow the calls down to the bottom in your head. Trust that `add m previous` is right, and ask only what is left to do. (One more `succ`.)
+
+### Equality
+
+When are two numerals equal? Now there are two boxes to open, and we open both at once.
+
+**Lean 4**
+
+```lean
+def eq : Numeral → Numeral → Bool
+  | zero, zero => true
+  | succ a, succ b => eq a b
+  | _, _ => false
+```
+
+**Python**
+
+```python
+def eq(m: Numeral, n: Numeral) -> bool:
+    match (m, n):
+        case (Zero(), Zero()):
+            return True
+        case (Succ(a), Succ(b)):
+            return eq(a, b)
+        case _:
+            return False
+```
+
+Read it aloud. If both are zero, they are equal. If both were built by `succ`, take one `succ` off each and ask again. In every other case one of them is zero and the other is not, and they are different.
+
+Both languages have an equality for our type already. Python gives `==` to every dataclass, and in Lean 4 we have asked for it with `DecidableEq`. Why do we write our own? First, to see that there is no magic in it. And second, because in the next lecture the equality that we get for free will be the wrong one.
+
+::: {.callout-caution title="Try it" icon=false}
+Watch the recursion. Choose a function and two numbers.
+
+```{=html}
+<form id="rec-form">
+  <label for="rec-f">Function:</label>
+  <select id="rec-f">
+    <option value="add">add</option>
+    <option value="eq">eq</option>
+  </select>
+  <label for="rec-m" style="margin-left:0.75rem">m:</label>
+  <input id="rec-m" type="number" min="0" max="9" value="2" style="width:4rem">
+  <label for="rec-n" style="margin-left:0.75rem">n:</label>
+  <input id="rec-n" type="number" min="0" max="9" value="3" style="width:4rem">
+  <button type="submit" class="btn btn-sm btn-primary">Run</button>
+</form>
+<p id="rec-msg" role="status" style="margin-top:0.75rem"></p>
+<ol id="rec-out" style="overflow-wrap:anywhere"></ol>
+<script>
+(function () {
+  function read(id) {
+    var text = document.getElementById(id).value.trim();
+    return /^[0-9]$/.test(text) ? Number(text) : null;
+  }
+  function wrap(k, inner) {
+    var out = inner, i;
+    for (i = 0; i < k; i += 1) { out = /^[0-9]$/.test(out) ? "succ " + out : "succ (" + out + ")"; }
+    return out;
+  }
+  function addSteps(m, n) {
+    var steps = [["add " + m + " " + n, ""]], k = 0, why;
+    while (n > 0) {
+      why = n + " is succ " + (n - 1);
+      n -= 1; k += 1;
+      steps.push([wrap(k, "add " + m + " " + n), why]);
+    }
+    steps.push([k === 0 ? String(m) : wrap(k, String(m)), "the case zero returns m"]);
+    if (k > 0) { steps.push([String(m + k), "written as a digit"]); }
+    return { steps: steps, calls: k + 1 };
+  }
+  function eqSteps(m, n) {
+    var steps = [["eq " + m + " " + n, ""]], calls = 1;
+    while (m > 0 && n > 0) {
+      m -= 1; n -= 1; calls += 1;
+      steps.push(["eq " + m + " " + n, "both were built by succ"]);
+    }
+    if (m === 0 && n === 0) { steps.push(["true", "both are zero"]); }
+    else { steps.push(["false", "one is zero, and the other is not"]); }
+    return { steps: steps, calls: calls };
+  }
+  function run() {
+    var msg = document.getElementById("rec-msg"), out = document.getElementById("rec-out");
+    var m = read("rec-m"), n = read("rec-n"), f = document.getElementById("rec-f").value, r;
+    while (out.firstChild) { out.removeChild(out.firstChild); }
+    if (m === null || n === null) { msg.textContent = "Please enter two whole numbers from 0 to 9."; return; }
+    r = f === "add" ? addSteps(m, n) : eqSteps(m, n);
+    r.steps.forEach(function (s) {
+      var li = document.createElement("li"), code = document.createElement("code");
+      code.textContent = s[0];
+      code.style.whiteSpace = "normal";
+      li.appendChild(code);
+      if (s[1]) { li.appendChild(document.createTextNode(" (" + s[1] + ")")); }
+      out.appendChild(li);
+    });
+    msg.textContent = "Calls of " + f + ": " + r.calls + ".";
+  }
+  document.getElementById("rec-form").addEventListener("submit", function (e) { e.preventDefault(); run(); });
+  run();
+})();
+</script>
+```
+
+1. How many calls does `add` need for $m = 9$, $n = 0$? And for $m = 0$, $n = 9$?
+2. On what does the number of calls of `eq` depend?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. One call, and ten calls. Our `add` looks only at its second argument, so $n + 1$ calls are needed, whatever $m$ is.
+2. On the smaller of the two numbers. As soon as one of them has reached zero, the answer is known.
+:::
+:::
+
+### Two bridges
+
+It is tiring to read `succ (succ (succ zero))`. So we build a bridge from our numerals to the ordinary numbers of the language, and one back.
+
+**Lean 4**
+
+```lean
+def toNat : Numeral → Nat
+  | zero => 0
+  | succ previous => 1 + toNat previous
+
+def ofNat : Nat → Numeral
+  | 0 => zero
+  | k + 1 => succ (ofNat k)
+
+def two : Numeral := succ (succ zero)
+
+#eval toNat (add two three)              -- 5
+#eval eq (add two three) (ofNat 5)       -- true
+#eval eq two three                       -- false
+```
+
+**Python**
+
+```python
+def to_int(n: Numeral) -> int:
+    match n:
+        case Zero():
+            return 0
+        case Succ(previous):
+            return 1 + to_int(previous)
+
+def from_int(k: int) -> Numeral:
+    if k <= 0:
+        return Zero()
+    return Succ(from_int(k - 1))
+
+two: Numeral = Succ(Succ(Zero()))
+
+print(to_int(add(two, three)))           # 5
+print(eq(add(two, three), from_int(5)))  # True
+print(eq(two, three))                    # False
+```
+
+Look at `ofNat`. It takes a `Nat` apart, and the patterns are `0` and `k + 1`. A pattern with a plus? Let us ask Lean 4 what a `Nat` is.
+
+```lean
+#print Nat
+```
+
+```text
+inductive Nat : Type
+number of parameters: 0
+constructors:
+Nat.zero : Nat
+Nat.succ : Nat → Nat
+```
+
+The natural numbers of Lean 4 are built exactly like our numerals, with the same two constructors. (For Lean 4 they are still two different types. That is why we need the bridges.) The digit `0` is a short form of `Nat.zero`, and `k + 1` in a pattern is `Nat.succ k`. We have not built a toy. We have built the real thing once more. (Only inside the computer Lean 4 stores its own numbers in a much better way. As a chain of `succ`, the number one million would need a million links.)
+
+> **Not possible in Python:** a pattern such as `k + 1`. The `int` of Python is not built from zero by steps. So `from_int` has to ask `k <= 0` and to subtract.
+
+## Does it ever end? {#termination}
+
+[Required]{.label .required}
+
+A function that calls itself can go on calling itself for ever. Here is one that runs in the wrong direction.
+
+**Lean 4**
+
+```lean
+def forever : Numeral → Numeral          -- compilation error: fail to show termination
+  | n => forever (succ n)
+```
+
+**Python**
+
+```python
+def forever(n: Numeral) -> Numeral:      # accepted
+    return forever(Succ(n))
+```
+
+Lean 4 refuses the definition. It wants to *see* that the recursion ends. For structural recursion it sees this at once. Each call gets a part of the value before, and by [the definition of a recursive type](02-the-algebra-of-algebraic-data-types.qmd#recursion) every value was built in finitely many steps. So after finitely many calls we are at the bottom. In `forever` the argument grows, and there is no bottom.
+
+Does this not contradict the theorem of the opening lecture, that nobody can decide whether a program stops? No. Lean 4 does not decide it for *every* program. It accepts the programs in which it can see the reason, and it refuses all others, some harmless ones among them. (We can then supply the reason ourselves. Or we mark the function with the word `partial`. Then we may run it, but we cannot prove anything about what it does.) [Rice's theorem, informally](../../opening/02-rice-theorem-informally.qmd#a-fourth-way-out) shows such a harmless one, and tells what we pay for this safety and what we get for it.
+
+> **Not possible in Python:** a check that a recursion ends. Python accepts `forever`, and we notice the mistake when we call it.
+
+Even then it does not really run for ever. Python counts the calls that are waiting for each other, and at a limit, usually $1000$, it gives up. This is a protection against functions like `forever`. But the counter cannot tell a bad function from a good one:
+
+```python
+import sys
+
+def build(k: int) -> Numeral:            # a loop, so that the building is not the problem
+    n: Numeral = Zero()
+    for _ in range(k):
+        n = Succ(n)
+    return n
+
+print(sys.getrecursionlimit())           # 1000
+print(to_int(build(900)))                # 900
+try:
+    print(to_int(build(1100)))
+except RecursionError as error:
+    print("RecursionError:", error)      # RecursionError: maximum recursion depth exceeded
+```
+
+`to_int` is correct, and it fails for the numeral $1100$. Our `eq` fails there too, and so does Python's own `==` for dataclasses. For the homework and for your tests this means: **keep the numerals small.**
+
+When a program runs in Lean 4, there is no such counter, but there is no magic either. Lean 4 promises that a recursion ends. It does not promise that there is enough room for all the calls that are waiting. (This room is a part of the memory, and it is called the *stack*.) On my computer `toNat (ofNat 1000000)` gave the right answer, and with three million Lean 4 crashed. (There is a limit for *proofs*, though. If you try to prove `toNat (ofNat 3000) = 3000` by `rfl`, Lean 4 answers: "maximum recursion depth has been reached".)
+
+::: {.callout-warning title="Check yourself" icon=false}
+This function takes off *two* `succ` at once. Is it structural recursion? Will Lean 4 accept it?
+
+```lean
+def half : Numeral → Numeral
+  | zero => zero
+  | succ zero => zero
+  | succ (succ n) => succ (half n)
+```
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Yes, twice. The name `n` stands for a part of the argument, only a deeper one, and the pattern has taken it out. Notice also that there are three cases now, and still none is missing: a numeral is zero, or one, or at least two. And `half` of five is two, because the remainder is thrown away.
+:::
+:::
+
+## Three laws, and a liar who obeys them {#laws}
+
+[Required]{.label .required}
+
+### What do we expect from an equality?
+
+Is our `eq` right? We could try some examples. But since [the last lecture](03-property-based-testing.qmd) we know a better question: what must be true for *all* numerals?
+
+We expect three things from anything that calls itself an equality.
+
+::: {.callout-note title="Definition: equivalence relation" icon=false}
+A relation $\sim$ is an **equivalence relation** if for all $a$, $b$, $c$
+
+- $a \sim a$ (it is **reflexive**),
+- if $a \sim b$, then $b \sim a$ (it is **symmetric**),
+- if $a \sim b$ and $b \sim c$, then $a \sim c$ (it is **transitive**).
+:::
+
+These laws are old. "Things which equal the same thing also equal one another" is the first of the common notions in Euclid's *Elements*, and it is very close to our third law.
+
+Every law is a sentence about all numerals, so every law is a property. In Lean 4 the generator was made together with the type. In Python we write it ourselves, and it follows the equation of the type, $N = 1 + N$: a numeral is zero, or the successor of a smaller one.
+
+**Lean 4**
+
+```lean
+example : ∀ n : Numeral, eq n n = true := by plausible
+example : ∀ m n : Numeral, eq m n = eq n m := by plausible
+example : ∀ a b c : Numeral,
+    eq a b = true → eq b c = true → eq a c = true := by plausible
+```
+
+**Python**
+
+```python
+from hypothesis import given
+from hypothesis import strategies as st
+
+numerals: st.SearchStrategy[Numeral] = st.recursive(    # N = 1 + N
+    st.just(Zero()), lambda smaller: st.builds(Succ, smaller)
+)
+
+@given(numerals)
+def test_reflexive(n: Numeral) -> None:
+    assert eq(n, n)
+
+@given(numerals, numerals)
+def test_symmetric(m: Numeral, n: Numeral) -> None:
+    assert eq(m, n) == eq(n, m)
+
+@given(numerals, numerals, numerals)
+def test_transitive(a: Numeral, b: Numeral, c: Numeral) -> None:
+    if eq(a, b) and eq(b, c):
+        assert eq(a, c)
+```
+
+(Read `∀ n : Numeral` as "for every numeral `n`". The arrow `→` between two sentences means "if …, then …".)
+
+(In the last lecture I recommended `assume` for a condition. Here I write `if` on purpose, because I want to count something.)
+
+No counterexample is found in either language. But wait. The third property has a condition, and we have learned to be suspicious of conditions. If three numerals are chosen at random, how often are they all equal? If hardly ever, the line with `assert` is hardly ever reached, and the test is asleep. So I counted. In $1000$ cases the `assert` was reached $168$ times, about once in six. That is enough. But we owe it to a habit of the generator: it makes small numerals, and in that run none was larger than $6$. Among small numerals it is easy to find equal ones.
+
+### The liar
+
+So `eq` obeys all three laws. Can we go home?
+
+Let us make a mistake on purpose. When both numerals are successors, we forget to compare what is under the `succ`.
+
+**Lean 4**
+
+```lean
+def wrongEq : Numeral → Numeral → Bool
+  | zero, zero => true
+  | succ _, succ _ => true               -- the mistake: we do not look inside
+  | _, _ => false
+
+#eval wrongEq two three                  -- true (!)
+
+example : ∀ n : Numeral, wrongEq n n = true := by plausible
+example : ∀ m n : Numeral, wrongEq m n = wrongEq n m := by plausible
+example : ∀ a b c : Numeral,
+    wrongEq a b = true → wrongEq b c = true → wrongEq a c = true := by plausible
+```
+
+**Python**
+
+```python
+def wrong_eq(m: Numeral, n: Numeral) -> bool:
+    match (m, n):
+        case (Zero(), Zero()):
+            return True
+        case (Succ(_), Succ(_)):
+            return True                  # the mistake: we do not look inside
+        case _:
+            return False
+
+print(wrong_eq(two, three))              # True
+
+@given(numerals, numerals, numerals)
+def test_the_liar_obeys_all_three_laws(a: Numeral, b: Numeral, c: Numeral) -> None:
+    assert wrong_eq(a, a)
+    assert wrong_eq(a, b) == wrong_eq(b, a)
+    if wrong_eq(a, b) and wrong_eq(b, c):
+        assert wrong_eq(a, c)
+```
+
+For this function two equals three, and it passes all the tests! We were not unlucky with the random numbers. A million cases would not help, because the laws are really *true* for `wrong_eq`. It asks: "are you both zero, or both not zero?" This is an honest equivalence relation. It puts all numerals into two bags, the bag with zero and the bag with all the rest, and calls everything in the same bag equal.
+
+The laws tell us that a function behaves like *an* equality. They do not tell us *which* one.
+
+::: {.callout-caution title="Try it" icon=false}
+Make your own equality for the numerals $0$, $1$, $2$ and $3$. A tick in row $a$ and column $b$ means that you call $a$ and $b$ equal. Can you obey all three laws, and still be wrong?
+
+```{=html}
+<form id="rel-form" onsubmit="return false">
+  <div id="rel-table"></div>
+</form>
+<ul id="rel-out" role="status" style="margin-top:0.75rem"></ul>
+<script>
+(function () {
+  var N = 4, table = document.createElement("table"), out = document.getElementById("rel-out"), box = [];
+  function cell(row, tag, text) {
+    var c = document.createElement(tag);
+    c.style.padding = "0.25rem 0.75rem"; c.style.textAlign = "center";
+    if (text !== undefined) { c.textContent = text; }
+    row.appendChild(c); return c;
+  }
+  function on(a, b) { return box[a][b].checked; }
+  function say(name, bad) {
+    var li = document.createElement("li");
+    li.textContent = name + ": " + (bad ? "broken. " + bad : "holds.");
+    out.appendChild(li); return !bad;
+  }
+  function check() {
+    var a, b, c, refl = "", symm = "", trans = "", same = "", ok;
+    for (a = 0; a < N; a += 1) {
+      if (!refl && !on(a, a)) { refl = a + " is not equal to itself."; }
+      for (b = 0; b < N; b += 1) {
+        if (!symm && on(a, b) && !on(b, a)) { symm = a + " equals " + b + ", but " + b + " does not equal " + a + "."; }
+        if (!same && on(a, b) !== (a === b)) { same = "You say that " + a + " and " + b + " are " + (on(a, b) ? "equal." : "different."); }
+        for (c = 0; c < N; c += 1) {
+          if (!trans && on(a, b) && on(b, c) && !on(a, c)) { trans = a + " equals " + b + " and " + b + " equals " + c + ", but " + a + " does not equal " + c + "."; }
+        }
+      }
+    }
+    while (out.firstChild) { out.removeChild(out.firstChild); }
+    ok = say("Reflexive", refl);
+    ok = say("Symmetric", symm) && ok;
+    ok = say("Transitive", trans) && ok;
+    say("The same answer as counting", same);
+    if (ok && same) {
+      var li = document.createElement("li"), s = document.createElement("strong");
+      s.textContent = "All three laws hold, and it is still not the equality of numbers.";
+      li.appendChild(s); out.appendChild(li);
+    }
+  }
+  var head = document.createElement("tr"), a, b, row, input;
+  table.style.width = "auto";
+  document.getElementById("rel-table").appendChild(table);
+  cell(head, "th", "a \\ b");
+  for (b = 0; b < N; b += 1) { cell(head, "th", String(b)); }
+  table.appendChild(head);
+  for (a = 0; a < N; a += 1) {
+    row = document.createElement("tr"); box.push([]);
+    cell(row, "th", String(a));
+    for (b = 0; b < N; b += 1) {
+      input = document.createElement("input");
+      input.type = "checkbox"; input.checked = a === b;
+      input.setAttribute("aria-label", a + " equals " + b);
+      input.addEventListener("change", check);
+      box[a].push(input); cell(row, "td").appendChild(input);
+    }
+    table.appendChild(row);
+  }
+  check();
+})();
+</script>
+```
+
+1. Tick also "$1$ equals $2$". Which law breaks? Repair it.
+2. How many equalities on these four numerals obey all three laws? (Think of bags.)
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. Symmetry. You have to tick "$2$ equals $1$" as well. Then all three laws hold, and $1$ and $2$ lie in one bag.
+2. Fifteen: as many as there are ways to distribute four things among bags, where the bags have no names. With one bag there is $1$ way, with two bags there are $7$, with three $6$, and with four $1$. Only the last one, where everybody has a bag of their own, is the equality of numbers. The other fourteen are liars, and the laws catch none of them.
+:::
+:::
+
+### An anchor
+
+How do we catch the liar? All three laws speak only about `eq` itself. They compare one answer of `eq` with another answer of `eq`. If the whole family of answers is wrong in the same way, nobody notices. We need one property that connects `eq` with something *outside*, something that we trust already. Here we have such a thing: two numerals are equal exactly if we get the same number when we count.
+
+**Lean 4**
+
+```lean
+example : ∀ m n : Numeral, eq m n = (toNat m == toNat n) := by plausible
+
+example : ∀ m n : Numeral, wrongEq m n = (toNat m == toNat n) := by
+  plausible                              -- compilation error: a counterexample
+```
+
+**Python**
+
+```python
+@given(numerals, numerals)
+def test_same_as_counting(m: Numeral, n: Numeral) -> None:
+    assert eq(m, n) == (to_int(m) == to_int(n))
+
+@given(numerals, numerals)
+def test_wrong_same_as_counting(m: Numeral, n: Numeral) -> None:         # this test fails
+    assert wrong_eq(m, n) == (to_int(m) == to_int(n))
+```
+
+Our `eq` passes. The liar is caught at once, by both tools. Hypothesis shows the pair one and two. Plausible does not always find the smallest pair. In one of my runs it was the same one, and in another run it was one and five:
+
+```text
+Found a counter-example!
+m := Numeral.succ (Numeral.zero)
+n := Numeral.succ (Numeral.succ (Numeral.zero))
+issue: true = false does not hold
+```
+
+(In the Lean 4 lines above there are two signs for "equal". `==` calculates `true` or `false`, as in Python. `=` makes a *sentence*, which can be tested or proved.)
+
+In the last lecture this pattern had a name, [the oracle](03-property-based-testing.qmd#oracle): somebody already knows the answer. We can use a second oracle too, the equality that the languages gave us for free. In Python it is `eq(m, n) == (m == n)`. In Lean 4 it is `eq m n = decide (m = n)`, where `decide` turns the sentence `m = n` into `true` or `false`.
+
+::: {.callout-important title="Laws need an anchor"}
+Laws describe how an operation behaves towards itself. At least one property has to tie it to the world outside. Without this anchor the whole system can drift away together.
+:::
+
+Keep this in mind. In the next two lectures we shall write laws for sets and for lists, and each time we shall ask: where is the anchor?
+
+## A proof has the same shape {#proof}
+
+[Optional]{.label .optional}
+
+Plausible tried a hundred numerals and found nothing against `eq n n = true`. We can do better, and all the tools are already on the table.
+
+```lean
+theorem eq_refl : ∀ n : Numeral, eq n n = true
+  | zero => rfl
+  | succ previous => eq_refl previous
+```
+
+Look at it for a moment. This is a function on numerals! It has one case for each constructor. For `zero` both sides calculate to the same thing, `rfl`. For `succ previous` we look at the definition of `eq`: to compare `succ previous` with itself, it takes off one `succ` on each side and compares `previous` with itself. So a proof for `previous` is already the proof that we need, and the function gets it by calling *itself* on the smaller numeral. Only the results are unusual: for a numeral $n$ this function returns a proof that $n$ is equal to itself.
+
+And why may a proof call itself? For the same reason as `add`. Lean 4 checks that the recursion ends. If it did not check this, we could prove anything by "it is true because it is true".
+
+You know this way of proving from mathematics. Show it for zero, and show how to get from each number to the next. It is called **induction**. So here is a secret that is hidden in most textbooks: a proof by induction is a recursive function.
+
+One more, because it is a small surprise. That $m + 0 = m$ is the first line of our definition of `add`, so `rfl` is enough. But $0 + n = n$ is *not* a line of the definition. It is true, and we have to work for it:
+
+```lean
+example (m : Numeral) : add m zero = m := rfl
+
+theorem zero_add : ∀ n : Numeral, add zero n = n
+  | zero => rfl
+  | succ previous => congrArg succ (zero_add previous)
+```
+
+In the second case the recursive call gives us `add zero previous = previous`. The words `congrArg succ` put a `succ` in front of both sides, and this is what we wanted.
+
+> **Not possible in Python:** all of this section.
+
+Did you like this? The sentence $0 + n = n$ is the first level of the "Addition World" in the [Natural Number Game](https://adam.math.hhu.de/#/g/leanprover-community/nng4). There you prove it in another style, step by step, with commands that are called *tactics*.
+
+More about proofs comes in the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track.
+
+## What we have learned {#summary}
+
+[Required]{.label .required}
+
+| Idea | Lean 4 | Python |
+|---|---|---|
+| A function on a type has one case for each constructor | `match … with`, or the cases directly after the type | `match` and `case` |
+| A case is forgotten | compilation error, with a list of what is missing | `None`; with `assert_never` mypy names the missing case |
+| A constructor in a pattern | `.zero`, or `zero` after `open Numeral` | `Zero()`, with brackets |
+| Plus one | the constructor `succ` | the class `Succ` |
+| A recursive type gives a recursive function | it calls itself on `previous` | it calls itself on `previous` |
+| A recursion that does not end | compilation error | `RecursionError`, when it is called |
+| Laws of equality | tested with `plausible`; can be proved | tested with Hypothesis |
+
+Our numerals can be added and compared for equality. But we cannot yet say which of two numerals is the *smaller* one. This is the first part of the homework [\[TBD: link to the homework\]]{.tbd}, and you will need it at once. In the next lecture the numerals get a job. They become the elements of a set, the set is a tree, and to find our way in this tree we have to know at every branch whether to go to the left or to the right.
+
+## Check yourself {#check-yourself}
+
+[Required]{.label .required}
+
+These questions go through the whole lecture. Try to answer before you open the solution, on paper if you can.
+
+::: {.callout-warning title="Check yourself 1: read Lean 4" icon=false}
+What is the answer of Lean 4 to each line? One of them is an error.
+
+1. `#eval double (double 3)`
+2. `#eval bigger (double 2) 3`
+3. `#eval double double 3`
+4. `#eval 3 - 8`
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. `12`.
+2. `4`.
+3. An error. Lean 4 reads this as a call of `double` with two arguments, and the first of them is a function and not a number.
+4. `0`. Without another hint these are natural numbers, and there is nothing below zero. It is the same small lie as in our `pred`.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 2: the item of a voucher" icon=false}
+Write a function that returns the item of a voucher. What should it return for cash and for a card? What is its result type?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+For the other payments there is no item, and the type should say so. The result is [a value that may be missing](02-the-algebra-of-algebraic-data-types.qmd#option).
+
+```lean
+def voucherItem : Payment → Option Item
+  | .voucher item => some item
+  | _ => none
+```
+
+```python
+def voucher_item(payment: Payment) -> Literal["coffee", "tea", "cake"] | None:
+    match payment:
+        case Voucher(item):
+            return item
+        case _:
+            return None
+```
+
+The last case accepts everything else. This is short, but it has a price: if somebody adds a fourth way to pay next year, no checker will ask what to do with it.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 3: does the order matter?" icon=false}
+1. In `fee`, exchange the lines for cash and for the card. Does the result change?
+2. In `eq`, move the last case, `_, _ => false`, to the second place. What happens in Lean 4? What happens in Python with `case _`?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. No. A payment that is a card is not cash, so at most one of the patterns fits, and it does not matter which one we try first.
+2. Now it matters, because `_` fits everything, and the first pattern that fits wins. The case for two successors could never be reached. Both languages notice it: Lean 4 reports a "redundant alternative", and Python a `SyntaxError`: "wildcard makes remaining patterns unreachable".
+:::
+:::
+
+::: {.callout-warning title="Check yourself 4: find the mistake" icon=false}
+A friend shows you this function and says: "It works, I tried it with zero." What does it return for `three`, and why?
+
+```python
+def describe(n: Numeral) -> str:
+    match n:
+        case Zero:
+            return "zero"
+```
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+It returns `"zero"` for every numeral. [Without the brackets](#name-or-constructor) `Zero` is not a question but a new variable, and it accepts everything. The repair is `case Zero():`, and then a case for `Succ` is needed too.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 5: even or odd?" icon=false}
+Write `isEven` for numerals with the [recipe](#recursion). Do not use `half` or `toNat`.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Zero is even. And if we already know the answer for `previous`, the answer for the next numeral is the opposite.
+
+```lean
+def isEven : Numeral → Bool
+  | zero => true
+  | succ previous => !isEven previous
+```
+
+```python
+def is_even(n: Numeral) -> bool:
+    match n:
+        case Zero():
+            return True
+        case Succ(previous):
+            return not is_even(previous)
+```
+
+(The sign `!` means "not" in Lean 4.)
+:::
+:::
+
+::: {.callout-warning title="Check yourself 6: twice as much" icon=false}
+Write a function that doubles a numeral. Do not use `add`.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Twice zero is zero. If $n$ is one more than `previous`, then $2 \cdot n$ is *two* more than twice `previous`.
+
+```lean
+def twice : Numeral → Numeral
+  | zero => zero
+  | succ previous => succ (succ (twice previous))
+```
+
+```python
+def twice(n: Numeral) -> Numeral:
+    match n:
+        case Zero():
+            return Zero()
+        case Succ(previous):
+            return Succ(Succ(twice(previous)))
+```
+:::
+:::
+
+::: {.callout-warning title="Check yourself 7: the other addition" icon=false}
+Our `add` takes its *second* argument apart. Write `addLeft`, which takes the first one apart. Do the two functions always give the same result? How can you find out?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+$0 + n = n$, and $(m + 1) + n = (m + n) + 1$.
+
+```lean
+def addLeft : Numeral → Numeral → Numeral
+  | zero, n => n
+  | succ previous, n => succ (addLeft previous n)
+
+example : ∀ m n : Numeral, addLeft m n = add m n := by plausible
+```
+
+```python
+def add_left(m: Numeral, n: Numeral) -> Numeral:
+    match m:
+        case Zero():
+            return n
+        case Succ(previous):
+            return Succ(add_left(previous, n))
+
+@given(numerals, numerals)
+def test_two_additions(m: Numeral, n: Numeral) -> None:
+    assert add_left(m, n) == add(m, n)
+```
+
+They agree. This is the pattern [different paths, same destination](03-property-based-testing.qmd#two-paths). Only the number of calls is different: $m + 1$ here, and $n + 1$ for `add`.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 8: which ones does Lean 4 accept?" icon=false}
+Decide before you run them. Which of these definitions are accepted, and why? (For once the errors are not marked.)
+
+```lean
+def f : Numeral → Numeral
+  | zero => zero
+  | succ previous => f previous
+
+def g : Numeral → Numeral
+  | zero => zero
+  | n => g n
+
+def h : Numeral → Numeral
+  | succ previous => previous
+```
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Only `f`. It calls itself on `previous`, a part of its argument. (It is not a very useful function: it always returns zero.)
+
+`g` calls itself on the same numeral again and never comes to an end. Lean 4 says that it failed to show termination.
+
+`h` ends immediately, but it has no answer for zero: a missing case.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 9: two more candidates" icon=false}
+Which of the three laws hold for a function that always returns `true`? Which hold for one that always returns `false`? Does the property "same as counting" catch them?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Always `true` obeys all three laws. It puts all numerals into one bag. It is an even bigger liar than `wrongEq`.
+
+Always `false` is not reflexive. But it is symmetric, and it is transitive too: the condition "if $a \sim b$ and $b \sim c$" is never fulfilled, so nothing can go wrong. A test of transitivity would be green and asleep.
+
+The anchor catches both. Always `true` fails for zero and one, and always `false` fails for zero and zero.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 10: a proof (optional)" icon=false}
+Prove in Lean 4 that `eq` is symmetric. Two arguments with two constructors each make four cases.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+```lean
+theorem eq_symm : ∀ m n : Numeral, eq m n = eq n m
+  | zero, zero => rfl
+  | zero, succ _ => rfl
+  | succ _, zero => rfl
+  | succ a, succ b => eq_symm a b
+```
+
+In the first three cases both sides can be calculated. In the last one both sides lose a `succ`, and the proof calls itself on the two smaller numerals.
+:::
+:::
+
+## Sources and references
+
+Every source below was opened for this lecture on 28 or 29 December 2026.
+
+Setting up Lean 4, and learning more:
+
+- Lean, [Install](https://lean-lang.org/install/) and [Manual Installation](https://lean-lang.org/install/manual/): the editor, its extension and the setup guide.
+- [Manual of the Lean 4 extension for VS Code](https://github.com/leanprover/vscode-lean4/blob/master/vscode-lean4/manual/manual.md): how to create a project, and how to type special signs.
+- [Plausible](https://github.com/leanprover-community/plausible): the library for property-based testing.
+- Lean, [Learn](https://lean-lang.org/learn/): the overview of books, documentation and games.
+- D. T. Christiansen, [Functional Programming in Lean](https://lean-lang.org/functional_programming_in_lean/); [The Lean Language Reference](https://lean-lang.org/doc/reference/latest/); J. Avigad, L. de Moura, S. Kong and S. Ullrich, [Theorem Proving in Lean 4](https://lean-lang.org/theorem_proving_in_lean4/).
+- [Lean Game Server](https://adam.math.hhu.de/), with the [Natural Number Game](https://github.com/leanprover-community/NNG4) by K. Buzzard and J. Eugster: games that teach how to prove in Lean 4.
+
+Lean 4 in this lecture:
+
+- D. T. Christiansen, *Functional Programming in Lean*, sections [Datatypes and Patterns](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Datatypes-and-Patterns/) and [Additional Conveniences](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Additional-Conveniences/): `Nat` as an inductive type, the predecessor and addition by pattern matching, structural recursion; the short form of a function that only matches, matching on two values, and patterns such as `n + 1`.
+- *The Lean Language Reference*, [Recursive Definitions](https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/) and [Natural Numbers](https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/): which recursive functions Lean 4 accepts and why it is strict, and how the computer stores a `Nat`.
+
+Python:
+
+- D. F. Moisset, [Structural Pattern Matching: Tutorial](https://peps.python.org/pep-0636/), PEP 636: `match`, patterns for classes and dataclasses, and the order of the fields.
+- Python documentation, [The `match` statement](https://docs.python.org/3.13/reference/compound_stmts.html#the-match-statement): the first pattern that fits is chosen, a bare name always fits, and a pattern that fits everything must be the last one.
+- Python documentation, [`sys.getrecursionlimit`](https://docs.python.org/3.13/library/sys.html#sys.getrecursionlimit): the limit of the recursion and its purpose.
+
+Equality:
+
+- Euclid, *Elements*, Book I, [Common Notions](https://mathcs.clarku.edu/~djoyce/java/elements/bookI/cn.html), edited by D. E. Joyce: the first common notion.
+
+For properties, generators and oracles see the sources of [the last lecture](03-property-based-testing.qmd#sources-and-references).
+
+Some statements rest on running the code and not on a page that says so: the messages and counterexamples, the traps with `zero` and `Zero`, the $168$ of $1000$ cases, and the sizes at which the recursion fails. The code was run with Python 3.13, mypy 2.3.1, Hypothesis 6.179, Lean 4.37.1 and Plausible for Lean 4.37. Random tools can print other results on your computer.
