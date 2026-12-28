@@ -48,7 +48,7 @@ You can run the examples yourself, and I recommend it. For Python you know how. 
 
 And sometimes an idea has no counterpart in one of the two languages. Then the text says so. These places are not gaps in the lecture. They are often where we learn most.
 
-## Answer 1: an embedded particle {#particle}
+## Answer 1: An embedded particle {#particle}
 
 [Required]{.label .required} · Point of view: **everyday programming**
 
@@ -87,7 +87,7 @@ Already here the two languages behave differently. Both reject the last definiti
 
 **What this answer misses.** The list of particles is fixed by the people who made the language. But we write programs about users, parcels and cats, and none of them is built in. Where do these types come from?
 
-## Answer 2: a label {#label}
+## Answer 2: A label {#label}
 
 [Required]{.label .required} · Point of view: **everyday programming**
 
@@ -133,7 +133,7 @@ Zoology knows this way too, and it even uses our word. When zoologists describe 
 
 **What this answer misses.** A label tells us that something is a user. It does not tell us what a user *is*. Has a user a name? An age? The label is silent.
 
-## Answer 3: a combination of properties {#properties}
+## Answer 3: A combination of properties {#properties}
 
 [Required]{.label .required} · Point of view: **everyday programming**
 
@@ -268,7 +268,7 @@ With classes no: a class is nominal, and the labels are different. With `TypedDi
 
 **What this answer misses.** Two structures can be equal and still mean different things, a person and a cat for example. And there is something else. A label or a structure gives us a *rule* for deciding whether a value belongs to a type. It does not show us all these values together. So let us now start from the other side, from the values.
 
-## Answer 4: a set of values {#set}
+## Answer 4: A set of values {#set}
 
 [Required]{.label .required} · Point of view: **values and their descriptions**
 
@@ -359,7 +359,7 @@ Now you can go on asking. `Type` must have a type as well, and Lean 4 calls it `
 
 **What this answer misses.** PEP 483 says more than "a set of values". It adds "and a set of functions", because a set alone does not tell us what we may *do* with its elements. And there is a second difficulty. The number $4$ belongs to many sets at once. Which of them is its type?
 
-## Answer 5: an interpretation {#interpretation}
+## Answer 5: An interpretation {#interpretation}
 
 [Required]{.label .required} · Point of view: **values and their descriptions**
 
@@ -489,7 +489,7 @@ We declared the static type as `object`. The class of the value is `int`: `type(
 
 **What this answer misses.** We could write `int`, `float`, `object` and `Any` for the same value. But we could not write `str`. So the interpretations are not arbitrary. Some types fit together and others do not, and there must be an order behind it.
 
-## Answer 6: a place in a hierarchy {#hierarchy}
+## Answer 6: A place in a hierarchy {#hierarchy}
 
 [Required]{.label .required} · Point of view: **values and their descriptions**
 
@@ -521,7 +521,7 @@ flowchart BT
 
 An arrow means: every value of the lower type is also a value of the upper type. (There is no arrow from `int` to `float`, although we could write `b: float = 2 + 2`. The checker accepts this by a special rule, for convenience. And `Any` is missing on purpose. We shall come to it.) Such a picture has two natural questions. Is there something at the very top? And is there something at the very bottom?
 
-### At the top: does everything have a type?
+### At the top: Does everything have a type?
 
 Is there a type to which *every* value belongs? In Python there is: `object`.
 
@@ -548,9 +548,16 @@ The third line is remarkable. The class of `type` is `type`. The chain ends in a
 >
 > And there is no circle at the end of the chain. In Python the type of `type` is `type` again. In Lean 4 the type of `Type` is *not* `Type` but `Type 1`, the type of `Type 1` is `Type 2`, and so on without end.
 
-Which of the two is right, the circle or the ladder? You know this question from the [historical overview](../../opening/01-historical-overview.qmd#two-repairs). Russell built the ladder: he sorted all objects into levels, so that no collection could contain itself. And in 1937 Willard Van Orman Quine, after whom the programs that print themselves are named, showed [another way](../../opening/01-historical-overview.qmd#mathematicians-ask-to-be-checked). His set theory has no ladder, and in it there *is* a set of everything, which contains even itself. For more than eighty years nobody knew whether this was free of contradictions, until it was verified, of all things, in Lean. So Lean 4 follows Russell, and Python's `type` looks a little like Quine's world, only that nobody has ever tried to prove anything with it. Why Lean 4 cannot allow the circle is told in [the type of types](#the-type-of-types).
+Is the ladder really necessary? You know this question from the [historical overview](../../opening/01-historical-overview.qmd#two-repairs). Russell built the first one. He sorted all *objects* into levels, and a collection may contain only things from the level directly below its own. Whether a collection contains itself is then a question that cannot even be asked.
 
-### At the bottom: is there a type with no things?
+In 1937 Willard Van Orman Quine, after whom the programs that print themselves are named, moved the ladder to [another place](../../opening/01-historical-overview.qmd#mathematicians-ask-to-be-checked). In his set theory the objects have no levels. There is only one kind of them, the sets. The levels are used only to test a *formula*: a property may define a set if one can write a level next to each of its variables, so that in every "$x \in y$" the level of $y$ is one higher than the level of $x$. After the test the levels are forgotten.
+
+- "$x \notin x$" fails the test, because $x$ would have to be one level higher than itself. So Russell's collection cannot be formed.
+- "$x = x$" passes. It is true of everything, so there *is* a set of everything. And since this set is one of the things, it even contains itself.
+
+So Quine did not throw the ladder away. He took it out of the world and put it into the grammar. It took more than eighty years until there was a proof that no contradiction hides in this theory, and the proof was checked, of all things, in Lean. Lean 4 itself follows Russell: there the types themselves stand on the ladder. Why Lean 4 cannot allow a circle such as Python's is told in [the type of types](#the-type-of-types).
+
+### At the bottom: Is there a type with no things?
 
 Now to the lower end of the picture. Is there a type that has no values at all? Try to imagine one before you read on. What could it be good for?
 
@@ -585,7 +592,7 @@ The last line of the Lean 4 example goes the other way: a function that *takes* 
 
 The same reasoning explains why `Never` stands at the very bottom of the picture. The arrows say that every value of `Never` is also an `int`, a `str` and everything else. There is no value that could show the opposite.
 
-### Almost at the bottom: the type with one value
+### Almost at the bottom: The type with one value
 
 Between nothing and everything there is a small animal that is often mistaken for nothing: the type with exactly one value.
 
@@ -740,11 +747,11 @@ $0$, $1$, $2$ and $3$.
 
 **What this answer misses.** In a hierarchy a type is *below* or *above* another one. But `int` and `str` are neither. What if we need something that is sometimes the one and sometimes the other?
 
-## Answer 7: a choice {#choice}
+## Answer 7: A choice {#choice}
 
 [Required]{.label .required} · Point of view: **values and their descriptions**
 
-### Or: the union
+### Or: The union
 
 "To be `int` or `str`, that is the question." If neither of two types fits alone, we can build a new one from both.
 
@@ -779,7 +786,7 @@ def neither : Nat ⊕ String := 42              -- compilation error: no tag
 
 > **Not possible in Lean 4.** There is no union of the Python kind. The nearest thing is the type `Nat ⊕ String`, where every value has to carry a *tag*: `Sum.inl` for the left type, `Sum.inr` for the right one. The bare number `42` is not accepted. This small tag will become important when the mathematicians speak.
 
-### And: the intersection
+### And: The intersection
 
 The opposite of a choice is to take both. Hamlet had to decide. Could we avoid the decision, and be `int` *and* `str` at the same time?
 
@@ -792,6 +799,8 @@ both = int & str        # mypy: error. At run time: TypeError
 And if there were, what could we do with it? No value is a number and a string at once. The type would be empty.
 
 But "both" is not always so hopeless. Something can very well have a price *and* a weight. For protocols we can say it, by inheriting from two of them.
+
+**Python**
 
 ```python
 from typing import Protocol
@@ -809,6 +818,44 @@ def shipping(p: Parcel) -> int:
     return p.price() + 10 * p.weight()
 ```
 
+**Lean 4**
+
+```lean
+class HasPrice (α : Type) where
+  price : α → Nat
+
+class HasWeight (α : Type) where
+  weight : α → Nat
+
+def shipping {α : Type} [HasPrice α] [HasWeight α] (p : α) : Nat :=
+  HasPrice.price p + 10 * HasWeight.weight p
+
+structure Book where
+  euros : Nat
+  kilos : Nat
+
+instance : HasPrice Book where
+  price book := book.euros
+
+instance : HasWeight Book where
+  weight book := book.kilos
+
+structure Idea where
+  euros : Nat
+
+instance : HasPrice Idea where
+  price idea := idea.euros
+
+#eval shipping (Book.mk 20 2)       -- 40
+#eval shipping (Idea.mk 1000)       -- compilation error: an idea has no weight
+```
+
+In Lean 4 we use the type classes that we know from [answer 3](#properties). The two pairs of square brackets say: `α` may be any type, but it must have a price *and* it must have a weight. A book has both. An idea may have a price, but it has no weight, and Lean 4 does not send it.
+
+> **Partly in Lean 4.** There is no intersection of two types either. What we have written is not a new type `Parcel`, but two *conditions* on a type. Lean 4 can take a real intersection only inside *one* type. For example, `{ n : Nat // n > 12 ∧ n < 20 }` contains the numbers that are greater than $12$ **and** smaller than $20$ (`∧` is the sign for "and").
+
+Do not confuse this with the pair `Nat × String`. A pair is not one thing that is both a number and a string. It is *two* things, a number and next to it a string. We shall meet it in answer 12.
+
 ::: {.callout-note title="Definition: intersection" icon=false}
 The **intersection** of $A$ and $B$ is the type whose values belong to $A$ and to $B$ at the same time.
 :::
@@ -817,7 +864,7 @@ Union and intersection are easy to confuse, because our everyday language confus
 
 **What this answer misses.** A union does not remember which of its parts a value came from. We shall return to this in answer 12. And it looks like a burden: before we can use the value, we always have to ask which case we have. But sometimes this question is exactly what we need, because we are likely to forget it.
 
-## Answer 8: a warning {#warning}
+## Answer 8: A warning {#warning}
 
 [Required]{.label .required} · Point of view: **values and their descriptions**
 
@@ -895,7 +942,7 @@ It promises a user for *every* number. But there will be numbers that belong to 
 
 **What this answer misses.** So far a type has described a *thing*: a number, a cat, a missing name. But much of a program does not consist of things. It consists of functions.
 
-## Answer 9: a promise {#promise}
+## Answer 9: A promise {#promise}
 
 [Required]{.label .required} · Point of view: **functions**
 
@@ -941,7 +988,7 @@ This is the same honesty that we saw in the [Rice lecture](../../opening/02-rice
 
 **What this answer misses.** `Callable[[str], int]` speaks about strings and integers. But some functions do not care what they get. A function that returns the first element of a list works for lists of numbers, of strings and of cats. Do we need a new type for each of them?
 
-## Answer 10: a pattern with a gap {#pattern}
+## Answer 10: A pattern with a gap {#pattern}
 
 [Required]{.label .required} · Point of view: **functions**
 
@@ -1038,6 +1085,15 @@ In the [Untyped λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[T
 
 In the first line Lean 4 leaves the question open. The sign `?m.1` stands for "some type that I do not know yet".
 
+Do you miss the λ? You can have it. In Lean 4 you may write `λ` instead of `fun`, and it means exactly the same:
+
+```lean
+#check λ x => x                 -- fun x => x : ?m.1 → ?m.1
+#check λ (x : Nat) => x         -- fun x => x : Nat → Nat
+```
+
+Look at the answers: Lean 4 understands the `λ`, but it answers with `fun`. The two are only two ways to write one thing. Such a second way of writing, which adds nothing new, is called *syntactic sugar*. In this course we write `fun`, as most programs in Lean 4 do. (In the playground and in the usual editors you get the sign by typing `\lambda` or `\fun`. And where the λ-calculus has a dot, Lean 4 has the arrow `=>`.)
+
 In the [Typed λ-calculus](#tbd-track-typed-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} track the type is written next to the variable. To say "this term has this type" one uses the sign $\vdash$:
 
 $$\vdash \; \lambda x{:}X.\; x \; : \; X \to X$$
@@ -1069,7 +1125,7 @@ def identityFor : (α : Type) → α → α := fun _ value => value
 
 **What this answer misses.** Everything up to now was about the *form* of our data. But ask somebody who writes software for a bank or a hospital. Their problem is rarely that a string stands in the place of a number. Their problem is that the wrong number stands in the right place.
 
-## Answer 11: a meaning {#meaning}
+## Answer 11: A meaning {#meaning}
 
 [Required]{.label .required} · Point of view: **enterprise programming**
 
@@ -1316,7 +1372,7 @@ Now an address and a subject cannot be confused. The sender and the receiver sti
 
 **What this answer misses.** We have found out that good types have exactly the right number of values. But how does one *build* a type with a given number of values? For this we need a kind of arithmetic, and that is the business of mathematics.
 
-## Answer 12: an algebraic expression {#algebra}
+## Answer 12: An algebraic expression {#algebra}
 
 [Required]{.label .required} · Point of view: **mathematics**
 
@@ -1328,7 +1384,7 @@ A type is an algebraic expression.
 
 Let us look at the two most important ways.
 
-### Both at once: the product
+### Both at once: The product
 
 A cat, as far as this lecture is concerned, has a name and an age.
 
@@ -1375,7 +1431,7 @@ The **product** $A \times B$ is the type of pairs: a value of $A$ together with 
 
 Why do we multiply? Take two Booleans. For the first there are two possibilities, and for *each* of them there are two possibilities for the second. This gives $2 \cdot 2 = 4$ pairs. In the same way Hoare got his dates, and we got the $2^7$ combinations of the seven Booleans.
 
-### One of several: the sum
+### One of several: The sum
 
 Now the other plan. An animal in our small zoo is a dog **or** a cat.
 
@@ -1660,7 +1716,7 @@ How many values has each of these types? For functions count only pure functions
 
 **What this answer misses.** Whoever knows a little logic will have another "Hm…" here. *Both* and *one of*: are these not the words "and" and "or"?
 
-## Answer 13: a statement {#statement}
+## Answer 13: A statement {#statement}
 
 [Optional]{.label .optional} · Point of view: **mathematics**
 
@@ -1693,7 +1749,7 @@ This correspondence has the name of Haskell Curry and William Howard, and it has
 
 **What this answer misses.** In logic we care *whether* a statement has a proof. But a type can have many values, and two values can be equal or different. Is there a view in which this matters too?
 
-## Answer 14: a space {#space}
+## Answer 14: A space {#space}
 
 [Optional]{.label .optional} · Point of view: **mathematics**
 
@@ -1740,7 +1796,7 @@ There is no single definition behind them, and I have not hidden one from you. T
 
 Logicians have used the word since Russell, as the historical overview told. In programming it is a little younger than one might think. An early manual of FORTRAN, from 1956, speaks of the *mode* of a number where we should say its type. As a technical word, "type" appears in the report on the language Algol 58.
 
-If somebody asks you now what a type is, you may ask back: *who wants to know?* The compiler needs an interpretation of bits. The colleague who reads your code needs a label. The one who calls your function needs a promise. The bank needs a meaning, and the mathematician needs an expression that can be calculated with. A good programmer can change between these views, and chooses the one that helps with the problem on the desk.
+If somebody asks you now what a type is, you may ask back: *who wants to know?* Whoever *executes* the program, the interpreter or the machine code that a compiler has made, needs an interpretation of bits. The checker needs a rule that says what may stand in the place of what, and in Lean 4 it even checks proofs with it. The colleague who reads your code needs a label. The one who calls your function needs a promise. The bank needs a meaning, and the mathematician needs an expression that can be calculated with. A good programmer can change between these views, and chooses the one that helps with the problem on the desk.
 
 This was Durrell's method too. He did not define what an animal is. He looked at one after the other, for five years, with patience and with pleasure, and in the end he knew.
 
@@ -1760,7 +1816,7 @@ Here are the types that we met on the way. The last column says under which answ
 | No value | `Never` | `Empty` | $0$ | 6 |
 | One value | `None` | `Unit` | $1$ | 6 |
 | Union | <code>A &#124; B</code> | none | at most $a + b$ | 7 |
-| Intersection | a protocol that inherits from two | none | | 7 |
+| Intersection | a protocol that inherits from two | none; two type classes are near, or a subtype with `∧` | | 7 |
 | Perhaps | <code>A &#124; None</code> | `Option A` | $a + 1$ (in Python only if `None` is not in $A$ already) | 8 |
 | Function (pure, always returns) | `Callable[[A], B]` | `A → B` | $b^a$ | 9 |
 | Generic function (pure, always returns, does not ask what `T` is) | `def identity[T](value: T) -> T` | `{α : Type} → α → α` | $1$ | 10 |
@@ -1990,6 +2046,7 @@ The hierarchy (answer 6):
 
 - Python typing specification, [Special types](https://typing.python.org/en/latest/spec/special-types.html): `Never`, and the special case for `float`.
 - Python documentation, [Built-in Constants](https://docs.python.org/3/library/constants.html#None) and [Built-in Types](https://docs.python.org/3/library/stdtypes.html): `None`, and the size of integers.
+- T. Forster, [Quine's New Foundations](https://plato.stanford.edu/entries/quine-nf/), Stanford Encyclopedia of Philosophy: the test for formulas, the set of everything, and the proof of consistency. Opened on 28 December 2026.
 - nLab, [Initial object](https://ncatlab.org/nlab/show/initial+object) and [Terminal object](https://ncatlab.org/nlab/show/terminal+object): one arrow to and from every type. Opened on 28 December 2026.
 - *The Lean Language Reference*, [The Empty Type](https://lean-lang.org/doc/reference/latest/Basic-Types/The-Empty-Type/), [Universes](https://lean-lang.org/doc/reference/latest/The-Type-System/Universes/) and [Coercions](https://lean-lang.org/doc/reference/latest/Coercions/).
 - *Theorem Proving in Lean 4*, [Dependent Type Theory](https://lean-lang.org/theorem_proving_in_lean4/Dependent-Type-Theory/): the levels of types.
