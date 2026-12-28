@@ -8,13 +8,14 @@ subtitle: "Algebraic data types, lecture 4"
 **After this lecture you can:**
 
 1. Read and write a definition of a function in Lean 4, and evaluate it with `#eval`. [Required]{.label .required}
-2. Write a function on a sum of products by pattern matching, in Lean 4 and in Python, and give names to the fields of a constructor in a pattern. [Required]{.label .required}
-3. Say what happens in Lean 4 and in Python when a case is missing, and make a type checker find the missing case in Python. [Required]{.label .required}
-4. Explain why "plus one" on numerals is a constructor and not a function that has to be programmed, and write `pred`. [Required]{.label .required}
-5. Write a recursive function on numerals with one case for each constructor: on one numeral (`add`), and on two at once (`eq`). [Required]{.label .required}
-6. Say what Lean 4 checks about a recursive definition, and what Python does with a recursion that is too deep. [Required]{.label .required}
-7. State reflexivity, symmetry and transitivity as properties, and say why they do not determine equality. [Required]{.label .required}
-8. Read a proof by recursion in Lean 4. [Optional]{.label .optional}
+2. Explain the difference between a command and an expression, and say why Lean 4 needs no `return`, no `break` and no variables that change. [Required]{.label .required}
+3. Write a function on a sum of products by pattern matching, in Lean 4 and in Python, and give names to the fields of a constructor in a pattern. [Required]{.label .required}
+4. Say what happens in Lean 4 and in Python when a case is missing, and make a type checker find the missing case in Python. [Required]{.label .required}
+5. Explain why "plus one" on numerals is a constructor and not a function that has to be programmed, and write `pred`. [Required]{.label .required}
+6. Write a recursive function on numerals with one case for each constructor, on one numeral (`add`) and on two at once (`eq`), without using the numbers of the language. [Required]{.label .required}
+7. Say what Lean 4 checks about a recursive definition, and what Python does with a recursion that is too deep. [Required]{.label .required}
+8. State reflexivity, symmetry and transitivity as properties, and say why they do not determine equality. [Required]{.label .required}
+9. Read a proof by recursion in Lean 4. [Optional]{.label .optional}
 
 ## From reading to writing {#start}
 
@@ -116,11 +117,169 @@ You do not have to read any of this for the lecture. But it is good to know wher
 
 And then there are the games. On the [Lean Game Server](https://adam.math.hhu.de/) you solve levels, and Lean 4 checks each of your moves. The best one to begin with is the **[Natural Number Game](https://adam.math.hhu.de/#/g/leanprover-community/nng4)**, which has also been translated into Ukrainian. You will feel at home there. It starts with a type that has two constructors, `zero` and `succ`, exactly like the one in this lecture. But it goes in another direction: we shall *calculate* with these numbers, and the game *proves* things about them.
 
+## Commands or expressions? {#expressions}
+
+[Required]{.label .required}
+
+The new signs are not the difficult part of Lean 4. The difficult part is that a program is a different kind of thing. So let us look at this first, with a function that we met in [the last lecture](03-property-based-testing.qmd#examples-win): a bus ticket costs $20$ for adults, $10$ for pupils under $18$, and nothing for children under six.
+
+Many people would write it in Python like this:
+
+```python
+def ticket_step_by_step(age: int) -> int:
+    price = 20
+    if age < 18:
+        price = 10
+    if age < 6:
+        price = 0
+    return price
+```
+
+This is a list of **commands**: put $20$ into `price`; if the passenger is younger than $18$, put $10$ into it; and so on. To understand the program, you have to play the computer. You go down line by line and remember what is in `price` at each moment. For a child of four it is first $20$, then $10$, then $0$.
+
+Here is the same function in Lean 4.
+
+**Lean 4**
+
+```lean
+def ticket (age : Nat) : Nat :=
+  if age < 6 then 0
+  else if age < 18 then 10
+  else 20
+
+#eval (ticket 4, ticket 17, ticket 30)     -- (0, 10, 20)
+```
+
+**Python**
+
+```python
+def ticket(age: int) -> int:
+    return 0 if age < 6 else 10 if age < 18 else 20
+
+print((ticket(4), ticket(17), ticket(30)))   # (0, 10, 20)
+```
+
+(The first line gives the function a name, then come its argument and the type of its result. The [next section](#first-functions) goes through it piece by piece.)
+
+Nothing is put anywhere, and nothing changes. The function does not say what to *do*. It says what the price *is*. Such a piece of a program, which has a value, is called an **expression**. You know expressions from school: $2 \cdot (3 + 1)$ is one, and its value is $8$. In Lean 4 the whole program is built like this, and from it follow four things that look strange if you come from Python.
+
+### There is no `return`
+
+What stands after `:=` is an expression, and its value is the result of the function. So there is nothing to return. If we want to prepare something first, we give it a name with `let`, and the *last* expression is the result:
+
+```lean
+def ticketForTwo (first second : Nat) : Nat :=
+  let one := ticket first
+  let two := ticket second
+  one + two
+
+#eval ticketForTwo 4 30                    -- 20
+```
+
+The value of `one + two` is the value of the function. We have promised after the colon that it is a `Nat`, and Lean 4 checks that this last expression keeps the promise.
+
+### `if` has a value
+
+In Python the ordinary `if` is a command: do this, or do that. In Lean 4 `if … then … else …` is an expression, like `a if c else b` in Python. It has a value, so it may stand wherever a value may stand, even in the middle of a sum:
+
+```lean
+#eval 100 + (if 3 > 2 then 1 else 0)       -- 101
+```
+
+Two rules follow at once. `else` cannot be left out, for what would the value be then? And both sides must have the same type:
+
+```lean
+def wrongTicket (age : Nat) : Nat :=
+  if age < 6 then "free" else 20           -- compilation error: a Nat is expected
+```
+
+The same is true for `match`, which we shall meet in a moment.
+
+### Nothing changes
+
+`let one := …` looks like an assignment in Python, but it is not. It does not put a value into a box. It gives a *name* to a value, and this name means the same thing as long as it is valid. If we try to put something else into it, Lean 4 does not even understand what we want:
+
+```lean
+def wrongChange : Nat :=
+  let price := 20
+  price := 10                              -- compilation error
+  price
+```
+
+There are no variables that vary. We call the values **immutable**. (It is a little funny that we go on calling them "variables", but mathematicians do so too. In $x + 1$ the $x$ does not change while you calculate.)
+
+You may use the same name a second time. But this makes a *new* name that hides the old one, and the old value stays as it was. To see the difference, we need somebody who still remembers the old name:
+
+**Lean 4**
+
+```lean
+def oldAndNew : Nat × Nat :=
+  let x := 1
+  let addX := fun n => n + x               -- addX remembers this x
+  let x := 10                              -- a new x. The old one is only hidden
+  (x, addX 0)
+
+#eval oldAndNew                            -- (10, 1)
+```
+
+**Python**
+
+```python
+x = 1
+
+def add_x(n: int) -> int:
+    return n + x
+
+x = 10                                     # the same x, with a new value
+
+print((x, add_x(0)))                       # (10, 10)
+```
+
+In Python the function `add_x` has changed its behaviour, although nobody has touched it. This is the secret input that we met in [the opening lecture](../../opening/02-rice-theorem-informally.qmd#functions-without-secrets). In Lean 4 it cannot happen.
+
+### There is no loop
+
+If nothing changes, what should a loop do? In every round it would do exactly the same. So we do not write `for` and `while`, and there is nothing to `break` out of. What takes their place is a function that calls itself, and it is the subject of the [second half](#recursion) of this lecture.
+
+| | Python, step by step | Lean 4 |
+|---|---|---|
+| A program is | a list of commands | an expression |
+| We ask | what happens next? | what is the value? |
+| `x = 1` or `let x := 1` | put $1$ into `x`, for now | `x` is a name for $1$, for good |
+| `if` | chooses what to *do* | chooses what the value *is* |
+| `match` | chooses what to *do* | chooses what the value *is* |
+| The result | `return` | the value of the last expression |
+| Repetition | `for`, `while`, `break` | a function that calls itself |
+
+::: {.callout-important title="The functional way of thinking"}
+Do not ask "what should the computer do next?". Ask "what *is* the answer, and of which smaller answers is it made?".
+:::
+
+You can think in this way in Python too, and in the examples of this course we do so whenever we can. The difference is that in Python it is a decision, and in Lean 4 it is the normal state of things. (Lean 4 also has a special style, with the word `do`, in which `return`, loops and even changing variables are allowed. We leave it aside, because first we want to learn to live without them.)
+
+::: {.callout-warning title="Check yourself" icon=false}
+What is the value of this expression? Would Python give another answer if we wrote the same four lines there?
+
+```lean
+#eval
+  let a := 2
+  let b := a + a
+  let a := 5
+  a + b
+```
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+$9$. The name `b` was given to the value $2 + 2 = 4$. The new `a` cannot change that, and $5 + 4 = 9$.
+
+Python also gives $9$, because `b = a + a` calculates the sum at once and stores the number $4$. So here you do not see the difference between changing and hiding. You see it only if something still looks at the old `a` later, as `addX` did.
+:::
+:::
+
 ## Your first functions {#first-functions}
 
 [Required]{.label .required}
 
-Here is a very small program in both languages.
+Now we go through the form of a definition. Here is a very small one in both languages.
 
 **Lean 4**
 
@@ -171,14 +330,12 @@ def bigger(a: int, b: int) -> int:
 print(bigger(3, 8))      # 8
 ```
 
-Two things look strange at first. The arguments stand behind the name without brackets and without a comma: `bigger 3 8`. And `if` is not a command, "do this or do that". It is an *expression*, which has a value, like `a if a > b else b` in Python. That is why `else` cannot be left out in Lean 4. What would the value be?
+Notice how the function is called. The arguments stand behind the name without brackets and without a comma: `bigger 3 8`.
 
 | | Lean 4 | Python |
 |---|---|---|
 | A call | `bigger 3 8` | `bigger(3, 8)` |
 | A call inside a call | `double (bigger 3 8)` | `double(bigger(3, 8))` |
-| The result | the body *is* the result | `return` |
-| `if` | always an expression | a statement, and also an expression |
 | Numbers | `Nat`: $0, 1, 2, \ldots$ | `int`: negative numbers too |
 | Who checks the types? | Lean 4 itself, before anything runs | a separate program, such as mypy |
 
@@ -316,6 +473,58 @@ def fee' : Payment → Nat
 ```
 
 The argument has lost its name, and the type now says "from `Payment` to `Nat`". Then come the cases, without `:=` and without `match`. The dot in `.cash` stands for `Payment.`: Lean 4 knows the type here, so we need not repeat it. (The sign `'` is an ordinary part of the name, as in mathematics: "$f$ prime".)
+
+### The first pattern that fits wins {#first-match}
+
+Like `if`, a `match` is an expression and has a value: the value on the right side of the case that was chosen. So it may stand in the middle of a sum too.
+
+```lean
+#eval 100 + (match Payment.cash with | Payment.cash => 0 | _ => 5)     -- 100
+```
+
+> **Not possible in Python:** a `match` with a value. In Python it is a command, and `y = match …` is a `SyntaxError`. That is why every case in our Python functions needs a `return` of its own.
+
+How is the case chosen? Lean 4 goes through the patterns from top to bottom and takes the first one that fits. Its right side *is* the answer, and the cases below it are not looked at any more. That is why we need neither `return` nor `break`. (If you know `switch` from C or Java: nothing "falls through" to the next case.)
+
+So the order of the cases matters, as soon as a value fits more than one pattern. A debit card can be contactless too. What shall we write on the receipt?
+
+**Lean 4**
+
+```lean
+def label : Payment → String
+  | .card true _ => "debit card"
+  | .card _ true => "contactless card"
+  | _ => "something else"
+
+def label' : Payment → String
+  | .card _ true => "contactless card"     -- the first two cases have changed places
+  | .card true _ => "debit card"
+  | _ => "something else"
+
+#eval label (Payment.card true true)       -- "debit card"
+#eval label' (Payment.card true true)      -- "contactless card"
+```
+
+**Python**
+
+```python
+def label(payment: Payment) -> str:
+    match payment:
+        case Card(True, _):
+            return "debit card"
+        case Card(_, True):
+            return "contactless card"
+        case _:
+            return "something else"
+
+print(label(Card(True, True)))             # debit card
+```
+
+Both versions are accepted without a warning, for both make sense. Python chooses in the same way, from top to bottom.
+
+::: {.callout-important title="From the special to the general"}
+The first pattern that fits gives the answer, and all others are ignored. Write the special cases first and the general ones, such as `_`, last. If no value fits two of your patterns, as in `fee`, the order does not matter.
+:::
 
 ### The forgotten case
 
@@ -767,6 +976,35 @@ The natural numbers of Lean 4 are built exactly like our numerals, with the same
 
 > **Not possible in Python:** a pattern such as `k + 1`. The `int` of Python is not built from zero by steps. So `from_int` has to ask `k <= 0` and to subtract.
 
+### Numbers are cheating {#cheating}
+
+Now that we have the bridges, there is a temptation. Why not write addition like this?
+
+**Lean 4**
+
+```lean
+def cheatingAdd (m n : Numeral) : Numeral := ofNat (toNat m + toNat n)
+
+#eval toNat (cheatingAdd two three)      -- 5
+```
+
+**Python**
+
+```python
+def cheating_add(m: Numeral, n: Numeral) -> Numeral:
+    return from_int(to_int(m) + to_int(n))
+
+print(to_int(cheating_add(two, three)))  # 5
+```
+
+The answer is right, and we have learned nothing. We walk over the bridge, let somebody else do the addition, and carry the result back. Who did the work? The `+` of `Nat`, the very thing that we wanted to build!
+
+::: {.callout-important title="Only numerals inside"}
+A function on numerals has to be written with numerals alone: `zero`, `succ`, pattern matching, recursion, and other functions that you have written in this way. No `Nat`, no `int`, no digits, and no `toNat`, `ofNat`, `to_int` or `from_int` inside. This is also the rule for your homework.
+:::
+
+The bridges are allowed in two places, and in both of them they stand *outside* the function: when we want to look at a result, as in `#eval toNat (add two three)`, and when we test. In a test the numbers of the language are a good judge, exactly because our function does not use them.
+
 ## Does it ever end? {#termination}
 
 [Required]{.label .required}
@@ -1052,6 +1290,8 @@ n := Numeral.succ (Numeral.succ (Numeral.zero))
 issue: true = false does not hold
 ```
 
+(Is this not the [cheating](#cheating) that we have forbidden? No. The function `eq` does not know anything about numbers. Only the test does.)
+
 (In the Lean 4 lines above there are two signs for "equal". `==` calculates `true` or `false`, as in Python. `=` makes a *sentence*, which can be tested or proved.)
 
 In the last lecture this pattern had a name, [the oracle](03-property-based-testing.qmd#oracle): somebody already knows the answer. We can use a second oracle too, the equality that the languages gave us for free. In Python it is `eq(m, n) == (m == n)`. In Lean 4 it is `eq m n = decide (m = n)`, where `decide` turns the sentence `m = n` into `true` or `false`.
@@ -1104,6 +1344,8 @@ More about proofs comes in the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link t
 
 | Idea | Lean 4 | Python |
 |---|---|---|
+| A program is an expression | no `return`, no `break`, nothing changes | possible, but only by our own decision |
+| The first pattern that fits gives the answer | the order of the cases matters if two patterns can fit | the same |
 | A function on a type has one case for each constructor | `match … with`, or the cases directly after the type | `match` and `case` |
 | A case is forgotten | compilation error, with a list of what is missing | `None`; with `assert_never` mypy names the missing case |
 | A constructor in a pattern | `.zero`, or `zero` after `open Numeral` | `Zero()`, with brackets |
@@ -1112,7 +1354,7 @@ More about proofs comes in the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link t
 | A recursion that does not end | compilation error | `RecursionError`, when it is called |
 | Laws of equality | tested with `plausible`; can be proved | tested with Hypothesis |
 
-Our numerals can be added and compared for equality. But we cannot yet say which of two numerals is the *smaller* one. This is the first part of the homework [\[TBD: link to the homework\]]{.tbd}, and you will need it at once. In the next lecture the numerals get a job. They become the elements of a set, the set is a tree, and to find our way in this tree we have to know at every branch whether to go to the left or to the right.
+Our numerals can be added and compared for equality. But we cannot yet say which of two numerals is the *smaller* one. This is the first part of the homework [\[TBD: link to the homework\]]{.tbd}, and of course it has to be done [without numbers](#cheating). In the next lecture the numerals get a job. They become the elements of a set, the set is a tree, and to find our way in this tree we have to know at every branch whether to go to the left or to the right.
 
 ## Check yourself {#check-yourself}
 
@@ -1187,7 +1429,7 @@ It returns `"zero"` for every numeral. [Without the brackets](#name-or-construct
 :::
 
 ::: {.callout-warning title="Check yourself 5: even or odd?" icon=false}
-Write `isEven` for numerals with the [recipe](#recursion). Do not use `half` or `toNat`.
+Write `isEven` for numerals with the [recipe](#recursion). Do not use `half`, and of course [do not cheat](#cheating).
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 Zero is even. And if we already know the answer for `previous`, the answer for the next numeral is the opposite.
@@ -1333,7 +1575,7 @@ Setting up Lean 4, and learning more:
 
 Lean 4 in this lecture:
 
-- D. T. Christiansen, *Functional Programming in Lean*, sections [Datatypes and Patterns](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Datatypes-and-Patterns/) and [Additional Conveniences](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Additional-Conveniences/): `Nat` as an inductive type, the predecessor and addition by pattern matching, structural recursion; the short form of a function that only matches, matching on two values, and patterns such as `n + 1`.
+- D. T. Christiansen, *Functional Programming in Lean*, sections [Evaluating Expressions](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Evaluating-Expressions/), [Datatypes and Patterns](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Datatypes-and-Patterns/) and [Additional Conveniences](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Additional-Conveniences/): programs as expressions, `if` without commands, and variables that are never changed; `let`; `Nat` as an inductive type, the predecessor and addition by pattern matching, structural recursion; the short form of a function that only matches, matching on two values, and patterns such as `n + 1`.
 - *The Lean Language Reference*, [Recursive Definitions](https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/) and [Natural Numbers](https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/): which recursive functions Lean 4 accepts and why it is strict, and how the computer stores a `Nat`.
 
 Python:
