@@ -95,7 +95,7 @@ You demand only $x + y = y + x$ and $x + 0 = x$, and only for natural numbers. T
 
 [Required]{.label .required}
 
-The opening lecture on Rice's theorem [let the machine choose](../../opening/02-rice-theorem-informally.qmd#let-the-machine-choose) the cases for `my_sort`, and found the list `[0, 0]` that nobody had thought of. It promised that you would learn the method. Here it is.
+The opening lecture on Rice's theorem [let the machine choose](../../opening/02-rice-theorem-informally.qmd#let-the-machine-choose) the cases for `my_sort`, and found the list `[0, 0]` that nobody had thought of: the function loses numbers that occur more than once. It promised that you would learn the method. Here it is.
 
 ::: {.callout-note title="Definition: example test and property" icon=false}
 An **example test** for a function $f$ fixes one input $a$ and one expected output $b$, and checks that $f(a) = b$.
@@ -109,7 +109,7 @@ Here $A$ is the type of the inputs, and $P(x)$ is a condition that a program can
 
 The important difference is what is *missing* in the second one. There is no expected output. And this is good news, because for a random input we do not know it. Take a random list of thirty numbers. What should `my_sort` return? To answer, we would have to sort the list, and then we are back where we began. This is called the *oracle problem*: a test needs somebody who knows the right answer.
 
-One way out is wrong, and it is tempting. One writes the function a second time inside the test. John Hughes, one of the two authors of QuickCheck, calls this expensive, because you do the same work twice, and of low value, because whoever has misunderstood the task once will misunderstand it the same way the second time. The rule in Hughes's guide is short: "Avoid replicating your code in your tests."
+One way out is wrong, and it is tempting. One writes the function a second time inside the test. John Hughes, one of the two authors of QuickCheck, the tool for Haskell that made the method widely known, calls this expensive, because you do the same work twice, and of low value, because whoever has misunderstood the task once will misunderstand it the same way the second time. The rule in Hughes's guide is short: "Avoid replicating your code in your tests."
 
 ### The four parts of the machine
 
@@ -118,7 +118,7 @@ No computer can check a sentence about infinitely many numbers by trying them al
 1. **A generator** invents inputs, a hundred of them if we do not say otherwise.
 2. **The property** is checked for each of them.
 3. **Shrinking.** If one of them fails, the tool looks for a smaller input that fails too, and then for a still smaller one, until it finds none.
-4. **Memory.** The failing input is stored, and it is tried again in the next run.
+4. **Memory.** The failing input is stored on your computer, and it is tried again in the next run.
 
 ```{mermaid}
 %%| fig-alt: "The generator makes an input. The property is checked on it. If it holds, the next input is made, up to a hundred. If it fails, the input is shrunk and reported."
@@ -148,7 +148,7 @@ def test_reverse_twice(xs: list[int]) -> None:          # a property
     assert reverse(reverse(xs)) == xs
 ```
 
-If you save this in a file `test_lists.py`, the command `pytest test_lists.py` runs both. Read the second test aloud: *for every list `xs` of whole numbers, reversing it twice gives `xs` back.*
+To try it, install the two libraries with `pip install hypothesis pytest`. You need Python 3.12 or newer. If you save the code in a file `test_lists.py`, the command `pytest test_lists.py` runs both tests. (The later Python examples continue this file, so they do not repeat the imports.) Read the second test aloud: *for every list `xs` of whole numbers, reversing it twice gives `xs` back.*
 
 ### Three verbs in Lean 4 {#three-verbs}
 
@@ -206,7 +206,7 @@ So a green run says: a mistake that shows up *often* is probably not there. It s
 
 Two studies have looked at how the method works in practice, and it is worth knowing what they found.
 
-In 2025 Savitha Ravi and Michael Coblenz published a study of Python projects that use Hypothesis. In 40 projects they planted small mistakes in the programs and watched which tests noticed. On average one property-based test found about $50$ times as many of these mistakes as one ordinary unit test. That sounds like a triumph. But read on, because the authors are careful people. In their collection $98.4\,\%$ of all tests were unit tests, and so all unit tests *together* found more mistakes than all properties together. And here is the surprise: more than half of the mistakes that properties found, $55\,\%$, were found with the very *first* input. So perhaps the strength does not come only from the many random cases. One possible explanation, they write, is that thinking in properties helps people to write better tests. Another is that the more skilled developers choose this kind of test.
+In 2025 Savitha Ravi and Michael Coblenz published a study of Python projects that use Hypothesis. In 40 projects they planted small mistakes in the programs and watched which tests noticed. On average one property-based test found about $50$ times as many of these mistakes as one ordinary unit test, that is, what we have called an example test. That sounds like a triumph. But read on, because the authors are careful people. In their collection $98.4\,\%$ of all tests were unit tests, and so all unit tests *together* found more mistakes than all properties together. And here is the surprise: more than half of the mistakes that properties found, $55\,\%$, were found with the very *first* input. So perhaps the strength does not come only from the many random cases. One possible explanation, they write, is that thinking in properties helps people to write better tests. Another is that the more skilled developers choose this kind of test.
 
 A year earlier Harrison Goldstein and four colleagues had asked 30 developers at the company Jane Street, which uses the method a lot. Ten of them told of mistakes that no other method had found. But 16 of the 30 also said that writing down the properties had slowed them down. The most common difficulty, one of them said, is "actually not knowing what properties to test".
 
@@ -218,7 +218,7 @@ That is what the rest of this lecture is about.
 
 You sit in front of a function and want to write a property. What could be true for every input? The empty page is the real enemy here. Fortunately the same few ideas help again and again. Wlaschin has collected seven of them and has given them memorable names, and I shall borrow some.
 
-We go through five. Each time we begin with a small problem and with tests that a sensible person would write. They are all green. Then we state a property, and something comes to light.
+We go through five. (Our fourth one joins two of Wlaschin's, and one is left for the end.) Each time we begin with a small problem and with tests that a sensible person would write. They are all green. Then we state a property, and something comes to light.
 
 ### There and back again {#round-trip}
 
@@ -314,7 +314,15 @@ example (digits : List Bool) : toBinary (fromBinary digits) = digits := by
   plausible                                     -- error: a counterexample
 ```
 
-Plausible cannot break the first sentence. For the second it answers `digits := [false]`: a single zero is read as the number $0$, and $0$ is written as the empty list.
+Plausible cannot break the first sentence. For the second it answers
+
+```text
+Found a counter-example!
+digits := [false]
+issue: [] = [false] does not hold
+```
+
+The line with `digits` shows the input that breaks the sentence. The line with `issue` shows what became of the sentence for this input: on the left stands `[]`, on the right `[false]`, and they are not equal. A single zero is read as the number $0$, and $0$ is written as the empty list.
 
 > **Partly in Lean 4.** Only one of the two findings comes back. With a list of digits the empty list is a perfectly good way to write zero, so the mistake of our Python program cannot be made. The choice of the format has removed it.
 
@@ -443,6 +451,8 @@ def largestRepaired : List Int → Option Int
 example (xs : List Int) : largestRepaired xs = xs.max? := by
   plausible
 ```
+
+The part `(h : xs ≠ [])` is a condition: the sentence speaks only about lists that are not empty. `h` is just a name for it. Plausible throws away the cases that do not fulfil the condition.
 
 (`foldl` goes through a list from the left, just like `reduce`. The function `max?` from the library of Lean 4 has the result type `Option Int` from the beginning.)
 
@@ -606,7 +616,7 @@ Here the algebra of lecture 2 pays off in an unexpected way. There we asked for 
 | $1 + a$ | nothing, or pick from $a$ | `st.one_of(st.none(), a)` |
 | $T = 1 + x \cdot T^2$ | an end, or a node with two smaller trees | `st.recursive(ends, bigger)` |
 
-One warning belongs to the third line. `st.one_of` picks from one side, but it does not write down from which. In the words of lecture 2, it makes a union and not a sum. This is harmless if the two types have no value in common. Otherwise wrap each side in a class of its own, such as `Left` and `Right`.
+One warning belongs to the third line, and to the fifth. `st.one_of` picks from one side, but it does not write down from which. In the words of lecture 2, it makes a union and not a sum. This is harmless if the two types have no value in common. Otherwise wrap each side in a class of its own, such as `Left` and `Right`.
 
 Hypothesis really has a generator for the empty type. Its documentation says that it "never successfully draws a value".
 
@@ -694,14 +704,21 @@ The program is the same, the property is the same, and the tool is the same. In 
 Ask which inputs could reveal a mistake, and make sure that the generator produces them often. If equal values matter, choose from few values. If long lists matter, ask for long lists.
 :::
 
-The same thing happens with *conditions*. Suppose that a property holds only for ordered lists. One can write "if the list is ordered, then …". But a random list is hardly ever ordered, except when it is very short. You remember what Claessen and Hughes found: $43\,\%$ of their hundred green cases were the empty list. Do not wait until a suitable input comes by chance. *Build* one:
+The same thing happens with *conditions*. Suppose that a property holds only for ordered lists. One can write "if the list is ordered, then …". But a random list is hardly ever ordered, except when it is very short. You remember what Claessen and Hughes found: $43\,\%$ of their hundred green cases were the empty list. Do not wait until a suitable input comes by chance. *Build* one. Here is a function that puts a number into its place in an ordered list, and its property:
 
 ```python
+def insert(x: int, xs: list[int]) -> list[int]:
+    for i, y in enumerate(xs):
+        if x <= y:
+            return xs[:i] + [x] + xs[i:]
+    return [*xs, x]
+
 @given(st.lists(st.integers()).map(sorted), st.integers())
-def test_insertion_keeps_the_order(xs: list[int], x: int) -> None:
-    out = sorted([*xs, x])              # here stands your own insertion
-    assert out == sorted(out)
+def test_insert(xs: list[int], x: int) -> None:
+    assert insert(x, xs) == sorted([*xs, x])
 ```
+
+The generator makes a random list and then orders it, so every single case fulfils the condition. And the oracle is Python's own `sorted`.
 
 In the extreme case the generator does not find a *single* input that fulfils the condition. Then nothing is checked at all. In Lean 4 one gets a warning:
 
@@ -715,6 +732,8 @@ Gave up after failing to generate values that fulfill the preconditions 100 time
 ```
 
 The sentence is false for every pair of numbers that fulfils the condition, and still no counterexample is reported. Always read the message, and do not only look for the colour.
+
+In Python you have to be more careful. If you write the condition as an `if` inside the test, there is no message at all: the unsuitable cases do nothing, and the test is green. Write `assume(condition)` instead, a function from `hypothesis`. Then the library throws the unsuitable cases away and draws new ones, and if it finds too few of them, the test fails and says so. To build the input is still better.
 
 ## How strong are your properties? {#strength}
 
@@ -796,11 +815,13 @@ Eight programs claim to sort a list. Only the first one is right. Choose your pr
 1. Begin with "the result is ordered" alone. Who survives?
 2. Which *two* properties together catch all seven?
 3. Add "sorting twice gives the same as sorting once" to the first one. Does it help?
+4. Tick the fourth box. Which two other boxes have now become superfluous?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 1. Five of the seven, among them the program that always returns the empty list, and `my_sort` from the opening lecture, which throws repeated numbers away.
 2. "The result is ordered" and "the result has the same elements, each equally often".
 3. A little. It catches only the program that forgets the largest number. The others pass it easily.
+4. The second and the third. If the result has the same elements, each equally often, then it has as many of them as `xs`, and each of them occurs in `xs`.
 :::
 :::
 
@@ -808,8 +829,8 @@ The two properties of the second question are also a complete description of sor
 
 So here are three habits for a green property.
 
-1. **Look at the cases.** What did the generator really make? Print some of them.
-2. **Turn the condition round.** The opening lecture showed [why](../../opening/02-rice-theorem-informally.qmd#can-your-test-fail): if the opposite is green too, nothing was checked.
+1. **Look at the cases.** What did the generator really make? Put `print(xs)` into the test and run `pytest -s`. (Without `-s`, `pytest` hides what a green test prints.) Or let Hypothesis count: write `event(f"length {len(xs)}")` in the test, with `event` from `hypothesis`, and run `pytest --hypothesis-show-statistics`.
+2. **Turn the condition round.** Write `assert not (...)` in place of `assert ...` and run the test again. Now it should fail. If it is green too, the line with `assert` was never reached, and the test checks nothing. The opening lecture tells [the whole story](../../opening/02-rice-theorem-informally.qmd#can-your-test-fail).
 3. **Spoil the program.** Put in a mistake on purpose. If the property does not notice, it is too weak.
 
 ## When an example is the better test {#examples-win}
@@ -818,11 +839,11 @@ So here are three habits for a green property.
 
 After all this one could think that examples are for beginners. This is not so, and the people at Jane Street did not think so either. They wanted both. There are situations in which an example is simply the better tool.
 
-**When there is no rule except the function itself.** A bus ticket costs $20$ for adults, $10$ for pupils and nothing for children under six. What could you say "for every passenger"? Hardly more than the table itself. Three examples say it clearly.
+**When there is no rule except the function itself.** A bus ticket costs $20$ for adults, $10$ for pupils and nothing for children under six. What could you say "for every passenger"? Hardly more than the table itself. A few examples say it clearly, and among them should be the ages five and six.
 
 **When you want to explain.** An example is easy to read. `collapse([1, 1, 2]) == [1, 2]` tells a new colleague more in one second than a property about idempotence.
 
-**When a mistake has been found.** This is the most important one. A counterexample is a treasure, and it should not depend on chance whether we meet it again. In Hypothesis one line keeps it for ever:
+**When a mistake has been found.** This is the most important one. A counterexample is a treasure, and it should not depend on chance whether we meet it again. The memory of Hypothesis lives on your own computer, and a build server does not have it. One line in the test keeps the case for everybody and for ever:
 
 ```python
 from hypothesis import example
@@ -835,7 +856,7 @@ def test_number_text_number_repaired(n: int) -> None:
 
 The case $0$ is now tried in every run, before the random ones.
 
-**When a run takes long.** A property runs a hundred times. If one case needs a second, a hundred cases need more than a minute and a half. (Hypothesis even reports a case that takes longer than $200$ milliseconds as a failure, unless you change its `deadline`.) At Jane Street the time that people allowed for one property lay between $50$ milliseconds and $30$ seconds.
+**When a run takes long.** A property runs a hundred times. If one case needs a second, a hundred cases need more than a minute and a half. (On your own computer Hypothesis even reports a case that takes longer than $200$ milliseconds as a failure, unless you change its `deadline`.) At Jane Street the time that people allowed for one property lay between $50$ milliseconds and $30$ seconds.
 
 There is one more limit. A property is easiest to write for a [pure function](../../opening/02-rice-theorem-informally.qmd#functions-without-secrets), whose result depends only on its arguments. If a function reads a file, sends a message or changes something behind your back, then "the same input" does not mean much. One can test such programs with properties too, but it takes more work. It is one more reason to keep as much of a program pure as possible.
 
@@ -856,7 +877,7 @@ The next time you sit in front of the empty page, go through these questions. Th
 | Does somebody already know the answer? | [The oracle](#oracle) | the largest number |
 | What must stay the same? What is easy to check? | [Some things never change](#invariant) | the bill |
 | What happens if I do it twice? | [Twice is the same as once](#idempotence) | equal neighbours |
-| Which law do I silently rely on? | an algebraic law | `float` |
+| Which law do I silently rely on? | an algebraic law, such as `(a + b) + c == a + (b + c)` | false for `float`, as we saw in [lecture 2](02-the-algebra-of-algebraic-data-types.qmd#family) |
 | Does it at least not crash? | no exception | `from_binary(to_binary(0))` |
 
 The last line is the cheapest of all. You call the function on random inputs and check nothing. It is surprising how often this is enough. Our first mistake, the number zero, showed itself as an exception as soon as we tried to read the text back.
@@ -901,10 +922,16 @@ Which of the five patterns does each property use?
 :::
 
 ::: {.callout-warning title="Check yourself 3: find properties" icon=false}
-Python's `s.upper()` turns all letters of a text into capitals. Find a property for two different patterns. Is there a pattern that does not fit?
+Python's `s.upper()` turns all letters of a text into capitals. Find a property for two different patterns, and write one of them down as a complete test for Hypothesis. Is there a pattern that does not fit?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
-Twice is the same as once: `s.upper().upper() == s.upper()`.
+Twice is the same as once:
+
+```python
+@given(st.text())
+def test_upper_twice(s: str) -> None:
+    assert s.upper().upper() == s.upper()
+```
 
 Different paths, same destination: `(s + t).upper() == s.upper() + t.upper()`.
 
@@ -987,7 +1014,50 @@ You can ask for more cases (in Hypothesis `@settings(max_examples=1000)`). It is
 :::
 :::
 
-::: {.callout-warning title="Check yourself 9: from a test to a theorem (optional)" icon=false}
+::: {.callout-warning title="Check yourself 9: a property in Lean 4" icon=false}
+1. State in Lean 4, for lists of natural numbers, that the length of `xs ++ ys` is the sum of the two lengths, and test it.
+2. A classmate states that the length of `xs ++ ys` is always *greater* than the length of `xs`. Plausible answers
+
+```text
+Found a counter-example!
+xs := []
+ys := []
+issue: 0 < 0 does not hold
+```
+
+What does this mean? Which small change makes the sentence true?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+```lean
+example (xs ys : List Nat) : (xs ++ ys).length = xs.length + ys.length := by
+  plausible
+
+example (xs ys : List Nat) : (xs ++ ys).length > xs.length := by
+  plausible                                     -- error: a counterexample
+
+example (xs ys : List Nat) : (xs ++ ys).length ≥ xs.length := by
+  plausible
+```
+
+If both lists are empty, both lengths are $0$, and $0$ is not greater than $0$. It is true with "greater than or equal to". Another way is to add the condition `(h : ys ≠ [])`.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 10: which would you write?" icon=false}
+Would you begin with an example or with a property?
+
+1. A function that packs a message so that it takes less space, and one that unpacks it.
+2. The text that a website shows when a password is too short.
+3. Yesterday the program crashed for the name `"O'Neill"`, and today you have repaired it.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. A property, there and back again. Nobody wants to write the packed form of a message by hand.
+2. An example. There is no rule behind the text except the text itself.
+3. An example, so that this name is tried in every run. Afterwards you can look for a property too: "it does not crash for any name".
+:::
+:::
+
+::: {.callout-warning title="Check yourself 11: from a test to a theorem (optional)" icon=false}
 In Lean 4 you write `example (a b : Nat) : a + b = b + a := by plausible`, and you get a warning that the declaration uses `sorry`. What does the warning mean? What do you have to change to make it disappear?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
