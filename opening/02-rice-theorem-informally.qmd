@@ -542,7 +542,7 @@ Each definition has three parts: a name, a type after the colon, and the functio
 
 ```lean
 def sneaky : Nat → Nat :=
-  fun n => doubleLoudly n + 1
+  fun n => doubleLoudly n + 1       -- compilation error
 ```
 
 Lean 4 refuses to compile it. There is no way to add $1$ to a program with effects as if it were a number. (Lean 4 has a few emergency exits, for debugging and for code that is marked as `partial` or `unsafe`. We leave them aside today.)
@@ -907,7 +907,7 @@ def sumTo : Nat → Nat
 This is accepted. Each call works on a smaller number, and below $0$ there is nothing. Now the same function, written as one would in Python:
 
 ```lean
-def sumTo' : Nat → Nat := fun n =>
+def sumTo' : Nat → Nat := fun n =>              -- compilation error
   if n == 0 then 0 else n + sumTo' (n - 1)
 ```
 

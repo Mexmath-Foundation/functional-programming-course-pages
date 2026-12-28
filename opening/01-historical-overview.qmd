@@ -841,7 +841,7 @@ A language model is a program that has acquired something like this sense from a
 Here is the whole game in miniature. The statement is our old friend: for every number there is a larger one. The direct way to prove this in Lean is to name the larger number and to show that it is larger. Suppose that a careless prover makes two attempts:
 
 ```lean
-theorem first_try (n : Nat) : ∃ m, m > n := ⟨n, Nat.le_refl n⟩            -- error
+theorem first_try (n : Nat) : ∃ m, m > n := ⟨n, Nat.le_refl n⟩            -- compilation error
 theorem second_try (n : Nat) : ∃ m, m > n := ⟨n + 1, Nat.lt_succ_self n⟩  -- accepted
 ```
 
