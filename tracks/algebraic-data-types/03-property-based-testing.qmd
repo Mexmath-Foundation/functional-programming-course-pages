@@ -150,7 +150,7 @@ def test_reverse_twice(xs: list[int]) -> None:          # a property
     assert reverse(reverse(xs)) == xs
 ```
 
-To try it, install the two libraries with `pip install hypothesis pytest`. You need Python 3.12 or newer. If you save the code in a file `test_lists.py`, the command `pytest test_lists.py` runs both tests. (The later Python examples continue this file, so they do not repeat the imports.) Read the second test aloud: *for every list `xs` of whole numbers, reversing it twice gives `xs` back.*
+To try it, install the two libraries with `pip install hypothesis pytest`. This course uses Python 3.13. If you save the code in a file `test_lists.py`, the command `pytest test_lists.py` runs both tests. (The later Python examples continue this file, so they do not repeat the imports.) Read the second test aloud: *for every list `xs` of whole numbers, reversing it twice gives `xs` back.*
 
 ### Three verbs in Lean 4 {#three-verbs}
 
