@@ -33,14 +33,18 @@ Every example comes twice: once in Python and once in Lean 4. Lean 4 has its own
 
 | Lean 4 | What it means |
 |---|---|
-| `def age : Nat := 14` | the name `age` has the type `Nat` (a natural number) and the value `14` |
+| `def age : Nat := 14` | the name `age` has the type `Nat` (a natural number) and returns the value `14` |
 | `structure Cat where ...` | a new type whose values have several named parts |
 | `inductive Animal where ...` | a new type whose values come in several forms |
 | `fun x => x + 1` | the function that Python writes as `lambda x: x + 1` |
 | `#check e` | tell me the type of `e` |
 | `#eval e` | calculate `e` and show me the result |
 
-Some lines in the examples are wrong on purpose. They carry a comment that says who objects: `mypy: error` in Python, and `error` in Lean 4. Remember the difference between the two languages. In Python the type checker, here mypy, is a separate program that reads the text. Python itself ignores the annotations and runs the program anyway. In Lean 4 the checker is a part of the language, and a definition that it rejects does not exist.
+If you come from Python, you may miss the word `return`. We do not write it in Lean 4. What stands after `:=` (or after `=>`) *is* the result. (The word does exist in Lean 4, but only in a special style of writing programs step by step, which we do not use here.)
+
+Some lines in the examples are wrong on purpose. They carry a comment that says who objects: `mypy: error` in Python, and `compilation error` in Lean 4. Remember the difference between the two languages. In Python the type checker, here mypy, is a separate program that reads the text. Python itself ignores the annotations and runs the program anyway. In Lean 4 the checker is a part of the compiler. A definition that it rejects is not compiled, and the program never gets to run it.
+
+You can run the examples yourself, and I recommend it. For Python you know how. For Lean 4 you need not install anything: open the [Lean 4 playground](https://live.lean-lang.org/) in your browser, copy an example into the left side, and the answers of Lean 4 appear on the right when you put the cursor on a line. Here is [a first example, ready to run](https://live.lean-lang.org/#code=def%20age%20%3A%20Nat%20%3A%3D%2014%0A%0A%23check%20age%0A%23eval%20age%20%2B%201%0A). Change the number and see what happens. If an example uses a name from an earlier one, copy the earlier one too. (Your code runs on a public server, so do not paste anything private.)
 
 And sometimes an idea has no counterpart in one of the two languages. Then the text says so. These places are not gaps in the lecture. They are often where we learn most.
 
@@ -76,7 +80,7 @@ def flag : Bool := true
 def greeting : String := "Hello world"
 def nothing : Unit := ()
 
-def wrong : Nat := "forty-two"  -- error
+def wrong : Nat := "forty-two"  -- compilation error
 ```
 
 Already here the two languages behave differently. Both reject the last definition. But Python then runs it all the same, and prints that the value of `wrong`, which we declared as an `int`, is a `str`. We shall come back to this.
@@ -118,7 +122,7 @@ structure Admin where
 def deleteEverything (_ : Admin) : String := "done"
 
 #eval deleteEverything Admin.mk     -- "done"
-#eval deleteEverything User.mk      -- error
+#eval deleteEverything User.mk      -- compilation error
 ```
 
 Look at how little there is. `User` and `Admin` have nothing inside: no fields, no methods. If we compare what they contain, they are exactly the same. And yet they are two different types, and both checkers refuse to accept one in the place of the other. The *only* difference is the label.
@@ -188,7 +192,7 @@ structure Cat where
   age : Nat
 
 def simon : Cat := { name := "Simon's", age := 14 }
-def person : Person := simon                    -- error
+def person : Person := simon                    -- compilation error
 ```
 
 > **Partly in Lean 4.** The pair `String × Nat` is a structure without a label. But if the fields shall have names, one needs a `structure`, and then the label counts again: a `Cat` is not a `Person`, although they look the same.
@@ -234,7 +238,7 @@ def call {α : Type} [PhoneNumber α] (number : α) : String :=
   "calling " ++ PhoneNumber.digits number
 
 #eval call (Mobile.mk "380501234567")   -- "calling 380501234567"
-#eval call 42                           -- error: no instance
+#eval call 42                           -- compilation error: no instance
 ```
 
 > **Partly in Lean 4.** The word `class` has nothing to do with Python's classes here. In Lean 4 it introduces a *type class*, and that is not a type of values but a statement about a type: "`Mobile` has digits". And the statement has to be written down, in the line with `instance`. So this is a label again, and not a duck.
@@ -285,13 +289,25 @@ wrong_answer: Literal[42] = 43      # mypy: error
 **Lean 4**
 
 ```lean
-def answer : 42 := 42                          -- error: 42 is not a type
+def answer : 42 := 42                          -- compilation error: 42 is not a type
 
 def answer' : { n : Nat // n = 42 } := ⟨42, rfl⟩
-def wrongAnswer : { n : Nat // n = 42 } := ⟨43, rfl⟩   -- error
+def wrongAnswer : { n : Nat // n = 42 } := ⟨43, rfl⟩   -- compilation error
 ```
 
 > **Not possible in Lean 4.** A number is not a type there. The nearest thing is a *subtype*: read the second line as "the natural numbers $n$ for which $n = 42$ holds". A value of this type is a number *together with a proof* that it is $42$. The word `rfl` is the proof. For $43$ there is no proof, and so there is no value.
+
+There is also a trick. With `inductive` we can make a whole family of types, one for *every* natural number:
+
+```lean
+inductive Exactly : Nat → Type where
+  | it (n : Nat) : Exactly n
+
+def fortyTwo : Exactly 42 := Exactly.it 42
+def notFortyTwo : Exactly 42 := Exactly.it 43   -- compilation error
+```
+
+The number `42` is still a value. But `Exactly 42` is a type, `Exactly 43` is another type, and each of them has exactly one value. So every number has got a type of its own. This may look like a toy. In fact such families are used all the time in Lean 4 to state and prove theorems: one can define, for example, a type `Even n` that has a value only if $n$ is even, and this value is the proof. But that is another story, and it belongs to the lectures on Lean 4.
 
 So a single value can be made into a type, and this suggests a new answer.
 
@@ -324,6 +340,23 @@ Which of these are types, and which are values: `str`, `"str"`, `Literal["str"]`
 :::
 :::
 
+::: {.callout-warning title="Check yourself: the same question in Lean 4" icon=false}
+Which of these are types, and which are values: `true`, `Bool`, `"str"`, `String`? Decide before you open the answer. Be careful, it looks easier than it is.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+You have probably said: `true` and `"str"` are values, `Bool` and `String` are types. This is right, and it is only half of the truth. Ask Lean 4:
+
+```lean
+#check true         -- Bool.true : Bool
+#check Bool         -- Bool : Type
+```
+
+The two lines have the same form. The first one says that `true` is a value of the type `Bool`. And the second one says that `Bool` is a value of the type `Type`! In Lean 4 a type is a value too, and like every value it has a type. So the correct answer is: `true` and `"str"` are values and not types. `Bool` and `String` are types *and* values.
+
+Now you can go on asking. `Type` must have a type as well, and Lean 4 calls it `Type 1`. The type of `Type 1` is `Type 2`. Guess what the type of `Type 2` is! We shall climb this ladder in [answer 6](#the-type-of-types), and we shall come back to it in the lectures on Lean 4.
+:::
+:::
+
 **What this answer misses.** PEP 483 says more than "a set of values". It adds "and a set of functions", because a set alone does not tell us what we may *do* with its elements. And there is a second difficulty. The number $4$ belongs to many sets at once. Which of them is its type?
 
 ## Answer 5: an interpretation {#interpretation}
@@ -336,7 +369,11 @@ Is a type a constant property of a thing, like its weight? Or is it our interpre
 A type is an interpretation.
 :::
 
-Let us take the result of `2 + 2` and store it in four variables, each with a different type.
+Let us make two small experiments, and make each of them in both languages.
+
+### The same text, different types
+
+In the first experiment we write `2 + 2` again and again, and each time we put another type in the place of the question marks: `a: ??? = 2 + 2`.
 
 **Python**
 
@@ -351,7 +388,67 @@ d: Any = 2 + 2
 print([type(value).__name__ for value in (a, b, c, d)])   # ['int', 'int', 'int', 'int']
 ```
 
-mypy accepts all four lines. For the checker, each of the four variables now has the type that we have written next to it: `int`, `float`, `object` and `Any`. But if we ask Python itself, while the program is running, we get four times the same answer. It is the same number $4$, and it does not know what we have written next to it.
+**Lean 4**
+
+```lean
+def a : Nat := 2 + 2
+def b : Float := 2 + 2
+def c : Int64 := 2 + 2
+
+#eval (a, b, c)        -- (4, 4.000000, 4)
+```
+
+Both languages accept every line. It looks as if they did the same, but they do not.
+
+In *Python* we have one and the same number $4$ four times. For the checker, each of the four variables now has the type that we have written next to it: `int`, `float`, `object` and `Any`. But if we ask Python itself, while the program is running, we get four times the same answer, `int`. The number does not know what we have written next to it.
+
+In *Lean 4* the type decides how the text is read. The same signs `2 + 2` are read once as natural numbers, once as floating-point numbers and once as integers of $64$ bits. The results are three different values.
+
+### The same value, handed on
+
+In the second experiment we calculate only once. Then we hand the result on, from one variable to the next.
+
+**Python**
+
+```python
+from typing import Any
+
+a: int = 2 + 2
+b: float = a
+c: object = b
+d: Any = c
+
+print(a, b, c, d)                       # 4 4 4 4
+print(type(d).__name__)                 # int
+```
+
+**Lean 4**
+
+```lean
+def a : Nat := 2 + 2
+def b : Float := a      -- compilation error: a Nat is not a Float
+def c : Object := a     -- compilation error: there is no type for "everything"
+def d : Any := a        -- compilation error: the same
+```
+
+Python accepts all four lines, and mypy has nothing against them either. The number $4$ goes from hand to hand and stays what it was, an `int`. Only our description changes, and it becomes vaguer with every step: a whole number, some number, some object, anything.
+
+Lean 4 stops at the second line. (Because `b` does not exist now, the last two lines start from `a` again, but they fail as well.) A `Nat` is not a `Float`, and it does not become one because we write another type next to it. If we want a `Float`, we have to *make* one, and we have to say so:
+
+```lean
+def a : Nat := 2 + 2
+def b : Float := a.toFloat
+
+#eval b                 -- 4.000000
+```
+
+This is no longer the same value under another name. It is a new value.
+
+> **Not possible in Lean 4.** For the last two lines there is no repair. Lean 4 has no counterpart to `object` and `Any`, that is, no type to which every value belongs.
+
+So Python lets us *look* at a value in different ways, and in Lean 4 we have to *convert* it. In both languages the type is an interpretation. The difference is when the interpretation is made: in Python afterwards, by us, and in Lean 4 at the moment when the value is made.
+
+### What is constant, and what is interpretation?
 
 So in Python we have to keep two things apart. Something is constant: the value carries it with it, and we cannot change it by writing something else. And something is our interpretation: we have written it down next to the variable. They have different names, *class* and *static type*, and mixing them up is the source of many misunderstandings. When we say that a type is an interpretation, we mean the second.
 
@@ -363,17 +460,7 @@ A **class** belongs to a *value at run time*. Python tells it to you when you ca
 
 Python's own documents make the same distinction. In a good program the two agree with each other: the class of the value is one that the static type allows. But nobody enforces this in Python, as we have seen with `wrong: int = "forty-two"`. Those who have read the Rice lecture will recognise the situation. The static type is a statement about the *text*, and the class is a fact about one *run*.
 
-**Lean 4**
-
-```lean
-def a : Nat := 2 + 2
-def b : Float := 2 + 2
-def c : Int64 := 2 + 2
-
-#eval (a, b, c)        -- (4, 4.000000, 4)
-```
-
-> **Not possible in Lean 4.** There is no counterpart to `object` and `Any`: Lean 4 has no type to which every value belongs. The other lines work, but they mean something else than in Python. The text `2 + 2` is the same, and Lean 4 reads it differently each time: once as natural numbers, once as floating-point numbers, once as integers of $64$ bits. The results are three different values.
+### Four bytes
 
 That the same signs can be read in different ways is something you know from the memory of a computer. Here are four bytes. Which number do they stand for?
 
@@ -458,6 +545,10 @@ print(type(type))         # <class 'type'>
 The third line is remarkable. The class of `type` is `type`. The chain ends in a circle.
 
 > **Not possible in Lean 4.** There is no picture to draw. Lean 4 has no type to which all values belong, and the types do not stand above or below each other.
+>
+> And there is no circle at the end of the chain. In Python the type of `type` is `type` again. In Lean 4 the type of `Type` is *not* `Type` but `Type 1`, the type of `Type 1` is `Type 2`, and so on without end.
+
+Which of the two is right, the circle or the ladder? You know this question from the [historical overview](../../opening/01-historical-overview.qmd#two-repairs). Russell built the ladder: he sorted all objects into levels, so that no collection could contain itself. And in 1937 Willard Van Orman Quine, after whom the programs that print themselves are named, showed [another way](../../opening/01-historical-overview.qmd#mathematicians-ask-to-be-checked). His set theory has no ladder, and in it there *is* a set of everything, which contains even itself. For more than eighty years nobody knew whether this was free of contradictions, until it was verified, of all things, in Lean. So Lean 4 follows Russell, and Python's `type` looks a little like Quine's world, only that nobody has ever tried to prove anything with it. Why Lean 4 cannot allow the circle is told in [the type of types](#the-type-of-types).
 
 ### At the bottom: is there a type with no things?
 
@@ -481,7 +572,7 @@ def liar() -> Never:
 #print Empty          -- inductive Empty : Type
                       -- constructors:             (and here the list ends)
 
-def impossible : Empty := 42                      -- error
+def impossible : Empty := 42                      -- compilation error
 
 def fromEmpty (x : Empty) : Nat := nomatch x      -- accepted
 ```
@@ -521,6 +612,56 @@ $|\text{Never}| = 0$. A function with this result type **never returns**.
 
 $|\text{None}| = 1$. A function with this result type **returns, and tells us nothing**.
 :::
+
+### Everything between nothing and one {#between}
+
+[Optional]{.label .optional}
+
+Where does the type with one value belong in our picture? "Almost at the bottom", says the heading, because it has so few values. But there is a part of mathematics in which it stands at the *other end*. It is called **category theory**, and it has a peculiar habit. It does not look into a type at all, and it does not count values. It looks only at the functions *between* the types, and draws each of them as an arrow.
+
+Let us do the same. How many functions lead from the empty type to a type $A$? Exactly one, whatever $A$ is. We have met it under the name `fromEmpty`, where $A$ was `Nat`. It has nothing to do, and there is only one way to do nothing. And how many functions lead from a type $A$ to the type with one value? Again exactly one, whatever $A$ is. For every argument it can only answer `None`. So for *every* type $A$ we have
+
+$$\text{Empty} \longrightarrow A \longrightarrow \text{Unit},$$
+
+with a single arrow on each side.
+
+**Python**
+
+```python
+from typing import Never, assert_never
+
+def from_never(x: Never) -> int:        # int is only an example, any type will do
+    assert_never(x)                     # there is no x, so nobody ever comes here
+
+def to_none(x: object) -> None:         # accepts a value of any type
+    return None                         # what else could it return?
+```
+
+**Lean 4**
+
+```lean
+def fromEmpty {α : Type} : Empty → α := fun x => nomatch x
+def toUnit {α : Type} : α → Unit := fun _ => ()
+
+-- Any two functions of this kind are equal, so there is only one.
+theorem only_one_from_empty {α : Type} (f g : Empty → α) : f = g :=
+  funext fun x => nomatch x
+
+theorem only_one_to_unit {α : Type} (f g : α → Unit) : f = g :=
+  funext fun _ => rfl
+```
+
+(`funext` says that two functions are equal if they give the same result for every argument.)
+
+> **Not possible in Python:** the two theorems. They are also true only for functions that always return and do nothing else. A Python function with the result type `None` can print a poem before it returns.
+
+::: {.callout-important title="All types lie between Empty and Unit"}
+From the empty type there is exactly one function to every type. To the type with one value there is exactly one function from every type. In category theory the first is called the **initial** object, and the second the **terminal** object.
+:::
+
+This is against all intuition. `bool` has two values and `int` has infinitely many. How can they stand *between* nothing and one? The answer is that "between" does not speak about size here. It speaks about arrows: every type can be reached from the one end, and from every type we can reach the other end. On the way to `Unit` we may forget everything we knew about a value, and there is only one way to forget everything.
+
+Notice what this does *not* say. In the other direction the arrows are not unique. From `Unit` to `bool` there are two functions, one for each value of `bool`. And from `bool` to the empty type there is none at all. Once more it is a question of the point of view: in the hierarchy the top is `object`, the type that contains every value, and in the world of arrows the end is `Unit`, the type that remembers none.
 
 ### `Any` is not in the picture
 
@@ -567,7 +708,7 @@ In Lean 4 there is no such permission. A step from one numeric type to another h
 
 ```lean
 def small : Int16 := 42
-def big : Int64 := small                -- error
+def big : Int64 := small                -- compilation error
 def big' : Int64 := small.toInt64       -- accepted
 ```
 
@@ -584,7 +725,7 @@ In Python the class of `type` is `type` itself. What does Lean 4 say about the t
 #check Nat            -- Nat : Type
 #check Type           -- Type : Type 1
 #check Type 1         -- Type 1 : Type 2
-#check (Type : Type)  -- error
+#check (Type : Type)  -- compilation error
 ```
 
 Here the chain never ends. Each `Type` belongs to the next one, and the circle that Python allows is explicitly refused. The reason is an old acquaintance from the historical overview. A type of all types that contains itself comes dangerously close to [Russell's collection of all collections](../../opening/01-historical-overview.qmd#one-difficulty) that do not contain themselves. In 1972 Jean-Yves Girard showed that with such a type one can indeed derive a contradiction. In Python nothing bad happens, because nobody uses Python's types to prove theorems. In Lean 4 a contradiction would make every proof worthless. So the types are arranged in levels, just as Russell had proposed.
@@ -633,7 +774,7 @@ Look at the function `describe`. If we wrote `x + 1` in its first line, mypy wou
 ```lean
 def toBe : Nat ⊕ String := Sum.inl 42
 def orNotToBe : Nat ⊕ String := Sum.inr "that is the question"
-def neither : Nat ⊕ String := 42              -- error: no tag
+def neither : Nat ⊕ String := 42              -- compilation error: no tag
 ```
 
 > **Not possible in Lean 4.** There is no union of the Python kind. The nearest thing is the type `Nat ⊕ String`, where every value has to carry a *tag*: `Sum.inl` for the left type, `Sum.inr` for the right one. The bare number `42` is not accepted. This small tag will become important when the mathematicians speak.
@@ -713,7 +854,7 @@ A `str` is now always a string. The type `str | None` is a choice, like the ones
 **Lean 4**
 
 ```lean
-def name : String := none                 -- error
+def name : String := none                 -- compilation error
 def nickname : Option String := none      -- accepted
 
 def greet : Option String → String
@@ -828,7 +969,7 @@ bare: MyList = MyList()             # accepted. With mypy --strict: error
 #check List Nat             -- List Nat : Type
 #check (List : Type → Type) -- accepted
 
-def bare : List := []       -- error: type expected
+def bare : List := []       -- compilation error: type expected
 ```
 
 Lean 4 gives the clearest answer. `List Nat` is a type. `List` alone is a *function*: it takes a type and returns a type. Nobody has ever seen a value of the type `List`. A list is always a list *of something*.
@@ -863,7 +1004,7 @@ def identity {α : Type} (value : α) : α := value
 #eval identity 42                   -- 42
 #eval identity "forty-two"          -- "forty-two"
 
-def notIdentity {α : Type} (value : α) : α := 42     -- error
+def notIdentity {α : Type} (value : α) : α := 42     -- compilation error
 ```
 
 The letter `T` is a *type variable*. The function works for every type, and it does not know for which. Such a function is called *polymorphic*, or *generic*.
@@ -1002,7 +1143,7 @@ def closeAndDelete (canClose : CanClose) (canDelete : CanDelete) : String :=
 
 def close : CanClose := true
 def delete : CanDelete := false
-#eval closeAndDelete delete close           -- swapped. No error
+#eval closeAndDelete delete close           -- swapped, and no compilation error
 ```
 
 (To keep the example short I use only two of the seven permissions.)
@@ -1063,7 +1204,7 @@ def mayClose : Closing := ⟨true⟩
 def mayDelete : Deleting := ⟨false⟩
 
 #eval setBoth mayClose mayDelete        -- accepted
-#eval setBoth mayDelete mayClose        -- error
+#eval setBoth mayDelete mayClose        -- compilation error
 ```
 
 **Third: one value instead of seven.** Perhaps the question was wrong from the beginning. We do not want to pass seven answers. We want to pass one thing: the permissions of this user.
@@ -1299,7 +1440,7 @@ def sound : Pet → String
   | Pet.cat cat => cat.name ++ " says meow"
 
 def forgetful : Pet → String
-  | Pet.dog dog => dog.name ++ " says woof"    -- error: Missing cases: Pet.cat ...
+  | Pet.dog dog => dog.name ++ " says woof"    -- compilation error: Missing cases: Pet.cat ...
 ```
 
 The function `sound` handles both cases. The function `forgetful` has forgotten the cat, and in both languages the checker tells us so. This is the great advantage of a closed list. If we add a third pet next year, the checker will show us every function that lists the cases and does not know the new one. (This works only if the function has no last case that swallows everything, such as `case _: return "meow"`.)
@@ -1541,7 +1682,7 @@ In Lean 4 one can see it with one's own eyes. Here the same term is once a progr
 def first {A B : Type} : A → B → A := fun a _ => a
 theorem first_proof {A B : Prop} : A → B → A := fun a _ => a
 
-theorem anything_goes {A B : Prop} : A → B := fun a => a       -- error
+theorem anything_goes {A B : Prop} : A → B := fun a => a       -- compilation error
 ```
 
 The second line says: if $A$ holds, then if $B$ holds, $A$ holds. The third line claims that every statement follows from every other. Lean 4 does not accept the proof, because an $A$ is not a $B$.
@@ -1849,6 +1990,7 @@ The hierarchy (answer 6):
 
 - Python typing specification, [Special types](https://typing.python.org/en/latest/spec/special-types.html): `Never`, and the special case for `float`.
 - Python documentation, [Built-in Constants](https://docs.python.org/3/library/constants.html#None) and [Built-in Types](https://docs.python.org/3/library/stdtypes.html): `None`, and the size of integers.
+- nLab, [Initial object](https://ncatlab.org/nlab/show/initial+object) and [Terminal object](https://ncatlab.org/nlab/show/terminal+object): one arrow to and from every type. Opened on 28 December 2026.
 - *The Lean Language Reference*, [The Empty Type](https://lean-lang.org/doc/reference/latest/Basic-Types/The-Empty-Type/), [Universes](https://lean-lang.org/doc/reference/latest/The-Type-System/Universes/) and [Coercions](https://lean-lang.org/doc/reference/latest/Coercions/).
 - *Theorem Proving in Lean 4*, [Dependent Type Theory](https://lean-lang.org/theorem_proving_in_lean4/Dependent-Type-Theory/): the levels of types.
 - T. Coquand, [Type Theory](https://plato.stanford.edu/entries/type-theory/), Stanford Encyclopedia of Philosophy: Girard's paradox.

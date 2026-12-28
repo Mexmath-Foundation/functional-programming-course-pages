@@ -745,7 +745,7 @@ def double {α : Type} : α ⊕ α ≅ Bool × α where
 
 ```lean
 def wrongLaw {α : Type} : Unit ⊕ α → α
-  | Sum.inr a => a              -- error: Missing cases
+  | Sum.inr a => a              -- compilation error: Missing cases
 ```
 :::
 :::
@@ -810,7 +810,7 @@ inductive Date where
   | inFebruary (day : Day 28)
 
 def valentine : Date := Date.inFebruary ⟨14, by decide⟩
-def nonsense : Date := Date.inFebruary ⟨31, by decide⟩          -- error
+def nonsense : Date := Date.inFebruary ⟨31, by decide⟩          -- compilation error
 ```
 
 (In Lean 4 a value of `Day 28` is a number together with a proof that it lies between $1$ and $28$. The words `by decide` ask Lean 4 to find this proof by calculation. For $14$ it finds one. For $31$ there is none to find.)

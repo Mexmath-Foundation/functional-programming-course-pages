@@ -311,8 +311,10 @@ example (n : Nat) : fromBinary (toBinary n) = n := by
   plausible
 
 example (digits : List Bool) : toBinary (fromBinary digits) = digits := by
-  plausible                                     -- error: a counterexample
+  plausible                                     -- compilation error: a counterexample
 ```
+
+(A counterexample counts as a compilation error. Lean 4 does not accept a file that claims something false.)
 
 Plausible cannot break the first sentence. For the second it answers
 
@@ -378,7 +380,7 @@ In Lean 4 we can test both and then prove the true one.
 
 ```lean
 example (xs ys : List Nat) : (xs ++ ys).reverse = xs.reverse ++ ys.reverse := by
-  plausible                                     -- error: a counterexample
+  plausible                                     -- compilation error: a counterexample
 
 example (xs ys : List Nat) : (xs ++ ys).reverse = ys.reverse ++ xs.reverse := by
   plausible
@@ -442,7 +444,7 @@ def largest (xs : List Int) : Int :=
   xs.foldl max 0
 
 example (xs : List Int) (h : xs ≠ []) : some (largest xs) = xs.max? := by
-  plausible                                     -- error: a counterexample
+  plausible                                     -- compilation error: a counterexample
 
 def largestRepaired : List Int → Option Int
   | [] => none
@@ -520,7 +522,7 @@ def split (amount people : Nat) : List Nat :=
   List.replicate people (amount / people)
 
 example (amount people : Nat) (h : people > 0) : (split amount people).sum = amount := by
-  plausible                                     -- error: a counterexample
+  plausible                                     -- compilation error: a counterexample
 ```
 
 ::: {.callout-important title="Pattern 4: some things never change"}
@@ -576,7 +578,7 @@ def collapse {α : Type} [DecidableEq α] : List α → List α
   | xs => xs
 
 example (xs : List Bool) : collapse (collapse xs) = collapse xs := by
-  plausible                                     -- error: a counterexample
+  plausible                                     -- compilation error: a counterexample
 ```
 
 (`[DecidableEq α]` says that we can find out for two elements whether they are equal.) Why does the Lean 4 version test lists of *Booleans*, and not of numbers? We shall see in a moment. It is not a matter of taste.
@@ -1033,7 +1035,7 @@ example (xs ys : List Nat) : (xs ++ ys).length = xs.length + ys.length := by
   plausible
 
 example (xs ys : List Nat) : (xs ++ ys).length > xs.length := by
-  plausible                                     -- error: a counterexample
+  plausible                                     -- compilation error: a counterexample
 
 example (xs ys : List Nat) : (xs ++ ys).length ≥ xs.length := by
   plausible
