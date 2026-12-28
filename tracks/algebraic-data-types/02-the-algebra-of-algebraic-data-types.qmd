@@ -241,7 +241,7 @@ def joiningLists (α : Type) : MyMonoid (List α) where
   neutral_right := List.append_nil
 ```
 
-The Lean 4 structure is the definition, almost word for word. The type `A` is the underlying set. The type `A → A → A` says that `combine` cannot lead out of it. And the last three fields are the laws. Whoever wants to build a `MyMonoid` has to supply their proofs, and here the library of Lean 4 already has them.
+The Lean 4 structure is the definition, almost word for word. The type `A` is the underlying set. The type `A → A → A` says that `combine` cannot lead out of it. And the last three lines are the laws. Whoever wants to build a `MyMonoid` has to supply their proofs, and here the library of Lean 4 already has them.
 
 > **Not possible in Python:** the laws as a part of the type. We can test them on samples, as `is_monoid` does. A passed test is evidence and not a proof.
 
@@ -338,7 +338,7 @@ def noInhabitant : Bool × Empty → Empty := fun pair => pair.2
 
 > **Partly in Python.** We can give a value there too. But a function with the result type `Never` proves nothing, because it may simply raise an exception.
 
-### Plus: pick from one *or* from the other {#plus}
+### Plus: Pick from one *or* from the other {#plus}
 
 **Pick.** Take the two types `bool` and `Colour`. The type $\text{Bool} + \text{Colour}$ is the one where I may pick *either* a Boolean *or* a colour. I pick only once. How many ways are there? I can pick `False` or `True`, or I can pick red, green or blue. Two on the left side and three on the right side: $2 + 3 = 5$ values in total.
 
@@ -406,7 +406,7 @@ Why do we write `Left` and `Right`? They record from which side I have picked. W
 
 (The bar in the definition of `Either` is the union of Python. We may use it here, because no value is a `Left` and a `Right` at once. The class is the tag.)
 
-### Times: pick from one *and* from the other {#times}
+### Times: Pick from one *and* from the other {#times}
 
 **Pick.** We take the same two types. The type $\text{Bool} \cdot \text{Colour}$ is the one where I must pick a Boolean *and* a colour. Think of an order for a T-shirt: with a print or without, and in which colour? I pick twice. For the first pick there are $2$ ways, and for each of them there are $3$ ways for the second:
 
@@ -466,6 +466,8 @@ Now comes the first useful skill. Real types do not look like `Either`. They hav
 - The **fields** of one alternative are multiplied, because I pick a value for *each* of them.
 - An alternative **without fields** is a $1$. There is nothing more to pick, so there is one way.
 :::
+
+(Be careful with the word *field*. Here it is a programmer's word: a named part of a record, such as `is_debit` in the next example. It has nothing to do with the [fields](#family) of algebra, such as the rational numbers.)
 
 ::: {.callout-tip title="Worked example: how do you want to pay?" icon=false}
 **Problem.** In a small café one can pay in cash, by card, or with a voucher. For a card we note whether it is a debit card, and whether it was contactless. A voucher is for a coffee, a tea or a cake. Write the type, read it as an expression, and count its values.
@@ -652,12 +654,12 @@ Now we can write down the laws. Every line of this table is familiar. Read it on
 |---|---|
 | $0 + a = a$ | An alternative that can never occur may be left out |
 | $0 \cdot a = 0$ | A pair with an impossible part is impossible |
-| $1 \cdot a = a$ | A field that can have only one value says nothing |
+| $1 \cdot a = a$ | A part of a pair that can have only one value says nothing |
 | $a + b = b + a$ | The order of the alternatives does not matter |
-| $a \cdot b = b \cdot a$ | The order of the fields does not matter |
+| $a \cdot b = b \cdot a$ | The order of the parts of a pair does not matter |
 | $(a + b) + c = a + (b + c)$ | Alternatives can be grouped as we like |
-| $(a \cdot b) \cdot c = a \cdot (b \cdot c)$ | Fields can be grouped as we like |
-| $a \cdot (b + c) = a \cdot b + a \cdot c$ | A field that all alternatives share can be taken out |
+| $(a \cdot b) \cdot c = a \cdot (b \cdot c)$ | The parts can be grouped as we like |
+| $a \cdot (b + c) = a \cdot b + a \cdot c$ | A part that all alternatives share can be taken out |
 | $a + a = 2 \cdot a$ | Two alternatives with the same contents are one alternative and a `bool` |
 
 "Does not matter" means: we lose no information if we change it. For the type checker it matters very much, and somebody has to write the conversions.
@@ -1078,7 +1080,7 @@ For `bool` this gives $1 + 2 = 3$ values: nothing, `False` and `True`.
 
 **Try zero.** What is an `Option` of `Never`? From `Never` I cannot pick anything, but "nothing" is still there: $1 + 0 = 1$. So an `Option` is always inhabited, whatever we put into it. This is its whole purpose. A function that sometimes has no answer can still return something.
 
-**Write it down.** Two alternatives: one without fields, and one with a single field.
+**Write it down.** Two alternatives: one that contains nothing, and one that contains a single value.
 
 **Python**
 
@@ -1194,7 +1196,7 @@ inductive Numeral where
 def three : Numeral := Numeral.succ (Numeral.succ (Numeral.succ Numeral.zero))
 ```
 
-Now read the declaration as an expression, with the rules from above. One alternative without fields: $1$. One alternative with one field, and its type is $N$ itself. So
+Now read the declaration as an expression, with the rules from above. The first alternative, zero, contains nothing: $1$. The second alternative, the successor, contains one thing, the previous numeral, and the type of this thing is $N$ itself. So
 
 $$N = 1 + N .$$
 
@@ -1253,7 +1255,7 @@ inductive MyList (α : Type) where
 def oneTwo : MyList Nat := MyList.cons 1 (MyList.cons 2 MyList.nil)
 ```
 
-An alternative without fields, or an element together with a list: $L = 1 + x \cdot L$. Compare this with the [`Option`](#option), $O = 1 + x$. The first alternative is the same: nothing. In the second one an element is now followed by one more thing, the rest of the list. This is the small change that takes us from "at most one" to "as many as you like". This time we stay on the legal path. We replace $L$, and we multiply out with the distributive law:
+A list is empty, or it is an element together with a list: $L = 1 + x \cdot L$. Compare this with the [`Option`](#option), $O = 1 + x$. The first alternative is the same: nothing. In the second one an element is now followed by one more thing, the rest of the list. This is the small change that takes us from "at most one" to "as many as you like". This time we stay on the legal path. We replace $L$, and we multiply out with the distributive law:
 
 $$
 \begin{aligned}
@@ -1270,37 +1272,68 @@ Now we can ask our question again. How many lists are there? If there is at leas
 
 And with zero? Take lists whose elements come from `Never`. A list of length $1$ needs one pick, and there is nothing to pick from, so there is no list of length $1$. For the same reason there is no list of length $2$, $3$ or more. For the *empty* list I do not have to pick anything. So there is exactly one list over the empty type: $L = 1 + 0 \cdot L = 1$. A list type is always inhabited, even if its elements are not.
 
-A program can check it.
+So far this is a claim: there are $k^n$ lists of length $n$. Let us check it by *really making* all these lists and counting them. First by hand, for lists of Booleans:
+
+| Length | All lists of this length | How many |
+|---|---|---|
+| $0$ | `[]` | $1$ |
+| $1$ | `[False]`, `[True]` | $2$ |
+| $2$ | `[False, False]`, `[False, True]`, `[True, False]`, `[True, True]` | $4$ |
+
+How did we get the third line from the second? We took each possible first element, `False` or `True`, and put it in front of *every* list of length $1$. This is the whole recipe, and it works for every length: to make all lists of length $n$, put each possible element in front of every list of length $n - 1$. For the length $0$ there is only the empty list.
+
+The program does exactly this. Do not confuse the two kinds of lists in it. `MyList` is the type that we examine. The ordinary Python `list` is only a box, in which we collect all the values that we have made.
 
 **Python**
 
 ```python
-def lists[T](elements: list[T], n: int) -> list[MyList[T]]:
-    """All lists of length n. The argument elements holds all values of T."""
-    if n == 0:
-        return [Nil()]
-    return [Cons(head, tail) for head in elements for tail in lists(elements, n - 1)]
+def all_lists[T](possible: list[T], length: int) -> list[MyList[T]]:
+    """Make every MyList of the given length. Its elements are taken from `possible`."""
+    if length == 0:
+        return [Nil()]                                  # there is only the empty list
+    box: list[MyList[T]] = []
+    for head in possible:                               # pick a first element
+        for tail in all_lists(possible, length - 1):    # put it before every shorter list
+            box.append(Cons(head, tail))
+    return box
 
 values_of_none = [None]
 
-print([len(lists(values_of_bool, n)) for n in range(6)])    # [1, 2, 4, 8, 16, 32]
-print([len(lists(values_of_none, n)) for n in range(6)])    # [1, 1, 1, 1, 1, 1]
-print([len(lists(values_of_never, n)) for n in range(6)])   # [1, 0, 0, 0, 0, 0]
+print("length  bool  None  Never")
+for n in range(4):
+    print(
+        n,
+        len(all_lists(values_of_bool, n)),
+        len(all_lists(values_of_none, n)),
+        len(all_lists(values_of_never, n)),
+        sep="       ",
+    )
+```
+
+```text
+length  bool  None  Never
+0       1       1       1
+1       2       1       0
+2       4       1       0
+3       8       1       0
 ```
 
 **Lean 4**
 
 ```lean
-def lists {α : Type} (elements : List α) : Nat → List (MyList α)
+def allLists {α : Type} (possible : List α) : Nat → List (MyList α)
   | 0 => [MyList.nil]
-  | n + 1 => elements.flatMap fun head => (lists elements n).map (MyList.cons head)
+  | n + 1 => possible.flatMap fun head =>
+      (allLists possible n).map fun tail => MyList.cons head tail
 
-#eval (List.range 6).map fun n => (lists [false, true] n).length    -- [1, 2, 4, 8, 16, 32]
-#eval (List.range 6).map fun n => (lists [()] n).length             -- [1, 1, 1, 1, 1, 1]
-#eval (List.range 6).map fun n => (lists ([] : List Empty) n).length    -- [1, 0, 0, 0, 0, 0]
+#eval [0, 1, 2, 3].map fun n => (allLists [false, true] n).length           -- [1, 2, 4, 8]
+#eval [0, 1, 2, 3].map fun n => (allLists [()] n).length                    -- [1, 1, 1, 1]
+#eval [0, 1, 2, 3].map fun n => (allLists ([] : List Empty) n).length       -- [1, 0, 0, 0]
 ```
 
-Look at the second result. If there is only one possible element, there is exactly one list of each length. Put $x = 1$ into the equation of the list, and you get $L = 1 + L$. This is the equation of the numerals! A list of `None`s contains no information except its length. So a numeral is a list whose elements say nothing, or, if you like, a list is a numeral that carries something at every step.
+(`map` does something with every element of a list. `flatMap` does the same and joins the results to one list. Together they replace the two loops of the Python program.)
+
+The numbers agree with $k^n$. For `bool` they double each time, $2^n$. For `Never` only the empty list exists, $0^0 = 1$ and then $0$. And the column for `None` is the most interesting one. If there is only one possible element, there is exactly one list of each length. Put $x = 1$ into the equation of the list, and you get $L = 1 + L$. This is the equation of the numerals! A list of `None`s contains no information except its length. So a numeral is a list whose elements say nothing, or, if you like, a list is a numeral that carries something at every step.
 
 ### Through the wall {#counting-series}
 
@@ -1455,42 +1488,71 @@ And the next one is $c_4 = 5 + 2 + 2 + 5 = 14$. So
 
 $$T = 1 + x + 2x^2 + 5x^3 + 14x^4 + \ldots$$
 
-We need not believe the formula. A program can build all the trees and count them.
+So far this is a claim again. Let us check it as we did with the lists: we *make* all the trees and count them. First by hand, for three nodes. One node stands at the top. The other two have to be divided between the left and the right side, and there are three ways to divide them:
+
+| Nodes on the left | Nodes on the right | Trees on the left | Trees on the right | Together |
+|---|---|---|---|---|
+| $0$ | $2$ | $1$ | $2$ | $1 \cdot 2 = 2$ |
+| $1$ | $1$ | $1$ | $1$ | $1 \cdot 1 = 1$ |
+| $2$ | $0$ | $2$ | $1$ | $2 \cdot 1 = 2$ |
+
+$2 + 1 + 2 = 5$, and these are the five trees in the picture, from left to right. Within one line of the table we multiply, because every tree on the left can stand together with every tree on the right. Then we add the lines.
+
+So the recipe has three steps. To make all trees with $n$ nodes,
+
+1. decide how many nodes go to the left. The rest, without the one at the top, goes to the right;
+2. take every possible left tree, and every possible right tree;
+3. put a node on top of the two.
+
+The program has one loop for each decision.
 
 **Python**
 
 ```python
-from functools import cache
+def all_trees(nodes: int) -> list[Tree[None]]:
+    """Make every tree with the given number of nodes. We need only its shape."""
+    if nodes == 0:
+        return [Leaf()]                                 # there is only the empty tree
+    box: list[Tree[None]] = []
+    for on_the_left in range(nodes):                    # 0, 1, ..., nodes - 1
+        on_the_right = nodes - 1 - on_the_left          # one node stands at the top
+        for left in all_trees(on_the_left):
+            for right in all_trees(on_the_right):
+                box.append(Node(left, None, right))
+    return box
 
-@cache
-def trees(n: int) -> list[Tree[None]]:
-    """All shapes of trees with n nodes."""
-    if n == 0:
-        return [Leaf()]
-    return [
-        Node(left, None, right)
-        for i in range(n)
-        for left in trees(i)
-        for right in trees(n - 1 - i)
-    ]
-
-print([len(trees(n)) for n in range(9)])    # [1, 1, 2, 5, 14, 42, 132, 429, 1430]
+for n in range(9):
+    print(n, len(all_trees(n)))
 ```
+
+```text
+0 1
+1 1
+2 2
+3 5
+4 14
+5 42
+6 132
+7 429
+8 1430
+```
+
+(The value in each node is `None`, because we count shapes. A `None` tells us nothing, so two trees are different only if their shapes are.)
 
 **Lean 4**
 
 ```lean
--- From the shapes with 0, 1, ..., n nodes we get the shapes with n + 1 nodes.
-def nextShapes (smaller : List (List (Tree Unit))) : List (Tree Unit) :=
-  (smaller.zip smaller.reverse).flatMap fun (lefts, rights) =>
-    lefts.flatMap fun l => rights.map fun r => Tree.node l () r
+def allTrees : Nat → List (Tree Unit)
+  | 0 => [Tree.leaf]
+  | n + 1 =>
+    (List.finRange (n + 1)).flatMap fun ⟨onTheLeft, _⟩ =>
+      (allTrees onTheLeft).flatMap fun left =>
+        (allTrees (n - onTheLeft)).map fun right => Tree.node left () right
 
-def shapesUpTo : Nat → List (List (Tree Unit))
-  | 0 => [[Tree.leaf]]
-  | n + 1 => shapesUpTo n ++ [nextShapes (shapesUpTo n)]
-
-#eval (shapesUpTo 8).map List.length    -- [1, 1, 2, 5, 14, 42, 132, 429, 1430]
+#eval (List.range 9).map fun n => (allTrees n).length    -- [1, 1, 2, 5, 14, 42, 132, 429, 1430]
 ```
+
+(`List.finRange (n + 1)` is the list of the numbers from $0$ to $n$, each of them together with a proof that it is not larger than $n$. We do not use this proof, so there is only a `_` in its place. But Lean 4 uses it, to see that the recursion comes to an end. The two `flatMap`s and the `map` are the three loops.)
 
 ### A quadratic equation for a tree
 
@@ -1498,17 +1560,72 @@ Can we also "solve" the equation, as we did for the list? Not for the type, we k
 
 $$x \cdot T^2 - T + 1 = 0 .$$
 
-This is a quadratic equation for $T$. The school formula gives
+This is a quadratic equation, and the unknown is $T$. At school it was written $a T^2 + b T + c = 0$. Here $a = x$, $b = -1$ and $c = 1$. The school formula gives *two* solutions:
+
+$$T = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a} = \frac{1 \pm \sqrt{1 - 4x}}{2x} .$$
+
+Now there are two questions. What is the root of a series? And which of the two signs is the right one?
+
+**The root as a series.** We look for a series that gives $1 - 4x$ when it is multiplied by itself. This is all that a square root means. Let us call its unknown coefficients $s_1, s_2, s_3$ and so on, and begin with $1$, because $1 \cdot 1 = 1$:
+
+$$(1 + s_1 x + s_2 x^2 + s_3 x^3 + \ldots)^2 = 1 - 4x .$$
+
+We multiply out the left side and collect the terms with $x$, then those with $x^2$, and so on. On the right side stands $-4$ in front of $x$, and nothing in front of all higher powers. So we get one small equation after the other, and each of them has only one new unknown:
+
+| Power | Left side | Right side | Result |
+|---|---|---|---|
+| $x$ | $2 s_1$ | $-4$ | $s_1 = -2$ |
+| $x^2$ | $2 s_2 + s_1^2 = 2 s_2 + 4$ | $0$ | $s_2 = -2$ |
+| $x^3$ | $2 s_3 + 2 s_1 s_2 = 2 s_3 + 8$ | $0$ | $s_3 = -4$ |
+| $x^4$ | $2 s_4 + 2 s_1 s_3 + s_2^2 = 2 s_4 + 20$ | $0$ | $s_4 = -10$ |
+
+Therefore
+
+$$\sqrt{1 - 4x} = 1 - 2x - 2x^2 - 4x^3 - 10x^4 - \ldots$$
+
+**Which sign?** Let us simply try both. With the *minus* sign
+
+$$\frac{1 - \sqrt{1 - 4x}}{2x} = \frac{2x + 2x^2 + 4x^3 + 10x^4 + \ldots}{2x} = 1 + x + 2x^2 + 5x^3 + \ldots$$
+
+The two $1$s cancel, all the minus signs become plus signs, every term above the line contains an $x$, and so we can divide by $2x$. And there are our trees: $1, 1, 2, 5$. With the *plus* sign
+
+$$\frac{1 + \sqrt{1 - 4x}}{2x} = \frac{2 - 2x - 2x^2 - 4x^3 - \ldots}{2x} = \frac{1}{x} - 1 - x - 2x^2 - \ldots$$
+
+This solves the quadratic equation too, but it cannot count anything. The second term would say that there is *minus one* tree with no nodes, and $\frac{1}{x}$ would belong to a tree with minus one *node*. So the minus sign is the right one:
 
 $$T = \frac{1 - \sqrt{1 - 4x}}{2x} .$$
 
-Why the minus sign before the root, and not a plus? Our series must begin with $1$, because there is one empty tree. With the plus sign the solution would begin with $\frac{1}{x}$, and this counts nothing. (With the minus sign everything fits: the $1$ and the first term of the root cancel, the series above the line begins with $2x$, and we can divide.) If you expand the root into a series (there is a formula for this, found by Newton), you get $1 + x + 2x^2 + 5x^3 + 14x^4 + \ldots$ once more. A square root of a type is absurd. The square root of a series is a calculation, and it counts trees.
+A square root of a type is absurd. The square root of a series is a calculation, and it counts trees.
 
 On 4 September 1751 Leonhard Euler wrote about this very series, from Berlin, in a letter to his friend Christian Goldbach. He knew nothing about programs or binary trees, of course. He asked in how many ways a polygon can be cut into triangles by lines from corner to corner. A square can be cut in $2$ ways, a pentagon in $5$, a hexagon in $14$. He went on as far as $1430$, which is also the last number of our program. And he gave the formula for the series, with the root $\sqrt{1 - 4x}$ in it. Goldbach saw that the series satisfies a quadratic equation.
 
 Today these are called the **Catalan numbers**, after the Belgian mathematician Eugène Catalan, who met them in the nineteenth century when he counted brackets. The name became common only after 1968. They have an explicit formula:
 
 $$c_n = \frac{(2n)!}{n! \, (n + 1)!} .$$
+
+For example, $c_3 = \frac{6!}{3! \cdot 4!} = \frac{720}{6 \cdot 24} = 5$. Where does it come from? From the root! We only need a formula for *all* its coefficients at once.
+
+::: {.callout-note collapse="true" title="From the root to the formula (optional)" icon=false}
+The small equations above give the coefficients $s_1, s_2, s_3, \ldots$ one by one. For all of them at once there is a formula of Newton. You know it for whole exponents as the binomial formula. It also holds for the exponent $\frac{1}{2}$, that is, for a square root:
+
+$$\sqrt{1 + y} = 1 + \tfrac{1}{2}\, y + \frac{\frac{1}{2} \left( \frac{1}{2} - 1 \right)}{2!}\, y^2 + \frac{\frac{1}{2} \left( \frac{1}{2} - 1 \right) \left( \frac{1}{2} - 2 \right)}{3!}\, y^3 + \ldots$$
+
+**Step 1.** Put $y = -4x$. The factors above the line are $\frac{1}{2}, -\frac{1}{2}, -\frac{3}{2}, -\frac{5}{2}$ and so on, and in the coefficient of $x^n$ there are $n$ of them. Together they give $2^n$ below the line and the odd numbers $1 \cdot 3 \cdot 5 \cdots (2n - 3)$ above it. The $2^n$ cancels against a part of $4^n = 2^n \cdot 2^n$, and the sign is always minus:
+
+$$s_n = - \frac{2^n \cdot 1 \cdot 3 \cdot 5 \cdots (2n - 3)}{n!} .$$
+
+Test it: $s_3 = - \frac{8 \cdot 1 \cdot 3}{6} = -4$. Correct.
+
+**Step 2.** We get rid of the product of odd numbers. Take the product of *all* numbers up to $2n - 2$, that is $(2n - 2)!$, and divide by the even ones. The product of the even ones is $2 \cdot 4 \cdots (2n - 2) = 2^{n-1} \cdot (n - 1)!$. So
+
+$$1 \cdot 3 \cdot 5 \cdots (2n - 3) = \frac{(2n - 2)!}{2^{n-1} \, (n - 1)!} \qquad \text{and} \qquad s_n = - \frac{2 \cdot (2n - 2)!}{n! \, (n - 1)!} .$$
+
+**Step 3.** In $T = \frac{1 - \sqrt{1 - 4x}}{2x}$ we change the sign and divide by $2x$. Division by $x$ moves every coefficient one place to the left, so $c_n$ comes from $s_{n+1}$:
+
+$$c_n = - \frac{s_{n+1}}{2} = \frac{(2n)!}{(n + 1)! \, n!} .$$
+
+This is the formula for the Catalan numbers.
+:::
 
 They are famous for appearing where nobody expects them. Richard Stanley has collected dozens of things that they count. Here are three:
 
@@ -1528,7 +1645,7 @@ def brackets[T](tree: Tree[T]) -> str:
         case Node(left, _, right):
             return "(" + brackets(left) + ")" + brackets(right)
 
-print([brackets(tree) for tree in trees(3)])
+print([brackets(tree) for tree in all_trees(3)])
 # ['()()()', '()(())', '(())()', '(()())', '((()))']
 ```
 
@@ -1539,7 +1656,7 @@ def brackets {α : Type} : Tree α → String
   | Tree.leaf => ""
   | Tree.node left _ right => "(" ++ brackets left ++ ")" ++ brackets right
 
-#eval (shapesUpTo 3).getLast!.map brackets
+#eval (allTrees 3).map brackets
 ```
 
 These are the words under the pictures. Every correct sequence of brackets comes from exactly one tree: its first bracket has a partner, what stands between them is the left subtree, and what stands after them is the right one. And if you now read "(" as "one step to the right" and ")" as "one step up", you have a path that never goes above the diagonal, because no bracket is closed before it is opened. Three pictures, one type.
