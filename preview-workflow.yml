@@ -1,0 +1,79 @@
+# This file works only as .github/workflows/preview.yml.
+# In the root of the repository it is a draft that does nothing: see README, "Previews of pull requests".
+
+name: Preview of a pull request
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, closed]
+
+# The preview is written into the branch gh-pages, and its address into the pull request.
+permissions:
+  contents: write
+  pull-requests: write
+
+# One run per pull request at a time. A newer push, or closing the pull request, stops the older run.
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  # The branch name is passed as data, never pasted into a command.
+  HEAD_REF: ${{ github.event.pull_request.head.ref }}
+
+jobs:
+  deploy:
+    name: Build and publish the preview
+    # A pull request from a fork gets a read-only token, so it has no preview.
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      # The default checkout of a pull request is the branch merged into main:
+      # the preview shows the site as it will be after the merge.
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Render the site as a preview
+        run: quarto render --profile preview
+
+      - name: Put the preview into gh-pages, folder branch/<name>/
+        run: bash _ci/deploy-pages.sh preview _site "$HEAD_REF"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Write the address of the preview into the pull request (once)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          name="$(bash _ci/deploy-pages.sh slug "$HEAD_REF")"
+          url="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/branch/${name}/"
+          echo "Preview: ${url}" >> "$GITHUB_STEP_SUMMARY"
+          comments="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --paginate --jq '.[].body')"
+          if grep -qF "${url}" <<< "${comments}"; then
+            echo "The address is already in the pull request."
+          else
+            gh pr comment "${PR_NUMBER}" --body "Preview of this branch: ${url}
+
+          It is rebuilt after every push to the branch and appears a few minutes later. It is removed when the pull request is merged or closed."
+          fi
+
+  remove:
+    name: Remove the preview
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the deploy script from the target branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          sparse-checkout: _ci
+
+      - name: Delete the folder branch/<name>/ from gh-pages
+        run: bash _ci/deploy-pages.sh remove "$HEAD_REF"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
