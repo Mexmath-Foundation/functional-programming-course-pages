@@ -39,7 +39,7 @@ Produce course pages that follow `CONTRIBUTING.md` exactly, on a branch that a p
 5. Solve every worked example and every "check yourself" question yourself and verify the result. For code, run it. For a reduction or a proof, check each step.
 6. Add the lecture to the "Lectures" list of the track page.
 7. Fill in "Sources and references" at the end of the lecture page: every source you used, each one opened and read by you. Tell the person which of them are new to the course.
-8. Write the part of this lecture in `synopsis.qmd`, as in the next task.
+8. Ask the person whether the part of this lecture in `synopsis.qmd` is written now or later. If now, do the next task. If the lecture already has its part there, bring it in line with the lecture in any case.
 
 ## Task: write or update the synopsis
 
@@ -52,7 +52,7 @@ The rules are in `CONTRIBUTING.md`, section 5. If the track has no `synopsis.qmd
 5. Remove everything that explains: motivation, history, anecdotes, side remarks, worked examples. Keep at most one short example for an item, and only where the item is hard to read without it.
 6. Check the Required part against "After this track you can": go through the required skills one by one and name the subsections that hold the theory each of them needs. Report every required skill that is not covered and every Required subsection that no required skill needs. Do not change a label to make the two agree: that is the lecturer's decision.
 7. Check that nothing is collapsed or interactive and that the page reads when printed.
-8. When a lecture changes later, change its part of the synopsis in the same pull request.
+8. When a lecture that has its part in the synopsis changes later, change that part in the same pull request.
 
 ## Task: fix a page
 

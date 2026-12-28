@@ -5,7 +5,8 @@ subtitle: "Name of the track, lecture 1"
 
 <!-- TEMPLATE: copy to tracks/<track>/NN-<short-name>.qmd. Read CONTRIBUTING.md, section 4.
      Delete every comment like this one before you open a pull request.
-     The same pull request adds the part of this lecture to synopsis.qmd (CONTRIBUTING.md, section 5). -->
+     The part of this lecture in synopsis.qmd comes in the same pull request or later,
+     before the release of the track (CONTRIBUTING.md, section 5). -->
 
 [Required]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
 

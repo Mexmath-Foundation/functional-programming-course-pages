@@ -14,4 +14,4 @@ Rules that hold in every session:
 6. Use only sources that you opened and read yourself, in English or Ukrainian. List them in "Sources and references" on the page that uses them. Tell the person about every source that is new to the course; the lecturer approves it in the review. Do not add a source silently.
 7. Start a new track or lecture from `_templates/track/`. Do not rename or move a published page.
 8. Before you say the work is done, run `quarto render`. It must finish without errors. Say plainly what you did not check.
-9. One branch holds one lecture together with its part of the synopsis, one track page or one fix.
+9. One branch holds one lecture (its part of the synopsis may come with it), one synopsis, one track page or one fix.

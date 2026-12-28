@@ -37,7 +37,7 @@ Folder names of the tracks: `algebraic-data-types`, `recursive-functions`, `unty
 
 The path of a file is the address of the page. Once a page is published, do not rename or move it.
 
-The menu on the left is built from the folders: a new track or lecture appears in it by itself. Two places have to be updated by hand when a track is added: the "Tracks" menu of the top bar in `_quarto.yml`, and the list of published tracks on the home page, `index.qmd`. When a lecture is added, link it in two places: in the section "Lectures" of its track page, and under its track in the same list on the home page. Add its part to the synopsis of the track (section 5). Then replace the marks "TBD: link to the track" for this track on the other pages by real links.
+The menu on the left is built from the folders: a new track or lecture appears in it by itself. Two places have to be updated by hand when a track is added: the "Tracks" menu of the top bar in `_quarto.yml`, and the list of published tracks on the home page, `index.qmd`. When a lecture is added, link it in two places: in the section "Lectures" of its track page, and under its track in the same list on the home page. Its part of the synopsis (section 5) comes in the same pull request or later, before the release of the track. Then replace the marks "TBD: link to the track" for this track on the other pages by real links.
 
 ## 3. The track page
 
@@ -50,7 +50,7 @@ Start from `_templates/track/index.qmd`. The sections, in this order:
 | The question of this track | A gentle introduction: one question or puzzle that a school student can follow, and why it matters. No formal definitions | yes |
 | A short history | Five to seven lines: who, when, what changed. Links to the historical overview in `opening/` | when it helps |
 | Lectures | The lectures of the track with their labels | yes |
-| Synopsis | One sentence and a link to `synopsis.qmd` | yes |
+| Synopsis | One sentence and a link to `synopsis.qmd`; a TBD mark until that page exists | yes |
 | Homework | One paragraph and a link to `homework.qmd` | if the track has homework |
 | Capstone Project | One paragraph and a link | if the track has one |
 | Applications and where it goes next | What the fundamentals are used for, in the course and outside it. The opening question is answered here | when it helps |
@@ -113,7 +113,7 @@ The synopsis holds all the theory of the track in compact form. By the amount of
 3. **Nothing new.** Every item of the synopsis is on a lecture page of the track. The synopsis and the lecture say the same thing: a change of a definition or of a statement is made on both pages in one pull request.
 4. **Complete on paper.** Students print the synopsis. Nothing is hidden behind a click and nothing is interactive: no collapsed blocks, no widgets.
 5. **Short.** As a guide, the part of one lecture fits on one or two printed pages. If it is longer, it explains.
-6. **It grows with the track.** A pull request that adds or changes a lecture adds or changes its part of the synopsis. A lecture that has no page yet has no part in the synopsis.
+6. **Ready by the release.** The part of a lecture comes in the pull request of the lecture or later, and the synopsis is complete before the track is released (section 9). Once a lecture has its part, a pull request that changes the lecture changes that part too. A lecture that has no page yet has no part in the synopsis.
 
 The synopsis has no "Sources and references" section: it takes everything from the lecture pages, and they list the sources.
 
@@ -170,7 +170,7 @@ Only the lecturer releases a track. See section 9.
 Nothing is committed to `main` directly.
 
 1. **Branch.** Start from the current `main`. Name the branch `track/<track>/<what>` for new material (for example `track/computability/lecture-1`) or `fix/<what>` for a fix.
-2. **Write.** One pull request holds one lecture together with its part of the synopsis, or one track page, or one fix. Small pull requests are reviewed quickly.
+2. **Write.** One pull request holds one lecture (its part of the synopsis may come with it), or the synopsis of one or more lectures, or one track page, or one fix. Small pull requests are reviewed quickly.
 3. **Preview.** Run `quarto preview` and read your pages in the browser, in light and in dark mode, at a desktop width and at a phone width. Run `quarto render` once at the end: it must finish without errors.
 4. **Pull request.** Push the branch and open a pull request into `main`. Fill in the checklist that appears in it.
 5. **Review and merge.** The lecturer reviews and merges. A teaching assistant may merge a small fix without waiting for a review.

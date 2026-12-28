@@ -57,7 +57,8 @@ subtitle: "Track"
 
 ## Synopsis
 
-<!-- Always present. The synopsis itself is the page synopsis.qmd (CONTRIBUTING.md, section 5). -->
+<!-- Always present. The synopsis itself is the page synopsis.qmd (CONTRIBUTING.md, section 5).
+     Until that page exists, replace the link by a TBD mark. -->
 
 [The synopsis](synopsis.qmd) holds all the theory of the track in compact form, without the explanations. Its Required parts are the theory that the exam can ask.
 
