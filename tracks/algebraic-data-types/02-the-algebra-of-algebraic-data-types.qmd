@@ -348,9 +348,7 @@ This explains the names. Haskell and Scala call this type `Either`: either the o
 
 **Write it down.** In Lean 4 the sum is built in. Its name is `Sum`, and `Bool ⊕ Colour` is a short way to write `Sum Bool Colour`. For Python we make our own.
 
-In mathematics this type is also called the **coproduct**. The little word *co* means "dual to": draw every function as an arrow. If we turn round the arrows that belong to the product, we get those that belong to the sum. From a pair we can go *out* to each of its two parts, $A \times B \to A$ and $A \times B \to B$. Into a sum we can go *in* from each of its two sides, $A \to A + B$ and $B \to A + B$. These two ways in are `Left` and `Right` in Python, and `Sum.inl` and `Sum.inr` in Lean 4.
-
-In the code we first give the type a name. Then we write down its values, one in each line. After the colon stands the type, and at the end of the line stands one value of it.
+In the code we first give the type a name. Then we write down its values, one in each line. After the colon stands the type, and after the sign `=` (in Lean 4 `:=`) stands one value of it.
 
 **Python**
 
@@ -405,6 +403,8 @@ Count the lines: five values for the first type and two for the second.
 Why do we write `Left` and `Right`? They record from which side I have picked. With a Boolean and a colour one could perhaps guess it. With `bool` on both sides one could not, and two of the four values would be lost.
 
 (The bar in the definition of `Either` is the union of Python. We may use it here, because no value is a `Left` and a `Right` at once. The class is the tag.)
+
+In mathematics this type is also called the **coproduct**. The little word *co* means "dual to": draw every function as an arrow. If we turn round the arrows that belong to the product, we get those that belong to the sum. From a pair we can go *out* to each of its two parts, $A \times B \to A$ and $A \times B \to B$. Into a sum we can go *in* from each of its two sides, $A \to A + B$ and $B \to A + B$. These two ways in are `Left` and `Right` in Python, and `Sum.inl` and `Sum.inr` in Lean 4.
 
 ### Times: Pick from one *and* from the other {#times}
 
@@ -654,7 +654,7 @@ Now we can write down the laws. Every line of this table is familiar. Read it on
 |---|---|
 | $0 + a = a$ | An alternative that can never occur may be left out |
 | $0 \cdot a = 0$ | A pair with an impossible part is impossible |
-| $1 \cdot a = a$ | A part of a pair that can have only one value says nothing |
+| $1 \cdot a = a$ | If one part of a pair has only one possible value, this part says nothing and may be left out |
 | $a + b = b + a$ | The order of the alternatives does not matter |
 | $a \cdot b = b \cdot a$ | The order of the parts of a pair does not matter |
 | $(a + b) + c = a + (b + c)$ | Alternatives can be grouped as we like |
@@ -1236,11 +1236,11 @@ class Nil:
     pass
 
 @dataclass(frozen=True)
-class Cons[T]:
-    head: T
-    tail: "MyList[T]"
+class Cons[A]:
+    head: A
+    tail: "MyList[A]"
 
-type MyList[T] = Nil | Cons[T]
+type MyList[A] = Nil | Cons[A]
 
 one_two: MyList[int] = Cons(1, Cons(2, Nil()))
 ```
@@ -1255,7 +1255,7 @@ inductive MyList (α : Type) where
 def oneTwo : MyList Nat := MyList.cons 1 (MyList.cons 2 MyList.nil)
 ```
 
-A list is empty, or it is an element together with a list: $L = 1 + x \cdot L$. Compare this with the [`Option`](#option), $O = 1 + x$. The first alternative is the same: nothing. In the second one an element is now followed by one more thing, the rest of the list. This is the small change that takes us from "at most one" to "as many as you like". This time we stay on the legal path. We replace $L$, and we multiply out with the distributive law:
+A list is empty, or it is an element together with a list: $L = 1 + x \cdot L$. Compare this with the [`Option`](#option). There we had $O = 1 + a$, or $O = 1 + x$ if we call the elements $x$ here too. The first alternative is the same: nothing. In the second one an element is now followed by one more thing, the rest of the list. This is the small change that takes us from "at most one" to "as many as you like". This time we stay on the legal path. We replace $L$, and we multiply out with the distributive law:
 
 $$
 \begin{aligned}
@@ -1272,7 +1272,7 @@ Now we can ask our question again. How many lists are there? If there is at leas
 
 And with zero? Take lists whose elements come from `Never`. A list of length $1$ needs one pick, and there is nothing to pick from, so there is no list of length $1$. For the same reason there is no list of length $2$, $3$ or more. For the *empty* list I do not have to pick anything. So there is exactly one list over the empty type: $L = 1 + 0 \cdot L = 1$. A list type is always inhabited, even if its elements are not.
 
-So far this is a claim: there are $k^n$ lists of length $n$. Let us check it by *really making* all these lists and counting them. First by hand, for lists of Booleans:
+So far this is a claim: there are $k^n$ lists of length $n$. Let us check it by *really making* all these lists and counting them. First by hand, for lists of Booleans. (To keep it short, we write `[False, True]` for `Cons(False, Cons(True, Nil()))`.)
 
 | Length | All lists of this length | How many |
 |---|---|---|
@@ -1287,13 +1287,13 @@ The program does exactly this. Do not confuse the two kinds of lists in it. `MyL
 **Python**
 
 ```python
-def all_lists[T](possible: list[T], length: int) -> list[MyList[T]]:
+def all_lists[A](possible: list[A], length: int) -> list[MyList[A]]:
     """Make every MyList of the given length. Its elements are taken from `possible`."""
     if length == 0:
         return [Nil()]                                  # there is only the empty list
-    box: list[MyList[T]] = []
+    box: list[MyList[A]] = []
     for head in possible:                               # pick a first element
-        for tail in all_lists(possible, length - 1):    # put it before every shorter list
+        for tail in all_lists(possible, length - 1):    # put it before every list of length - 1
             box.append(Cons(head, tail))
     return box
 
@@ -1423,12 +1423,12 @@ class Leaf:
     pass
 
 @dataclass(frozen=True)
-class Node[T]:
-    left: "Tree[T]"
-    value: T
-    right: "Tree[T]"
+class Node[A]:
+    left: "Tree[A]"
+    value: A
+    right: "Tree[A]"
 
-type Tree[T] = Leaf | Node[T]
+type Tree[A] = Leaf | Node[A]
 ```
 
 **Lean 4**
@@ -1447,7 +1447,7 @@ How many shapes of trees are there with $0$, $1$, $2$, $3$ nodes? The equation i
 
 $$c_0 = 1, \qquad c_{n+1} = c_0 c_n + c_1 c_{n-1} + \ldots + c_n c_0 .$$
 
-This gives $c_1 = 1$ and $c_2 = 1 + 1 = 2$. Then $c_3 = c_0 c_2 + c_1 c_1 + c_2 c_0 = 2 + 1 + 2 = 5$. Here are the five. (What the brackets below them mean we shall see in a moment.)
+This gives $c_1 = 1$ and $c_2 = 1 + 1 = 2$. Then $c_3 = c_0 c_2 + c_1 c_1 + c_2 c_0 = 2 + 1 + 2 = 5$. Here are the five. (The brackets below them are explained [later in this section](#brackets). You can ignore them for now.)
 
 ```{=html}
 <svg viewBox="0 0 650 130" role="img" aria-label="The five binary trees with three nodes, each with its bracket word" style="width:100%;max-width:650px;height:auto;display:block;margin:1rem auto">
@@ -1504,7 +1504,7 @@ So the recipe has three steps. To make all trees with $n$ nodes,
 2. take every possible left tree, and every possible right tree;
 3. put a node on top of the two.
 
-The program has one loop for each decision.
+In the program the first step is one loop. The second step is two loops, one for the left tree and one for the right. The third step is the line with `Node`.
 
 **Python**
 
@@ -1595,9 +1595,9 @@ This solves the quadratic equation too, but it cannot count anything. The second
 
 $$T = \frac{1 - \sqrt{1 - 4x}}{2x} .$$
 
-A square root of a type is absurd. The square root of a series is a calculation, and it counts trees.
+For types this calculation makes no sense: there is not even a type $1 - 4x$, let alone its root. For series it is an honest calculation, and it counts trees.
 
-On 4 September 1751 Leonhard Euler wrote about this very series, from Berlin, in a letter to his friend Christian Goldbach. He knew nothing about programs or binary trees, of course. He asked in how many ways a polygon can be cut into triangles by lines from corner to corner. A square can be cut in $2$ ways, a pentagon in $5$, a hexagon in $14$. He went on as far as $1430$, which is also the last number of our program. And he gave the formula for the series, with the root $\sqrt{1 - 4x}$ in it. Goldbach saw that the series satisfies a quadratic equation.
+On 4 September 1751 Leonhard Euler wrote about these very numbers, from Berlin, in a letter to his friend Christian Goldbach. He knew nothing about programs or binary trees, of course. He asked in how many ways a polygon can be cut into triangles by lines from corner to corner. A square can be cut in $2$ ways, a pentagon in $5$, a hexagon in $14$. He went on as far as $1430$, which is also the last number of our program. And he gave the formula for their series, with the root $\sqrt{1 - 4x}$ in it. Goldbach saw that the series satisfies a quadratic equation.
 
 Today these are called the **Catalan numbers**, after the Belgian mathematician Eugène Catalan, who met them in the nineteenth century when he counted brackets. The name became common only after 1968. They have an explicit formula:
 
@@ -1610,7 +1610,7 @@ The small equations above give the coefficients $s_1, s_2, s_3, \ldots$ one by o
 
 $$\sqrt{1 + y} = 1 + \tfrac{1}{2}\, y + \frac{\frac{1}{2} \left( \frac{1}{2} - 1 \right)}{2!}\, y^2 + \frac{\frac{1}{2} \left( \frac{1}{2} - 1 \right) \left( \frac{1}{2} - 2 \right)}{3!}\, y^3 + \ldots$$
 
-**Step 1.** Put $y = -4x$. The factors above the line are $\frac{1}{2}, -\frac{1}{2}, -\frac{3}{2}, -\frac{5}{2}$ and so on, and in the coefficient of $x^n$ there are $n$ of them. Together they give $2^n$ below the line and the odd numbers $1 \cdot 3 \cdot 5 \cdots (2n - 3)$ above it. The $2^n$ cancels against a part of $4^n = 2^n \cdot 2^n$, and the sign is always minus:
+**Step 1.** Put $y = -4x$. The factors above the line are $\frac{1}{2}, -\frac{1}{2}, -\frac{3}{2}, -\frac{5}{2}$ and so on, and in the coefficient of $x^n$ there are $n$ of them. Together they give $2^n$ below the line and the odd numbers $1 \cdot 3 \cdot 5 \cdots (2n - 3)$ above it. The $2^n$ cancels against a part of $4^n = 2^n \cdot 2^n$. Now the sign. Of the $n$ factors all but the first are negative, which gives $n - 1$ minus signs, and $(-4x)^n$ gives $n$ more. Together these are $2n - 1$, an odd number, so the sign is always minus. (For $n = 1$ there are no odd numbers to multiply, and their product counts as $1$.)
 
 $$s_n = - \frac{2^n \cdot 1 \cdot 3 \cdot 5 \cdots (2n - 3)}{n!} .$$
 
@@ -1633,12 +1633,12 @@ They are famous for appearing where nobody expects them. Richard Stanley has col
 - correct sequences of $n$ pairs of brackets, such as `(())()`;
 - paths in a square grid from the bottom left corner to the top right corner, with $n$ steps to the right and $n$ steps up, that never go above the diagonal.
 
-Why should trees and brackets be equally many? You know by now what kind of answer to expect: a conversion. Put the left subtree inside a pair of brackets, and the right one after it.
+[Why should trees and brackets be equally many?]{#brackets} You know by now what kind of answer to expect: a conversion. Put the left subtree inside a pair of brackets, and the right one after it.
 
 **Python**
 
 ```python
-def brackets[T](tree: Tree[T]) -> str:
+def brackets[A](tree: Tree[A]) -> str:
     match tree:
         case Leaf():
             return ""
@@ -1685,15 +1685,15 @@ There is no $x$ in front of the $T^2$, because the fork itself carries no elemen
 
 ```python
 @dataclass(frozen=True)
-class Player[T]:
-    name: T
+class Player[A]:
+    name: A
 
 @dataclass(frozen=True)
-class Match[T]:
-    first: "Tournament[T]"
-    second: "Tournament[T]"
+class Match[A]:
+    first: "Tournament[A]"
+    second: "Tournament[A]"
 
-type Tournament[T] = Player[T] | Match[T]
+type Tournament[A] = Player[A] | Match[A]
 
 final: Tournament[str] = Match(Match(Player("a"), Player("b")), Player("c"))
 ```
@@ -1707,6 +1707,8 @@ inductive Tournament (α : Type) where
 
 def final : Tournament String := .game (.game (.player "a") (.player "b")) (.player "c")
 ```
+
+(`match` is a reserved word in Lean 4, so there a match is called `game`. And `.game` is short for `Tournament.game`.)
 
 Here are all tournaments with one, two and three players, if the players stand in a fixed order:
 
@@ -1743,9 +1745,9 @@ Here are all tournaments with one, two and three players, if the players stand i
 </svg>
 ```
 
-This gives $1, 1, 2$, and with four players there are $5$. These are the Catalan numbers again, only moved by one place. Why? Every match throws out one player, so $n$ players need $n - 1$ matches. Cover the players with your hand and look only at the matches: what you see is an ordinary binary tree with $n - 1$ nodes.
+This gives $1, 1, 2$, and with four players there are $5$. These are the Catalan numbers again, only moved by one place. Why? Every match throws out one player, so $n$ players need $n - 1$ matches. Cover the players with your hand and look only at the matches: what you see is an ordinary binary tree with $n - 1$ nodes. Where a player stood, there is now an empty tree. And back: a binary tree with $n - 1$ nodes has exactly $n$ empty places. Put a player on each of them, and the tournament is there again.
 
-In the last line of the table another old friend arrives. How many ways are there to go up a staircase with $n$ steps, if one takes one or two steps at a time? The Fibonacci numbers. A type for such a walk has an alternative for "I have arrived", one for a single step and one for a double step, and the equation is ready.
+The last line of the table gives numbers that you may know from school. How many ways are there to go up a staircase with $n$ steps, if one takes one or two steps at a time? The Fibonacci numbers. A type for such a walk has an alternative for "I have arrived", one for a single step and one for a double step, and the equation is ready.
 
 ::: {.callout-caution title="Try it" icon=false}
 Write the right side of an equation $T = \ldots$ and see its counting series. You may use `T`, `x`, whole numbers, `+`, `*`, powers such as `T^2`, and brackets.
@@ -1866,19 +1868,19 @@ $$[3, 2, 1] \quad 4 \quad [5, 6]$$
 
 ```python
 @dataclass(frozen=True)
-class Zipper[T]:
-    left: MyList[T]         # the nearest element first
-    focus: T
-    right: MyList[T]
+class Zipper[A]:
+    left: MyList[A]         # the nearest element first
+    focus: A
+    right: MyList[A]
 
-def move_right[T](z: Zipper[T]) -> Zipper[T]:
+def move_right[A](z: Zipper[A]) -> Zipper[A]:
     match z.right:
         case Nil():
             return z        # we are at the end: stay there
         case Cons(head, tail):
             return Zipper(Cons(z.focus, z.left), head, tail)
 
-def write[T](z: Zipper[T], value: T) -> Zipper[T]:
+def write[A](z: Zipper[A], value: A) -> Zipper[A]:
     return Zipper(z.left, value, z.right)
 ```
 
@@ -2017,14 +2019,14 @@ Its values are built in finitely many steps: some number of $B$s, and at the end
 
 ```python
 @dataclass(frozen=True)
-class ListContext[T]:
-    before: tuple[T, ...]
-    after: tuple[T, ...]
+class ListContext[A]:
+    before: tuple[A, ...]
+    after: tuple[A, ...]
 
-def plug[T](context: ListContext[T], element: T) -> tuple[T, ...]:
+def plug[A](context: ListContext[A], element: A) -> tuple[A, ...]:
     return (*context.before, element, *context.after)
 
-def holes[T](items: tuple[T, ...]) -> list[tuple[T, ListContext[T]]]:
+def holes[A](items: tuple[A, ...]) -> list[tuple[A, ListContext[A]]]:
     """Every way to take one element out: the element, and what is left."""
     return [(x, ListContext(items[:i], items[i + 1:])) for i, x in enumerate(items)]
 
@@ -2126,19 +2128,19 @@ In the picture the first step up from the hole is: we came from the right, the e
 
 ```python
 @dataclass(frozen=True)
-class Step[T]:                          # 2 · x · T
+class Step[A]:                          # 2 · x · T
     came_from: Literal["left", "right"]
-    element: T
-    other_side: Tree[T]
+    element: A
+    other_side: Tree[A]
 
 @dataclass(frozen=True)
-class TreeContext[T]:                   # List(2 · x · T) · T²
-    path: tuple[Step[T], ...]           # from the hole up to the root
-    left: Tree[T]
-    right: Tree[T]
+class TreeContext[A]:                   # List(2 · x · T) · T²
+    path: tuple[Step[A], ...]           # from the hole up to the root
+    left: Tree[A]
+    right: Tree[A]
 
-def plug_tree[T](context: TreeContext[T], element: T) -> Tree[T]:
-    tree: Tree[T] = Node(context.left, element, context.right)
+def plug_tree[A](context: TreeContext[A], element: A) -> Tree[A]:
+    tree: Tree[A] = Node(context.left, element, context.right)
     for step in context.path:
         if step.came_from == "left":
             tree = Node(tree, step.element, step.other_side)
@@ -2204,9 +2206,9 @@ Here is the whole lecture on one page.
 | $b^a$ | `Callable[[A], B]` (pure, always returns) | `A → B` | $b^a$ |
 | $1 + a$ | `MyOption[A]`, or <code>A &#124; None</code> if `None` is not in $A$ | `Option A` | $1 + a$ |
 | $N = 1 + N$ | `Numeral` | `Nat` | $1 + 1 + 1 + \ldots$ |
-| $L = 1 + x \cdot L$ | `MyList[T]` | `List α` | $x^n$ with $n$ elements |
-| $T = 1 + x \cdot T^2$ | `Tree[T]` | `Tree α` | $c_n \cdot x^n$ with $n$ elements, $c_n$ a Catalan number |
-| $\partial L = L^2$ (optional) | `ListContext[T]` | `ListContext α` | $(n + 1) \cdot x^n$ with $n$ elements left |
+| $L = 1 + x \cdot L$ | `MyList[A]` | `List α` | $x^n$ with $n$ elements |
+| $T = 1 + x \cdot T^2$ | `Tree[A]` | `Tree α` | $c_n \cdot x^n$ with $n$ elements, $c_n$ a Catalan number |
+| $\partial L = L^2$ (optional) | `ListContext[A]` | `ListContext α` | $(n + 1) \cdot x^n$ with $n$ elements left |
 
 There is one more thing to say about the name. If you ask experts why these types are called algebraic, you may get another answer. Taylor's talk began with it, in a sentence by Don Stewart: they "correspond to an initial algebra in category theory", which gives us "some laws, some operations and some symbols". The talk then takes only three words from this sentence, the *laws*, the *operations* and the *symbols*, and is built on them. The other answer is about how one *calculates with* the values of such a type: for each constructor one says what to do, and this determines a function on the whole type. We shall not need the category theory. But the idea behind it has a familiar name, *fold*, and it is waiting in the next lecture.
 

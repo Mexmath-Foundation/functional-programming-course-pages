@@ -33,7 +33,7 @@ Every example comes twice: once in Python and once in Lean 4. Lean 4 has its own
 
 | Lean 4 | What it means |
 |---|---|
-| `def age : Nat := 14` | the name `age` has the type `Nat` (a natural number) and returns the value `14` |
+| `def age : Nat := 14` | the name `age` has the type `Nat` (a natural number) and stands for the value `14` |
 | `structure Cat where ...` | a new type whose values have several named parts |
 | `inductive Animal where ...` | a new type whose values come in several forms |
 | `fun x => x + 1` | the function that Python writes as `lambda x: x + 1` |
@@ -307,6 +307,8 @@ def fortyTwo : Exactly 42 := Exactly.it 42
 def notFortyTwo : Exactly 42 := Exactly.it 43   -- compilation error
 ```
 
+(Read `Nat → Type` as "give me a natural number, and I give you a type". The last line fails, because `Exactly.it 43` has the type `Exactly 43`, and this is not `Exactly 42`.)
+
 The number `42` is still a value. But `Exactly 42` is a type, `Exactly 43` is another type, and each of them has exactly one value. So every number has got a type of its own. This may look like a toy. In fact such families are used all the time in Lean 4 to state and prove theorems: one can define, for example, a type `Even n` that has a value only if $n$ is even, and this value is the proof. But that is another story, and it belongs to the lectures on Lean 4.
 
 So a single value can be made into a type, and this suggests a new answer.
@@ -433,7 +435,7 @@ def d : Any := a        -- compilation error: the same
 
 Python accepts all four lines, and mypy has nothing against them either. The number $4$ goes from hand to hand and stays what it was, an `int`. Only our description changes, and it becomes vaguer with every step: a whole number, some number, some object, anything.
 
-Lean 4 stops at the second line. (Because `b` does not exist now, the last two lines start from `a` again, but they fail as well.) A `Nat` is not a `Float`, and it does not become one because we write another type next to it. If we want a `Float`, we have to *make* one, and we have to say so:
+Lean 4 stops at the second line. (Because `b` does not exist now, the last two lines start from `a` again, but they fail as well. Do not be misled by the messages: Lean 4 does not know the names `Object` and `Any`. It takes each of them for a letter that stands for *some* type, and a `Nat` does not fit into every type.) A `Nat` is not a `Float`, and it does not become one because we write another type next to it. If we want a `Float`, we have to *make* one, and we have to say so:
 
 ```lean
 def a : Nat := 2 + 2
@@ -544,18 +546,18 @@ print(type(type))         # <class 'type'>
 
 The third line is remarkable. The class of `type` is `type`. The chain ends in a circle.
 
-> **Not possible in Lean 4.** There is no picture to draw. Lean 4 has no type to which all values belong, and the types do not stand above or below each other.
+> **Not possible in Lean 4.** There is no picture to draw. Lean 4 has no type to which all values belong. And there is no type like Python's `int`, whose values include all the values of another type, `bool`.
 >
-> And there is no circle at the end of the chain. In Python the type of `type` is `type` again. In Lean 4 the type of `Type` is *not* `Type` but `Type 1`, the type of `Type 1` is `Type 2`, and so on without end.
+> But there is a ladder of another kind, in which every step is the *type* of the step before, and it does not end in a circle. In Python the class of `type` is `type` again. In Lean 4 the type of `Type` is *not* `Type` but `Type 1`, the type of `Type 1` is `Type 2`, and so on without end.
 
 Is the ladder really necessary? You know this question from the [historical overview](../../opening/01-historical-overview.qmd#two-repairs). Russell built the first one. He sorted all *objects* into levels, and a collection may contain only things from the level directly below its own. Whether a collection contains itself is then a question that cannot even be asked.
 
-In 1937 Willard Van Orman Quine, after whom the programs that print themselves are named, moved the ladder to [another place](../../opening/01-historical-overview.qmd#mathematicians-ask-to-be-checked). In his set theory the objects have no levels. There is only one kind of them, the sets. The levels are used only to test a *formula*: a property may define a set if one can write a level next to each of its variables, so that in every "$x \in y$" the level of $y$ is one higher than the level of $x$. After the test the levels are forgotten.
+In 1937 Willard Van Orman Quine, after whom the programs that print themselves are named, moved the ladder to [another place](../../opening/01-historical-overview.qmd#mathematicians-ask-to-be-checked). In his set theory the objects have no levels. There is only one kind of them, the sets. The levels are used only to test a *formula*: a property may define a set if one can write a level next to each of its variables, so that in every "$x \in y$" the level of $y$ is one higher than the level of $x$, and in every "$x = y$" both levels are the same. After the test the levels are forgotten.
 
 - "$x \notin x$" fails the test, because $x$ would have to be one level higher than itself. So Russell's collection cannot be formed.
 - "$x = x$" passes. It is true of everything, so there *is* a set of everything. And since this set is one of the things, it even contains itself.
 
-So Quine did not throw the ladder away. He took it out of the world and put it into the grammar. It took more than eighty years until there was a proof that no contradiction hides in this theory, and the proof was checked, of all things, in Lean. Lean 4 itself follows Russell: there the types themselves stand on the ladder. Why Lean 4 cannot allow a circle such as Python's is told in [the type of types](#the-type-of-types).
+So Quine did not throw the ladder away. For Russell the question whether a collection contains itself cannot be asked. For Quine it can be asked, but it may not be used to define a set. The ladder is now only a test for definitions. It took more than eighty years until there was a proof that no contradiction hides in this theory, and the proof was checked, of all things, in Lean. Lean 4 itself follows Russell: there the types themselves stand on the ladder. Why Lean 4 cannot allow a circle such as Python's is told in [the type of types](#the-type-of-types).
 
 ### At the bottom: Is there a type with no things?
 
@@ -723,9 +725,9 @@ A few such steps are made automatically. The most common one: a natural number i
 
 ### The type of types
 
-[Optional]{.label .optional}
+[Required]{.label .required}
 
-In Python the class of `type` is `type` itself. What does Lean 4 say about the type of a type?
+In Python the class of `type` is `type` itself. We have already seen that Lean 4 has a ladder in this place. Here it is once more, together with an attempt to close the circle.
 
 ```lean
 #check 42             -- 42 : Nat
@@ -854,7 +856,7 @@ In Lean 4 we use the type classes that we know from [answer 3](#properties). The
 
 > **Partly in Lean 4.** There is no intersection of two types either. What we have written is not a new type `Parcel`, but two *conditions* on a type. Lean 4 can take a real intersection only inside *one* type. For example, `{ n : Nat // n > 12 ∧ n < 20 }` contains the numbers that are greater than $12$ **and** smaller than $20$ (`∧` is the sign for "and").
 
-Do not confuse this with the pair `Nat × String`. A pair is not one thing that is both a number and a string. It is *two* things, a number and next to it a string. We shall meet it in answer 12.
+Do not confuse this with the pair `Nat × String`. A pair is not one thing that is both a number and a string. It is *two* things, a number and next to it a string. We met such a pair in answer 3, and it returns in answer 12.
 
 ::: {.callout-note title="Definition: intersection" icon=false}
 The **intersection** of $A$ and $B$ is the type whose values belong to $A$ and to $B$ at the same time.
@@ -1796,7 +1798,7 @@ There is no single definition behind them, and I have not hidden one from you. T
 
 Logicians have used the word since Russell, as the historical overview told. In programming it is a little younger than one might think. An early manual of FORTRAN, from 1956, speaks of the *mode* of a number where we should say its type. As a technical word, "type" appears in the report on the language Algol 58.
 
-If somebody asks you now what a type is, you may ask back: *who wants to know?* Whoever *executes* the program, the interpreter or the machine code that a compiler has made, needs an interpretation of bits. The checker needs a rule that says what may stand in the place of what, and in Lean 4 it even checks proofs with it. The colleague who reads your code needs a label. The one who calls your function needs a promise. The bank needs a meaning, and the mathematician needs an expression that can be calculated with. A good programmer can change between these views, and chooses the one that helps with the problem on the desk.
+If somebody asks you now what a type is, you may ask back: *who wants to know?* Whoever makes the program *run*, an interpreter, or a compiler when it writes the machine code, needs an interpretation of bits, to choose the right instruction. The checker needs a rule that says what may stand in the place of what, and in Lean 4 it even checks proofs with it. The colleague who reads your code needs a label. The one who calls your function needs a promise. The bank needs a meaning, and the mathematician needs an expression that can be calculated with. A good programmer can change between these views, and chooses the one that helps with the problem on the desk.
 
 This was Durrell's method too. He did not define what an animal is. He looked at one after the other, for five years, with patience and with pleasure, and in the end he knew.
 
@@ -1906,7 +1908,7 @@ pay_in_euros(Dollar(5.0))       # 3
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 Only line 1. `Euro` is an alias, a second name for `float`, and a `float` is not a `Dollar`.
 
-Line 3 is accepted, and this is dangerous: we pay dollars where euros are expected. For mypy every `Dollar` is also a `float`, and `Euro` *is* `float`. The repair is to make `Euro` a `NewType` as well. Then lines 1 and 3 are both rejected.
+Line 3 is accepted, and this is dangerous: we pay dollars where euros are expected. For mypy every `Dollar` is also a `float`, and `Euro` *is* `float`. The repair is to make `Euro` a `NewType` as well, and to write `price: Euro = Euro(5.0)`. Then lines 1 and 3 are both rejected.
 :::
 :::
 
@@ -2025,7 +2027,7 @@ Except for the shape of the brackets the two are the same.
 
 ## Sources and references
 
-Every source below was opened for this lecture on 26 December 2026. The list follows the order of the text.
+Unless another date is given, every source below was opened for this lecture on 26 December 2026. The list follows the order of the text.
 
 The question and the title:
 
