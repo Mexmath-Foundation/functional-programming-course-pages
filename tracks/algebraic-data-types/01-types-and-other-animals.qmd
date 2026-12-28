@@ -2039,7 +2039,7 @@ Everyday programming, values, interpretations (answers 1 to 5):
 - Python typing specification, [Type system concepts](https://typing.python.org/en/latest/spec/concepts.html) and [Literals](https://typing.python.org/en/latest/spec/literal.html).
 - G. van Rossum, [Adding a bool type](https://peps.python.org/pep-0285/), PEP 285: why `bool` inherits from `int`.
 - International Commission on Zoological Nomenclature, *International Code of Zoological Nomenclature*, [Article 61](https://code.iczn.org/the-type-concept-in-nomenclature/article-61-principle-of-typification/) and [Article 72](https://code.iczn.org/types-in-the-species-group/article-72-general-provisions/): what a type is in zoology.
-- Python documentation, [Glossary](https://docs.python.org/3/glossary.html#term-duck-typing), "duck-typing".
+- Python documentation, [Glossary](https://docs.python.org/3.13/glossary.html#term-duck-typing), "duck-typing".
 - A. Martelli, [message to comp.lang.python](https://groups.google.com/g/comp.lang.python/c/CCs2oJdyuzc/m/NYjla5HKMOIJ), 26 July 2000.
 - C. Strachey, [Fundamental Concepts in Programming Languages](https://www.cs.cmu.edu/~crary/819-f09/Strachey67.pdf), lectures of 1967: section 3.6.1, on types and representation.
 - *The Lean Language Reference*, [Subtypes](https://lean-lang.org/doc/reference/latest/Basic-Types/Subtypes/).
@@ -2047,7 +2047,7 @@ Everyday programming, values, interpretations (answers 1 to 5):
 The hierarchy (answer 6):
 
 - Python typing specification, [Special types](https://typing.python.org/en/latest/spec/special-types.html): `Never`, and the special case for `float`.
-- Python documentation, [Built-in Constants](https://docs.python.org/3/library/constants.html#None) and [Built-in Types](https://docs.python.org/3/library/stdtypes.html): `None`, and the size of integers.
+- Python documentation, [Built-in Constants](https://docs.python.org/3.13/library/constants.html#None) and [Built-in Types](https://docs.python.org/3.13/library/stdtypes.html): `None`, and the size of integers.
 - T. Forster, [Quine's New Foundations](https://plato.stanford.edu/entries/quine-nf/), Stanford Encyclopedia of Philosophy: the test for formulas, the set of everything, and the proof of consistency. Opened on 28 December 2026.
 - nLab, [Initial object](https://ncatlab.org/nlab/show/initial+object) and [Terminal object](https://ncatlab.org/nlab/show/terminal+object): one arrow to and from every type. Opened on 28 December 2026.
 - *The Lean Language Reference*, [The Empty Type](https://lean-lang.org/doc/reference/latest/Basic-Types/The-Empty-Type/), [Universes](https://lean-lang.org/doc/reference/latest/The-Type-System/Universes/) and [Coercions](https://lean-lang.org/doc/reference/latest/Coercions/).
@@ -2072,7 +2072,7 @@ Promises and patterns (answers 9 and 10):
 
 Meaning (answer 11):
 
-- Python documentation, [NewType](https://docs.python.org/3/library/typing.html#newtype).
+- Python documentation, [NewType](https://docs.python.org/3.13/library/typing.html#newtype).
 - Mars Climate Orbiter Mishap Investigation Board, [Phase I Report](https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf), NASA, 1999.
 - R. Harper, [Boolean Blindness](https://existentialtype.wordpress.com/2011/03/15/boolean-blindness/), 2011.
 - Y. Minsky, [Effective ML Revisited](https://blog.janestreet.com/effective-ml-revisited/), 2011.
