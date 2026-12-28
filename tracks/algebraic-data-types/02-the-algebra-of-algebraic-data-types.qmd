@@ -1670,11 +1670,82 @@ What happens to the numbers if we change the type a little? Let us collect a few
 | Type | Equation | Coefficients of $1, x, x^2, x^3, \ldots$ |
 |---|---|---|
 | binary trees, elements in the nodes | $T = 1 + x \cdot T^2$ | $1, 1, 2, 5, 14, 42, \ldots$ |
-| binary trees, elements only at the ends | $T = x + T^2$ | $0, 1, 1, 2, 5, 14, \ldots$ |
+| tournaments: elements only at the ends (see below) | $T = x + T^2$ | $0, 1, 1, 2, 5, 14, \ldots$ |
 | trees with three subtrees | $T = 1 + x \cdot T^3$ | $1, 1, 3, 12, 55, 273, \ldots$ |
 | lists of blocks with one or two elements | $T = 1 + x \cdot T + x^2 \cdot T$ | $1, 1, 2, 3, 5, 8, \ldots$ |
 
-If we move the elements from the nodes to the ends, the Catalan numbers only shift by one place. And in the last line another old friend arrives. How many ways are there to go up a staircase with $n$ steps, if one takes one or two steps at a time? The Fibonacci numbers. A type for such a walk has an alternative for "I have arrived", one for a single step and one for a double step, and the equation is ready.
+The second line needs a picture. Until now every node of a tree carried an element. Now think of a *tournament*, in which two players meet and the winner goes on. The players stand at the ends, and at each fork there is a match. Read the equation $T = x + T^2$ with this in mind. A tournament is
+
+- either a single player, who has nobody to play against: $x$;
+- or a match between the winners of *two* smaller tournaments: $T \cdot T = T^2$.
+
+There is no $x$ in front of the $T^2$, because the fork itself carries no element. It only joins two trees. And there is no $1$, because a tournament without any player does not exist. As a type:
+
+**Python**
+
+```python
+@dataclass(frozen=True)
+class Player[T]:
+    name: T
+
+@dataclass(frozen=True)
+class Match[T]:
+    first: "Tournament[T]"
+    second: "Tournament[T]"
+
+type Tournament[T] = Player[T] | Match[T]
+
+final: Tournament[str] = Match(Match(Player("a"), Player("b")), Player("c"))
+```
+
+**Lean 4**
+
+```lean
+inductive Tournament (α : Type) where
+  | player (name : α)
+  | game (first second : Tournament α)
+
+def final : Tournament String := .game (.game (.player "a") (.player "b")) (.player "c")
+```
+
+Here are all tournaments with one, two and three players, if the players stand in a fixed order:
+
+```{=html}
+<svg viewBox="0 0 600 150" role="img" aria-label="Trees with elements only at the ends: one tree with one element, one with two elements, and two with three elements" style="width:100%;max-width:600px;height:auto;display:block;margin:1rem auto">
+<circle cx="75" cy="20" r="13" fill="#1f5fa8"/><text x="75" y="25" text-anchor="middle" font-size="14" fill="#ffffff">a</text>
+<text x="75" y="142" text-anchor="middle" font-size="15" font-family="monospace" fill="currentColor">a</text>
+<line x1="225" y1="20" x2="195" y2="62" stroke="currentColor" stroke-width="1.5"/>
+<line x1="225" y1="20" x2="255" y2="62" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="195" cy="62" r="13" fill="#1f5fa8"/><text x="195" y="67" text-anchor="middle" font-size="14" fill="#ffffff">a</text>
+<circle cx="255" cy="62" r="13" fill="#1f5fa8"/><text x="255" y="67" text-anchor="middle" font-size="14" fill="#ffffff">b</text>
+<circle cx="225" cy="20" r="4" fill="currentColor"/>
+<text x="225" y="142" text-anchor="middle" font-size="15" font-family="monospace" fill="currentColor">(a b)</text>
+<line x1="375" y1="20" x2="345" y2="62" stroke="currentColor" stroke-width="1.5"/>
+<line x1="375" y1="20" x2="405" y2="62" stroke="currentColor" stroke-width="1.5"/>
+<line x1="405" y1="62" x2="382.5" y2="104" stroke="currentColor" stroke-width="1.5"/>
+<line x1="405" y1="62" x2="427.5" y2="104" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="345" cy="62" r="13" fill="#1f5fa8"/><text x="345" y="67" text-anchor="middle" font-size="14" fill="#ffffff">a</text>
+<circle cx="382.5" cy="104" r="13" fill="#1f5fa8"/><text x="382.5" y="109" text-anchor="middle" font-size="14" fill="#ffffff">b</text>
+<circle cx="427.5" cy="104" r="13" fill="#1f5fa8"/><text x="427.5" y="109" text-anchor="middle" font-size="14" fill="#ffffff">c</text>
+<circle cx="405" cy="62" r="4" fill="currentColor"/>
+<circle cx="375" cy="20" r="4" fill="currentColor"/>
+<text x="375" y="142" text-anchor="middle" font-size="15" font-family="monospace" fill="currentColor">(a (b c))</text>
+<line x1="525" y1="20" x2="495" y2="62" stroke="currentColor" stroke-width="1.5"/>
+<line x1="495" y1="62" x2="472.5" y2="104" stroke="currentColor" stroke-width="1.5"/>
+<line x1="495" y1="62" x2="517.5" y2="104" stroke="currentColor" stroke-width="1.5"/>
+<line x1="525" y1="20" x2="555" y2="62" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="472.5" cy="104" r="13" fill="#1f5fa8"/><text x="472.5" y="109" text-anchor="middle" font-size="14" fill="#ffffff">a</text>
+<circle cx="517.5" cy="104" r="13" fill="#1f5fa8"/><text x="517.5" y="109" text-anchor="middle" font-size="14" fill="#ffffff">b</text>
+<circle cx="495" cy="62" r="4" fill="currentColor"/>
+<circle cx="555" cy="62" r="13" fill="#1f5fa8"/><text x="555" y="67" text-anchor="middle" font-size="14" fill="#ffffff">c</text>
+<circle cx="525" cy="20" r="4" fill="currentColor"/>
+<text x="525" y="142" text-anchor="middle" font-size="15" font-family="monospace" fill="currentColor">((a b) c)</text>
+</svg>
+```
+
+This gives $1, 1, 2$, and with four players there are $5$. These are the Catalan numbers again, only moved by one place. Why? Every match throws out one player, so $n$ players need $n - 1$ matches. Cover the players with your hand and look only at the matches: what you see is an ordinary binary tree with $n - 1$ nodes.
+
+In the last line of the table another old friend arrives. How many ways are there to go up a staircase with $n$ steps, if one takes one or two steps at a time? The Fibonacci numbers. A type for such a walk has an alternative for "I have arrived", one for a single step and one for a double step, and the equation is ready.
 
 ::: {.callout-caution title="Try it" icon=false}
 Write the right side of an equation $T = \ldots$ and see its counting series. You may use `T`, `x`, whole numbers, `+`, `*`, powers such as `T^2`, and brackets.
@@ -1770,69 +1841,6 @@ Write the right side of an equation $T = \ldots$ and see its counting series. Yo
 
 Begin with the four equations of the table. Then try `1 + T`, the equation of the numerals, and `1 + x*T + x*T^2`, a tree whose nodes may also have a single child. What happens with `x*T`?
 :::
-
-### Seven trees in one {#seven-trees}
-
-[Optional]{.label .optional}
-
-The best story about trees is this one. Take trees whose elements say nothing, so $x = 1$ and only the shape is left:
-
-$$T = 1 + T^2 .$$
-
-Now we go nuts again, and more than before. Forget for a minute that $T$ is a type, bring everything to one side, and multiply by $T + 1$:
-
-$$T^2 - T + 1 = 0, \qquad (T + 1)(T^2 - T + 1) = T^3 + 1 = 0, \qquad T^3 = -1 .$$
-
-So $T^6 = 1$. A six-tuple of trees is the same as nothing? This is plainly wrong, there are many six-tuples of trees and only one value in $1$. But multiply by $T$ once more:
-
-$$T^7 = T .$$
-
-Seven trees are the same as one tree. Is this nonsense too?
-
-It is true, and in a strong sense. In a weak sense it is boring: there are infinitely many trees and infinitely many seven-tuples of trees, both can be numbered $0, 1, 2, \ldots$, and so they can be matched somehow. But Andreas Blass showed in 1995, starting from a remark by William Lawvere, that there is a conversion that one can write down as a program *without any recursion*. It looks at the top few levels of the seven trees, rearranges them, and copies everything below without looking at it. Here is the whole program.
-
-**Python**
-
-```python
-type Shape = tuple[Shape, Shape] | None     # None is the empty tree
-
-def seven_to_one(
-    t1: Shape, t2: Shape, t3: Shape, t4: Shape, t5: Shape, t6: Shape, t7: Shape
-) -> Shape:
-    match (t1, t2, t3, t4, t5, t6, t7):
-        case (None, None, None, None, None, None, ((((a, b), c), d), e)):
-            return ((((((None, a), b), c), d), e))
-        case (None, None, None, None, None, None, _):
-            return t7
-        case (None, None, None, None, None, _, _):
-            return (((((t6, t7), None), None), None), None)
-        case (None, None, None, None, (a, b), _, _):
-            return ((((None, t7), t6), a), b)
-        case _:
-            return ((((((t7, t6), t5), t4), t3), t2), t1)
-```
-
-**Lean 4**
-
-```lean
-inductive Shape where
-  | o                               -- the empty tree
-  | n (left right : Shape)
-
-open Shape in
-def sevenToOne : Shape → Shape → Shape → Shape → Shape → Shape → Shape → Shape
-  | o, o, o, o, o, o, n (n (n (n a b) c) d) e => n (n (n (n (n o a) b) c) d) e
-  | o, o, o, o, o, o, t7 => t7
-  | o, o, o, o, o, t6, t7 => n (n (n (n (n t6 t7) o) o) o) o
-  | o, o, o, o, n a b, t6, t7 => n (n (n (n o t7) t6) a) b
-  | t1, t2, t3, t4, t5, t6, t7 => n (n (n (n (n (n t7 t6) t5) t4) t3) t2) t1
-```
-
-Different seven-tuples always give different trees, and every tree is reached. (I have checked it by program for all small trees. Blass proves it for all.)
-
-So why did the nonsense give a true result, and also a false one? Fiore and Tom Leinster answered this in 2005. Under certain conditions, whatever follows from such an equation *for numbers*, complex numbers included, also holds for the types. One of the conditions is that neither side of the result is a plain constant. It lets $T^7 = T$ pass, and it stops $T^6 = 1$.
-
-You need not remember the cases. Remember the pattern. Wilkie's equation, the geometric series, the quadratic formula, the seven trees: again and again we leave the world of types, calculate where a minus is allowed, and come back with something true. But each time somebody had to *prove* that one may come back.
 
 ## Holes {#holes}
 
@@ -2405,8 +2413,6 @@ Series and trees:
 - I. Pak, [History of Catalan numbers](https://arxiv.org/abs/1408.5711), 2014: Euler's letter, Goldbach's answer, Catalan, and the name.
 - R. P. Stanley, [Exercises on Catalan and Related Numbers](https://math.mit.edu/~rstan/ec/catalan.pdf), 1998: what the Catalan numbers count.
 - The On-Line Encyclopedia of Integer Sequences, [A000108](https://oeis.org/A000108) and [A001764](https://oeis.org/A001764): the Catalan numbers, and the numbers of trees with three subtrees.
-- A. Blass, [Seven Trees in One](https://arxiv.org/abs/math/9405205), 1995: the conversion and its proof.
-- M. Fiore and T. Leinster, [Objects of Categories as Complex Numbers](https://arxiv.org/abs/math/0212377), 2005: when a calculation with numbers may be carried over.
 
 Holes:
 
