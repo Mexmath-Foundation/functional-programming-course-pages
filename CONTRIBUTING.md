@@ -25,6 +25,7 @@ tracks/<track>/                one folder per track
     _metadata.yml              settings for every page of the track (draft status)
     index.qmd                  the track page
     01-<lecture>.qmd           one page per lecture, numbered in the order of the track
+    synopsis.qmd               the synopsis: all the theory of the track in compact form
     homework.qmd               the homework statement
     <picture files>            pictures sit next to the page that uses them
 _templates/track/              the templates: copy this folder to start a track
@@ -36,7 +37,7 @@ Folder names of the tracks: `algebraic-data-types`, `recursive-functions`, `unty
 
 The path of a file is the address of the page. Once a page is published, do not rename or move it.
 
-The menu on the left is built from the folders: a new track or lecture appears in it by itself. Two places have to be updated by hand when a track is added: the "Tracks" menu of the top bar in `_quarto.yml`, and the list of published tracks on the home page, `index.qmd`. When a lecture is added, link it in two places: in the section "Lectures" of its track page, and under its track in the same list on the home page. Then replace the marks "TBD: link to the track" for this track on the other pages by real links.
+The menu on the left is built from the folders: a new track or lecture appears in it by itself. Two places have to be updated by hand when a track is added: the "Tracks" menu of the top bar in `_quarto.yml`, and the list of published tracks on the home page, `index.qmd`. When a lecture is added, link it in two places: in the section "Lectures" of its track page, and under its track in the same list on the home page. Add its part to the synopsis of the track (section 5). Then replace the marks "TBD: link to the track" for this track on the other pages by real links.
 
 ## 3. The track page
 
@@ -49,17 +50,17 @@ Start from `_templates/track/index.qmd`. The sections, in this order:
 | The question of this track | A gentle introduction: one question or puzzle that a school student can follow, and why it matters. No formal definitions | yes |
 | A short history | Five to seven lines: who, when, what changed. Links to the historical overview in `opening/` | when it helps |
 | Lectures | The lectures of the track with their labels | yes |
+| Synopsis | One sentence and a link to `synopsis.qmd` | yes |
 | Homework | One paragraph and a link to `homework.qmd` | if the track has homework |
 | Capstone Project | One paragraph and a link | if the track has one |
 | Applications and where it goes next | What the fundamentals are used for, in the course and outside it. The opening question is answered here | when it helps |
-| Summary and notation | Definitions and notation of the track on one screen | when it helps |
 | Common mistakes | Mistakes students make often, each with a correction | when it helps |
 | Change log | Changes made after the release | after release |
 | Sources and references | Sources used on the track page itself, for example in "A short history". The sources of a lecture are listed on the lecture page | if the page uses a source |
 
 Compilers (no homework, no exam) and Algebraic data types (no exam) use the short form: leave out what does not apply.
 
-"After this track you can" is the contract for the exam. A student must be able to prepare for the exam from this list alone, without attending a lecture. Write each skill as something a student does on paper: "reduce a λ-term to its normal form", not "understand reduction".
+"After this track you can" is the contract for the exam: it says what the exam asks a student to do. The synopsis (section 5) holds the theory that these skills need. With the list and the synopsis a student must be able to prepare for the exam without attending a lecture. Write each skill as something a student does on paper: "reduce a λ-term to its normal form", not "understand reduction".
 
 ## 4. The lecture page
 
@@ -85,9 +86,44 @@ The three kinds of practice have fixed names. Use these names and no others:
 
 The site is static: it cannot receive or store an answer. Do not promise students that anything on a page is "submitted" or "checked by the lecturer".
 
-## 5. Labels
+## 5. The synopsis
 
-**Required and optional.** Every skill in "After this track you can", every lecture and every subtopic carries one label:
+Every track has one synopsis: the page `tracks/<track>/synopsis.qmd`. Start from `_templates/track/synopsis.qmd`.
+
+The synopsis holds all the theory of the track in compact form. By the amount of material it is enough to prepare for the exam. It does not explain: the explanations, the examples with solutions and the side thoughts are in the lectures, and every part of the synopsis links to its lecture.
+
+**What goes in**
+
+| Item | Form |
+|---|---|
+| Notation | One table at the top of the page: every symbol of the track and what it means |
+| Definition | The definition in full, in the same words as in the lecture |
+| Theorem, lemma, law | The exact statement, with its name. The proof only if a skill of the track asks to prove it, and then as numbered steps |
+| Method or algorithm | Numbered steps |
+| Formula or rule | The formula, with the conditions under which it holds |
+| Example | At most one short example for an item, without commentary, and only where the item is hard to read without it |
+| Code | Only where the code is the theory itself, for example the Lean 4 form of a definition |
+
+**What stays out:** motivation, history, anecdotes, comparisons, side remarks, explanations of why something holds, worked examples, "Try it" widgets, "Check yourself" questions, pictures that only illustrate. The test for a sentence: if it answers "why do we need this?" or "how did people come to this?", it belongs to the lecture.
+
+**Rules**
+
+1. **One section per lecture, one subsection per subtopic**, in the order of the lectures. Each section starts with a link to its lecture page.
+2. **Required means "can be on the exam".** Every subsection carries one label. The Required subsections together are exactly the theory that the required skills of "After this track you can" need: nothing that the exam can ask is missing, and nothing is labelled Required that the exam does not ask. The Optional subsections are the condensed theory of the optional skills and subtopics. The label of a subsection agrees with the label of the subtopic it condenses.
+3. **Nothing new.** Every item of the synopsis is on a lecture page of the track. The synopsis and the lecture say the same thing: a change of a definition or of a statement is made on both pages in one pull request.
+4. **Complete on paper.** Students print the synopsis. Nothing is hidden behind a click and nothing is interactive: no collapsed blocks, no widgets.
+5. **Short.** As a guide, the part of one lecture fits on one or two printed pages. If it is longer, it explains.
+6. **It grows with the track.** A pull request that adds or changes a lecture adds or changes its part of the synopsis. A lecture that has no page yet has no part in the synopsis.
+
+The synopsis has no "Sources and references" section: it takes everything from the lecture pages, and they list the sources.
+
+The synopsis covers its track only. The topics of the opening lectures that can appear in an exam (section 6) are not repeated in it.
+
+A track without an exam has a synopsis too. Its labels are those of its lectures.
+
+## 6. Labels
+
+**Required and optional.** Every skill in "After this track you can", every lecture, every subtopic and every subsection of the synopsis carries one label:
 
 ```
 [Required]{.label .required}
@@ -111,9 +147,9 @@ Right under that line the page lists these topics, each with a link to its secti
 | Draft | The track is being written. Students can read it, every page shows a "Draft" banner, and the track is not open for exams | `draft: true` in `tracks/<track>/_metadata.yml`, and "Draft" in the track card |
 | Release | The lecture notes and the homework statement are published. By the syllabus, the track is open for exams from the release date | `draft: true` removed, and "Released on <date>" in the track card |
 
-Only the lecturer releases a track. See section 8.
+Only the lecturer releases a track. See section 9.
 
-## 6. Writing rules
+## 7. Writing rules
 
 - **Language.** English.
 - **Words.** Use the words of the syllabus: track, lecture, homework, exam, exam slot, main part, optional tasks, Capstone Project, Wolkov points, office hours. A unit of the course is a track, never a "topic" or a "module".
@@ -129,34 +165,35 @@ Only the lecturer releases a track. See section 8.
 - **Pictures.** Next to the page that uses them, with a text description for readers who cannot see the picture.
 - **Widgets.** Plain HTML and JavaScript inside the page. A widget works without any outside service and collects no data.
 
-## 7. How a change gets to the site
+## 8. How a change gets to the site
 
 Nothing is committed to `main` directly.
 
 1. **Branch.** Start from the current `main`. Name the branch `track/<track>/<what>` for new material (for example `track/computability/lecture-1`) or `fix/<what>` for a fix.
-2. **Write.** One pull request holds one lecture, or one track page, or one fix. Small pull requests are reviewed quickly.
+2. **Write.** One pull request holds one lecture together with its part of the synopsis, or one track page, or one fix. Small pull requests are reviewed quickly.
 3. **Preview.** Run `quarto preview` and read your pages in the browser, in light and in dark mode, at a desktop width and at a phone width. Run `quarto render` once at the end: it must finish without errors.
 4. **Pull request.** Push the branch and open a pull request into `main`. Fill in the checklist that appears in it.
 5. **Review and merge.** The lecturer reviews and merges. A teaching assistant may merge a small fix without waiting for a review.
 6. **Published.** About a minute after the merge the change is on the site.
 
-A small fix is one of these: a typo, a broken link, formatting, wording that does not change the meaning, an obvious slip in a formula or in a code example. Everything else is not a small fix. In particular: a change of a label, of the "After this track you can" list, of the status of a track, or a new or removed section.
+A small fix is one of these: a typo, a broken link, formatting, wording that does not change the meaning, an obvious slip in a formula or in a code example. Everything else is not a small fix. In particular: a change of a label, of the "After this track you can" list, of the status of a track, a new or removed section, or a change in the synopsis that changes what a definition or a statement says.
 
-## 8. Releasing a track
+## 9. Releasing a track
 
 The lecturer releases a track when all of this is true:
 
 - every required lecture of the track has its page, and every subtopic has its label;
 - every skill in "After this track you can" is trained by at least one subtopic;
+- the synopsis has the part of every lecture of the track, its Required subsections cover every required skill, and it agrees with the lecture pages;
 - the homework statement is published, if the track has homework;
 - no TBD mark is left in the required parts;
 - the reference solutions and the exam tasks exist in the internal repository.
 
 The release is one pull request: remove `draft: true` from `_metadata.yml`, write "Released on <date>" in the track card, and add the first line of the change log.
 
-After the release the exam is written against the published notes. Every later change, a small fix included, gets a line in the change log of the track page: the date and what changed.
+After the release the exam is written against the published notes; the synopsis is part of them. Every later change, a small fix included, gets a line in the change log of the track page: the date and what changed.
 
-## 9. Working with an AI agent
+## 10. Working with an AI agent
 
 Agents may be used to draft and to check. The person who opens the pull request has read every line of it and answers for it.
 

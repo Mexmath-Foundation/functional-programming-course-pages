@@ -9,7 +9,7 @@ project:
 website:
   title: "Functional Programming"
   description: "Functional Programming: Yet Another Way of Thinking about Programming. Kyiv School of Economics, 2026/2027."
-  # Pages with draft: true are shown, with a "Draft" banner (see CONTRIBUTING.md, section 5)
+  # Pages with draft: true are shown, with a "Draft" banner (see CONTRIBUTING.md, section 6)
   draft-mode: visible
   page-navigation: true
   back-to-top-navigation: true

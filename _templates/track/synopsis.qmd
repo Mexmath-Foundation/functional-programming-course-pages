@@ -1,0 +1,55 @@
+---
+title: "Name of the track: synopsis"
+subtitle: "All the theory of the track in compact form"
+---
+
+<!-- TEMPLATE: copy to tracks/<track>/synopsis.qmd. Read CONTRIBUTING.md, section 5.
+     Delete every comment like this one before you open a pull request.
+
+     The synopsis states and does not explain. In: notation, definitions, exact statements,
+     methods as numbered steps, formulas with their conditions. Out: motivation, history,
+     anecdotes, side remarks, worked examples, widgets, "Check yourself" questions.
+     Nothing here is new: every item is on a lecture page of the track. -->
+
+This page holds the theory of the track [Name of the track](index.qmd) without the explanations. The Required parts are the theory that the exam can ask. For the explanations and the examples, follow the link at the start of each part to its lecture.
+
+## Notation
+
+<!-- Every symbol of the track, in the order in which the lectures introduce it. -->
+
+| Notation | Meaning |
+|---|---|
+|  |  |
+
+## Lecture 1: title of the lecture
+
+<!-- One section per lecture that has a page, in the order of the track. -->
+
+Lecture: [Title of the lecture](01-lecture.qmd).
+
+### Title of the first subtopic
+
+[Required]{.label .required}
+
+<!-- One subsection per subtopic of the lecture, with the label of that subtopic. -->
+
+**Definition (name of the notion).** The definition in full, in the same words as in the lecture.
+
+**Theorem (name of the theorem).** The exact statement.
+
+<!-- A proof only if a skill of the track asks to prove the statement, and then as numbered steps. -->
+
+**Method (what it does).**
+
+1. The first step.
+2. The second step.
+
+<!-- At most one short example for an item, without commentary, and only where the item is hard to read without it. -->
+
+**Example.** A short example.
+
+### Title of the second subtopic
+
+[Optional]{.label .optional}
+
+**Definition (name of the notion).** The definition in full.

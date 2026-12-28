@@ -1,6 +1,6 @@
 ---
 name: course-authoring
-description: Write or change pages of the Functional Programming course site, namely track pages, lecture notes and homework statements, in the structure the course uses and through a branch and a pull request. Use when asked to start a track, add or edit a lecture, add a homework page, fix a page, or prepare the release of a track.
+description: Write or change pages of the Functional Programming course site, namely track pages, lecture notes, synopses and homework statements, in the structure the course uses and through a branch and a pull request. Use when asked to start a track, add or edit a lecture, write or update a synopsis, add a homework page, fix a page, or prepare the release of a track.
 ---
 
 # Course authoring
@@ -15,7 +15,7 @@ Produce course pages that follow `CONTRIBUTING.md` exactly, on a branch that a p
 
 1. Read `CONTRIBUTING.md` and `AGENTS.md`.
 2. Read the "Tracks" and "Lecture plan" sections of `syllabus.qmd` for the track you work on: whether it is required, how many lectures it has, whether it has homework, an exam and a Capstone Project.
-3. Check that you are not on `main`. If you are, create the branch first (names are in `CONTRIBUTING.md`, section 7).
+3. Check that you are not on `main`. If you are, create the branch first (names are in `CONTRIBUTING.md`, section 8).
 4. Ask the person for what only they can give: the outline of the lecture, the list of skills for the exam, the sources to use. Do not make these up.
 
 ## Task: start a track
@@ -26,8 +26,9 @@ Produce course pages that follow `CONTRIBUTING.md` exactly, on a branch that a p
 4. Write "After this track you can" from the list the person gave. Each skill is one action a student performs on paper, with its label and its own anchor.
 5. Write "The question of this track". No formal definitions; a school student must be able to follow it.
 6. List the lectures with their labels. A lecture that has no page yet is listed without a link.
-7. Remove the sections that do not apply and every template comment.
-8. If the line `- auto: tracks` in `_quarto.yml` is still commented out, uncomment it, so that the track appears in the menu.
+7. Keep `synopsis.qmd` with its opening paragraph and an empty "Notation" table. Remove the sample lecture section: a lecture gets its part when its page is written.
+8. Remove the sections that do not apply and every template comment.
+9. If the line `- auto: tracks` in `_quarto.yml` is still commented out, uncomment it, so that the track appears in the menu.
 
 ## Task: write a lecture
 
@@ -38,16 +39,30 @@ Produce course pages that follow `CONTRIBUTING.md` exactly, on a branch that a p
 5. Solve every worked example and every "check yourself" question yourself and verify the result. For code, run it. For a reduction or a proof, check each step.
 6. Add the lecture to the "Lectures" list of the track page.
 7. Fill in "Sources and references" at the end of the lecture page: every source you used, each one opened and read by you. Tell the person which of them are new to the course.
+8. Write the part of this lecture in `synopsis.qmd`, as in the next task.
+
+## Task: write or update the synopsis
+
+The rules are in `CONTRIBUTING.md`, section 5. If the track has no `synopsis.qmd` yet, copy `_templates/track/synopsis.qmd`.
+
+1. Read the lecture page. List its definitions, statements, methods, formulas and new notation, subtopic by subtopic. Take nothing from memory or from another source: the synopsis holds only what the lecture says.
+2. Write one section for the lecture, with a link to its page, and one subsection per subtopic, with the label of that subtopic.
+3. Write each item in its form: a definition in the words of the lecture, a statement exactly and with its name, a method as numbered steps, a formula with its conditions. A proof only if a skill of the track asks to prove the statement.
+4. Add the new symbols to the "Notation" table.
+5. Remove everything that explains: motivation, history, anecdotes, side remarks, worked examples. Keep at most one short example for an item, and only where the item is hard to read without it.
+6. Check the Required part against "After this track you can": go through the required skills one by one and name the subsections that hold the theory each of them needs. Report every required skill that is not covered and every Required subsection that no required skill needs. Do not change a label to make the two agree: that is the lecturer's decision.
+7. Check that nothing is collapsed or interactive and that the page reads when printed.
+8. When a lecture changes later, change its part of the synopsis in the same pull request.
 
 ## Task: fix a page
 
-1. Decide whether it is a small fix (the definition is in `CONTRIBUTING.md`, section 7). Tell the person which it is.
+1. Decide whether it is a small fix (the definition is in `CONTRIBUTING.md`, section 8). Tell the person which it is.
 2. Make only the change asked for.
 3. If the track is released, add a line to its change log.
 
 ## Task: prepare a release
 
-1. Go through the conditions in `CONTRIBUTING.md`, section 8, one by one, and report each as met or not met. You cannot see the internal repository: ask the person about the reference solutions and the exam tasks.
+1. Go through the conditions in `CONTRIBUTING.md`, section 9, one by one, and report each as met or not met. You cannot see the internal repository: ask the person about the reference solutions and the exam tasks.
 2. If all are met and the person confirms, make the release change described there. Otherwise list what is missing and change nothing.
 
 ## Before you hand over
