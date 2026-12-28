@@ -658,12 +658,12 @@ class Leaf:
     pass
 
 @dataclass(frozen=True)
-class Node[T]:
-    left: "Tree[T]"
-    value: T
-    right: "Tree[T]"
+class Node[A]:
+    left: "Tree[A]"
+    value: A
+    right: "Tree[A]"
 
-type Tree[T] = Leaf | Node[T]
+type Tree[A] = Leaf | Node[A]
 
 ends: st.SearchStrategy[Tree[int]] = st.just(Leaf())                        # 1
 trees = st.recursive(ends, lambda t: st.builds(Node, t, st.integers(), t))  # x · T²
