@@ -409,41 +409,50 @@ class Voucher:
 type Payment = Cash | Card | Voucher
 ```
 
-::: {.callout-tip title="Worked example: what does a payment cost the café?" icon=false}
-**Problem.** The bank takes a fee for every payment by card: $10$ cents for a debit card, and for other cards $20$ cents if the payment was contactless and $30$ cents if it was not. Cash and vouchers cost nothing. Write a function that takes a payment and returns the fee in cents.
+::: {.callout-tip title="Worked example: what discount does the client get?" icon=false}
+**Problem.** The café gives a discount of $5$ percent to everybody who pays in cash. A card gives no discount. A voucher gives $10$ percent for a coffee, $15$ percent for a tea and $20$ percent for a cake. Write a function that takes a payment and returns the discount in percent.
 
-**Solution.** The function receives a `Payment` and does not know which. So it asks, and it has an answer ready for each of the three constructors.
+**Solution.** The function receives a `Payment` and does not know which. So it asks, and it has an answer ready for each of the three constructors. For a voucher it has to ask once more: for which item?
 
 **Lean 4**
 
 ```lean
-def fee (payment : Payment) : Nat :=
+def discount (payment : Payment) : Nat :=
   match payment with
-  | Payment.cash => 0
-  | Payment.card isDebit isContactless =>
-      if isDebit then 10 else if isContactless then 20 else 30
-  | Payment.voucher _ => 0
+  | Payment.cash => 5
+  | Payment.card _ _ => 0
+  | Payment.voucher Item.coffee => 10
+  | Payment.voucher Item.tea => 15
+  | Payment.voucher Item.cake => 20
 
-#eval fee (Payment.card false true)      -- 20
+#eval discount Payment.cash                  -- 5
+#eval discount (Payment.voucher Item.cake)   -- 20
 ```
 
 **Python**
 
 ```python
-def fee(payment: Payment) -> int:
+def discount(payment: Payment) -> int:
     match payment:
         case Cash():
+            return 5
+        case Card(_, _):
             return 0
-        case Card(is_debit, is_contactless):
-            if is_debit:
-                return 10
-            return 20 if is_contactless else 30
-        case Voucher(_):
-            return 0
+        case Voucher(item):
+            match item:
+                case "coffee":
+                    return 10
+                case "tea":
+                    return 15
+                case "cake":
+                    return 20
+                case _:
+                    assert_never(item)
         case _:
             assert_never(payment)
 
-print(fee(Card(False, True)))            # 20
+print(discount(Cash()))                      # 5
+print(discount(Voucher("cake")))             # 20
 ```
 :::
 
@@ -451,8 +460,39 @@ Go through the Lean 4 version slowly.
 
 - `match payment with` asks the question: how was this payment built?
 - Every line that begins with `|` is one answer. On the left of `=>` stands a **pattern**: a constructor, with a place for each of its fields. On the right stands the result for this case.
-- In the pattern `Payment.card isDebit isContactless` the words `isDebit` and `isContactless` are *new names*. You choose them here. If the payment is a card, the first name gets the value of its first field, and the second name gets the value of the second.
-- The sign `_` says: there is a field here, and I do not need it.
+- A card has two fields, so its pattern has two places. The sign `_` says: there is a field here, and I do not need it. No card gives a discount, so it does not matter which card it was.
+- A pattern can look deeper. `Payment.voucher Item.coffee` asks two questions at once: is it a voucher, *and* is the item in it a coffee? So a pattern may contain another pattern, and the voucher gets three cases, one for each item.
+
+And what if we want to *use* the value of a field? Then we write a name in its place. The café itself has to pay the bank for every payment by card: $10$ cents for a debit card, and for other cards $20$ cents if the payment was contactless and $30$ cents if it was not.
+
+**Lean 4**
+
+```lean
+def bankFee (payment : Payment) : Nat :=
+  match payment with
+  | Payment.card isDebit isContactless =>
+      if isDebit then 10 else if isContactless then 20 else 30
+  | _ => 0
+
+#eval bankFee (Payment.card false true)      -- 20
+```
+
+**Python**
+
+```python
+def bank_fee(payment: Payment) -> int:
+    match payment:
+        case Card(is_debit, is_contactless):
+            return 10 if is_debit else 20 if is_contactless else 30
+        case _:
+            return 0
+
+print(bank_fee(Card(False, True)))           # 20
+```
+
+The words `isDebit` and `isContactless` are *new names*. You choose them here. If the payment is a card, the first name gets the value of its first field, and the second name gets the value of the second. The last line, with `_` alone, covers everything that is not a card.
+
+So there are three things that you can write in the place of a field: a **name**, if you want to use the value; a **pattern**, if you want to ask about it; and `_`, if you do not need it.
 
 ::: {.callout-note title="Definition: pattern matching" icon=false}
 To **match** a value against a list of patterns is to find the first pattern that has the shape of the value, and to give the names in this pattern to the corresponding parts of the value.
@@ -462,17 +502,22 @@ Python has the same thing. The pattern `Card(is_debit, is_contactless)` looks li
 
 (You have to keep this order in mind yourself. If you write `Card(is_contactless, is_debit)`, the names are swapped, both fields are `bool`, and nobody complains, neither Lean 4 nor mypy. We know this trap from [the first lecture](01-types-and-other-animals.qmd#meaning).)
 
+Why does the Python version have a second `match` inside the first one? Python itself understands `case Voucher("coffee")` very well. But mypy does not follow us so deep. After the cases for the coffee, the tea and the cake it still believes that some voucher is left, and it reports an error where there is none. If we first take out the `item` and then match on it, mypy can count the cases.
+
+> **Partly in Python:** patterns inside patterns. They run, but the type checker cannot see that all cases are covered.
+
 Very often a function does nothing but match on its argument. Lean 4 has a shorter spelling for this, and we shall use it from now on.
 
 ```lean
-def fee' : Payment → Nat
-  | .cash => 0
-  | .card isDebit isContactless =>
-      if isDebit then 10 else if isContactless then 20 else 30
-  | .voucher _ => 0
+def discount' : Payment → Nat
+  | .cash => 5
+  | .card _ _ => 0
+  | .voucher .coffee => 10
+  | .voucher .tea => 15
+  | .voucher .cake => 20
 ```
 
-The argument has lost its name, and the type now says "from `Payment` to `Nat`". Then come the cases, without `:=` and without `match`. The dot in `.cash` stands for `Payment.`: Lean 4 knows the type here, so we need not repeat it. (The sign `'` is an ordinary part of the name, as in mathematics: "$f$ prime".)
+The argument has lost its name, and the type now says "from `Payment` to `Nat`". Then come the cases, without `:=` and without `match`. The dot in `.cash` stands for `Payment.`, and the dot in `.coffee` for `Item.`: Lean 4 knows the types here, so we need not repeat them. (The sign `'` is an ordinary part of the name, as in mathematics: "$f$ prime".)
 
 ### The first pattern that fits wins {#first-match}
 
@@ -523,55 +568,58 @@ print(label(Card(True, True)))             # debit card
 Both versions are accepted without a warning, for both make sense. Python chooses in the same way, from top to bottom.
 
 ::: {.callout-important title="From the special to the general"}
-The first pattern that fits gives the answer, and all others are ignored. Write the special cases first and the general ones, such as `_`, last. If no value fits two of your patterns, as in `fee`, the order does not matter.
+The first pattern that fits gives the answer, and all others are ignored. Write the special cases first and the general ones, such as `_`, last. If no value fits two of your patterns, as in `discount`, the order does not matter.
 :::
 
 ### The forgotten case
 
-Three constructors, three cases. What happens if we forget the voucher?
+Nothing may be forgotten: neither a constructor nor one of the items. What happens if we leave out only the cake?
 
 **Lean 4**
 
 ```lean
-def forgetfulFee : Payment → Nat         -- compilation error: missing cases
-  | .cash => 0
-  | .card isDebit isContactless =>
-      if isDebit then 10 else if isContactless then 20 else 30
+def forgetfulDiscount : Payment → Nat    -- compilation error: missing cases
+  | .cash => 5
+  | .card _ _ => 0
+  | .voucher .coffee => 10
+  | .voucher .tea => 15
 ```
 
 ```text
 Missing cases:
-(Payment.voucher Item.coffee)
-(Payment.voucher Item.tea)
 (Payment.voucher Item.cake)
 ```
 
-Lean 4 does not only refuse. It lists the values for which we have no answer.
+Lean 4 does not only refuse. It looks inside the voucher and names exactly the value for which we have no answer.
 
 **Python**
 
 ```python
-def forgetful_fee(payment: Payment) -> int:       # mypy: error
+def forgetful_discount(payment: Payment) -> int:      # mypy: error
     match payment:
         case Cash():
+            return 5
+        case Card(_, _):
             return 0
-        case Card(is_debit, is_contactless):
-            if is_debit:
-                return 10
-            return 20 if is_contactless else 30
+        case Voucher(item):
+            match item:
+                case "coffee":
+                    return 10
+                case "tea":
+                    return 15
 
-print(forgetful_fee(Voucher("tea")))     # None
+print(forgetful_discount(Voucher("cake")))   # None
 ```
 
-Python runs this without a word. No `case` fits the voucher, so `match` does nothing, the function comes to its end without a `return`, and the result is `None`. The café adds up its fees in the evening, and the program crashes there, far away from the mistake.
+Python runs this without a word. No `case` fits the cake, so the inner `match` does nothing, the function comes to its end without a `return`, and the result is `None`. Some other part of the program will calculate the price with this "discount", and it will crash there, far away from the mistake.
 
-mypy does object here: "Missing return statement". But this message helps only because the function promises an `int`. It does not say *what* is missing. In the first lecture we met [the better guard](01-types-and-other-animals.qmd#one-of-several-the-sum): a last case with `assert_never`. That is why `fee` above has one. Remove the voucher from `fee`, and mypy names it:
+mypy does object here: "Missing return statement". But this message helps only because the function promises an `int`. It does not say *what* is missing. In the first lecture we met [the better guard](01-types-and-other-animals.qmd#one-of-several-the-sum): a last case with `assert_never`. That is why `discount` above has two of them, one for the payments and one for the items. Remove the cake from `discount`, and mypy names it:
 
 ```text
-error: Argument 1 to "assert_never" has incompatible type "Voucher"; expected "Never"
+error: Argument 1 to "assert_never" has incompatible type "Literal['cake']"; expected "Never"
 ```
 
-And if nobody runs mypy, the same line stops the program with an error in the right place, and not in the evening.
+And if nobody runs mypy, the same line stops the program with an error in the right place, and not somewhere else later.
 
 > **Partly in Python:** the check that no case is missing. It needs the last case with `assert_never`, and it needs a type checker.
 
@@ -1404,7 +1452,7 @@ The last case accepts everything else. This is short, but it has a price: if som
 :::
 
 ::: {.callout-warning title="Check yourself 3: does the order matter?" icon=false}
-1. In `fee`, exchange the lines for cash and for the card. Does the result change?
+1. In `discount`, exchange the lines for cash and for the card. Does the result change?
 2. In `eq`, move the last case, `_, _ => false`, to the second place. What happens in Lean 4? What happens in Python with `case _`?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
