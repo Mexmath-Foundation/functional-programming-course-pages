@@ -220,7 +220,7 @@ The schedule contains lectures only. No dedicated practice classes or seminars a
 
 **What students have instead.**
 
-- **All the materials.** Students are given all the theoretical and practical materials they need: full lecture notes, homework statements and recordings of the lectures.
+- **All the materials.** Students are given all the theoretical and practical materials they need: full lecture notes with a synopsis of every track, homework statements and recordings of the lectures.
 - **AI tools pointed at these materials.** Students are encouraged to study with an AI tool: give the tool the lecture notes and the homework statement of the track, and ask your questions against them. The rules are in "AI Tools usage policy".
 - **Office hours.** The lecturer and the teaching assistants hold office hours, where a student can ask any reasonable question.
 
@@ -275,6 +275,8 @@ The plan can change during the semester. The current version is published on the
 ### Lecture notes
 
 Every lecture has full lecture notes on the course site, with cross-references between the tracks. The homework statement of a track is published together with its notes.
+
+Every track also has a **synopsis**: one page with all the theory of the track in compact form. It holds the notation, the definitions, the statements and the methods, without the explanations and the examples of the lectures. Each part of the synopsis is labelled Required or Optional. The Required parts are the theory that the exam on the track can ask, and the Optional parts are the optional theory in the same compact form. The topics of the opening lectures that can appear in an exam are listed under [Topics of the opening lectures](#topics-of-the-opening-lectures) and are not repeated in the synopsis of a track. The synopsis is part of the lecture notes of the track and is published with them. It is a tool for revision before an exam and does not replace the lectures, where the theory is explained.
 
 A track opens for exams when its lecture notes and its homework statement are published. From that moment its exam can be written at any exam slot, whether or not the lectures of the track have taken place. [\[TBD: publication dates by track\]]{.tbd}
 

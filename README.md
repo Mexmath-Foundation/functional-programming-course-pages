@@ -16,7 +16,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first: the structure of a track, the lab
 | `index.qmd` | Home page |
 | `syllabus.qmd` | The syllabus. This file is its source |
 | `opening/`, `tracks/` | The opening lectures and the tracks, one folder per track (added as they are written) |
-| `_templates/track/` | Templates of a track page, a lecture page and a homework page |
+| `_templates/track/` | Templates of a track page, a lecture page, a synopsis and a homework page |
 | `CONTRIBUTING.md` | The guide for authors |
 | `AGENTS.md` | Rules for AI agents that work in this repository |
 | `.agents/skills/course-authoring/` | The agent skill with the step-by-step flow |
