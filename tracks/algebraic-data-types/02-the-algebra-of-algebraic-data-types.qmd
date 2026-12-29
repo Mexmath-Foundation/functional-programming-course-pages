@@ -830,7 +830,7 @@ $$c \cdot 365 + l \cdot 366$$
 
 with $c$ common years and $l$ leap years. Tony Hoare's example ran from 1900 to 1969. These are $53$ common years and $17$ leap years, and $53 \cdot 365 + 17 \cdot 366 = 25\,567$. This is exactly the number of days that we gave for these seventy years in the first lecture. Hoare's type had $26\,040$ values, and ours has none too many.
 
-To be honest, few people write their calendars like this. The type is exact, but try to write the function "the next day" for it, and you will miss the three plain numbers. The usual libraries keep the numbers and check them at the door: in Python the call `date(2027, 2, 31)` raises an exception. The algebra tells us which type is *right*. It does not tell us which one is *convenient*. But it shows precisely what we pay for the convenience: seven wrong values in a common year, and a check that somebody must not forget.
+To be honest, few people write their calendars like this. The type is exact, but try to write the function "the next day" for it, and you will miss the three plain numbers. The usual libraries keep the numbers and check them at the door: in Python the call `date(2027, 2, 31)` raises an exception. The algebra tells us which type is *right*. It does not tell us which one is *convenient*. But it shows precisely what we pay for the convenience: seven wrong values in a common year, and a check that somebody must not forget. In [Lean 1](04-lean-1-functions-and-pattern-matching.qmd#date) we shall write "the next day" with the three plain numbers, and see what can take the place of the lost guarantee.
 
 > **Partly in Python.** Python itself does not look at the annotations. The type protects us only from mistakes in the text of the program. If a day comes from a form on a web page, it is an `int`, and we need one function that checks it and returns a `Date` or an error. After this one place the type does the work.
 
@@ -2260,7 +2260,7 @@ def seconds : Payment → Nat
 
 (The sign `_` means: there is a field here, and I do not need it. We shall go through this notation slowly in the [first lecture on Lean 4](04-lean-1-functions-and-pattern-matching.qmd#pattern-matching).)
 
-The function has the shape of the declaration: one answer for each alternative. This is called *pattern matching*. Now imagine that next year the café also accepts gift cards. Somebody adds a fourth alternative to the type, and goes home. In a large program there may be fifty functions that work with payments. Which of them have to be changed?
+The function has the shape of the declaration: every alternative has its answer. (In Lean 4 the card has two of them, one for each value of `isContactless`.) This is called *pattern matching*. Now imagine that next year the café also accepts gift cards. Somebody adds a fourth alternative to the type, and goes home. In a large program there may be fifty functions that work with payments. Which of them have to be changed?
 
 Here nobody has to search. Every function that lists the alternatives, as `seconds` does, is reported at once:
 
@@ -2271,7 +2271,7 @@ Lean 4:  Missing cases: (Payment.gift _)
 
 The mistake is found while the program is being written, and not by a client with a gift card in the hand.
 
-**The small print.** The compiler checks that you have *thought of* every case. It does not check that your answer is right: with `300` in the place of `30` the function is accepted too. And the check works only if you list the cases. A last line such as `case _: return 0` swallows everything, the gift cards too. In Python you also have to run a type checker, and to write the last case with `assert_never`. In Lean 4 the check is always there.
+**The small print.** The compiler checks that you have *thought of* every case. It does not check that your answer is right: with `300` in the place of `30` the function is accepted too. And the check works only if you list the cases. A last line such as `case _: return 0` swallows everything, the gift cards too. In Python you also have to run a type checker, and to write the last case with [`assert_never`](01-types-and-other-animals.qmd#one-of-several-the-sum). In Lean 4 the check is always there.
 
 ### Benefit 2: A machine can make the values {#benefit-tests}
 
@@ -2297,9 +2297,9 @@ print(len(values_of_payment))                              # 8
 print(all(seconds(p) <= 30 for p in values_of_payment))    # True
 ```
 
-And now our counting pays off. We know that there are $1 + 2 \cdot 2 + 3 = 8$ payments, no more and no fewer. So we have not tested a few examples. We have tested *everything*. For this type the test is as good as a proof.
+And now our counting pays off. We know that there are $1 + 2 \cdot 2 + 3 = 8$ payments, no more and no fewer. So we have not tested a few examples. We have tested *everything*. For this type the test is as good as a proof. (I wrote the list by hand, sign by sign from the declaration. If the type grows, the list has to grow too, and nobody reminds me. It would be better if a machine did this work.)
 
-Most types are too large for that. A list of numerals can be as long as we like, and we cannot try them all. Then a library makes random values, a hundred of them for example, and it finds out how to make them in the same way: by reading the declaration. In Lean 4 it is enough to add one line to the type. You will see it in the next lecture, under the title ["A generator follows the shape of a type"](03-property-based-testing.qmd#generators).
+Most types are too large for that. A list of numerals can be as long as we like, and we cannot try them all. Then a library makes random values, a hundred of them for example, and the generator follows the declaration in the same way. In Lean 4 the machine even writes the generator for us. It is enough to add one line to the type. You will see it in the next lecture, under the title ["A generator follows the shape of a type"](03-property-based-testing.qmd#generators).
 
 **The small print.** The machine makes the values. The *property* you have to find yourself, and this is the more difficult half. Property-based testing also works for types that nobody calls algebraic. What we get here is that the generator is almost free. And if a type allows values that should not exist, such as [the 31st of February](#february), the machine will make them too.
 
@@ -2319,15 +2319,15 @@ theorem seconds_at_most_30 : ∀ p : Payment, seconds p ≤ 30
 
 (Read the first line as "for every payment $p$, `seconds p` is at most $30$". The words `by simp [seconds]` say: put in the definition of `seconds`, and calculate.) Lay this proof next to the function `seconds`. They have the same shape! There is one line for each case, in the function an answer, and in the proof a reason. And if you forget a case in the proof, you get the same message as before: *missing cases*.
 
-For eight payments this is a cannon against a sparrow. But the method does not stop where our list of values stops. A numeral is zero, or the successor of a smaller numeral. To prove something for *all* numerals, infinitely many, we need only two cases: one for zero, and one that goes from a numeral to the next. You know this from mathematics under the name *induction*, and [the first lecture on Lean 4](04-lean-1-functions-and-pattern-matching.qmd#proof) shows such a proof in two lines. Every recursive type brings its own induction with it, one case for each constructor. The list has one, and the tree has one.
+For eight payments this is a cannon against a sparrow. But the method does not stop where our list of values stops. A numeral is zero, or the successor of a smaller numeral. To prove something for *all* numerals, infinitely many, we need only two cases: one for zero, and one that goes from a numeral to the next. You know this from mathematics under the name *induction*. The next lectures on Lean 4 show such proofs, each with two cases: [Lean 1](04-lean-1-functions-and-pattern-matching.qmd#proof) for the numbers of Lean 4, with the cases `0` and `n + 1`, and Lean 2 for our numerals, with the cases `zero` and `succ`. Every recursive type brings its own induction with it, one case for each constructor. The list has one, and the tree has one.
 
-To describe exactly what a program should do, and to prove that it does it, is called **formal verification**. Today it is used mostly in research and in a few very important programs, because proofs are expensive. Will this change? Some people think so. You have read in the opening lecture [what proofs cost](../../opening/02-rice-theorem-informally.qmd#why-everybody-tests), and also [why language models may make them common](../../opening/02-rice-theorem-informally.qmd#and-the-machines-that-write-programs): the model may write the proof as well, and a small, honest checker looks at the result. Nobody knows the future. But if it comes like this, somebody will still have to say *what* should be proved, and for this one needs types that describe the world well. I should like you to be ready for it.
+To describe exactly what a program should do, and to prove that it does it, is called **formal verification**. Today it is used mostly in research, and only rarely in industry, because proofs are expensive. Will this change? Some people think so. You have read in the opening lecture [what proofs cost](../../opening/02-rice-theorem-informally.qmd#why-everybody-tests), and also [why language models may make them common](../../opening/02-rice-theorem-informally.qmd#and-the-machines-that-write-programs): the model may write the proof as well, and a small, honest checker looks at the result. Nobody knows the future. But if it comes like this, somebody will still have to say *what* should be proved, and for this one needs types that describe the world well. I should like you to be ready for it.
 
-**The small print.** One can also prove things about programs without algebraic data types. People have done it for the kernel of an operating system, seL4, which is written in C. The opening lecture told that the proof took about twenty person-years. With algebraic data types the cases of the proof are given to us by the declaration.
+**The small print.** A proof shows what we have *stated*, and nothing more. If the rule is wrong or too weak, the best proof does not help. Proofs also cost a lot of work. And one can prove things about programs without algebraic data types too. People have done it for the kernel of an operating system, seL4, which is written in C. The opening lecture said that the proof took about twenty person-years. With algebraic data types the cases of the proof are given to us by the declaration.
 
 ### The bridge
 
-So here is the reason why this track has the order that it has.
+You will meet each of the three again, and here is where.
 
 | We read the declaration as … | and get … | You will learn it in |
 |---|---|---|
@@ -2339,9 +2339,9 @@ So here is the reason why this track has the order that it has.
 Describe the world with a type that fits. Then let the compiler look for forgotten cases, let a machine look for counterexamples, and, where it is worth the effort, prove that there are none.
 :::
 
-The three do not replace each other. The compiler asks whether you have thought of everything. A test asks whether it is right in the cases that were tried. A proof says that it is right in all of them.
+The three do not replace each other. The compiler asks whether you have thought of every case. A test asks whether it is right in the cases that were tried. A proof says that it is right in all of them.
 
-The next lecture, [Property-Based Testing: the Concept](03-property-based-testing.qmd), takes the laws of this lecture and turns them into tests. After it come three lectures in which we stop looking at types from the outside and begin to work with them, in Python and in Lean 4: functions and pattern matching on numerals, the set as a tree, and then `map`, `filter`, `flatMap` and `fold`. You will write your own versions, and the equations from this lecture will tell you which cases you must not forget.
+The next lecture, [Property-Based Testing: the Concept](03-property-based-testing.qmd), takes the laws of this lecture and turns them into tests. After it come three lectures in which we stop looking at types from the outside and begin to work with them, in Python and in Lean 4: functions and pattern matching on a calendar, then numerals and the set as a tree, and then `map`, `filter`, `flatMap` and `fold`. You will write your own versions, and the equations from this lecture will tell you which cases you must not forget.
 
 ## Check yourself {#check-yourself}
 
@@ -2520,9 +2520,9 @@ Look at the function `seconds` from [the section on the three benefits](#benefit
 4. Somebody writes $15$ for a voucher, but the right number is $10$.
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
-1. The compiler, at once.
+1. The compiler, at once. In Lean 4 it reports the proof too, because a case is missing there as well.
 2. The test and the proof. The compiler is content, because $300$ is a number too.
-3. Nobody! The last case swallows the gift cards, and $0$ seconds is less than $30$. So do not write such a last case if the list of alternatives may grow.
+3. Not the compiler, for the last case swallows the gift cards. Not the test, for our list of values does not contain any gift cards. The proof stops, because it lists the cases itself, and now one is missing. But all it asks for is a new line, and this line is easy to prove: $0$ is less than $30$. That $0$ is a *wrong* answer, nobody notices. So do not write such a last case if the list of alternatives may grow.
 4. Nobody, because the rule is not broken. A test and a proof can only check what we have *said*. If the exact numbers matter, we have to say so.
 :::
 :::

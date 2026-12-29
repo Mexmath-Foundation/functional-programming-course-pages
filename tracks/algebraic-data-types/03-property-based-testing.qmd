@@ -15,7 +15,8 @@ aliases:
 4. Write a property for Hypothesis, state the same property in Lean 4, and read the counterexample that the tool prints. [Required]{.label .required}
 5. Check that a property test is alive: that its cases are not trivial, and that it fails when the program is spoiled. [Required]{.label .required}
 6. Say in which situations an example test is the better tool, and keep a found counterexample as an example test. [Required]{.label .required}
-7. Turn a tested sentence into a theorem in Lean 4. [Optional]{.label .optional}
+7. Name the three defences against mistakes in the order in which we use them, and say when a better type makes a property unnecessary, and when it does not. [Required]{.label .required}
+8. Turn a tested sentence into a theorem in Lean 4. [Optional]{.label .optional}
 
 ## A game against a malicious programmer {#game}
 
@@ -184,6 +185,8 @@ warning: declaration uses `sorry`
 
 > **Partly in Lean 4.** Plausible is not a part of Lean 4 itself. It is a separate library, and a project has to name it in its settings. It also has fewer ready generators than Hypothesis, and it does not remember failing cases.
 
+In [Lean 1](04-lean-1-functions-and-pattern-matching.qmd#tests) we shall use the three verbs on a program of our own, a calendar.
+
 ## What a green run tells you {#green-run}
 
 [Required]{.label .required}
@@ -331,7 +334,7 @@ The line with `digits` shows the input that breaks the sentence. The line with `
 > **Partly in Lean 4.** Only one of the two findings comes back. With a list of digits the empty list is a perfectly good way to write zero, so the mistake of our Python program cannot be made. The choice of the format has removed it.
 
 ::: {.callout-note collapse="true" title="And the proof? (optional)" icon=false}
-Plausible could not break the first round trip. In Lean 4 we can now go on and prove it, for every number. You need not understand the proof yet. The lectures on Lean 4 will explain the words. But you can see that it is short, and Lean 4 accepts it without a `sorry`.
+Plausible could not break the first round trip. In Lean 4 we can now go on and prove it, for every number. You need not understand the proof yet. [Lean 1](04-lean-1-functions-and-pattern-matching.qmd#proof) takes a first look at proofs, and the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track explains the words. But you can see that it is short, and Lean 4 accepts it without a `sorry`.
 
 ```lean
 theorem number_digits_number (n : Nat) : fromBinary (toBinary n) = n := by
@@ -868,14 +871,53 @@ There is one more limit. A property is easiest to write for a [pure function](..
 Use properties to look for mistakes that nobody has thought of. Use examples to explain what you mean, and to keep the mistakes that you have found from coming back.
 :::
 
+## When a type is better than any test {#types-win}
+
+[Required]{.label .required}
+
+An example can be better than a property. And sometimes there is something better than both: a type that makes the mistake impossible. Then there is nothing left to test. You have seen it three times already.
+
+- In [There and back again](#round-trip) the Python program had a mistake with zero. The Lean 4 version, with a list of digits in the place of a text, could not make this mistake at all. The choice of the format had removed it.
+- In [The oracle](#oracle) the function `largest` had no honest answer for the empty list, and the property needed the condition `min_size=1`. We changed the type of the result to "perhaps a number", and the condition disappeared.
+- In lecture 2 we found a type of dates that has no place for [the 31st of February](02-the-algebra-of-algebraic-data-types.qmd#february). Nobody has to test whether this date is refused. It cannot be written down.
+
+A property looks for a mistake in a hundred cases. A type excludes it in all cases, it costs nothing while the program runs, and nobody can forget it. So before you write a property, ask whether a type could do the work.
+
+::: {.callout-important title="Three defences, in this order"}
+We want to find as many mistakes as possible **before the program runs**. The compiler is our best friend.
+
+1. **Give the compiler as much as possible.** A mistake that the type excludes cannot be made.
+2. **Test what the compiler cannot see**: a property, on a hundred generated cases.
+3. **Prove what matters most**: for all cases, checked by a machine.
+:::
+
+Why do we need the second and the third at all? Because the first has its limits.
+
+- **The compiler does not know what you mean.** It checks that you have thought of every case, and not that your answer is right. The function `split` in [the bill](#invariant) had perfect types, and the restaurant lost its cent.
+- **It cannot answer every question.** This is [Rice's theorem](../../opening/02-rice-theorem-informally.qmd#a-fourth-way-out). A type checker that is never wrong has to refuse some correct programs too.
+- **An exact type can be inconvenient.** With the exact type of dates it is hard to write "the next day". Then one may decide for a simpler type, and has to test what this type no longer promises.
+
+> **Partly in Python.** The types are checked only if somebody runs mypy. Python itself runs a program that mypy has rejected. So run mypy together with your tests, every time.
+
+The first [lecture on Lean 4](04-lean-1-functions-and-pattern-matching.qmd) shows all three defences at work on one small program, a calendar.
+
+::: {.callout-warning title="Check yourself" icon=false}
+A function gets a percentage and expects a whole number from $0$ to $100$. Somebody has written the property "for every whole number `p`, if $0 \le p \le 100$, then …". What would you ask first?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Whether the type `int` tells the truth. The function does not work for every `int`. One can make a type for percentages, with one function that checks the number and returns a percentage or nothing. Then the condition disappears from the property, and from all other places where a percentage is used. The rule itself, whatever stands behind "then …", still needs its test.
+:::
+:::
+
 ## The questions on one page {#catalogue}
 
 [Required]{.label .required}
 
-The next time you sit in front of the empty page, go through these questions. The first one that has an answer gives you a property.
+The next time you sit in front of the empty page, go through these questions. If the answer to the first one is yes, you need no property. If not, the first of the others that has an answer gives you one.
 
 | Ask yourself | Pattern | From this lecture |
 |---|---|---|
+| Can a type make the mistake impossible? | [Change the type](#types-win), and no property is needed | the largest number of an empty list |
 | Is there a function that undoes this one? | [There and back again](#round-trip) | numbers and binary text |
 | Can I reach the result in two ways? | [Different paths, same destination](#two-paths) | reverse and join |
 | Does somebody already know the answer? | [The oracle](#oracle) | the largest number |
@@ -886,7 +928,7 @@ The next time you sit in front of the empty page, go through these questions. Th
 
 The last line is the cheapest of all. You call the function on random inputs and check nothing. It is surprising how often this is enough. Our first mistake, the number zero, showed itself as an exception as soon as we tried to read the text back.
 
-There is one more pattern in Wlaschin's list, "solve a smaller problem first": how does the answer for a long list follow from the answer for a shorter one? We leave it out here, because it is the beginning of something bigger. In the lectures on Lean 4 it will return under the name *induction*, and there it will not test sentences but prove them.
+There is one more pattern in Wlaschin's list, "solve a smaller problem first": how does the answer for a long list follow from the answer for a shorter one? We leave it out here, because it is the beginning of something bigger. It will return under the name *induction*, and there it will not test sentences but prove them. You can take a first look in the optional parts of [Lean 1](04-lean-1-functions-and-pattern-matching.qmd#proof) and Lean 2.
 
 ## Check yourself {#check-yourself}
 
@@ -1070,6 +1112,20 @@ Plausible found no counterexample, but nothing has been proved, and Lean 4 says 
 ```lean
 example (a b : Nat) : a + b = b + a := Nat.add_comm a b
 ```
+:::
+:::
+
+::: {.callout-warning title="Check yourself 12: which defence?" icon=false}
+Here are three mistakes. Which of the three defences (the compiler, a test, a proof) could stop each of them *earliest*?
+
+1. A program for a traffic light turns on red and green at the same time.
+2. A function that reverses a list loses the last element.
+3. A function for the price of a parcel has no answer for parcels that are sent abroad. (The destination is a sum with three alternatives.)
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. The compiler, if we choose the right type: one of the four allowed states, and not three Booleans. We did this in [lecture 1](01-types-and-other-animals.qmd#hm). Then the mistake cannot be written down.
+2. A test. The type "a list goes in, a list comes out" is right. The property "the length stays the same" finds the mistake at once, and so does "twice reversed is the same list". A proof would find it too, but it is more work.
+3. The compiler: a forgotten case. In Python this means mypy, with `assert_never` in the last case.
 :::
 :::
 
