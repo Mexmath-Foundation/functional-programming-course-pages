@@ -766,6 +766,8 @@ structure Date where
   day : Nat
 deriving Repr, DecidableEq
 
+open Date
+
 def firstLecture : Date := { year := 2027, month := january, day := 4 }
 
 #eval firstLecture.year                      -- 2027
@@ -812,7 +814,7 @@ Dates come from outside: from a form, from a file, from a colleague. If we check
 **Lean 4**
 
 ```lean
-def isValid (date : Date) : Bool :=
+def Date.isValid (date : Date) : Bool :=
   1 ≤ date.day && date.day ≤ daysIn date.year date.month
 
 def makeDate (year : Nat) (month : Month) (day : Nat) : Option Date :=
@@ -842,6 +844,8 @@ print(make_date(2027, "February", 14))
 print(make_date(2027, "February", 31))       # None
 ```
 
+(Why the name `Date.isValid`? A little patience, we shall come to it [in a moment](#dot-call).)
+
 `makeDate` cannot return a date for every three parts. But we have just said that a function must answer for every argument. So its type is honest: the result is an `Option Date`, which is either `some` date or `none`. Whoever calls the function is [warned by the type](01-types-and-other-animals.qmd#warning) that there may be no date.
 
 Notice that `makeDate` does not return `true` or `false`. It returns the *date*, and whoever has got one through this door knows that it is good. This is half of Alexis King's advice from lecture 1: [parse, don't validate](01-types-and-other-animals.qmd#four-names-for-one-idea). The other half would be a better type for the result, one that can *only* be good. We have given that up today, together with the exact type.
@@ -855,7 +859,7 @@ Now we can answer the question of the day. If the month is not over, we add one 
 **Lean 4**
 
 ```lean
-def nextDay (date : Date) : Date :=
+def Date.nextDay (date : Date) : Date :=
   if date.day < daysIn date.year date.month then
     { date with day := date.day + 1 }
   else
@@ -942,6 +946,21 @@ In Lean 4 there is no such sentence in the language. In Python the word `frozen`
 
 > **Partly in Python:** values that cannot be changed. We have to ask for it with `frozen=True`, for every class.
 
+### Two ways to call a function {#dot-call}
+
+We ask a date for its day with a dot: `date.day`. Can we ask it for the *next day* in the same way? Yes, and this is why our definition begins with `Date.nextDay`, and not only with `nextDay`. The function *belongs* to the type `Date`, like a field. Lean 4 gives us two ways to call it.
+
+```lean
+#eval nextDay firstLecture == firstLecture.nextDay       -- true
+#eval firstLecture.nextDay.nextDay.day                   -- 6
+```
+
+In the second form the date stands in front, then comes a dot, and then the function. Lean 4 looks at the type of `firstLecture`, finds `Date`, and calls `Date.nextDay`. You know this form from Python, and it is good for chains: the second line reads "the first lecture, the next day, the next day, its day". The first form, without `Date.`, is possible because we have written `open Date`, as we did with `open Month`.
+
+It is one function with one definition, and only the call is written in two ways. We shall use both. (You have seen the dot even earlier. `month.length` at the [top of this page](#start) calls the function `Month.length`.)
+
+> **Partly in Python:** the call with a dot. There a method has to stand *inside* the class, `def next_day(self) -> "Date"`. In Lean 4 we can add a function to a type at any time, even to a type that somebody else has made.
+
 ## A function that calls itself {#recursion}
 
 [Required]{.label .required}
@@ -956,13 +975,13 @@ So ask what the answer *is*, and of which smaller answer it is made.
 **Lean 4**
 
 ```lean
-def addDays : Nat → Date → Date
+def Date.addDays : Nat → Date → Date
   | 0, date => date
   | n + 1, date => addDays n (nextDay date)
 
 #eval addDays 14 firstLecture
 -- { year := 2027, month := Month.january, day := 18 }
-#eval addDays 104 firstLecture
+#eval firstLecture.addDays 104
 -- { year := 2027, month := Month.april, day := 18 }
 ```
 
@@ -982,7 +1001,7 @@ print(add_days(104, first_lecture))
 
 So $104$ days after the first lecture the semester is over: 18 April $2027$. Compare it with the first line of [our home page](../../index.qmd).
 
-(The function has two arguments, so there are two patterns in each line, with a comma between them.)
+(The function has two arguments, so there are two patterns in each line, with a comma between them. In the call `firstLecture.addDays 104` the date stands in front, although it is the *second* argument. Lean 4 puts it into the first place where a `Date` is expected.)
 
 A function that calls itself is called **recursive**. Reading one needs a little courage. Do not follow the calls down to the bottom in your head. *Trust* that `addDays n` is right for the smaller number, and ask only whether the step is right: if I go to tomorrow and then $n$ days further, have I gone $n + 1$ days? Yes. And is the bottom right, zero days? Yes. Then everything is right.
 
@@ -1167,14 +1186,14 @@ What is one month after a date? The same day in the next month, one would say. A
 **Lean 4**
 
 ```lean
-def nextMonth (date : Date) : Date :=
+def Date.nextMonth (date : Date) : Date :=
   match date.month with
   | december => { date with year := date.year + 1, month := january }
   | month =>
       let next := monthAfter month
       { date with month := next, day := min date.day (daysIn date.year next) }
 
-def addMonths : Nat → Date → Date
+def Date.addMonths : Nat → Date → Date
   | 0, date => date
   | n + 1, date => addMonths n (nextMonth date)
 ```
@@ -1201,13 +1220,13 @@ def add_months(n: int, date: Date) -> Date:
 **Lean 4**
 
 ```lean
-def later (period : Period) (date : Date) : Date :=
+def Date.later (period : Period) (date : Date) : Date :=
   match period with
   | Period.days count => addDays count date
   | Period.weeks count => addDays (7 * count) date
   | Period.months count => addMonths count date
 
-#eval later (Period.weeks 2) firstLecture
+#eval firstLecture.later (Period.weeks 2)
 -- { year := 2027, month := Month.january, day := 18 }
 
 def endOfJanuary : Date := { year := 2027, month := january, day := 31 }
@@ -1926,7 +1945,7 @@ Write a function that says how many days of the month are left after a given dat
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 ```lean
-def daysLeft (date : Date) : Nat := daysIn date.year date.month - date.day
+def Date.daysLeft (date : Date) : Nat := daysIn date.year date.month - date.day
 
 #eval daysLeft firstLecture                  -- 27
 
