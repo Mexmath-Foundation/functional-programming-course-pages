@@ -29,7 +29,7 @@ Do not try to choose the best one while you read. Collect them. At the end we sh
 
 ### How to read the examples
 
-Every example comes twice: once in Python and once in Lean 4. Lean 4 has its own lectures later in this track, and you are not expected to write it yet. You only have to read it, and for that a few forms are enough.
+Every example comes twice: once in Python and once in Lean 4. Lean 4 has [its own lectures](04-lean-1-functions-and-pattern-matching.qmd) later in this track, and you are not expected to write it yet. You only have to read it, and for that a few forms are enough.
 
 | Lean 4 | What it means |
 |---|---|
@@ -309,7 +309,7 @@ def notFortyTwo : Exactly 42 := Exactly.it 43   -- compilation error
 
 (Read `Nat → Type` as "give me a natural number, and I give you a type". The last line fails, because `Exactly.it 43` has the type `Exactly 43`, and this is not `Exactly 42`.)
 
-The number `42` is still a value. But `Exactly 42` is a type, `Exactly 43` is another type, and each of them has exactly one value. So every number has got a type of its own. This may look like a toy. In fact such families are used all the time in Lean 4 to state and prove theorems: one can define, for example, a type `Even n` that has a value only if $n$ is even, and this value is the proof. But that is another story, and it belongs to the lectures on Lean 4.
+The number `42` is still a value. But `Exactly 42` is a type, `Exactly 43` is another type, and each of them has exactly one value. So every number has got a type of its own. This may look like a toy. In fact such families are used all the time in Lean 4 to state and prove theorems: one can define, for example, a type `Even n` that has a value only if $n$ is even, and this value is the proof. But that is another story, and it belongs to the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track.
 
 So a single value can be made into a type, and this suggests a new answer.
 
@@ -355,7 +355,7 @@ You have probably said: `true` and `"str"` are values, `Bool` and `String` are t
 
 The two lines have the same form. The first one says that `true` is a value of the type `Bool`. And the second one says that `Bool` is a value of the type `Type`! In Lean 4 a type is a value too, and like every value it has a type. So the correct answer is: `true` and `"str"` are values and not types. `Bool` and `String` are types *and* values.
 
-Now you can go on asking. `Type` must have a type as well, and Lean 4 calls it `Type 1`. The type of `Type 1` is `Type 2`. Guess what the type of `Type 2` is! We shall climb this ladder in [answer 6](#the-type-of-types), and we shall come back to it in the lectures on Lean 4.
+Now you can go on asking. `Type` must have a type as well, and Lean 4 calls it `Type 1`. The type of `Type 1` is `Type 2`. Guess what the type of `Type 2` is! We shall climb this ladder in [answer 6](#the-type-of-types), and we shall come back to it in the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track.
 :::
 :::
 

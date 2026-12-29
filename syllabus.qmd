@@ -241,8 +241,8 @@ The plan can change during the semester. The current version is published on the
 |  |  |  | Algebraic data types: sums, products, counting, numerals | No exam (homework of Algebraic data types) |
 |  |  |  | Property-based testing: the concept | No exam (homework of Algebraic data types) |
 | 3 | 18 to 24 January | Online | Computability 3: reduction, Rice's theorem | Computability |
-|  |  |  | Lean 1: functions and pattern matching; numerals | No exam (homework of Algebraic data types) |
-|  |  |  | Lean 2: recursive data; the set as a tree | No exam (homework of Algebraic data types) |
+|  |  |  | Lean 1: functions and pattern matching; a calendar | No exam (homework of Algebraic data types) |
+|  |  |  | Lean 2: recursive data; numerals and the set as a tree | No exam (homework of Algebraic data types) |
 |  |  |  | Lean 3: higher-order functions; map, filter, flatMap, fold | No exam (homework of Algebraic data types) |
 | 4 | 25 to 31 January | To be confirmed | Recursive functions 1: primitive recursion | Recursive functions |
 |  |  |  | Recursive functions 2: the Ackermann function, the μ operator, loops | Recursive functions |
