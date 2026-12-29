@@ -1575,7 +1575,7 @@ instance : Plausible.Shrinkable ProperSet where
 
 instance : Plausible.Arbitrary ProperSet where
   arbitrary := do
-    let n ← Plausible.Gen.choose Nat 0 10 (by decide)
+    let n ← Plausible.Gen.choose Nat 0 5 (by decide)
     return { tree := ← randomSet n }
 ```
 
@@ -1587,10 +1587,12 @@ def random_set(n: int) -> st.SearchStrategy[NumeralSet]:
         return st.just(empty)
     return st.builds(insert, random_set(n - 1), numerals)
 
-sets: st.SearchStrategy[NumeralSet] = st.integers(min_value=0, max_value=10).flatmap(random_set)
+sets: st.SearchStrategy[NumeralSet] = st.integers(min_value=0, max_value=5).flatmap(random_set)
 ```
 
-You need not understand every word of the Lean 4 version. `Plausible.Gen NumeralSet` means "a generator of sets", and `let x ← …` means "draw a random value and call it `x`". (Here you see the special style with `do` that I mentioned in Lean 1. Drawing one random value after the other really is a list of steps.) The last lines say: if somebody asks for a random `ProperSet`, choose a number up to $10$ and insert so many random elements. (In Python `flatmap` does the same: it draws a number and hands it to `random_set`.)
+You need not understand every word of the Lean 4 version. `Plausible.Gen NumeralSet` means "a generator of sets", and `let x ← …` means "draw a random value and call it `x`". (Here you see the special style with `do` that I mentioned in Lean 1. Drawing one random value after the other really is a list of steps.) The last lines say: if somebody asks for a random `ProperSet`, choose a number up to $5$ and insert so many random elements. (In Python `flatmap` does the same: it draws a number and hands it to `random_set`.)
+
+(Why only $5$? With $10$ the tests became *worse*. The random numerals are small, so a large set often contains $x$ and $y$ already, and then an insertion shows nothing. [Generators have habits](03-property-based-testing.qmd#habits).)
 
 From now on we can simply write `∀ s : ProperSet` and test "for every set $s$". In Python the same is said by `@given(sets)`.
 
@@ -1753,7 +1755,7 @@ def test_equal_is_transitive(a: NumeralSet, b: NumeralSet, c: NumeralSet) -> Non
         assert equal(a, c)
 ```
 
-All three pass. The third one has a condition again, so I counted: in Python three random sets were equal in about $30$ of $1000$ cases, and the line with `assert` was reached. In most of them even the three *trees* were the same. The test is awake, but only just.
+All three pass. The third one has a condition again, so I counted: in Python three random sets were equal in about $40$ of $1000$ cases, and the line with `assert` was reached. In most of them even the three *trees* were the same. The test is awake, but only just.
 
 And are three laws enough? You know the answer from `less`. A function that always says *yes* obeys all three of them, and for it all sets are equal. We need an [anchor](#laws), something outside of `equal` that we trust. We have tested `insert` and `contains`, so let us take them. If we put $x$ into a set, when is the new set equal to the old one? Exactly when $x$ was in it already.
 
@@ -1921,7 +1923,7 @@ The lecture "Proofs 3: induction" in the [Lean](#tbd-track-lean){.tbd-link} [\[T
 
 In Lean 1 most of the lines had a bold "yes" at the beginning. Here most lines have none, and this is the lesson of the table. We have made a type that says less than we mean, and the rest of the work was done by tests. When you design a type, you decide how much your best friend can do for you.
 
-What comes next? The homework [\[TBD: link to the homework\]]{.tbd}, and one thought for the way home. Look once more at `allLess` and `allGreater`. They are the same function, only the question in the middle is different: "are you less than $x$?", "are you greater than $x$?". And `subset` asks every element "are you in `b`?". Suppose that I also want to know whether all elements are even. Do I have to write a new recursion each time? In the next lecture the *question itself* becomes an argument.
+What comes next? The homework [\[TBD: link to the homework\]]{.tbd}, and one thought for the way home. Look once more at `allLess` and `allGreater`. They are the same function, only the question in the middle is different: "are you less than $x$?", "are you greater than $x$?". And `subset` asks every element "are you in `b`?". Suppose that I also want to know whether all elements are even. Do I have to write a new recursion each time? In the [next lecture](06-lean-3-higher-order-functions.qmd) the *question itself* becomes an argument.
 
 ## Check yourself {#check-yourself}
 
