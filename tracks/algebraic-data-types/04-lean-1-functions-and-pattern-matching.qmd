@@ -1090,7 +1090,7 @@ Nat.succ : Nat → Nat
 
 A natural number has *constructors*, like a month! There are two. A number is `zero`, or it is the successor `succ` of another number, that is, one more than it. The pattern `0` is a short way to write `Nat.zero`, and `n + 1` is a short way to write `Nat.succ n`. So `addDays` does nothing new. It opens the box and asks: how was this number built? And because every number was built by one of the two, no case is missing.
 
-This time a constructor *contains* something: the smaller number. The pattern takes it out and calls it `n`. In the next lecture we shall build such a type with our own hands.
+This time a constructor *contains* something: the smaller number. The pattern takes it out and calls it `n`. In the [next lecture](05-lean-2-the-set-as-a-tree.qmd#numerals) we shall build such a type with our own hands.
 
 > **Not possible in Python:** a pattern such as `n + 1`. An `int` is not built from zero in steps. So we ask `n <= 0` and subtract. (Why not `n == 0`? Because somebody may call the function with $-1$, and then it would never arrive at zero. In Lean 4 there is no $-1$ among the natural numbers.)
 
@@ -1895,7 +1895,7 @@ Look at the first column. **Eleven times** so far Lean 4 has refused a definitio
 What the compiler can find, let the compiler find. What it cannot see, test. What matters most, prove. The three do not replace each other.
 :::
 
-One word has come up again and again today: *built*. A month is built by one of twelve constructors, a period by one of three and a number, and a natural number by `zero` and `succ`. In the next lecture we take this last thought seriously. We shall build the numbers ourselves, from nothing. Then we give them a job: they become the elements of a set, and the set is a tree. (The homework of this track: [\[TBD: link to the homework\]]{.tbd}.)
+One word has come up again and again today: *built*. A month is built by one of twelve constructors, a period by one of three and a number, and a natural number by `zero` and `succ`. In the [next lecture](05-lean-2-the-set-as-a-tree.qmd) we take this last thought seriously. We shall build the numbers ourselves, from nothing. Then we give them a job: they become the elements of a set, and the set is a tree. (The homework of this track: [\[TBD: link to the homework\]]{.tbd}.)
 
 ## Check yourself {#check-yourself}
 

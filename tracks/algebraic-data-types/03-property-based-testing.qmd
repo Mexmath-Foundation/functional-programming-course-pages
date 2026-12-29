@@ -928,7 +928,7 @@ The next time you sit in front of the empty page, go through these questions. If
 
 The last line is the cheapest of all. You call the function on random inputs and check nothing. It is surprising how often this is enough. Our first mistake, the number zero, showed itself as an exception as soon as we tried to read the text back.
 
-There is one more pattern in Wlaschin's list, "solve a smaller problem first": how does the answer for a long list follow from the answer for a shorter one? We leave it out here, because it is the beginning of something bigger. It will return under the name *induction*, and there it will not test sentences but prove them. You can take a first look in the optional parts of [Lean 1](04-lean-1-functions-and-pattern-matching.qmd#proof) and Lean 2.
+There is one more pattern in Wlaschin's list, "solve a smaller problem first": how does the answer for a long list follow from the answer for a shorter one? We leave it out here, because it is the beginning of something bigger. It will return under the name *induction*, and there it will not test sentences but prove them. You can take a first look in the optional parts of [Lean 1](04-lean-1-functions-and-pattern-matching.qmd#proof) and [Lean 2](05-lean-2-the-set-as-a-tree.qmd#proof).
 
 ## Check yourself {#check-yourself}
 
