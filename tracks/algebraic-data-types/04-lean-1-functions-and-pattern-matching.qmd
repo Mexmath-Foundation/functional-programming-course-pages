@@ -1796,7 +1796,7 @@ theorem twelve_months_later (month : Month) : monthsAfter 12 month = month := by
   cases month <;> rfl
 ```
 
-`cases month` makes twelve cases out of one, and `rfl` says for each of them: calculate both sides, they are the same. In lecture 2 we [tested all eight payments](02-the-algebra-of-algebraic-data-types.qmd#benefit-tests) of a café and called it "as good as a proof". Here Lean 4 agrees.
+`cases month` makes twelve cases out of one, and `rfl` says for each of them: calculate both sides, they are the same. (The name is short for *reflexivity*. Equality is a [reflexive relation](https://en.wikipedia.org/wiki/Reflexive_relation): every value is equal to itself, $a = a$. When both sides have been calculated, nothing more than this is left to prove.) In lecture 2 we [tested all eight payments](02-the-algebra-of-algebraic-data-types.qmd#benefit-tests) of a café and called it "as good as a proof". Here Lean 4 agrees.
 
 **Always a real date.** Our first property was tested for a hundred numbers. But there are infinitely many, and nobody can look at each of them. We need one more idea, and you know it already. We begin with one step: if a date is real, the next day is real too.
 
@@ -2097,6 +2097,8 @@ Lean 4 in this lecture:
 
 - D. T. Christiansen, *Functional Programming in Lean*, sections [Evaluating Expressions](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Evaluating-Expressions/), [Structures](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Structures/), [Datatypes and Patterns](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Datatypes-and-Patterns/) and [Additional Conveniences](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Additional-Conveniences/): programs as expressions, `if` without commands, and variables that are never changed; a new structure made from an old one with `with`; `Nat` as an inductive type; the short form of a function that only matches, and patterns such as `n + 1`.
 - *The Lean Language Reference*, [Recursive Definitions](https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/): which recursive functions Lean 4 accepts, and what `partial` means.
+- Wikipedia, [Reflexive relation](https://en.wikipedia.org/wiki/Reflexive_relation): the relation behind the name `rfl`.
+- *Theorem Proving in Lean 4*, [Quantifiers and Equality](https://lean-lang.org/theorem_proving_in_lean4/Quantifiers-and-Equality/): `rfl` and proofs by reflexivity.
 
 Python:
 
