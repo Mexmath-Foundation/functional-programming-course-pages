@@ -38,6 +38,7 @@ Published so far:
     3. [Property-Based Testing: the Concept](tracks/algebraic-data-types/03-property-based-testing.qmd)
     4. [Lean 1: Functions and Pattern Matching; a Calendar](tracks/algebraic-data-types/04-lean-1-functions-and-pattern-matching.qmd)
     5. [Lean 2: Recursive Data; Numerals and the Set as a Tree](tracks/algebraic-data-types/05-lean-2-the-set-as-a-tree.qmd)
+    6. [Lean 3: Higher-Order Functions; map, filter, flatMap, fold](tracks/algebraic-data-types/06-lean-3-higher-order-functions.qmd)
 :::
 :::
 

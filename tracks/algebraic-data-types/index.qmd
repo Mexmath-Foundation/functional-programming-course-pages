@@ -45,7 +45,7 @@ Nobody made a mistake in a calculation. The mistake is in the description: it al
 3. [Property-Based Testing: the Concept](03-property-based-testing.qmd) [Required]{.label .required}
 4. [Lean 1: Functions and Pattern Matching; a Calendar](04-lean-1-functions-and-pattern-matching.qmd) [Required]{.label .required}
 5. [Lean 2: Recursive Data; Numerals and the Set as a Tree](05-lean-2-the-set-as-a-tree.qmd) [Required]{.label .required}
-6. Lean 3: higher-order functions; map, filter, flatMap, fold [Required]{.label .required}
+6. [Lean 3: Higher-Order Functions; map, filter, flatMap, fold](06-lean-3-higher-order-functions.qmd) [Required]{.label .required}
 
 ## Homework
 
