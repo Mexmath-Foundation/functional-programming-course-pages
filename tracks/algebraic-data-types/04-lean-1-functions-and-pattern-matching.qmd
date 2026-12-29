@@ -106,7 +106,7 @@ We want to find as many mistakes as possible **before the program runs**. So we 
 A best friend does not know everything, and it is good to know where the limits are.
 
 - The compiler checks that you have *thought of* every case. It does not know whether your answer is *right*. If we write that April has $31$ days, it is content.
-- By [Rice's theorem](../../opening/02-rice-theorem-informally.qmd#a-fourth-way-out) no checker can answer every interesting question about every program. A compiler that is never wrong has to refuse some good programs as well. [We shall meet one](#termination).
+- By [Rice's theorem](../../opening/02-rice-theorem-informally.qmd#the-theorem) no checker can answer every interesting question about every program. A compiler that is never wrong has to refuse some good programs as well. [We shall meet one](#termination).
 - An exact type has a price. When lecture 2 had found the exact type of dates, it said: "try to write the function 'the next day' for it, and you will miss the three plain numbers."
 - In Python the "compiler" is mypy. It is a separate program, and somebody has to run it.
 
@@ -243,7 +243,7 @@ The argument stands behind the name of the function, with a space between them: 
 #eval isLeap 2027 + 1      -- compilation error: Bool plus Nat?
 ```
 
-The second line is the mistake that everybody makes in the first week. A call binds more strongly than any other sign. So Lean 4 reads it as `(isLeap 2027) + 1`, tries to add a number to `false`, and complains.
+The second line is the mistake that everybody makes in the first week. A call binds more strongly than `+`, `==`, `&&` and all other operators. (Only the dot in `date.year`, which we shall meet later, is stronger.) So Lean 4 reads it as `(isLeap 2027) + 1`, a number added to a `Bool`, and complains.
 
 In Python the brackets are always there, so one sees what belongs together. But if somebody does write the wrong thing, nobody complains:
 
@@ -322,7 +322,7 @@ Nothing is put anywhere. The function does not say what to *do*. It says what th
 
 Can one build *all* programs from expressions alone? Yes, and this was known [before there were computers](../../opening/01-historical-overview.qmd#what-a-computation-is). In the λ-calculus there are no commands at all. A program is an expression, called a *λ-term*, and to run it means to simplify it step by step, as you do at school with $2 \cdot (3 + 1) = 2 \cdot 4 = 8$. You will do this by hand in the [Untyped λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} track.
 
-Lean 4 stands in this tradition: the whole program is an expression. Five things follow, and they look strange if you come from Python.
+Lean 4 stands in this tradition: what stands after `:=` is always an expression. (A file is still a list: definitions, `#eval`, `#check` and so on, one after the other. Lean 4 calls these *commands*, and you will see the word in its error messages. But inside a definition there are none.) Five things follow, and they look strange if you come from Python.
 
 ### There is no `return`
 
@@ -534,7 +534,7 @@ Go through the Lean 4 version slowly.
 - The sign `_` is a pattern that fits everything. It says: whatever it is, I do not need to know more. Here it stands for the seven long months.
 
 ::: {.callout-note title="Definition: pattern matching" icon=false}
-To **match** a value against a list of patterns is to find the first pattern that has the shape of the value, and to take the result of this case.
+To **match** a value against a list of patterns is to find the first pattern that has the shape of the value, and to take the result of this case. If the pattern contains names, they stand for the corresponding parts of the value.
 :::
 
 (Lecture 2 used it for the function [`seconds`](02-the-algebra-of-algebraic-data-types.qmd#benefits), without many words. Here are the words.)
@@ -633,7 +633,7 @@ error: Argument 1 to "assert_never" has incompatible type "Literal['November']";
 One thing must be said about our good version of `daysIn` in Lean 4. Its last case is `_`, and `_` accepts everything. If I forget November *there*, it gets $31$ days, and no compiler will notice. A pattern that fits everything is comfortable, and it switches the check off. So use `_` if it is really "all the others", and write the cases out if somebody may forget one.
 
 ::: {.callout-important title="A function answers for every argument"}
-In Lean 4 a function must have a result of the promised type for **every** argument. It cannot say "I had not thought of this one". And it must really arrive at this result, it may not run for ever. Such a function is called **total**. How Lean 4 checks the second part, we shall see [later](#termination). (An ordinary function in Lean 4 [has no exceptions](01-types-and-other-animals.qmd#promise) either.)
+An ordinary function in Lean 4 must have a result of the promised type for **every** argument. It cannot say "I had not thought of this one". And it must really arrive at this result, it may not run for ever. Such a function is called **total**. How Lean 4 checks the second part, and how one can ask for an exception with the word `partial`, we shall see [later](#termination). (An ordinary function in Lean 4 [has no exceptions](01-types-and-other-animals.qmd#promise) either.)
 :::
 
 And if there is no good answer for some arguments? Then the type of the result has to say so. We shall do this when we come to [dates](#date).
@@ -674,7 +674,7 @@ warning: Local variable 'february' resembles constructor 'Month.february'
 - write '.february' (with a dot) or 'Month.february' to use the constructor.
 ```
 
-**Read the warnings.** (If more cases stand below the bare word, they can never be reached. Then Lean 4 and Python both refuse the function, Python with a `SyntaxError`. mypy still says nothing about the pattern itself.) The warning also shows us a shorter way to write a constructor. With the dot in front, `.february` means: the constructor `february` of the type that is expected here. Lean 4 knows that a `Month` is expected, so we need not repeat it. You have seen this dot at the top of the page.
+**Read the warnings.** (There is a second one, which proposes the name `_february`. Do not follow it. It would only hide the mistake.) (If more cases stand below the bare word, they can never be reached. Then Lean 4 and Python both refuse the function, Python with a `SyntaxError`. mypy still says nothing about the pattern itself.) The warning also shows us a shorter way to write a constructor. With the dot in front, `.february` means: the constructor `february` of the type that is expected here. Lean 4 knows that a `Month` is expected, so we need not repeat it. You have seen this dot at the top of the page.
 
 There is a third way. We can tell Lean 4 once that it should know these names without anything in front.
 
@@ -844,7 +844,7 @@ print(make_date(2027, "February", 31))       # None
 
 `makeDate` cannot return a date for every three parts. But we have just said that a function must answer for every argument. So its type is honest: the result is an `Option Date`, which is either `some` date or `none`. Whoever calls the function is [warned by the type](01-types-and-other-animals.qmd#warning) that there may be no date.
 
-Notice that `makeDate` does not return `true` or `false`. It returns the *date*, and whoever has got one through this door knows that it is good. This is Alexis King's advice from lecture 1: [parse, don't validate](01-types-and-other-animals.qmd#four-names-for-one-idea).
+Notice that `makeDate` does not return `true` or `false`. It returns the *date*, and whoever has got one through this door knows that it is good. This is half of Alexis King's advice from lecture 1: [parse, don't validate](01-types-and-other-animals.qmd#four-names-for-one-idea). The other half would be a better type for the result, one that can *only* be good. We have given that up today, together with the exact type.
 
 But a door helps only those who use it. `impossibleDay` above has climbed in through the window. What the exact type did for us without being asked, we must now remember ourselves. Keep this in mind: it is what we shall have to *test*.
 
@@ -1074,7 +1074,7 @@ Choose a date and a number of days, and watch the calls. The date goes through [
 
 ### Why may a plus stand in a pattern?
 
-In a pattern stands a constructor, or a name, or `_`. So what is `n + 1`? (Those who read lecture 2 have seen this pattern in the function [`allLists`](02-the-algebra-of-algebraic-data-types.qmd#the-list), and I said nothing about it there.) Let us ask Lean 4 what a natural number is.
+In a pattern stands a constructor, or a name, or `_`, or a fixed value such as `0`. So what is `n + 1`? (Those who read lecture 2 have seen this pattern in the function [`allLists`](02-the-algebra-of-algebraic-data-types.qmd#the-list), and I said nothing about it there.) Let us ask Lean 4 what a natural number is.
 
 ```lean
 #print Nat
@@ -1092,7 +1092,7 @@ A natural number has *constructors*, like a month! There are two. A number is `z
 
 This time a constructor *contains* something: the smaller number. The pattern takes it out and calls it `n`. In the [next lecture](05-lean-2-the-set-as-a-tree.qmd#numerals) we shall build such a type with our own hands.
 
-> **Not possible in Python:** a pattern such as `n + 1`. An `int` is not built from zero in steps. So we ask `n <= 0` and subtract. (Why not `n == 0`? Because somebody may call the function with $-1$, and then it would never arrive at zero. In Lean 4 there is no $-1$ among the natural numbers.)
+> **Not possible in Python:** a pattern such as `n + 1`. An `int` is not built from zero in steps. So we ask `n <= 0` and subtract. (Why not `n == 0`? Because somebody may call the function with $-1$, and then it would never arrive at zero. Our version returns the same date for $-1$. A real program should better raise an error. In Lean 4 there is no $-1$ among the natural numbers.)
 
 ### How far can we go?
 
@@ -1160,7 +1160,7 @@ class Months:
 type Period = Days | Weeks | Months
 ```
 
-(The two words that begin with `Plausible` ask for a *generator*, a program that makes random periods. We need it for the [tests](#tests). If you have no project with [Plausible](#setup), leave them out here. Leave out the line `import Plausible` too, and later the examples that end with `plausible`.)
+(The two words that begin with `Plausible` ask for a *generator*, a program that makes random periods. We need it for the [tests](#tests). If you have no project with [Plausible](#setup), leave them out here. Leave out the line `import Plausible` too, and later the examples that end with `plausible`. The playground runs with the library Mathlib, which brings Plausible with it.)
 
 What is one month after a date? The same day in the next month, one would say. And one month after 31 January? There is no 31 February, we have worked hard for this! There is no right answer here, there is only a decision. We take the last day of the shorter month.
 
@@ -1488,7 +1488,7 @@ partial def nextLeapYear (year : Nat) : Nat :=
 
 It says: I know that you cannot see the end, let me run it all the same. This is allowed, and it has a price. Lean 4 will not let us *prove* anything about what this function calculates.
 
-The word is a good one. A **partial** function is one that may have no answer for some arguments. A search without a limit can lead to such a function: if there is nothing to find, it never comes back. (Ours always finds a year, but Lean 4 does not know this.) In the [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd} track this search is called the *$\mu$ operator*, and the functions that one can build with primitive recursion and this search are the **partial recursive functions**. They are exactly the functions on natural numbers that a computer can calculate, if it has enough time and memory.
+The word is a good one. A **partial** function is one that may have no answer for some arguments. A search without a limit can lead to such a function: if there is nothing to find, it never comes back. (Ours always finds a year, but Lean 4 does not know this.) In the [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd} track this search is called the *$\mu$ operator*, and the functions that one can build from zero and "plus one" with composition, primitive recursion and this search are the **partial recursive functions**. (The [historical overview](../../opening/01-historical-overview.qmd#counting-down-to-zero) tells how they were found.) They are exactly the functions on natural numbers that a computer can calculate, if it has enough time and memory.
 
 The third way is the most interesting one, because it changes the question. Do not search for ever. Search with a limit.
 
@@ -1583,7 +1583,7 @@ example : ∀ period : Period, isValid (later period firstLecture) = true := by 
 from hypothesis import given
 from hypothesis import strategies as st
 
-@given(st.integers(min_value=0, max_value=800))  # more would be too deep for the recursion
+@given(st.integers(min_value=0, max_value=800))  # a plain call fails near 1000
 def test_always_a_real_date(n: int) -> None:
     assert is_valid(add_days(n, first_lecture))
 
@@ -1717,7 +1717,7 @@ n := 27
 issue: 28 = 31 does not hold
 ```
 
-$27$ days after the first lecture it is 31 January. The first step leads to 28 February, and the 31 is forgotten. The second step does not bring it back. Nothing has to be repaired here. But now we know what our decision means, and we can tell the people who use our calendar. "A month and a month" is not always "two months".
+$27$ days after the first lecture it is 31 January. The first step leads to 28 February, and the 31 is forgotten. The second step does not bring it back. Nothing has to be repaired here. But now we know what our decision means, and we can tell the people who use our calendar. Two months after the 31st of a month it is not always the 31st, even if that month has one.
 
 ### A mistake that the test does not find {#habit}
 
@@ -1781,7 +1781,7 @@ This is the calendar that stands still. The first, the third and the fourth prop
 
 A test tries a hundred cases. The third defence is a proof, and it speaks about all of them. In this section you will see some proofs about our calendar. I shall explain very little. You do not have to understand every word, and the homework needs no proofs. Just look at what is possible.
 
-> **Not possible in Python:** all of this section.
+> **Not possible in Python:** a proof that is checked before the program runs. (For the twelve months a loop over all of them would be as good. For all numbers there is no such loop.)
 
 In lecture 2 you can read [why a declaration gives us the cases of a proof](02-the-algebra-of-algebraic-data-types.qmd#benefit-proofs), and lecture 3 went [from a test to a proof](03-property-based-testing.qmd#round-trip) in an optional box.
 
@@ -1828,7 +1828,7 @@ theorem always_a_real_date (n : Nat) : isValid (addDays n firstLecture) = true :
   addDays_valid n firstLecture (by decide)
 ```
 
-This is the sentence that Plausible has tested. The warning with `sorry` is gone. It is true for *every* $n$, for a million days and for numbers that no computer can write down. The hole that we made when we took the convenient type is closed again.
+This is the sentence that Plausible has tested. The warning with `sorry` is gone. It is true for *every* $n$, for a million days and for numbers that no computer can write down. For `addDays` the hole that we made with the convenient type is closed again. (Only for `addDays`. The date `impossibleDay` can still be written, and for `later` we have a test and no proof.)
 
 But remember the wrong calendar, which jumps over 29 February. The same theorem can be proved for it too! (I have tried.) A proof shows what we have *stated*, and nothing more.
 
@@ -1882,14 +1882,14 @@ And here is the score. These are the mistakes that we have made on purpose, and 
 | The two sides of an `if` have different types | **yes** | **yes** | no | yes | not needed |
 | A name gets another value | **yes** | only with `Final` | no | by luck | not needed |
 | A field gets another value | **yes** | **yes**, if frozen | `FrozenInstanceError` | yes | not needed |
-| A forgotten month, a forgotten period | **yes**, with its name | **yes**, with its name if we use `assert_never` | `None`, or an error with `assert_never` | yes | not needed |
+| A forgotten month, a forgotten period | **yes**, with its name, if no `_` hides it | **yes**, with its name if we use `assert_never` | `None`, or an error with `assert_never` | yes | not needed |
 | A name in the place of a constructor | a warning, or an error if more cases follow | no | no, or a `SyntaxError` if more cases follow | yes | yes |
 | A case that is never reached | **yes** | not in our example | no | yes | yes |
-| A recursion for which no reason is found | **yes**, even if it is harmless | no | `RecursionError`, or it runs for ever | if it tries the right input | yes, one has to prove that it ends |
+| A recursion for which no reason is found | **yes**, even if it is harmless | no | `RecursionError` (a loop runs for ever) | if it tries the right input | yes, one has to prove that it ends |
 | The leap years are forgotten | no | no | no | yes, but not with every property | yes, but not with every theorem |
 | "Every fourth year" | no | no | no | only by luck | yes |
 
-Look at the first column. **Eleven times** so far Lean 4 has refused a definition or a call before anything ran. (The months and the periods are two of them. The counterexamples of the tests are not counted.) Now look at the lines without a bold "yes" in this column. They are not less important! They are the mistakes about the *meaning* of the program, and there the compiler cannot help. This is why we need all three.
+Look at the first column. **Eleven times** so far Lean 4 has refused a definition or a call before anything ran. (The months and the periods are two of them. The counterexamples of the tests are not counted.) Now look at the lines without a bold "yes" in this column. They are not less important! The first of them is the price of the convenient type. A name in the place of a constructor gives at least a warning. And the last two are mistakes about the *meaning* of the program: we have said something wrong in perfect Lean 4, and there the compiler cannot help. This is why we need all three.
 
 ::: {.callout-important title="The order of the three defences"}
 What the compiler can find, let the compiler find. What it cannot see, test. What matters most, prove. The three do not replace each other.
@@ -2082,7 +2082,7 @@ The calendar:
 - U.S. Naval Observatory, [Introduction to Calendars](https://aa.usno.navy.mil/faq/calendars): the rule of the leap years, with the years 1900 and 2000.
 - [Advisory: 30GB Zune issues noted today, related to time and the leap year](https://learn.microsoft.com/en-us/archive/blogs/mthree/advisory-30gb-zune-issues-noted-today-related-to-time-and-the-leap-year), a blog at Microsoft, 31 December 2008: the statement of the Zune team, which players stopped, and the advice to wait.
 - D. Murphy, [ZuneGate '08: What Really Happened!](https://abcnews.com/amp/Technology/PCWorld/story?id=6576245), PC World at ABC News, 5 January 2009: the loop and its explanation.
-- [hello w0rld0](https://learn.microsoft.com/en-us/archive/blogs/asklar/hello-w0rld0), a blog of a Microsoft engineer, January 2009: the same loop, and that the number of days is counted from 1 January 1980 and read when the player starts.
+- [Hello w0rld](https://learn.microsoft.com/en-us/archive/blogs/asklar/hello-w0rld0), a blog of a Microsoft engineer, January 2009: the same loop, and that the number of days is counted from 1 January 1980 and read when the player starts.
 
 Setting up Lean 4, and learning more:
 
