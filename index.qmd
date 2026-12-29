@@ -37,6 +37,7 @@ Published so far:
     2. [The Algebra of Algebraic Data Types](tracks/algebraic-data-types/02-the-algebra-of-algebraic-data-types.qmd)
     3. [Property-Based Testing: the Concept](tracks/algebraic-data-types/03-property-based-testing.qmd)
     4. [Lean 1: Functions and Pattern Matching; a Calendar](tracks/algebraic-data-types/04-lean-1-functions-and-pattern-matching.qmd)
+    5. [Lean 2: Recursive Data; Numerals and the Set as a Tree](tracks/algebraic-data-types/05-lean-2-the-set-as-a-tree.qmd)
 :::
 :::
 

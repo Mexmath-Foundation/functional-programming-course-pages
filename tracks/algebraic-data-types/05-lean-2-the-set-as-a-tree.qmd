@@ -1,0 +1,1626 @@
+---
+title: "Lean 2: Recursive Data; Numerals and the Set as a Tree"
+subtitle: "Algebraic data types, lecture 5"
+---
+
+[Required]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+
+**After this lecture you can:**
+
+1. Declare the type of numerals, and say why "plus one" is a constructor and not a function that somebody has to program. [Required]{.label .required}
+2. Write a function by structural recursion on a type of your own, with one case for each constructor, on one value and on two values at once, without the numbers of the language. [Required]{.label .required}
+3. State the laws of a strict order as properties, and say why they do not tell us which order it is. [Required]{.label .required}
+4. Say what the promise of a search tree is, and decide for a given tree whether it keeps it. [Required]{.label .required}
+5. Write `contains` and `insert`, trace them on a small tree, and say which parts of the tree are built anew and which are shared. [Required]{.label .required}
+6. Give a tree of the right type that is not a set, and say which defence can find such a mistake: the compiler, a test or a proof. [Required]{.label .required}
+7. Explain why equality of trees is not equality of sets. [Required]{.label .required}
+8. Describe an operation on sets by a property that uses `contains`, and write a generator that keeps the promise. [Required]{.label .required}
+9. Say how a promise can become a part of a type in Lean 4, and read a proof by recursion on numerals. [Optional]{.label .optional}
+
+## Guess my number {#guess}
+
+[Required]{.label .required}
+
+I am thinking of a number from $1$ to $100$. You may ask questions, and I answer only with *yes* or *no*. How many questions do you need?
+
+If you ask "is it $1$?", "is it $2$?", "is it $3$?", you may need almost a hundred. But you surely do not play like this. You ask "is it less than $50$?", and with one answer half of the numbers are gone. Then you cut the rest in half again. After seven questions at most, you have me.
+
+This children's game is the whole idea of today's lecture. We are going to build a set, a real data structure, and it will play this game each time we ask whether something is in it.
+
+What do we want from a set? Very little.
+
+- We can ask whether an element is in it.
+- We can put an element in.
+- No element is in it twice.
+- It does not matter in which order we put the elements in.
+
+The first two lines are functions. The last two are *promises*, and they will cause us more trouble than the functions. In the [last lecture](04-lean-1-functions-and-pattern-matching.qmd#compiler-first) we said: what the compiler can check, let the compiler check; test what it cannot see; prove what matters most. Today we shall meet a promise that our type does *not* state. So ask at every step: who notices if it is broken?
+
+### And what are the elements?
+
+Our set shall contain numbers. We could take the numbers of the language, and the lecture would be half as long. But look at what we found in the last lecture. We asked Lean 4 [what a `Nat` is](04-lean-1-functions-and-pattern-matching.qmd#recursion), and it answered: a number is `zero`, or it is the successor `succ` of another number. This is a type that we can build ourselves, in three lines.
+
+And we should. In this course you build your own data structures, and the homework and the [Capstone Projects](../../syllabus.qmd#capstone-projects) use only these. So we want to see for once that nothing is hidden, not even in the numbers. The numbers get exactly one job today. They have to answer the question of the game: *is this one less than that one?*
+
+(As in the last lecture, all Lean 4 examples of this page form one file, and so do all Python examples. The first line of the Lean 4 file is `import Plausible`, and Lean 1 tells [how to add this library](04-lean-1-functions-and-pattern-matching.qmd#setup). If you do not have it, leave out this line, the words that begin with `Plausible`, and the examples that end with `plausible`.)
+
+## The elements: Numerals {#numerals}
+
+[Required]{.label .required}
+
+You know the type from [lecture 2](02-the-algebra-of-algebraic-data-types.qmd#the-numerals), where we read it as the equation $N = 1 + N$.
+
+**Lean 4**
+
+```lean
+inductive Numeral where
+  | zero
+  | succ (previous : Numeral)
+deriving Repr, DecidableEq, Plausible.Arbitrary, Plausible.Shrinkable
+
+open Numeral
+
+def one : Numeral := succ zero
+def two : Numeral := succ one
+def three : Numeral := succ two
+```
+
+**Python**
+
+```python
+from dataclasses import dataclass
+from typing import assert_never
+
+@dataclass(frozen=True)
+class Zero:
+    pass
+
+@dataclass(frozen=True)
+class Succ:
+    previous: "Numeral"
+
+type Numeral = Zero | Succ
+
+one: Numeral = Succ(Zero())
+two: Numeral = Succ(one)
+three: Numeral = Succ(two)
+```
+
+There are two constructors, as there were three for a period of time in the last lecture. But one thing is new. The second constructor contains a value of the type that we are just declaring. Such a type is called **recursive**. A numeral is like a set of wooden dolls: you open it and find a smaller one inside, and in the innermost one there is nothing.
+
+### Plus one is not calculated {#plus-one}
+
+How does one calculate $n + 1$?
+
+The question sounds silly. But the [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd} track begins with a few functions that are simply given, and "plus one" is one of them. Many students ask at this point: and who calculates it? Where is the program? Here it is.
+
+**Lean 4**
+
+```lean
+def plusOne (n : Numeral) : Numeral := succ n
+```
+
+**Python**
+
+```python
+def plus_one(n: Numeral) -> Numeral:
+    return Succ(n)
+```
+
+There is nothing to calculate. A numeral is a description of how it was built, and `succ n` is the description "one step after `n`". To add one means to put one more doll around it.
+
+::: {.callout-important title="Plus one is a constructor"}
+On numerals, $+1$ is not an operation that somebody has to program. It is one of the two ways to build a numeral. The type did this work when it was declared.
+:::
+
+A constructor can stand in two places. In an expression it **builds**: `succ n` is a new numeral. In a pattern it **takes apart**: `succ previous` asks "were you built by `succ`, and from what?". To go one step *back*, we need the second use.
+
+**Lean 4**
+
+```lean
+def pred : Numeral → Numeral
+  | zero => zero
+  | succ previous => previous
+
+#eval pred three
+-- Numeral.succ (Numeral.succ (Numeral.zero))
+```
+
+**Python**
+
+```python
+def pred(n: Numeral) -> Numeral:
+    match n:
+        case Zero():
+            return Zero()
+        case Succ(previous):
+            return previous
+
+print(pred(three))
+# Succ(previous=Succ(previous=Zero()))
+```
+
+(In Python a class stands in a pattern *with* its brackets: `Zero()`. Without them it is only [a new name](04-lean-1-functions-and-pattern-matching.qmd#name-or-constructor), and a new name fits everything.)
+
+We did not have to subtract. We opened the outer doll. And what is the predecessor of zero? There is none, but the function has promised a numeral, so we return zero. It is a small lie, like the famous `10 / 0`, which [is `0` in Lean 4](01-types-and-other-animals.qmd#promise).
+
+That `pred` undoes `succ` we need not even test. Lean 4 can see it by calculation:
+
+```lean
+example (n : Numeral) : pred (succ n) = n := rfl
+```
+
+(`rfl` says: calculate both sides, they are the same.)
+
+> **Not possible in Python:** the proof. We can only test this sentence for many `n`.
+
+## Which one is less? {#less}
+
+[Required]{.label .required}
+
+Now the job. Two numerals $m$ and $n$ are given. Is $m$ less than $n$?
+
+We have two dolls in our hands and may only open them. So let us open both at once, and see what can happen.
+
+- **$n$ is zero.** Nothing is less than zero, so the answer is *no*, whatever $m$ is.
+- **$m$ is zero, and $n$ is not.** Then the answer is *yes*.
+- **Both were built by `succ`**, $m$ from $a$ and $n$ from $b$. We take one `succ` off each. Is $m$ less than $n$? Exactly when $a$ is less than $b$. And this is our question again, for two *smaller* numerals.
+
+**Lean 4**
+
+```lean
+def less : Numeral → Numeral → Bool
+  | _, zero => false
+  | zero, succ _ => true
+  | succ a, succ b => less a b
+
+#eval (less two three, less three two, less two two)  -- (true, false, false)
+```
+
+**Python**
+
+```python
+def less(m: Numeral, n: Numeral) -> bool:
+    pair = (m, n)
+    match pair:
+        case (_, Zero()):
+            return False
+        case (Zero(), Succ(_)):
+            return True
+        case (Succ(a), Succ(b)):
+            return less(a, b)
+        case _:
+            assert_never(pair)
+
+print((less(two, three), less(three, two), less(two, two)))  # (True, False, False)
+```
+
+::: {.callout-tip title="Worked example: is 2 less than 3?" icon=false}
+**Problem.** Calculate `less two three` by hand.
+
+**Solution.** We write numerals as digits where we do not look inside. (We do this only on paper. In a Lean 4 file `less 2 3` is an error, because the digit `2` is not a `Numeral`.)
+
+$$
+\begin{aligned}
+\text{less}\; 2\; 3 &= \text{less}\; 1\; 2 && \text{both were built by succ} \\
+&= \text{less}\; 0\; 1 && \text{both were built by succ} \\
+&= \text{true} && \text{the first is zero, and the second is not}
+\end{aligned}
+$$
+
+As soon as one of the two dolls is empty, we know the answer. So the number of calls depends only on the *smaller* of the two numbers.
+:::
+
+The function has the shape of the type. The type mentions itself in the constructor `succ`, and exactly there the function calls itself.
+
+::: {.callout-note title="Definition: structural recursion" icon=false}
+A function is defined by **structural recursion** if it calls itself only with a *part* of its argument, a part that a pattern has taken out of it.
+:::
+
+(In `less` both arguments get smaller. In general it is enough if one of them does.)
+
+::: {.callout-important title="A recipe for a function on a recursive type"}
+1. Write one case for every constructor.
+2. If the case contains no smaller value, give the answer directly.
+3. If it does, *trust that the function already works for the smaller value*, and say how to get from that answer to yours.
+:::
+
+You know the third step from [`addDays`](04-lean-1-functions-and-pattern-matching.qmd#recursion). In `less` it is especially short: the smaller answer *is* the answer.
+
+### What the compiler does for us here
+
+What if we forget that $m$ can be zero when $n$ is not?
+
+**Lean 4**
+
+```lean
+def lessForgetful : Numeral → Numeral → Bool  -- compilation error: missing cases
+  | _, zero => false
+  | succ a, succ b => lessForgetful a b
+```
+
+```text
+Missing cases:
+zero, (succ _)
+```
+
+**Python**
+
+```python
+def less_forgetful(m: Numeral, n: Numeral) -> bool:
+    pair = (m, n)
+    match pair:
+        case (_, Zero()):
+            return False
+        case (Succ(a), Succ(b)):
+            return less_forgetful(a, b)
+        case _:
+            assert_never(pair)  # mypy: error
+```
+
+Both find it, and both name the pair that is missing. mypy says that a `tuple[Zero, Succ]` is left.
+
+The second thing that Lean 4 checks is [whether the recursion ends](04-lean-1-functions-and-pattern-matching.qmd#termination). For structural recursion it sees this at once, for our own type as well as for `Nat`. Every numeral was built in finitely many steps, and each call takes one of them away. Here is a function that runs in the wrong direction:
+
+**Lean 4**
+
+```lean
+def forever : Numeral → Numeral  -- compilation error: fail to show termination
+  | n => forever (succ n)
+```
+
+**Python**
+
+```python
+def forever(n: Numeral) -> Numeral:  # accepted
+    return forever(Succ(n))
+```
+
+> **Not possible in Python:** a check that a recursion ends.
+
+### Two bridges, and a temptation {#cheating}
+
+It is tiring to read `succ (succ (succ zero))`. So we build a bridge from our numerals to the numbers of the language, and one back.
+
+**Lean 4**
+
+```lean
+def toNat : Numeral → Nat
+  | zero => 0
+  | succ previous => 1 + toNat previous
+
+def ofNat : Nat → Numeral
+  | 0 => zero
+  | k + 1 => succ (ofNat k)
+
+#eval toNat three                 -- 3
+#eval less (ofNat 17) (ofNat 40)  -- true
+```
+
+**Python**
+
+```python
+def to_int(n: Numeral) -> int:
+    match n:
+        case Zero():
+            return 0
+        case Succ(previous):
+            return 1 + to_int(previous)
+
+def from_int(k: int) -> Numeral:
+    if k <= 0:
+        return Zero()
+    return Succ(from_int(k - 1))
+
+print(to_int(three))                     # 3
+print(less(from_int(17), from_int(40)))  # True
+```
+
+And now there is a temptation. Why not write `less` like this?
+
+**Lean 4**
+
+```lean
+def cheatingLess (m n : Numeral) : Bool := toNat m < toNat n
+```
+
+**Python**
+
+```python
+def cheating_less(m: Numeral, n: Numeral) -> bool:
+    return to_int(m) < to_int(n)
+```
+
+The answers are right, and we have learned nothing. We walk over the bridge and let somebody else compare. Who did the work? The `<` of the language, the very thing that we wanted to build!
+
+::: {.callout-important title="Only numerals inside"}
+A function on numerals is written with numerals alone: `zero`, `succ`, pattern matching, recursion, and other functions that were written in this way. No numbers of the language, and no bridges inside. This is also the rule for your homework.
+:::
+
+*Outside* the function the bridges are welcome: when we want to look at a result, and when we test. In a test the numbers of the language are a good judge, exactly because our function does not use them.
+
+(One practical remark for Python. It [gives up at about $1000$ calls](04-lean-1-functions-and-pattern-matching.qmd#recursion) that wait for each other. So `to_int` and `less` fail for the numeral $1100$, and even `==`, which Python has written for our dataclasses, does. Keep the numerals small.)
+
+## Three laws and a liar {#laws}
+
+[Required]{.label .required}
+
+The compiler is content with `less`. No case is missing, and it ends. Is it *right*? The compiler does not know what we mean by "less". So the second defence has to say it.
+
+What do we expect from anything that calls itself "less"?
+
+::: {.callout-note title="Definition: strict order" icon=false}
+A relation $<$ is a **strict order** if for all $a$, $b$, $c$
+
+- $a < a$ is never true (it is **irreflexive**),
+- if $a < b$, then not $b < a$ (it is **asymmetric**),
+- if $a < b$ and $b < c$, then $a < c$ (it is **transitive**).
+:::
+
+Every law is a sentence about all numerals, so every law is a [property](03-property-based-testing.qmd#concept) that we can test. In Lean 4 the generator was made together with the type. In Python we write it, and it follows the equation $N = 1 + N$: a numeral is zero, or the successor of a smaller one. (`st.recursive` gets the smallest values, and a way to make bigger values from smaller ones.)
+
+**Lean 4**
+
+```lean
+example : ∀ n : Numeral, less n n = false := by plausible
+example : ∀ m n : Numeral, less m n = true → less n m = false := by plausible
+example : ∀ a b c : Numeral,
+    less a b = true → less b c = true → less a c = true := by plausible
+```
+
+**Python**
+
+```python
+from hypothesis import assume, given
+from hypothesis import strategies as st
+
+numerals: st.SearchStrategy[Numeral] = st.recursive(  # N = 1 + N
+    st.just(Zero()), lambda smaller: st.builds(Succ, smaller)
+)
+
+@given(numerals)
+def test_irreflexive(n: Numeral) -> None:
+    assert not less(n, n)
+
+@given(numerals, numerals)
+def test_asymmetric(m: Numeral, n: Numeral) -> None:
+    if less(m, n):
+        assert not less(n, m)
+
+@given(numerals, numerals, numerals)
+def test_transitive(a: Numeral, b: Numeral, c: Numeral) -> None:
+    if less(a, b) and less(b, c):
+        assert less(a, c)
+```
+
+(The arrow `→` between two sentences means "if …, then …".) No counterexample is found. Can we go home?
+
+### The liar
+
+Let us make a mistake on purpose. Zero is less than everything else, that is right. But for all other pairs we are too lazy to look, and say *no*.
+
+**Lean 4**
+
+```lean
+def wrongLess : Numeral → Numeral → Bool
+  | zero, succ _ => true
+  | _, _ => false  -- the mistake: we do not look inside
+
+#eval (wrongLess one two, wrongLess two one)  -- (false, false)
+
+example : ∀ n : Numeral, wrongLess n n = false := by plausible
+example : ∀ m n : Numeral, wrongLess m n = true → wrongLess n m = false := by plausible
+example : ∀ a b c : Numeral,
+    wrongLess a b = true → wrongLess b c = true → wrongLess a c = true := by plausible
+```
+
+**Python**
+
+```python
+def wrong_less(m: Numeral, n: Numeral) -> bool:
+    match (m, n):
+        case (Zero(), Succ(_)):
+            return True
+        case _:
+            return False  # the mistake: we do not look inside
+
+print((wrong_less(one, two), wrong_less(two, one)))  # (False, False)
+
+@given(numerals, numerals, numerals)
+def test_the_liar_obeys_all_three_laws(a: Numeral, b: Numeral, c: Numeral) -> None:
+    assert not wrong_less(a, a)
+    if wrong_less(a, b):
+        assert not wrong_less(b, a)
+    if wrong_less(a, b) and wrong_less(b, c):
+        assert wrong_less(a, c)
+```
+
+One is not less than two, says this function, and two is not less than one. And no test turns red! We were not unlucky with the random numbers. The three laws are really *true* for the liar.
+
+But look at the third law more closely. In Lean 4 its answer is not the usual one:
+
+```text
+Gave up after failing to generate values that fulfill the preconditions 100 times.
+```
+
+If $a$ is less than $b$, then $b$ is not zero, says the liar. And if $b$ is less than $c$, then $b$ *is* zero. Both conditions together can never be fulfilled. So the law is true because it is never needed, and the test [is asleep](03-property-based-testing.qmd#habits). Lean 4 has told us. The Python test with `if` has said nothing at all. With `assume` in the place of `if`, Hypothesis reports it too. (`assume` throws an unsuitable case away and draws a new one. If it finds too few suitable cases, the test fails.)
+
+```python
+@given(numerals, numerals, numerals)
+def test_the_sleeping_law(a: Numeral, b: Numeral, c: Numeral) -> None:  # this test fails
+    assume(wrong_less(a, b) and wrong_less(b, c))
+    assert wrong_less(a, c)
+```
+
+```text
+FailedHealthCheck: It looks like this test is filtering out a lot of inputs.
+0 inputs were generated successfully, while 50 inputs were filtered out.
+```
+
+(And is the same test for our honest `less` awake? I counted. In $1000$ random cases its `assert` was reached about $40$ times. That is not much, but it is awake.)
+
+### What the laws forget
+
+So what do we have to demand to catch the liar? Think of the game. At every step we ask "is it less?" and "is it greater?". If both answers are *no*, we conclude that we have found the number. This conclusion needs one more law: **of two different numerals, one is less than the other.**
+
+**Lean 4**
+
+```lean
+example : ∀ m n : Numeral, m ≠ n → (less m n || less n m) = true := by plausible
+
+example : ∀ m n : Numeral, m ≠ n → (wrongLess m n || wrongLess n m) = true := by
+  plausible  -- compilation error: a counterexample
+```
+
+**Python**
+
+```python
+@given(numerals, numerals)
+def test_one_of_two_is_less(m: Numeral, n: Numeral) -> None:
+    if m != n:
+        assert less(m, n) or less(n, m)
+
+@given(numerals, numerals)
+def test_the_liar_cannot_compare(m: Numeral, n: Numeral) -> None:  # this test fails
+    if m != n:
+        assert wrong_less(m, n) or wrong_less(n, m)
+```
+
+Now the liar is caught, for example with one and two. (A strict order with this law is called *total*. It is the same word as in the *total function* of the last lecture, but it means something else.)
+
+### An anchor
+
+Do four laws describe "less" completely? No. Here is a function that obeys all four:
+
+**Lean 4**
+
+```lean
+def more (m n : Numeral) : Bool := less n m
+```
+
+**Python**
+
+```python
+def more(m: Numeral, n: Numeral) -> bool:
+    return less(n, m)
+```
+
+"Greater" is an excellent strict order too. It is only not the one that we mean. All our laws compare one answer of the function with other answers of the *same* function. If all of them are turned round together, nobody notices. We need one property that ties `less` to something *outside*, something that we trust already. Here the numbers of the language are the [oracle](03-property-based-testing.qmd#oracle):
+
+**Lean 4**
+
+```lean
+example : ∀ m n : Numeral, less m n = decide (toNat m < toNat n) := by plausible
+
+example : ∀ m n : Numeral, wrongLess m n = decide (toNat m < toNat n) := by
+  plausible  -- compilation error: a counterexample
+
+example : ∀ m n : Numeral, more m n = decide (toNat m < toNat n) := by
+  plausible  -- compilation error: a counterexample
+```
+
+**Python**
+
+```python
+@given(numerals, numerals)
+def test_same_as_counting(m: Numeral, n: Numeral) -> None:
+    assert less(m, n) == (to_int(m) < to_int(n))
+
+@given(numerals, numerals)
+def test_more_is_not_less(m: Numeral, n: Numeral) -> None:  # this test fails
+    assert more(m, n) == (to_int(m) < to_int(n))
+
+@given(numerals, numerals)
+def test_the_liar_and_the_anchor(m: Numeral, n: Numeral) -> None:  # this test fails
+    assert wrong_less(m, n) == (to_int(m) < to_int(n))
+```
+
+The anchor holds `less` and refuses `more`, and it catches the liar as well, again with one and two.
+(`decide` turns the sentence `toNat m < toNat n` into `true` or `false`. And this is not the forbidden cheating: the function knows nothing about numbers, only the test does.)
+
+::: {.callout-important title="Laws need an anchor"}
+Laws describe how an operation behaves towards itself. At least one property has to tie it to the world outside. Without this anchor the whole system can drift away together.
+:::
+
+## A tree and a promise {#promise}
+
+[Required]{.label .required}
+
+The elements are ready. How shall we store them? A list would do. But to find something in a list, we have to walk through it from the beginning: "is it $1$?", "is it $2$?". We want to throw away half of the elements with each question.
+
+So let us put one element at the top, all smaller ones to its left and all greater ones to its right. In each of the two halves we do the same again. What comes out is a tree, and we know it: the binary tree of [lecture 2](02-the-algebra-of-algebraic-data-types.qmd#trees), $T = 1 + x \cdot T^2$. Read it as: a tree is empty (the $1$), or it is an element $x$ together with two smaller trees ($T^2$), a left one and a right one.
+
+**Lean 4**
+
+```lean
+inductive Tree (α : Type) where
+  | leaf
+  | node (left : Tree α) (value : α) (right : Tree α)
+deriving Repr, DecidableEq, Plausible.Arbitrary, Plausible.Shrinkable
+
+open Tree
+
+abbrev NumeralSet := Tree Numeral
+```
+
+**Python**
+
+```python
+@dataclass(frozen=True)
+class Leaf:
+    pass
+
+@dataclass(frozen=True)
+class Node[A]:
+    left: "Tree[A]"
+    value: A
+    right: "Tree[A]"
+
+type Tree[A] = Leaf | Node[A]
+
+type NumeralSet = Tree[Numeral]
+```
+
+(`leaf` is the *empty* tree. The elements sit in the nodes. The letter `α`, in Python `A`, stands for the type of the elements.)
+
+The last line makes no new type. It is only [a second name](01-types-and-other-animals.qmd#meaning) for "a tree of numerals". For the type checker the two are the same thing. Keep an eye on this line. It will take its revenge.
+
+(Why a set of *numerals*, and not a set of anything? A tree can hold anything. But a set needs an order, and we cannot say yet: "any type that has an order". The lecture on type classes in the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track will teach us the words.)
+
+Not every tree of numerals is a set. A set is a tree that keeps a promise.
+
+::: {.callout-note title="Definition: the promise of a search tree" icon=false}
+At **every** node of the tree, every value in the left part is less than the value of the node, and every value in the right part is greater.
+
+A tree that keeps this promise is called a **binary search tree**.
+:::
+
+Here are three trees with the elements $1$, $2$ and $3$. Which of them keep the promise?
+
+```{=html}
+<svg viewBox="0 0 610 175" role="img" aria-label="Three trees with the elements 1, 2 and 3. First: 2 at the top, 1 to the left, 3 to the right. Second: a chain, 1 at the top, 2 to its right, 3 to the right of 2. Third: 2 at the top, 3 to the left, 1 to the right." style="width:100%;max-width:610px;height:auto;display:block;margin:1rem auto">
+<line x1="100" y1="25" x2="60" y2="75" stroke="currentColor" stroke-width="1.5"/>
+<line x1="100" y1="25" x2="140" y2="75" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="100" cy="25" r="15" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<text x="100" y="30" text-anchor="middle" font-size="15" fill="#222222">2</text>
+<circle cx="60" cy="75" r="15" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<text x="60" y="80" text-anchor="middle" font-size="15" fill="#222222">1</text>
+<circle cx="140" cy="75" r="15" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<text x="140" y="80" text-anchor="middle" font-size="15" fill="#222222">3</text>
+<text x="100" y="165" text-anchor="middle" font-size="14" fill="currentColor">first</text>
+<line x1="265" y1="25" x2="305" y2="75" stroke="currentColor" stroke-width="1.5"/>
+<line x1="305" y1="75" x2="345" y2="125" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="265" cy="25" r="15" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<text x="265" y="30" text-anchor="middle" font-size="15" fill="#222222">1</text>
+<circle cx="305" cy="75" r="15" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<text x="305" y="80" text-anchor="middle" font-size="15" fill="#222222">2</text>
+<circle cx="345" cy="125" r="15" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<text x="345" y="130" text-anchor="middle" font-size="15" fill="#222222">3</text>
+<text x="305" y="165" text-anchor="middle" font-size="14" fill="currentColor">second</text>
+<line x1="510" y1="25" x2="470" y2="75" stroke="currentColor" stroke-width="1.5"/>
+<line x1="510" y1="25" x2="550" y2="75" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="510" cy="25" r="15" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<text x="510" y="30" text-anchor="middle" font-size="15" fill="#222222">2</text>
+<circle cx="470" cy="75" r="15" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<text x="470" y="80" text-anchor="middle" font-size="15" fill="#222222">3</text>
+<circle cx="550" cy="75" r="15" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<text x="550" y="80" text-anchor="middle" font-size="15" fill="#222222">1</text>
+<text x="510" y="165" text-anchor="middle" font-size="14" fill="currentColor">third</text>
+</svg>
+```
+
+The first one does. At the top stands $2$, to the left is $1$, to the right is $3$.
+
+The second one does too. To the left of $1$ there is nothing, so nothing there can break the promise. To the right of $1$ are $2$ and $3$, both greater. It is a strange tree, more like a list, but it is a set.
+
+The third one does not. The $3$ stands to the left of $2$.
+
+One of our wishes comes true at once. No element can be in the tree twice, because it would have to be less than itself or greater than itself. And we get a present that we did not ask for: if we read the tree from left to right, the elements come in increasing order.
+
+::: {.callout-important title="The idea of this lecture"}
+A set is a **tree** and a **promise**. The tree is in the type. The promise is not.
+:::
+
+## Is it in the set? {#contains}
+
+[Required]{.label .required}
+
+We stand at a node and look for `x`. The promise tells us where `x` can be. If it is less than the value here, it can only be on the left. If it is greater, it can only be on the right. If it is neither, we have found it. And in an empty tree there is nothing at all.
+
+**Lean 4**
+
+```lean
+def contains : NumeralSet → Numeral → Bool
+  | leaf, _ => false
+  | node left value right, x =>
+      if less x value then contains left x
+      else if less value x then contains right x
+      else true
+```
+
+**Python**
+
+```python
+def contains(s: NumeralSet, x: Numeral) -> bool:
+    match s:
+        case Leaf():
+            return False
+        case Node(left, value, right):
+            if less(x, value):
+                return contains(left, x)
+            if less(value, x):
+                return contains(right, x)
+            return True
+        case _:
+            assert_never(s)
+```
+
+This is our [recipe](#less) again: one case for each constructor, and recursion where the type mentions itself. But a node contains *two* smaller trees, so there are two places where the function could go on. It chooses one of them. The other half of the tree is never looked at.
+
+Notice the last line, `else true`. The function never asks whether `x` is *equal* to the value. It relies on the law that the liar broke: if neither is less, they are the same.
+
+::: {.callout-tip title="Worked example: looking for two numbers" icon=false}
+**Problem.** Take the first of the three trees above, with $2$ at the top. Trace `contains` for $3$ and for $5$.
+
+**Solution.** We look for $3$:
+
+1. At the top stands $2$. Is $3 < 2$? No. Is $2 < 3$? Yes. Go to the right.
+2. Here stands $3$. Is $3 < 3$? No, and the other question gives *no* too. So we have found it: `true`.
+
+We look for $5$:
+
+1. At the top stands $2$, and $2 < 5$. Go to the right.
+2. Here stands $3$, and $3 < 5$. Go to the right.
+3. Here is a leaf: `false`.
+
+In both cases the $1$ on the left was never touched.
+:::
+
+How much do we win? If a tree is as bushy as possible, each step down throws away about half of what is left. A tree with $20$ levels has room for $2^{20} - 1 = 1\,048\,575$ elements. So to find one element among a million, we visit at most $20$ nodes. In a list it could be all of them.
+
+But the promise says nothing about bushy trees! The second tree above keeps the promise and is a chain. There we may have to walk through all the elements, exactly as in a list. How long our search takes depends on the *shape*, and we shall see soon where the shape comes from.
+
+## Putting an element in {#insert}
+
+[Required]{.label .required}
+
+Where should a new element go? To the place where we would *look* for it. We go down as in `contains`, and when we arrive at a leaf, we know that the element is not there yet, and that this is where it belongs.
+
+**Lean 4**
+
+```lean
+def insert (s : NumeralSet) (x : Numeral) : NumeralSet :=
+  match s with
+  | leaf => node leaf x leaf
+  | node left value right =>
+      if less x value then node (insert left x) value right
+      else if less value x then node left value (insert right x)
+      else s
+```
+
+**Python**
+
+```python
+def insert(s: NumeralSet, x: Numeral) -> NumeralSet:
+    match s:
+        case Leaf():
+            return Node(Leaf(), x, Leaf())
+        case Node(left, value, right):
+            if less(x, value):
+                return Node(insert(left, x), value, right)
+            if less(value, x):
+                return Node(left, value, insert(right, x))
+            return s
+        case _:
+            assert_never(s)
+```
+
+Read the case in which `x` is less than the value. The result is `node (insert left x) value right`: a node with the same value, with the same right part, and with a left part that is the *answer* to a smaller question. The last line says: if `x` stands here already, this part of the tree stays as it is.
+
+::: {.callout-tip title="Worked example: putting in a five" icon=false}
+**Problem.** Take again the tree with $2$ at the top, $1$ to the left and $3$ to the right. Trace `insert` for $5$.
+
+**Solution.**
+
+1. At the top stands $2$, and $2 < 5$. So the answer is a node with the old left part ($1$), the value $2$, and as its right part the answer to "insert $5$ into the tree with $3$".
+2. Here stands $3$, and $3 < 5$. The answer is a node with the old left part (a leaf), the value $3$, and as its right part the answer to "insert $5$ into the leaf".
+3. A leaf becomes a node with $5$ and two leaves.
+
+Put together from the bottom to the top: $2$ stands at the top, $1$ to its left, $3$ to its right, and $5$ to the right of $3$. The node with $1$ was handed on without being opened.
+:::
+
+To look at our sets we need one more function. It reads a tree from left to right.
+
+**Lean 4**
+
+```lean
+def toList : NumeralSet → List Numeral
+  | leaf => []
+  | node left value right => toList left ++ [value] ++ toList right
+
+def asNumbers (s : NumeralSet) : List Nat := (toList s).map toNat
+
+def empty : NumeralSet := leaf
+def five : Numeral := ofNat 5
+def small : NumeralSet := insert (insert (insert empty two) one) three
+
+#eval asNumbers small                              -- [1, 2, 3]
+#eval (contains small three, contains small five)  -- (true, false)
+```
+
+**Python**
+
+```python
+def to_list(s: NumeralSet) -> list[Numeral]:
+    match s:
+        case Leaf():
+            return []
+        case Node(left, value, right):
+            return to_list(left) + [value] + to_list(right)
+        case _:
+            assert_never(s)
+
+def as_numbers(s: NumeralSet) -> list[int]:
+    return [to_int(n) for n in to_list(s)]
+
+empty: NumeralSet = Leaf()
+five = from_int(5)
+small = insert(insert(insert(empty, two), one), three)
+
+print(as_numbers(small))                                # [1, 2, 3]
+print((contains(small, three), contains(small, five)))  # (True, False)
+```
+
+(`++` puts two lists together. `map toNat` applies `toNat` to every element of a list, like the comprehension in Python. You will write `map` yourself in the next lecture. And `asNumbers` uses a bridge only to look at a result.)
+
+### The old set is still there {#sharing}
+
+`insert` sounds like a command: take this set and put something into it. But [in Lean 4 nothing changes](04-lean-1-functions-and-pattern-matching.qmd#nothing-changes). So what does it do?
+
+First look at the sets that are built into Python:
+
+```python
+mine = {1, 2, 3}
+yours = mine  # is this a copy?
+yours.add(5)
+
+print(mine)   # {1, 2, 3, 5}
+```
+
+It was not a copy. There is only one set, with two names, and whoever has one of the names can change the set for everybody. If this has ever happened to you in a larger program, you remember the evening on which you looked for the mistake. Now our own set:
+
+**Lean 4**
+
+```lean
+def bigger : NumeralSet := insert small five
+
+#eval asNumbers bigger  -- [1, 2, 3, 5]
+#eval asNumbers small   -- [1, 2, 3]
+```
+
+**Python**
+
+```python
+bigger = insert(small, five)
+
+print(as_numbers(bigger))  # [1, 2, 3, 5]
+print(as_numbers(small))   # [1, 2, 3]
+```
+
+`insert` does not change a set. It *returns another one*. The old set is as good as before, and nobody who uses it will be surprised.
+
+::: {.callout-note title="Definition: persistent data structure" icon=false}
+A data structure is **persistent** if its old versions can still be used after an update. If only the newest version can be used, it is called **ephemeral**.
+:::
+
+Chris Okasaki, who wrote a well-known thesis about such structures, remarks there that in functional languages all data structures are persistent automatically. One gets it as a present, because nothing can be changed.
+
+But is it not terribly wasteful to build a whole new set each time, for one new element? It would be, if we copied everything. Look at the definition of `insert` again. When we go to the right, the left part is not taken apart. It is put into the new node *as it is*. Only the nodes on the way down are built anew.
+
+```{=html}
+<svg viewBox="0 0 480 200" role="img" aria-label="The old set has 2 at the top, 1 to the left and 3 to the right. The new set has a new 2 at the top, a new 3 to its right and 5 to the right of that. The left part of the new 2 is the same node 1 that belongs to the old set." style="width:100%;max-width:480px;height:auto;display:block;margin:1rem auto">
+<line x1="130" y1="45" x2="90" y2="105" stroke="currentColor" stroke-width="1.5"/>
+<line x1="130" y1="45" x2="190" y2="105" stroke="currentColor" stroke-width="1.5"/>
+<line x1="300" y1="45" x2="90" y2="105" stroke="currentColor" stroke-width="1.5"/>
+<line x1="300" y1="45" x2="360" y2="105" stroke="currentColor" stroke-width="1.5"/>
+<line x1="360" y1="105" x2="420" y2="165" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="130" cy="45" r="15" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<text x="130" y="50" text-anchor="middle" font-size="15" fill="#222222">2</text>
+<circle cx="190" cy="105" r="15" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<text x="190" y="110" text-anchor="middle" font-size="15" fill="#222222">3</text>
+<circle cx="90" cy="105" r="15" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<text x="90" y="110" text-anchor="middle" font-size="15" fill="#222222">1</text>
+<circle cx="300" cy="45" r="15" fill="#3f51d6" stroke="#3f51d6" stroke-width="1.5"/>
+<text x="300" y="50" text-anchor="middle" font-size="15" fill="#ffffff">2</text>
+<circle cx="360" cy="105" r="15" fill="#3f51d6" stroke="#3f51d6" stroke-width="1.5"/>
+<text x="360" y="110" text-anchor="middle" font-size="15" fill="#ffffff">3</text>
+<circle cx="420" cy="165" r="15" fill="#3f51d6" stroke="#3f51d6" stroke-width="1.5"/>
+<text x="420" y="170" text-anchor="middle" font-size="15" fill="#ffffff">5</text>
+<text x="130" y="18" text-anchor="middle" font-size="14" fill="currentColor">old set</text>
+<text x="300" y="18" text-anchor="middle" font-size="14" fill="currentColor">new set</text>
+<text x="90" y="142" text-anchor="middle" font-size="14" fill="currentColor">shared</text>
+</svg>
+```
+
+The blue nodes are new: the top node, the node with $3$, and the node with $5$. The $1$ belongs to both sets. In Python we can check this, because Python can ask whether two names mean the same object in memory:
+
+```python
+assert isinstance(small, Node) and isinstance(bigger, Node)
+print(bigger.left is small.left)    # True: shared, not copied
+print(bigger.right is small.right)  # False: this part was built anew
+```
+
+> **Not possible in Lean 4:** to ask in an ordinary program whether two values are the same object. It can only ask whether they are *equal*. (For experiments there is a back door, and it is called `unsafe`.) It is no loss. Sharing is dangerous only if somebody can change the shared part, and here nobody can.
+
+::: {.callout-important title="A new version costs only the way down"}
+`insert` builds new nodes only on the path from the top to the new element. Everything beside the path is shared with the old set.
+:::
+
+::: {.callout-caution title="Try it" icon=false}
+Build a set and watch it. After each insertion the **blue** nodes are new, and the white ones are shared with the version before. After "Look for it" the blue nodes are the ones that were visited.
+
+```{=html}
+<form id="set-form">
+  <label for="set-x">Number from 0 to 99:</label>
+  <input id="set-x" type="number" min="0" max="99" value="5" style="color:var(--bs-body-color);background-color:var(--bs-body-bg);width:5rem">
+  <button type="submit" class="btn btn-sm btn-primary">Insert</button>
+  <button type="button" id="set-find" class="btn btn-sm btn-outline-secondary">Look for it</button>
+  <button type="button" id="set-bushy" class="btn btn-sm btn-outline-secondary">Start: 2, 1, 3</button>
+  <button type="button" id="set-chain" class="btn btn-sm btn-outline-secondary">Start: 1, 2, 3, 4, 5, 6</button>
+  <button type="button" id="set-clear" class="btn btn-sm btn-outline-secondary">Empty</button>
+</form>
+<p id="set-msg" role="status" style="margin-top:0.75rem"></p>
+<div id="set-out" style="overflow-x:auto"></div>
+<script>
+(function () {
+  var MAX = 31, NS = "http://www.w3.org/2000/svg";
+  var root = null, out = document.getElementById("set-out"), msg = document.getElementById("set-msg");
+  function insert(t, x, fresh) {
+    var n;
+    if (t === null) { n = { left: null, value: x, right: null }; }
+    else if (x < t.value) { n = { left: insert(t.left, x, fresh), value: t.value, right: t.right }; }
+    else if (t.value < x) { n = { left: t.left, value: t.value, right: insert(t.right, x, fresh) }; }
+    else { return t; }
+    fresh.push(n);
+    return n;
+  }
+  function find(t, x, seen) {
+    if (t === null) { return false; }
+    seen.push(t);
+    if (x < t.value) { return find(t.left, x, seen); }
+    if (t.value < x) { return find(t.right, x, seen); }
+    return true;
+  }
+  function size(t) { return t === null ? 0 : size(t.left) + 1 + size(t.right); }
+  function depth(t) { return t === null ? 0 : 1 + Math.max(depth(t.left), depth(t.right)); }
+  function make(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag), k;
+    for (k in attrs) { e.setAttribute(k, attrs[k]); }
+    if (text !== undefined) { e.textContent = text; }
+    return e;
+  }
+  function draw(marked, label) {
+    var svg, lines = [], nodes = [], column = 0, w, h;
+    while (out.firstChild) { out.removeChild(out.firstChild); }
+    if (root === null) { return; }
+    function place(t, level) {
+      var l = t.left ? place(t.left, level + 1) : null, me = { x: 24 + 36 * column, y: 24 + 46 * level }, r;
+      column += 1;
+      r = t.right ? place(t.right, level + 1) : null;
+      [l, r].forEach(function (c) { if (c) { lines.push([me, c]); } });
+      nodes.push([me, t]);
+      return me;
+    }
+    place(root, 0);
+    w = 12 + 36 * column; h = 4 + 46 * depth(root);
+    svg = make("svg", { viewBox: "0 0 " + w + " " + h, width: w, height: h, role: "img", "aria-label": label });
+    lines.forEach(function (p) { svg.appendChild(make("line", { x1: p[0].x, y1: p[0].y, x2: p[1].x, y2: p[1].y, stroke: "currentColor", "stroke-width": 1.5 })); });
+    nodes.forEach(function (p) {
+      var on = marked.indexOf(p[1]) >= 0;
+      svg.appendChild(make("circle", { cx: p[0].x, cy: p[0].y, r: 14, fill: on ? "#3f51d6" : "#ffffff", stroke: on ? "#3f51d6" : "#777777", "stroke-width": 1.5 }));
+      svg.appendChild(make("text", { x: p[0].x, y: p[0].y + 5, "text-anchor": "middle", "font-size": 14, fill: on ? "#ffffff" : "#222222" }, String(p[1].value)));
+    });
+    out.appendChild(svg);
+  }
+  function read() {
+    var text = document.getElementById("set-x").value.trim();
+    if (!/^[0-9]{1,2}$/.test(text)) { msg.textContent = "Please enter a whole number from 0 to 99."; return null; }
+    return Number(text);
+  }
+  function add(x) {
+    var fresh = [], all, known = find(root, x, []);
+    if (!known && size(root) >= MAX) { msg.textContent = "The drawing has room for " + MAX + " elements. Please start again."; return; }
+    root = insert(root, x, fresh); all = size(root);
+    msg.textContent = fresh.length === 0 ? x + " is in the set already. insert returns the same set, and nothing is built."
+      : (known ? x + " is in the set already, but the nodes above it are built anew. " : "") + "insert " + x + ": " + fresh.length + " new, " + (all - fresh.length) + " shared. Elements: " + all + ", levels: " + depth(root) + ".";
+    draw(fresh, "The tree after inserting " + x + ". New nodes are blue.");
+  }
+  function start(xs) { root = null; xs.forEach(add); if (!xs.length) { msg.textContent = "The empty set."; draw([], ""); } }
+  document.getElementById("set-form").addEventListener("submit", function (e) { e.preventDefault(); var x = read(); if (x !== null) { add(x); } });
+  document.getElementById("set-find").addEventListener("click", function () {
+    var x = read(), seen = [], yes;
+    if (x === null) { return; }
+    yes = find(root, x, seen);
+    msg.textContent = "contains " + x + ": " + yes + ". Nodes visited (blue): " + seen.length + " of " + size(root) + ".";
+    draw(seen, "The nodes visited while looking for " + x + " are blue.");
+  });
+  document.getElementById("set-bushy").addEventListener("click", function () { start([2, 1, 3]); });
+  document.getElementById("set-chain").addEventListener("click", function () { start([1, 2, 3, 4, 5, 6]); });
+  document.getElementById("set-clear").addEventListener("click", function () { start([]); });
+  start([2, 1, 3]);
+})();
+</script>
+```
+
+1. Press "Start: 1, 2, 3, 4, 5, 6". What kind of tree is it? How many nodes are new when you insert a $7$?
+2. Find an order for the same six numbers that gives a tree with only three levels.
+3. Start with $2, 1, 3$. Insert the $2$ once more, and then the $1$. Both are in the set already. What is built each time?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. A chain, because each number is greater than all before it and goes to the far right. All seven nodes are new, and nothing can be shared. This is the worst case.
+2. For example $4, 2, 6, 1, 3, 5$. Put a number from the middle first, then the middle of each half.
+3. For the $2$ at the top nothing is built, and the answer is the old set itself. For the $1$ the node *above* it is built anew, although the new tree is equal to the old one. The function finds out only at the end of the way that there was nothing to do.
+:::
+:::
+
+So this is where the shape comes from: from the *order* in which the elements arrive. If they arrive in increasing order, the tree becomes a chain. There are clever trees that turn themselves back into a bushy shape. We leave them out in this course.
+
+### What the liar does to the set {#liar-set}
+
+Do you remember `wrongLess`? It obeyed three laws and could not compare one with two. Suppose that nobody had noticed, and that we had built our set on it. Here are the same two functions once more, with the liar in the place of `less`.
+
+**Lean 4**
+
+```lean
+def wrongContains : NumeralSet → Numeral → Bool
+  | leaf, _ => false
+  | node left value right, x =>
+      if wrongLess x value then wrongContains left x
+      else if wrongLess value x then wrongContains right x
+      else true
+
+def wrongInsert (s : NumeralSet) (x : Numeral) : NumeralSet :=
+  match s with
+  | leaf => node leaf x leaf
+  | node left value right =>
+      if wrongLess x value then node (wrongInsert left x) value right
+      else if wrongLess value x then node left value (wrongInsert right x)
+      else s
+
+def liarsSet : NumeralSet := wrongInsert empty one
+
+#eval wrongContains liarsSet two            -- true (!)
+#eval asNumbers (wrongInsert liarsSet two)  -- [1] (!)
+```
+
+**Python**
+
+```python
+def wrong_contains(s: NumeralSet, x: Numeral) -> bool:
+    match s:
+        case Leaf():
+            return False
+        case Node(left, value, right):
+            if wrong_less(x, value):
+                return wrong_contains(left, x)
+            if wrong_less(value, x):
+                return wrong_contains(right, x)
+            return True
+        case _:
+            assert_never(s)
+
+def wrong_insert(s: NumeralSet, x: Numeral) -> NumeralSet:
+    match s:
+        case Leaf():
+            return Node(Leaf(), x, Leaf())
+        case Node(left, value, right):
+            if wrong_less(x, value):
+                return Node(wrong_insert(left, x), value, right)
+            if wrong_less(value, x):
+                return Node(left, value, wrong_insert(right, x))
+            return s
+        case _:
+            assert_never(s)
+
+liars_set = wrong_insert(empty, one)
+
+print(wrong_contains(liars_set, two))            # True (!)
+print(as_numbers(wrong_insert(liars_set, two)))  # [1] (!)
+```
+
+We have put in only the one. The set claims that the two is there as well. And when we really put in the two, it is lost without a word. There is no mistake in these two functions! The mistake is far away, in the order, and the three laws have not found it. (It is a bad week for the person who looks for it here.)
+
+## The tree that lies {#broken}
+
+[Required]{.label .required}
+
+So we take the honest `less`, and everything is fine. Is it? So far we have built every set with `insert`. But `NumeralSet` is only another name for "tree of numerals", and a tree can also be built by hand. Here comes the line that would take its revenge.
+
+**Lean 4**
+
+```lean
+def broken : NumeralSet := node (node leaf five leaf) one leaf  -- 5 stands to the left of 1
+
+#eval asNumbers broken      -- [5, 1]
+#eval contains broken five  -- false (!)
+```
+
+**Python**
+
+```python
+broken: NumeralSet = Node(Node(Leaf(), five, Leaf()), one, Leaf())  # 5 stands to the left of 1
+
+print(as_numbers(broken))      # [5, 1]
+print(contains(broken, five))  # False (!)
+```
+
+The five is in the tree. We can see it in the list. And `contains` says that it is not there. It looked to the right of $1$, because a five *cannot* be on the left if the promise is kept. The function is correct for every set. But this is not a set. It is a tree that calls itself one.
+
+Who has noticed? No compiler, neither Lean 4 nor mypy, for the tree has the right type. You know this situation from the last lecture. The type `Date` allowed [the 31st of February](04-lean-1-functions-and-pattern-matching.qmd#date), and the type `Tree Numeral` allows a five to the left of a one. What the type does not say, the compiler cannot check.
+
+For the dates lecture 2 had found a better type, by adding and multiplying. Here this does not help. "Everything on the left is less" is not a question of choosing one thing *or* another. It is a condition that connects all the values in the tree. But a *function* can look at a finished tree and say whether the promise is kept. The list of the elements must be increasing. (If the promise is broken somewhere, the list is not increasing. So the check misses nothing.)
+
+**Lean 4**
+
+```lean
+def increasing : List Numeral → Bool
+  | a :: b :: rest => less a b && increasing (b :: rest)
+  | _ => true
+
+#eval (increasing (toList small), increasing (toList broken))  -- (true, false)
+```
+
+**Python**
+
+```python
+def increasing(xs: list[Numeral]) -> bool:
+    return all(less(a, b) for a, b in zip(xs, xs[1:]))
+
+print((increasing(to_list(small)), increasing(to_list(broken))))  # (True, False)
+```
+
+(The pattern `a :: b :: rest` fits a list with at least two elements. It names the first two and the rest.) This check runs *after* the tree was built, and somebody has to call it. We shall use it in our tests. In the program itself there is a simple rule.
+
+::: {.callout-important title="A type with a promise"}
+If the values of a type have to keep a promise that is not in the type, build them **only with functions that keep it**. For our sets these are the empty tree and `insert`. Nobody builds a set by hand.
+:::
+
+### The promise inside the type {#subtype}
+
+[Optional]{.label .optional}
+
+Can we give this promise to the compiler after all? In Lean 4 we can. We take the kind of type that was at the [top of the last lecture](04-lean-1-functions-and-pattern-matching.qmd#start): a value *such that* something is true.
+
+```lean
+def OrderedSet := { s : NumeralSet // increasing (toList s) = true }
+
+def emptyOrdered : OrderedSet := ⟨leaf, rfl⟩
+def goodOrdered : OrderedSet := ⟨node (node leaf one leaf) two leaf, rfl⟩
+def brokenOrdered : OrderedSet := ⟨broken, rfl⟩  -- compilation error: there is no such proof
+```
+
+A value of `OrderedSet` is a tree *together with a proof* that its list is increasing. For the good tree Lean 4 calculates that this is true, and `rfl` is proof enough. For the broken tree the calculation gives `false`, and no proof will ever be found. The tree that lies cannot become an `OrderedSet`.
+
+> **Not possible in Python:** a type with a condition about all the values in a tree, checked before the program runs.
+
+This is the first defence at its strongest, and it has its price. A function `insert` for this type has to deliver a proof as well: if the old tree keeps the promise, then the new one does too. That is real work, and it belongs to the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track. As long as we do not do it, *tests* have to guard the promise. We shall write them now. But first we need one more word.
+
+## When are two sets equal? {#equality}
+
+[Required]{.label .required}
+
+The last wish on our list was: it does not matter in which order we put the elements in. Let us try it with two elements.
+
+**Lean 4**
+
+```lean
+def oneThenTwo : NumeralSet := insert (insert empty one) two  -- 1 at the top, 2 to the right
+def twoThenOne : NumeralSet := insert (insert empty two) one  -- 2 at the top, 1 to the left
+
+#eval oneThenTwo == twoThenOne  -- false
+```
+
+**Python**
+
+```python
+one_then_two = insert(insert(empty, one), two)  # 1 at the top, 2 to the right
+two_then_one = insert(insert(empty, two), one)  # 2 at the top, 1 to the left
+
+print(one_then_two == two_then_one)             # False
+```
+
+Oh dear. Is this a mistake? No. The equality that we got for free, from the dataclass or from `DecidableEq`, compares *trees*, and these are two different trees. It gives a correct answer to a question that we did not want to ask.
+
+What *is* a set, then, if it is not its tree? The only thing that one can ask a set is whether something is in it. So two sets are equal if they always give the same answer.
+
+::: {.callout-note title="Definition: equality of sets" icon=false}
+Two sets $a$ and $b$ are **equal** if for every $x$: $x$ is in $a$ exactly when $x$ is in $b$.
+:::
+
+(In lecture 2 a subset was [a function to `bool`](02-the-algebra-of-algebraic-data-types.qmd#sets-are-functions). Here `contains a` is this function. So we have two descriptions of one idea: a set as a function, and a set as a tree.)
+
+But we cannot try *every* $x$. There are infinitely many numerals. Fortunately we need not. An element that is in neither of the two sets makes no difference. It is enough to go through the elements of $a$ and ask whether they are in $b$, and then the other way round. The first half has a name of its own: $a$ is a **subset** of $b$.
+
+**Lean 4**
+
+```lean
+def subset : NumeralSet → NumeralSet → Bool
+  | leaf, _ => true
+  | node left value right, b => contains b value && subset left b && subset right b
+
+def equal (a b : NumeralSet) : Bool := subset a b && subset b a
+
+#eval equal oneThenTwo twoThenOne                 -- true
+#eval (subset small bigger, subset bigger small)  -- (true, false)
+```
+
+**Python**
+
+```python
+def subset(a: NumeralSet, b: NumeralSet) -> bool:
+    match a:
+        case Leaf():
+            return True
+        case Node(left, value, right):
+            return contains(b, value) and subset(left, b) and subset(right, b)
+        case _:
+            assert_never(a)
+
+def equal(a: NumeralSet, b: NumeralSet) -> bool:
+    return subset(a, b) and subset(b, a)
+
+print(equal(one_then_two, two_then_one))               # True
+print((subset(small, bigger), subset(bigger, small)))  # (True, False)
+```
+
+::: {.callout-important title="The equality that you get for free compares how a value was built"}
+For numerals this is the right question, because every number can be built in only one way. For sets it is the wrong one, because the same set can be built in many ways. Whenever you make a type, ask which of the two you have.
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+There are six orders in which you can insert $1$, $2$ and $3$ into the empty set. How many different trees do they give?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Five. The orders $2, 1, 3$ and $2, 3, 1$ give the same tree, the bushy one. The other four orders give four different trees. And five is the number that we know from [lecture 2](02-the-algebra-of-algebraic-data-types.qmd#trees): there are five shapes of a binary tree with three nodes, and each shape can hold the elements $1, 2, 3$ in only one way that keeps the promise.
+:::
+:::
+
+## What do we promise, and how do we test it? {#properties}
+
+[Required]{.label .required}
+
+We have a tree, some functions, and several promises. The type does not state them, so now we write them down as properties.
+
+### A generator that keeps the promise
+
+Each property needs random sets. How do we make one? By the rule from above: nobody builds a set by hand. We take a random *list* of numerals and insert its elements one after another.
+
+**Lean 4**
+
+```lean
+def ofList (xs : List Numeral) : NumeralSet := xs.foldl insert leaf
+```
+
+**Python**
+
+```python
+def from_list(xs: list[Numeral]) -> NumeralSet:
+    s: NumeralSet = Leaf()
+    for x in xs:
+        s = insert(s, x)
+    return s
+
+sets: st.SearchStrategy[NumeralSet] = st.lists(numerals).map(from_list)
+```
+
+(`foldl` does the same as the loop in Python: it begins with `leaf`, goes through the list, and inserts one element after the other. In the next lecture you will write such functions yourself.) It is the same trick as in lecture 3, where we needed ordered lists and [ordered them in the generator](03-property-based-testing.qmd#habits), so that no case is wasted.
+
+### Property 1: The promise is kept
+
+If we read the tree from left to right, the elements must increase.
+
+**Lean 4**
+
+```lean
+example : ∀ xs : List Numeral, increasing (toList (ofList xs)) = true := by plausible
+```
+
+**Python**
+
+```python
+@given(sets)
+def test_the_promise_is_kept(s: NumeralSet) -> None:
+    assert increasing(to_list(s))
+```
+
+This property alone is weak. An `insert` that forgets its element and always returns the empty tree would pass it. So we also have to say what `insert` *does*.
+
+### Property 2: What `insert` does
+
+What is in the set after we have inserted $x$? Everything that was there before, and $x$, and nothing else. In other words, for every $y$: it is in the new set exactly when it is equal to $x$, or was in the old one.
+
+**Lean 4**
+
+```lean
+example : ∀ (xs : List Numeral) (x y : Numeral),
+    contains (insert (ofList xs) x) y = (y == x || contains (ofList xs) y) := by plausible
+```
+
+**Python**
+
+```python
+@given(sets, numerals, numerals)
+def test_insert_adds_exactly_one_element(s: NumeralSet, x: Numeral, y: Numeral) -> None:
+    assert contains(insert(s, x), y) == (y == x or contains(s, y))
+```
+
+Look at how much is in this one line. It says that $x$ gets in, that nothing is lost, and that nothing else sneaks in. It does not mention the tree at all. It describes `insert` only by what one can ask a set, and this is the best way to describe an operation on sets.
+
+And where is the [anchor](#laws)? Here it is `contains`. But who guards the guard? If `contains` itself is wrong, for example if it always says *yes*, Property 2 is still green. So let us tie `contains` to something simpler, the plain list of all elements.
+
+**Lean 4**
+
+```lean
+example : ∀ (xs : List Numeral) (x : Numeral),
+    contains (ofList xs) x = (toList (ofList xs)).any (· == x) := by plausible
+```
+
+**Python**
+
+```python
+@given(sets, numerals)
+def test_contains_agrees_with_the_list(s: NumeralSet, x: Numeral) -> None:
+    assert contains(s, x) == any(value == x for value in to_list(s))
+```
+
+(`any` asks whether the answer is *yes* for at least one element. `(· == x)` is a short way to write `fun value => value == x`.) Walking through the whole list is slow but simple. It is the [oracle](03-property-based-testing.qmd#oracle) for our quick search.
+
+### Property 3: The order does not matter
+
+First we write it with the wrong equality.
+
+**Lean 4**
+
+```lean
+example : ∀ (xs : List Numeral) (x y : Numeral),
+    insert (insert (ofList xs) x) y = insert (insert (ofList xs) y) x := by
+  plausible  -- compilation error: a counterexample
+```
+
+**Python**
+
+```python
+@given(sets, numerals, numerals)
+def test_order_with_the_wrong_equality(s: NumeralSet, x: Numeral, y: Numeral) -> None:  # this test fails
+    assert insert(insert(s, x), y) == insert(insert(s, y), x)
+```
+
+```text
+Failing test case: test_order_with_the_wrong_equality(
+    s=Leaf(),
+    x=Zero(),
+    y=Succ(Zero()),
+)
+```
+
+Both tools find a counterexample at once. Here the *function* is right and the *property* is wrong. So do not repair a program before you have asked which of the two is to blame. With the equality of sets everything is fine:
+
+**Lean 4**
+
+```lean
+example : ∀ (xs : List Numeral) (x y : Numeral),
+    equal (insert (insert (ofList xs) x) y) (insert (insert (ofList xs) y) x) = true := by
+  plausible
+```
+
+**Python**
+
+```python
+@given(sets, numerals, numerals)
+def test_the_order_does_not_matter(s: NumeralSet, x: Numeral, y: Numeral) -> None:
+    assert equal(insert(insert(s, x), y), insert(insert(s, y), x))
+```
+
+### A generator that breaks the promise {#wrong-generator}
+
+In lecture 3 we said that [a generator follows the shape of the type](03-property-based-testing.qmd#generators). So why did we not simply use the generator for trees? In Lean 4 we even have one already, for it was derived together with the type. Let us see what happens. We take the harmless property that everything in the tree is found.
+
+**Lean 4**
+
+```lean
+example : ∀ s : NumeralSet, (toList s).all (contains s) = true := by
+  plausible  -- compilation error: a counterexample
+```
+
+**Python**
+
+```python
+trees: st.SearchStrategy[Tree[Numeral]] = st.recursive(  # T = 1 + x · T²
+    st.just(Leaf()), lambda smaller: st.builds(Node, smaller, numerals, smaller)
+)
+
+@given(trees)
+def test_everything_is_found(s: NumeralSet) -> None:     # this test fails
+    assert all(contains(s, value) for value in to_list(s))
+```
+
+```text
+Failing test case: test_everything_is_found(
+    s=Node(Leaf(), Succ(Zero()), Node(Leaf(), Zero(), Leaf())),
+)
+```
+
+A one at the top, and a zero to the *right* of it. This is a tree that lies. The generator knows the type, the type knows nothing about the promise, and so the generator cannot know it either. If you replace `trees` by `sets`, the same property is green.
+
+::: {.callout-important title="The generator has to keep the promise too"}
+If a type has a promise, do not let the generator follow the type. Make the random values with the functions that keep the promise. Otherwise you test your program on values that it never builds.
+:::
+
+## A proof has the same shape {#proof}
+
+[Optional]{.label .optional}
+
+Plausible tried a hundred numerals and found nothing against `less n n = false`. The third defence can do better, and all the tools are already on the table.
+
+```lean
+theorem less_irreflexive : ∀ n : Numeral, less n n = false
+  | zero => rfl
+  | succ previous => less_irreflexive previous
+```
+
+Look at it for a moment. This is a function on numerals, written with our [recipe](#less)! It has one case for each constructor. For `zero` both sides calculate to the same thing, `rfl`. For `succ previous` we look at the definition of `less`: it takes one `succ` off each side and compares `previous` with itself. So a proof for `previous` is already the proof that we need, and the function gets it by calling *itself* on the smaller numeral.
+
+In mathematics this is called **induction**: show it for zero, and show how to get from each number to the next. You have seen it in Lean 1 for [`addDays`](04-lean-1-functions-and-pattern-matching.qmd#proof), with the cases `0` and `n + 1`. Here it works in the same way for a type that we have made ourselves, as [lecture 2](02-the-algebra-of-algebraic-data-types.qmd#benefit-proofs) promised: every recursive type brings its own induction with it.
+
+> **Not possible in Python:** all of this section.
+
+And the law that our set really needs? Of two different numerals one is less than the other. Two arguments with two constructors each make four cases.
+
+```lean
+theorem one_is_less : ∀ m n : Numeral, m ≠ n → (less m n || less n m) = true
+  | zero, zero, different => absurd rfl different
+  | zero, succ _, _ => rfl
+  | succ _, zero, _ => rfl
+  | succ a, succ b, different => one_is_less a b (fun same => different (congrArg succ same))
+```
+
+You need not understand every word. In the first case the two are not different, so there is nothing to show. In the next two cases the calculation is enough. In the last one the theorem calls itself for the smaller pair. For the liar nobody can write this proof, because the sentence is false.
+
+The lecture "Proofs 3: induction" in the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track goes on from here.
+
+## What we have learned {#summary}
+
+[Required]{.label .required}
+
+| Idea | Lean 4 | Python |
+|---|---|---|
+| Plus one | the constructor `succ` | the class `Succ` |
+| A recursive type gives a recursive function | it calls itself on `previous`, or on `left` and `right` | the same, for small values |
+| A constructor in a pattern | `zero`, after `open Numeral` | `Zero()`, with brackets |
+| Two values at once | the cases `succ a, succ b` | `match` on a pair |
+| A set is a tree and a promise | the promise can go into a type, `OrderedSet` | the promise stays outside |
+| Nothing is changed | always | with frozen dataclasses |
+| The free equality compares trees | `==` from `DecidableEq` | `==` of the dataclass |
+| Generators | derived from the type; for sets made with `insert` | written by hand; for sets made with `insert` |
+
+### Who finds this mistake? {#who-finds}
+
+| Mistake | Lean 4 compiler | mypy | Python at run time | A test | A proof |
+|---|---|---|---|---|---|
+| A forgotten case in `less` | **yes** | **yes**, with its name if we use `assert_never` | `None`, or an error with `assert_never` | yes | not needed |
+| A recursion that does not end | **yes** | no | `RecursionError` | yes | not needed |
+| The liar `wrongLess` | no | no | no | not with the three laws; yes with "one of two is less" or the anchor | yes |
+| `more` in the place of `less` | no | no | no | only with the anchor | yes, with the anchor |
+| `less` made with the numbers of the language | no | no | no | no! The answers are right | no |
+| A set that is built by hand and lies | **only** if the promise is in the type | no | no | yes, with `increasing` | yes |
+| The wrong equality for sets | no | no | no | yes | yes |
+
+In Lean 1 most of the lines had a bold "yes" at the beginning. Here most lines have none, and this is the lesson of the table. We have made a type that says less than we mean, and the rest of the work was done by tests. When you design a type, you decide how much your best friend can do for you.
+
+What comes next? The homework [\[TBD: link to the homework\]]{.tbd}, and one thought for the way home. `subset` asks the same question, "are you in `b`?", about every element of a set. Suppose that I also want to know whether all elements are even, or whether all are less than ten. Do I have to write a new recursion each time? Only the question is different. In the next lecture the *question itself* becomes an argument.
+
+## Check yourself {#check-yourself}
+
+[Required]{.label .required}
+
+These questions go through the whole lecture. Try to answer before you open the solution, on paper if you can.
+
+::: {.callout-warning title="Check yourself 1: read Lean 4" icon=false}
+What does Lean 4 answer to each line? One of them is an error.
+
+1. `#eval toNat (pred (pred one))`
+2. `#eval less three three`
+3. `#eval less 2 3`
+4. `#check less two`
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. `0`. The predecessor of one is zero, and the predecessor of zero is zero again.
+2. `false`. Nothing is less than itself.
+3. An error. The digits `2` and `3` are not numerals, and Lean 4 does not know how to make numerals from them. Write `less two three`, or `less (ofNat 2) (ofNat 3)`.
+4. `less two : Numeral → Bool`. It is a function that is still waiting for its [second argument](04-lean-1-functions-and-pattern-matching.qmd#pattern-matching). It asks "are you greater than two?".
+:::
+:::
+
+::: {.callout-warning title="Check yourself 2: even or odd?" icon=false}
+Write `isEven` for numerals with the [recipe](#less), and [without cheating](#cheating).
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Zero is even. And if we already know the answer for `previous`, the answer for the next numeral is the opposite.
+
+```lean
+def isEven : Numeral → Bool
+  | zero => true
+  | succ previous => !isEven previous
+```
+
+```python
+def is_even(n: Numeral) -> bool:
+    match n:
+        case Zero():
+            return True
+        case Succ(previous):
+            return not is_even(previous)
+        case _:
+            assert_never(n)
+```
+
+(The sign `!` means "not" in Lean 4.)
+:::
+:::
+
+::: {.callout-warning title="Check yourself 3: a set in the wrong order" icon=false}
+Suppose that we had written `more` in the place of `less`, in `contains`, in `insert` and in `increasing`. What would the set with the elements $1$, $2$ and $3$ look like? Would it still work?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+It would work! The greater elements stand on the left and the smaller ones on the right, and the list comes out as $3, 2, 1$. But `contains` and `insert` agree about it, so everything that we put in is found again, and all the properties of the set are still true.
+
+The set does not care *which* order it uses, as long as it is a strict order and of two different elements one is less. The liar is dangerous, because it breaks this last law. `more` is harmless here. (It is not harmless for somebody who wants the elements in increasing order.)
+:::
+:::
+
+::: {.callout-warning title="Check yourself 4: which ones are sets?" icon=false}
+Which of these trees keep the promise? (Numerals are written as digits.)
+
+1. `node leaf 4 leaf`
+2. `node (node leaf 2 leaf) 4 (node leaf 4 leaf)`
+3. `node (node leaf 1 (node leaf 6 leaf)) 4 (node leaf 8 leaf)`
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. Yes. On both sides there is nothing.
+2. No. The $4$ on the right is not greater than the $4$ at the top.
+3. No, and this is a trap. The node with $1$ looks fine, for $6$ is greater than $1$ and stands to the right of it. The node with $4$ looks fine too, if you look only at its two neighbours. But $6$ is in the *left part* of $4$, and it is not less than $4$. The promise speaks about all values in a part, and not only about the nearest one.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 5: draw the tree" icon=false}
+Insert $5, 2, 8, 1, 3$ into the empty set, in this order. Draw the tree. Then insert $4$. Which nodes are built anew, and which are shared?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+At the top stands $5$, below it $2$ and $8$, and below the $2$ stand $1$ and $3$.
+
+The $4$ goes left at $5$, right at $2$, right at $3$. New: $5$, $2$, $3$ and $4$. Shared: $8$ and $1$. You can check it with the [widget](#sharing).
+:::
+:::
+
+::: {.callout-warning title="Check yourself 6: the smallest element" icon=false}
+Write a function that returns the smallest element of a set. What is its result type?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+The empty set has no smallest element, so the type should say so. In the other cases the promise helps: the smallest element is as far to the left as possible.
+
+```lean
+def smallest : NumeralSet → Option Numeral
+  | leaf => none
+  | node leaf value _ => some value
+  | node left _ _ => smallest left
+
+#eval (smallest small).map toNat  -- some 1
+```
+
+```python
+def smallest(s: NumeralSet) -> Numeral | None:
+    match s:
+        case Leaf():
+            return None
+        case Node(Leaf(), value, _):
+            return value
+        case Node(left, _, _):
+            return smallest(left)
+        case _:
+            assert_never(s)
+
+print(smallest(small))  # Succ(previous=Zero())
+```
+
+The order of the last two cases matters. The [first pattern that fits wins](04-lean-1-functions-and-pattern-matching.qmd#first-match), and `node left _ _` fits both.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 7: is the element lost?" icon=false}
+A friend writes the last line of `insert` as `else leaf` in the place of `else s`. When does it go wrong? Who notices it: the compiler, Property 1 or Property 2?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+It goes wrong as soon as we insert an element that is there already. Then this element disappears, together with everything below it.
+
+The compiler does not notice it, because `leaf` is a perfectly good tree. Property 1 does not notice it either, because the tree that is left still keeps the promise. Property 2 does. Suppose that $x$ is in the set already, and take $y = x$. Then the right side is `true`, and the left side is `false`.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 8: a suspicious test" icon=false}
+Somebody shows you this test, with the generator `sets`. It is always green. What is wrong with it?
+
+```python
+@given(sets, numerals)
+def test_inserted_element_is_found(s: NumeralSet, x: Numeral) -> None:
+    if not contains(insert(s, x), x):
+        print("something is wrong")
+```
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+It has no `assert`, so it can never fail. It only prints, and `pytest` does not even show what a green test prints. Write `assert contains(insert(s, x), x)`. And remember the advice of lecture 3: [spoil the program](03-property-based-testing.qmd#strength) once and see whether the test turns red.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 9: the promise in the type (optional)" icon=false}
+Which of these three definitions does Lean 4 accept, and why? (The errors are not marked this time.)
+
+```lean
+def first : OrderedSet := ⟨node leaf two leaf, rfl⟩
+def second : OrderedSet := ⟨node (node leaf two leaf) two leaf, rfl⟩
+def third : OrderedSet := ⟨twoThenOne, rfl⟩
+```
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+The first and the third. In a list with one element there is nothing to compare, so it is increasing. The third tree was built with `insert`, and its list is $1, 2$.
+
+The second one has the list $2, 2$, and $2$ is not less than $2$. So there is no proof, and Lean 4 refuses it.
+:::
+:::
+
+::: {.callout-warning title="Check yourself 10: a proof (optional)" icon=false}
+Prove that every numeral is less than its successor. How many cases are there?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Two, one for each constructor.
+
+```lean
+theorem less_than_next : ∀ n : Numeral, less n (succ n) = true
+  | zero => rfl
+  | succ previous => less_than_next previous
+```
+
+In the second case `less` takes one `succ` off each side, and what remains is the same sentence for `previous`.
+:::
+:::
+
+## Sources and references
+
+Every source below was opened for this lecture on 29 December 2026.
+
+- C. Okasaki, [Purely Functional Data Structures](https://www.cs.cmu.edu/~rwh/students/okasaki.pdf), PhD thesis, Carnegie Mellon University, 1996, chapter 1: the words *persistent* and *ephemeral*, and the remark that in functional languages all data structures are persistent automatically.
+- D. T. Christiansen, *Functional Programming in Lean*, [Datatypes and Patterns](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Datatypes-and-Patterns/): `Nat` as an inductive type, the predecessor, and structural recursion.
+- *The Lean Language Reference*, [Subtypes](https://lean-lang.org/doc/reference/latest/Basic-Types/Subtypes/): a value together with a proof (for the optional part).
+
+For pattern matching, recursion and setting up Lean 4 see the sources of [Lean 1](04-lean-1-functions-and-pattern-matching.qmd#sources-and-references), and for properties and generators those of [lecture 3](03-property-based-testing.qmd#sources-and-references).
+
+Some statements rest on running the code and not on a page that says so: the messages and counterexamples, who finds which mistake, the $40$ of $1000$ cases, the sharing in memory, and the five trees from six orders. The code was run with Python 3.13, mypy 2.3.1, Hypothesis 6.179, Lean 4.37.1 and Plausible for Lean 4.37. Random tools can print other results on your computer.
