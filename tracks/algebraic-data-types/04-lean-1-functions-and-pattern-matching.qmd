@@ -58,7 +58,11 @@ def valentine : DateInYear := { month := .february, day := ⟨14, by decide⟩ }
 def nonsense : DateInYear := { month := .february, day := ⟨31, by decide⟩ }  -- compilation error
 ```
 
-(The line with `deriving` asks Lean 4 to write two things for us: how to print a month, and how to find out whether two months are equal.) The line with `abbrev` gives a name to a type: read `{ d : Nat // 1 ≤ d ∧ d ≤ last }` as "the natural numbers $d$ from $1$ to `last`" (`∧` means "and"). So the type of the day depends on the month. For February it is a number from $1$ to $28$, *together with a proof* that it lies there. For $14$ Lean 4 finds the proof by calculation. For $31$ it answers:
+(The line with `deriving` asks Lean 4 to write two things for us: how to print a month, and how to find out whether two months are equal. It looks like magic, but it has a name: *type classes*. They have a lecture of their own in the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track.)
+
+The line with `abbrev` gives a name to a type. Read `{ d : Nat // 1 ≤ d ∧ d ≤ last }` as "the natural numbers $d$ **such that** $1 \le d$ and $d \le$ `last`". The sign `//` means "such that", and `∧` means "and". (Be careful: `//` is *not* a comment here, as it is in C or Java, and it is not the division of Python either. A comment in Lean 4 begins with `--`.)
+
+So the type of the day depends on the month. For February it is a number from $1$ to $28$, *together with a proof* that it lies there. For $14$ Lean 4 finds the proof by calculation. For $31$ it answers:
 
 ```text
 Tactic `decide` proved that the proposition
@@ -314,7 +318,11 @@ def days_in_year(year: int) -> int:
 print((days_in_year(2027), days_in_year(2028)))   # (365, 366)
 ```
 
-Nothing is put anywhere. The function does not say what to *do*. It says what the number of days *is*. A piece of a program that has a value is called an **expression**. You know expressions from school: $2 \cdot (3 + 1)$ is one, and its value is $8$. In Lean 4 the whole program is built like this. Five things follow, and they look strange if you come from Python.
+Nothing is put anywhere. The function does not say what to *do*. It says what the number of days *is*. A piece of a program that has a value is called an **expression**. You know expressions from school: $2 \cdot (3 + 1)$ is one, and its value is $8$.
+
+Can one build *all* programs from expressions alone? Yes, and this was known [before there were computers](../../opening/01-historical-overview.qmd#what-a-computation-is). In the λ-calculus there are no commands at all. A program is an expression, called a *λ-term*, and to run it means to simplify it step by step, as you do at school with $2 \cdot (3 + 1) = 2 \cdot 4 = 8$. You will do this by hand in the [Untyped λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} track.
+
+Lean 4 stands in this tradition: the whole program is an expression. Five things follow, and they look strange if you come from Python.
 
 ### There is no `return`
 
@@ -343,43 +351,6 @@ print(days_in_two_years(2027, 2028))         # 731
 ```
 
 We have promised after the colon that the result is a `Nat`, and Lean 4 checks that the last expression keeps the promise.
-
-### `if` has a value
-
-In Python the ordinary `if` is a command: do this, or do that. In Lean 4 `if … then … else …` is an expression, like `a if c else b` in Python. It has a value, so it may stand wherever a value may stand, even in the middle of a sum.
-
-**Lean 4**
-
-```lean
-#eval 300 + (if isLeap 2028 then 66 else 65)             -- 366
-```
-
-**Python**
-
-```python
-print(300 + (66 if is_leap(2028) else 65))               # 366
-```
-
-Two rules follow at once. `else` cannot be left out, for what would the value be then? And both sides must have the same type, for what would the type of the whole be otherwise?
-
-**Lean 4**
-
-```lean
-def noElse (year : Nat) : Nat :=
-  if isLeap year then 366  -- compilation error: expected 'else'
-
-def wrongDays (year : Nat) : Nat :=
-  if isLeap year then "leap" else 365  -- compilation error: a Nat is expected
-```
-
-**Python**
-
-```python
-def wrong_days(year: int) -> int:
-    return "leap" if is_leap(year) else 365              # mypy: error
-```
-
-(Python does not accept `366 if is_leap(year)` without `else` either. But an `if` as a command needs no `else`, and there it is easy to forget that something is missing.)
 
 ### Nothing changes
 
@@ -424,6 +395,43 @@ print((x, add_x(0)))                         # (10, 10)
 In Python `add_x(0)` was $1$ and is now $10$. The function has changed its behaviour, and nobody has touched it! It has a [secret input](../../opening/02-rice-theorem-informally.qmd#functions-without-secrets), the variable `x`. In Lean 4 this cannot happen. There a function has no secrets: **the same input gives the same output**, today and tomorrow.
 
 > **Partly in Python:** things that do not change. We can decide not to change a variable, and in a moment we shall forbid changes inside a date. But the language does not keep us from changing `x`. (mypy does, if we ask for it and write `x: Final = 1`.)
+
+### `if` has a value
+
+In Python the ordinary `if` is a command: do this, or do that. In Lean 4 `if … then … else …` is an expression, like `a if c else b` in Python. It has a value, so it may stand wherever a value may stand, even in the middle of a sum.
+
+**Lean 4**
+
+```lean
+#eval 300 + (if isLeap 2028 then 66 else 65)             -- 366
+```
+
+**Python**
+
+```python
+print(300 + (66 if is_leap(2028) else 65))               # 366
+```
+
+Two rules follow at once. `else` cannot be left out, for what would the value be then? And both sides must have the same type, for what would the type of the whole be otherwise?
+
+**Lean 4**
+
+```lean
+def noElse (year : Nat) : Nat :=
+  if isLeap year then 366  -- compilation error: expected 'else'
+
+def wrongDays (year : Nat) : Nat :=
+  if isLeap year then "leap" else 365  -- compilation error: a Nat is expected
+```
+
+**Python**
+
+```python
+def wrong_days(year: int) -> int:
+    return "leap" if is_leap(year) else 365              # mypy: error
+```
+
+(Python does not accept `366 if is_leap(year)` without `else` either. But an `if` as a command needs no `else`, and there it is easy to forget that something is missing.)
 
 ### There is no loop
 
@@ -1423,6 +1431,8 @@ The compiler had no objection, and neither has Python or mypy. Nobody asks wheth
 
 Our `addDays` calls itself, and Lean 4 accepted it without a word. Not because it did not look! It has checked that the recursion ends, and so that `addDays` is [total](#forgotten-case). The number gets smaller with every call: from `n + 1` to `n`, the part that the pattern has taken out. And a natural number was built from zero in finitely many steps, so after finitely many calls we are at zero.
 
+This way of counting down, with one answer for $0$ and one step from $n$ to $n + 1$, is the idea of **primitive recursion**. Functions that are built with it always end, and one can calculate surprisingly much with them, but not everything. The [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd} track begins with them.
+
 Now we write a function that does not count down. When is the next leap year? We look at one year after the other, until we find one.
 
 **Lean 4**
@@ -1478,6 +1488,8 @@ partial def nextLeapYear (year : Nat) : Nat :=
 
 It says: I know that you cannot see the end, let me run it all the same. This is allowed, and it has a price. Lean 4 will not let us *prove* anything about what this function calculates.
 
+The word is a good one. A **partial** function is one that may have no answer for some arguments. A search without a limit can lead to such a function: if there is nothing to find, it never comes back. (Ours always finds a year, but Lean 4 does not know this.) In the [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd} track this search is called the *$\mu$ operator*, and the functions that one can build with primitive recursion and this search are the **partial recursive functions**. They are exactly the functions on natural numbers that a computer can calculate, if it has enough time and memory.
+
 The third way is the most interesting one, because it changes the question. Do not search for ever. Search with a limit.
 
 **Lean 4**
@@ -1505,7 +1517,7 @@ print(next_leap_year_within(4, 2097))        # None
 
 Now there is a number that gets smaller, `tries`, and Lean 4 is content. The year may grow as it likes. But the search can end without a result, and so the honest type is an `Option` again.
 
-A search with a limit and a search without one: the border between the two is one of the great borders in the theory of computation. The [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd} track is about exactly this border.
+A search with a limit and a search without one: the border between the two is one of the great borders in the theory of computation. On the one side everything ends, and on the other side everything that can be calculated can be written. The track on recursive functions crosses this border.
 
 ## Check, test, prove: The calendar under test {#tests}
 
