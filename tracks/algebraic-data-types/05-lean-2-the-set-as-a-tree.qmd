@@ -118,7 +118,7 @@ A constructor can stand in two places. In an expression it **builds**: `succ n` 
 **Lean 4**
 
 ```lean
-def pred : Numeral → Numeral
+def Numeral.pred : Numeral → Numeral
   | zero => zero
   | succ previous => previous
 
@@ -143,6 +143,40 @@ print(pred(three))
 (In Python a class stands in a pattern *with* its brackets: `Zero()`. Without them it is only [a new name](04-lean-1-functions-and-pattern-matching.qmd#name-or-constructor), and a new name fits everything.)
 
 We did not have to subtract. We opened the outer box and took out what was inside. And what is the predecessor of zero? There is none, but the function has promised a numeral, so we return zero. It is a small lie, like the famous `10 / 0`, which [is `0` in Lean 4](01-types-and-other-animals.qmd#promise).
+
+### Two ways to call a function {#dot-call}
+
+The definition begins with `Numeral.pred`, because the function *belongs* to the type `Numeral`. We did [the same for dates](04-lean-1-functions-and-pattern-matching.qmd#dot-call). So there are again two ways to call it.
+
+```lean
+#eval pred three == two                                  -- true
+#eval three.pred == two                                  -- true
+#eval three.pred.pred == one                             -- true
+```
+
+The first form is possible because we have written `open Numeral`. The second one is good for chains: `three.pred.pred` is read from the left to the right. If the function has more arguments, the others follow behind. So the function `less`, which we shall write in a moment, can be called as `less two three` or as `two.less three`. And you can even add functions to types that you have not made yourself:
+
+```lean
+def Nat.twice (n : Nat) : Nat := n + n
+
+#eval (21).twice                                         -- 42
+```
+
+> **Partly in Python:** the call with a dot. There a method has to stand *inside* the class, and our type has two classes. So the cases of the function are distributed over them:
+>
+> ```text
+> class Zero:
+>     def pred(self):
+>         return self
+>
+> class Succ:
+>     def pred(self):
+>         return self.previous
+> ```
+>
+> This is another way to organise a program. If somebody adds a new class, all its answers stand together. If somebody adds a new *function*, one has to change every class. We stay with functions that match, because we add functions all the time, and the types stay as they are.
+
+### What we know without a test {#pred-succ}
 
 That `pred` undoes `succ` we need not even test. Lean 4 can see it by calculation:
 
@@ -254,12 +288,13 @@ We have two boxes in front of us and may only open them. So let us open both at 
 **Lean 4**
 
 ```lean
-def less : Numeral → Numeral → Bool
+def Numeral.less : Numeral → Numeral → Bool
   | _, zero => false
   | zero, succ _ => true
   | succ a, succ b => less a b
 
-#eval (less two three, less three two, less two two)  -- (true, false, false)
+#eval (less two three, less three two, less two two)     -- (true, false, false)
+#eval two.less three                                     -- true
 ```
 
 **Python**
@@ -370,7 +405,7 @@ It is tiring to read `succ (succ (succ zero))`. So we build a bridge from our nu
 **Lean 4**
 
 ```lean
-def toNat : Numeral → Nat
+def Numeral.toNat : Numeral → Nat
   | zero => 0
   | succ previous => 1 + toNat previous
 
@@ -745,7 +780,7 @@ Do you notice what is missing? To catch the liar we needed $m \neq n$, and with 
 **Lean 4**
 
 ```lean
-def contains : NumeralSet → Numeral → Bool
+def Tree.contains : NumeralSet → Numeral → Bool
   | leaf, _ => false
   | node left value right, x =>
       if less x value then contains left x
@@ -769,6 +804,8 @@ def contains(s: NumeralSet, x: Numeral) -> bool:
         case _:
             assert_never(s)
 ```
+
+(The name begins with `Tree.`, because `NumeralSet` is only a second name for `Tree Numeral`. So we may write `contains s x` or [`s.contains x`](#dot-call), and it will be the same for all our functions on sets.)
 
 This is our [recipe](#less) again: one case for each constructor, and recursion where the type mentions itself. But a node contains *two* smaller trees, so there are two places where the function could go on. It chooses one of them. The other half of the tree is never looked at.
 
@@ -812,7 +849,7 @@ You have done it before: `{ date with day := date.day + 1 }` did not change a da
 **Lean 4**
 
 ```lean
-def insert (s : NumeralSet) (x : Numeral) : NumeralSet :=
+def Tree.insert (s : NumeralSet) (x : Numeral) : NumeralSet :=
   match s with
   | leaf => node leaf x leaf
   | node left value right =>
@@ -854,6 +891,50 @@ Read the case in which `x` is less than the value. The result is `node (insert l
 Put together from the bottom to the top: $2$ stands at the top, $1$ to its left, $3$ to its right, and $5$ to the right of $3$. The node with $1$ was handed on without being opened.
 :::
 
+### Can we write it more nicely? {#infix}
+
+`less x y`, `contains s x`, `insert s x`: the function always stands in front. In mathematics we write $x < y$ and $x \in s$, with a sign *between* the two. This is called **infix** notation, and Lean 4 allows it. There are two ways.
+
+**First: a sign of your own.** One line is enough.
+
+```lean
+infix:50 " ≺ " => less
+infix:50 " has " => contains
+infixl:65 " adding " => insert
+
+#eval one ≺ two                                          -- true
+#eval leaf adding two adding one has two                 -- true
+```
+
+From now on `one ≺ two` is only another way to write `less one two`. (You type `≺` as `\prec`.) As you see, the "sign" may even be a word. The numbers say how strongly it binds: `adding` with $65$ is stronger than `has` with $50$, so we first build the set and then ask. The `l` in `infixl` means that a chain is read from the left.
+
+(Why `has`, and not simply `contains`? Because a word that is used as a sign becomes a *keyword*. After `infix:50 " contains " => contains` the ordinary call `contains s x` would be an error.)
+
+**Second: a sign that exists already.** For `<` and `∈` Lean 4 knows what they are about. We only have to say what they mean for *our* types.
+
+```lean
+instance : LT Numeral where
+  lt m n := less m n = true
+
+instance (m n : Numeral) : Decidable (m < n) :=
+  inferInstanceAs (Decidable (less m n = true))
+
+instance : Membership Numeral NumeralSet where
+  mem s x := contains s x = true
+
+instance (s : NumeralSet) (x : Numeral) : Decidable (x ∈ s) :=
+  inferInstanceAs (Decidable (contains s x = true))
+
+#eval one < two                                          -- true
+#eval two ∈ insert leaf two                              -- true
+```
+
+There is a small difference. `one ≺ two` is a calculation with the value `true`, like `==`. `one < two` is a [sentence](#equal-numerals), like `=`. That is why each sign needs a second `instance`: it tells Lean 4 how to find out whether the sentence is true. You need not understand every word here. The word `instance` belongs to the type classes, and the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track explains them.
+
+> **Partly in Python:** one cannot invent new signs, but one can say what an existing sign means for a class of one's own. The method `__lt__` stands behind `<`, and `__contains__` stands behind `in`. We shall do this [for `==`](#override).
+
+All this is only another way to *write* the same functions. It adds nothing to what they do. So for the sake of simplicity and clarity we stay with ordinary functions on these pages: `less x y`, `contains s x`, `insert s x`, and sometimes the same functions [with a dot](#dot-call). In this way you always see that there is a function, that *we* have written it, and in which order its arguments stand.
+
 ### Drawing the tree {#draw}
 
 Now we want to *see* what we have built. So let us write a function that draws a tree. The easiest way is to let the tree lie on its side: its top stands at the left edge, and every step down moves us four places to the right.
@@ -861,7 +942,7 @@ Now we want to *see* what we have built. So let us write a function that draws a
 **Lean 4**
 
 ```lean
-def draw (margin : String) : NumeralSet → String
+def Tree.draw (margin : String) : NumeralSet → String
   | leaf => ""
   | node left value right =>
       let deeper := margin ++ "    "
@@ -872,6 +953,7 @@ def five : Numeral := ofNat 5
 def small : NumeralSet := insert (insert (insert empty two) one) three
 
 #eval IO.println (draw "" small)
+#eval (small.insert five).contains five                  -- true
 #eval (contains small three, contains small five)        -- (true, false)
 ```
 
@@ -1216,15 +1298,15 @@ For the dates lecture 2 had found a better type, by adding and multiplying. Here
 **Lean 4**
 
 ```lean
-def allLess (x : Numeral) : NumeralSet → Bool
+def Tree.allLess (x : Numeral) : NumeralSet → Bool
   | leaf => true
   | node left value right => less value x && allLess x left && allLess x right
 
-def allGreater (x : Numeral) : NumeralSet → Bool
+def Tree.allGreater (x : Numeral) : NumeralSet → Bool
   | leaf => true
   | node left value right => less x value && allGreater x left && allGreater x right
 
-def keepsPromise : NumeralSet → Bool
+def Tree.keepsPromise : NumeralSet → Bool
   | leaf => true
   | node left value right =>
       allLess value left && allGreater value right && keepsPromise left && keepsPromise right
@@ -1369,11 +1451,11 @@ Here is one solution.
 **Lean 4**
 
 ```lean
-def subset : NumeralSet → NumeralSet → Bool
+def Tree.subset : NumeralSet → NumeralSet → Bool
   | leaf, _ => true
   | node left value right, b => contains b value && subset left b && subset right b
 
-def equal (a b : NumeralSet) : Bool := subset a b && subset b a
+def Tree.equal (a b : NumeralSet) : Bool := subset a b && subset b a
 
 #eval equal oneThenTwo twoThenOne                 -- true
 #eval (subset small bigger, subset bigger small)  -- (true, false)
@@ -1501,7 +1583,7 @@ How do we find a hash that is the same for equal sets? It must depend on the ele
 ```lean
 deriving instance Hashable for Numeral
 
-def sumOfHashes : NumeralSet → UInt64
+def Tree.sumOfHashes : NumeralSet → UInt64
   | leaf => 0
   | node left value right => sumOfHashes left + hash value + sumOfHashes right
 
@@ -1646,7 +1728,7 @@ And where is the [anchor](#laws)? Here it is `contains`. But who guards the guar
 **Lean 4**
 
 ```lean
-def occurs (x : Numeral) : NumeralSet → Bool
+def Tree.occurs (x : Numeral) : NumeralSet → Bool
   | leaf => false
   | node left value right => value == x || occurs x left || occurs x right
 
@@ -1954,7 +2036,7 @@ Write `isEven` for numerals with the [recipe](#less), and [without cheating](#ch
 Zero is even. And if we already know the answer for `previous`, the answer for the next numeral is the opposite.
 
 ```lean
-def isEven : Numeral → Bool
+def Numeral.isEven : Numeral → Bool
   | zero => true
   | succ previous => !isEven previous
 ```
@@ -2015,7 +2097,7 @@ Write a function that returns the smallest element of a set. What is its result 
 The empty set has no smallest element, so the type should say so. In the other cases the promise helps: the smallest element is as far to the left as possible.
 
 ```lean
-def smallest : NumeralSet → Option Numeral
+def Tree.smallest : NumeralSet → Option Numeral
   | leaf => none
   | node leaf value _ => some value
   | node left _ _ => smallest left

@@ -53,16 +53,16 @@ deriving Repr, DecidableEq, Plausible.Arbitrary, Plausible.Shrinkable
 
 open Numeral
 
-def less : Numeral → Numeral → Bool
+def Numeral.less : Numeral → Numeral → Bool
   | _, zero => false
   | zero, succ _ => true
   | succ a, succ b => less a b
 
-def isEven : Numeral → Bool
+def Numeral.isEven : Numeral → Bool
   | zero => true
   | succ previous => !isEven previous
 
-def toNat : Numeral → Nat
+def Numeral.toNat : Numeral → Nat
   | zero => 0
   | succ previous => 1 + toNat previous
 
@@ -78,14 +78,14 @@ open Tree
 
 abbrev NumeralSet := Tree Numeral
 
-def contains : NumeralSet → Numeral → Bool
+def Tree.contains : NumeralSet → Numeral → Bool
   | leaf, _ => false
   | node left value right, x =>
       if less x value then contains left x
       else if less value x then contains right x
       else true
 
-def insert (s : NumeralSet) (x : Numeral) : NumeralSet :=
+def Tree.insert (s : NumeralSet) (x : Numeral) : NumeralSet :=
   match s with
   | leaf => node leaf x leaf
   | node left value right =>
@@ -202,11 +202,12 @@ Here is the function that remains if we take the question out.
 **Lean 4**
 
 ```lean
-def forAll (test : Numeral → Bool) : NumeralSet → Bool
+def Tree.forAll (test : Numeral → Bool) : NumeralSet → Bool
   | leaf => true
   | node left value right => test value && forAll test left && forAll test right
 
-#eval forAll isEven small  -- false
+#eval forAll isEven small                              -- false
+#eval small.forAll isEven                              -- false
 ```
 
 **Python**
@@ -223,6 +224,8 @@ def for_all(test: Callable[[Numeral], bool], s: NumeralSet) -> bool:
 
 print(for_all(is_even, small))  # False
 ```
+
+(As in the last lecture, every function [belongs to its type](05-lean-2-the-set-as-a-tree.qmd#dot-call). So there are always two ways to call it: `forAll isEven small` and `small.forAll isEven`. The value of the type may stand in front of the dot, even if it is not the first argument.)
 
 Look at the first argument. It is called `test`, and its type is `Numeral → Bool`. In Python this type is written `Callable[[Numeral], bool]`: something that can be called with a numeral and gives a `bool`. In the body we *use* the argument: `test value`.
 
@@ -243,9 +246,9 @@ To get `allLess` back, we need the question "are you less than $x$?". We could g
 **Lean 4**
 
 ```lean
-def allLess (x : Numeral) (s : NumeralSet) : Bool := forAll (fun value => less value x) s
-def allGreater (x : Numeral) (s : NumeralSet) : Bool := forAll (fun value => less x value) s
-def subset (a b : NumeralSet) : Bool := forAll (fun value => contains b value) a
+def Tree.allLess (x : Numeral) (s : NumeralSet) : Bool := forAll (fun value => less value x) s
+def Tree.allGreater (x : Numeral) (s : NumeralSet) : Bool := forAll (fun value => less x value) s
+def Tree.subset (a b : NumeralSet) : Bool := forAll (fun value => contains b value) a
 
 #eval (allLess (ofNat 4) small, allGreater three small)  -- (true, false)
 #eval (subset small bigger, subset bigger small)         -- (true, false)
@@ -322,11 +325,11 @@ Compare the type with the numerals. `nil` looks like `zero`, and `cons` looks li
 **Lean 4**
 
 ```lean
-def length {α : Type} : MyList α → Numeral
+def MyList.length {α : Type} : MyList α → Numeral
   | nil => zero
   | cons _ tail => succ (length tail)
 
-def append {α : Type} : MyList α → MyList α → MyList α
+def MyList.append {α : Type} : MyList α → MyList α → MyList α
   | nil, ys => ys
   | cons head tail, ys => cons head (append tail ys)
 ```
@@ -368,11 +371,11 @@ def ofList {α : Type} : List α → MyList α
   | [] => nil
   | head :: tail => cons head (ofList tail)
 
-def toList {α : Type} : MyList α → List α
+def MyList.toList {α : Type} : MyList α → List α
   | nil => []
   | cons head tail => head :: toList tail
 
-def look (xs : MyList Numeral) : List Nat := (toList xs).map toNat
+def MyList.look (xs : MyList Numeral) : List Nat := (toList xs).map toNat
 
 def xs : MyList Numeral := ofList ([3, 0, 4, 1].map ofNat)
 
@@ -453,11 +456,12 @@ There are two this time. The first is what is done to the head: `succ` or `isEve
 **Lean 4**
 
 ```lean
-def map {α β : Type} (f : α → β) : MyList α → MyList β
+def MyList.map {α β : Type} (f : α → β) : MyList α → MyList β
   | nil => nil
   | cons head tail => cons (f head) (map f tail)
 
-#eval look (map succ xs)      -- [4, 1, 5, 2]
+#eval look (map succ xs)                               -- [4, 1, 5, 2]
+#eval (xs.map succ).look                               -- [4, 1, 5, 2]
 #eval toList (map isEven xs)  -- [false, true, true, false]
 ```
 
@@ -542,7 +546,7 @@ This is the first of our [three defences](04-lean-1-functions-and-pattern-matchi
 **Lean 4**
 
 ```lean
-def filter {α : Type} (keep : α → Bool) : MyList α → MyList α
+def MyList.filter {α : Type} (keep : α → Bool) : MyList α → MyList α
   | nil => nil
   | cons head tail =>
       if keep head then cons head (filter keep tail) else filter keep tail
@@ -582,7 +586,8 @@ Keep the even numbers, and then go to the next one of each. In Python we read th
 
 ```lean
 #eval look (map succ (filter isEven xs))      -- [1, 5]
-#eval look (xs |> filter isEven |> map succ)  -- [1, 5]
+#eval look (xs |> filter isEven |> map succ)           -- [1, 5]
+#eval (xs.filter isEven).map succ |>.look              -- [1, 5]
 ```
 
 **Python**
@@ -596,7 +601,9 @@ print(look(map_list(Succ, even_ones)))  # [1, 5]
 
 The sign `|>` hands the value on its left to the function on its right. Read it as "and then". So the second line says: take `xs`, *and then* keep the even ones, *and then* take the next of each. Every step gets a list and returns a new one. This is called a **pipeline**.
 
-> **Partly in Python:** a pipeline in the order of the steps. There is no sign like `|>`. One gives names to the steps in between, or reads from the inside.
+The third line does the same with dots, and it reads from the left to the right as well. (`|>.look` means: take everything before it, and then `.look`. It saves a pair of brackets.) This is the form that you will meet most often in real programs, in Lean 4 and in many other languages.
+
+> **Partly in Python:** a pipeline in the order of the steps. There is no sign like `|>`. One gives names to the steps in between, or reads from the inside. If `map` and `filter` were methods inside the classes `Nil` and `Cons`, one could write a chain with dots.
 
 ::: {.callout-warning title="Check yourself" icon=false}
 What is the result if we exchange the two steps, `xs |> map succ |> filter isEven`? Why is it different?
@@ -623,7 +630,7 @@ With `map` every element gives exactly one new element. Sometimes one is not eno
 **Lean 4**
 
 ```lean
-def countDown : Numeral → MyList Numeral
+def Numeral.countDown : Numeral → MyList Numeral
   | zero => nil
   | succ previous => cons (succ previous) (countDown previous)
 
@@ -653,11 +660,12 @@ print(to_list(map_list(look, map_list(count_down, xs))))
 **Lean 4**
 
 ```lean
-def flatMap {α β : Type} (f : α → MyList β) : MyList α → MyList β
+def MyList.flatMap {α β : Type} (f : α → MyList β) : MyList α → MyList β
   | nil => nil
   | cons head tail => append (f head) (flatMap f tail)
 
-#eval look (flatMap countDown xs)  -- [3, 2, 1, 4, 3, 2, 1, 1]
+#eval look (flatMap countDown xs)                      -- [3, 2, 1, 4, 3, 2, 1, 1]
+#eval (xs.flatMap countDown).look                      -- [3, 2, 1, 4, 3, 2, 1, 1]
 ```
 
 **Python**
@@ -754,7 +762,7 @@ So there are two differences, and we make both of them arguments: what to return
 **Lean 4**
 
 ```lean
-def fold {α β : Type} (ifCons : α → β → β) (ifNil : β) : MyList α → β
+def MyList.fold {α β : Type} (ifCons : α → β → β) (ifNil : β) : MyList α → β
   | nil => ifNil
   | cons head tail => ifCons head (fold ifCons ifNil tail)
 ```
@@ -1081,7 +1089,7 @@ inductive MyOption (α : Type) where
   | some (value : α)
 deriving Repr, DecidableEq, Plausible.Arbitrary, Plausible.Shrinkable
 
-def honestPred : Numeral → MyOption Numeral
+def Numeral.honestPred : Numeral → MyOption Numeral
   | zero => .none
   | succ previous => .some previous
 ```
@@ -1143,19 +1151,19 @@ Imagine this for ten steps! And again we see a pattern that is copied: *if there
 **Lean 4**
 
 ```lean
-def mapOption {α β : Type} (f : α → β) : MyOption α → MyOption β
+def MyOption.map {α β : Type} (f : α → β) : MyOption α → MyOption β
   | .none => .none
   | .some value => .some (f value)
 
-def flatMapOption {α β : Type} (f : α → MyOption β) : MyOption α → MyOption β
+def MyOption.flatMap {α β : Type} (f : α → MyOption β) : MyOption α → MyOption β
   | .none => .none
   | .some value => f value
 
-def threeBack (n : Numeral) : MyOption Numeral :=
-  honestPred n |> flatMapOption honestPred |> flatMapOption honestPred
+def Numeral.threeBack (n : Numeral) : MyOption Numeral :=
+  n.honestPred |>.flatMap honestPred |>.flatMap honestPred
 
-#eval mapOption toNat (threeBack (ofNat 5))  -- MyOption.some 2
-#eval mapOption toNat (threeBack (ofNat 2))  -- MyOption.none
+#eval (ofNat 5).threeBack.map toNat       -- MyOption.some 2
+#eval (ofNat 2).threeBack.map toNat       -- MyOption.none
 ```
 
 **Python**
@@ -1188,15 +1196,17 @@ print(map_option(to_int, three_back(from_int(2))))  # Nothing()
 
 Read the pipeline aloud: go one step back, *and then* another one, *and then* another one. The failure is not mentioned, and it is not forgotten either. Once it has happened, it passes through all the later steps untouched. Whoever calls `threeBack` finds it at the end, in the type of the result.
 
-The names are the same as for lists, and this is no accident. An option is a list with at most one element. `map` changes what is inside, and `flatMap` lets every element answer with a new container and joins the answers.
+Look at the names: `MyOption.map` and `MyOption.flatMap`. Here the call [with a dot](05-lean-2-the-set-as-a-tree.qmd#dot-call) really helps. `xs.map` is the `map` of lists, `o.map` is the `map` of options, and Lean 4 finds out by the type which one we mean. (In Python we have to write the type into the name.)
 
-**When do we need which?** If the step cannot fail, take `mapOption`, as we did with `toNat`. If the step can fail itself, take `flatMapOption`. With the wrong one you get a box in a box, and the type tells you:
+That both types use the same two names is no accident. An option is a list with at most one element. `map` changes what is inside, and `flatMap` lets every element answer with a new container and joins the answers.
+
+**When do we need which?** If the step cannot fail, take `map`, as we did with `toNat`. If the step can fail itself, take `flatMap`. With the wrong one you get a box in a box, and the type tells you:
 
 **Lean 4**
 
 ```lean
-#check mapOption honestPred (honestPred three)
--- mapOption honestPred (honestPred three) : MyOption (MyOption Numeral)
+#check three.honestPred.map honestPred
+-- MyOption.map honestPred three.honestPred : MyOption (MyOption Numeral)
 ```
 
 **Python**
@@ -1626,8 +1636,8 @@ State the first law of `map` and the fourth law for `MyOption`, and test them. W
 The `unit` is `some`: it wraps one value.
 
 ```lean
-example : ∀ o : MyOption Numeral, mapOption id o = o := by plausible
-example : ∀ o : MyOption Numeral, flatMapOption .some o = o := by plausible
+example : ∀ o : MyOption Numeral, o.map id = o := by plausible
+example : ∀ o : MyOption Numeral, o.flatMap .some = o := by plausible
 ```
 
 ```python
