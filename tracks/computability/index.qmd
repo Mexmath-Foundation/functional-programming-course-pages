@@ -24,7 +24,7 @@ subtitle: "Track"
 
 1. [Say what it means that a program computes a partial function, and give computable functions that are total, partial, and nowhere defined.]{#skill-partial-functions} [Required]{.label .required}
 2. [Define decidable and enumerable sets, name the five equivalent descriptions of an enumerable set, and prove any one equivalence with the clock and dovetailing.]{#skill-decidable-enumerable} [Required]{.label .required}
-3. [Classify a given set as decidable, enumerable but not decidable, co-enumerable but not decidable, or neither, and justify the answer with Post's theorem, the closure properties or a reduction.]{#skill-classify} [Required]{.label .required}
+3. [Classify a given set as decidable, enumerable but not decidable, co-enumerable but not decidable, or neither, and justify the answer with the complementation theorem, the closure properties or a reduction.]{#skill-classify} [Required]{.label .required}
 4. [State and prove: there is no computable universal function for the total computable functions; the set $K$ is enumerable and undecidable; the halting problem is undecidable.]{#skill-halting} [Required]{.label .required}
 5. [Define many-one reduction, prove its two basic properties, and reduce $K$ or its complement to a given set by writing the program transformation; in particular show that the set of total programs is neither enumerable nor co-enumerable.]{#skill-reduction} [Required]{.label .required}
 6. [State the parameter lemma and say why it holds for programs.]{#skill-parameter-lemma} [Required]{.label .required}
