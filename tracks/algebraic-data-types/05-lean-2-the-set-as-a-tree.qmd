@@ -762,6 +762,8 @@ At **every** node of the tree, every value in the left part is less than the val
 A tree that keeps this promise is called a **binary search tree**.
 :::
 
+In lecture 3 we called such a statement an [*invariant*](03-property-based-testing.qmd#invariant): when we [put an element in](#insert), the promise must still be true afterwards.
+
 Here are three trees with the elements $1$, $2$ and $3$. Which of them keep the promise?
 
 ```{=html}
