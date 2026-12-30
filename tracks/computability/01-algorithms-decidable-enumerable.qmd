@@ -7,9 +7,9 @@ subtitle: "Computability, lecture 1: algorithms, decidable and enumerable sets"
 
 **Skills trained:** [programs and partial functions](index.qmd#skill-partial-functions), [decidable and enumerable sets](index.qmd#skill-decidable-enumerable), [classifying a set](index.qmd#skill-classify), [infinite decidable subsets](index.qmd#skill-infinite-subset).
 
-## A wish for every birthday {#a-wish}
+## Opening, alternative A: a wish for every birthday {#a-wish}
 
-[Required]{.label .required}
+[Required]{.label .required} · [\[TBD: two alternative openings, A and B. The lecturer chooses one, and the other is removed\]]{.tbd}
 
 The American mathematician Julia Robinson had the same wish for many birthdays. There was a problem on which she had been working since 1948. "I always wished, year after year," we read in the account of her life that her sister Constance Reid wrote down with her approval, "that the Tenth Problem would be solved—not that I would solve it, but just that it would be solved."
 
@@ -27,7 +27,23 @@ On 15 February 1970 Martin Davis, who had worked on the same problem for many ye
 
 We shall not prove this result. It lies far beyond this track. But it shows us two kinds of knowledge that look similar and are not the same, and this lecture is about the difference between them.
 
-### Two clerks {#two-clerks}
+## Opening, alternative B: without the formalism {#without-the-formalism}
+
+[Required]{.label .required} · [\[TBD: the alternative to opening A\]]{.tbd}
+
+On 26 February 1944 the American Mathematical Society met in New York, and Emil Post gave an invited address. His subject was eight years old, and most mathematicians took no notice of it. Post had an explanation. The work was written in "forbidding, diverse and alien formalisms". One could not simply throw them away, because without them, he said, the work would lose most of its force. But the ideas could be told without them. He had worked out formal proofs, and he calls this "a routine chore". The "real mathematics involved must lie in the informal development".
+
+So he spoke about sets of numbers that are *generated*. Imagine a process that writes down numbers, one after the other. Each member of the set "is at some time written down, and earmarked as belonging to the set", and once it is there, "it stays there".
+
+Now ask such a process a question. Is $17$ in the set? If it is, we only have to wait: one day it will be written down. If it is not, we may look at the list for as long as we like. It is not there yet, and the list does not say whether it will ever come.
+
+One problem of this kind was already famous when Post spoke. In 1900 David Hilbert had asked for "a process according to which it can be determined by a finite number of operations whether the equation is solvable", for equations with whole coefficients and solutions in whole numbers. The equations that *have* a solution can be generated: try all possible values, and write the equation down when a solution turns up. This is **a yes that we can wait for**. Hilbert wanted the no as well. In 1970 it became clear that he had asked for too much: there is no such process.
+
+We shall not prove this result, which lies far beyond this track. But it shows us two kinds of knowledge that look similar and are not the same, and this lecture is about the difference between them.
+
+## Two clerks {#two-clerks}
+
+[Required]{.label .required}
 
 Imagine an office with two clerks. Each of them knows a set of numbers.
 
@@ -1166,7 +1182,7 @@ A set that is decidable is also enumerable and co-enumerable.
 Two questions remain.
 
 - We have proved that there are sets without a test. But apart from Hilbert's equations we have not seen one. The proof told us that something is missing from the list, and not what it is good for. Can we *name* a set that is not decidable, one that a programmer would care about?
-- Is there an enumerable set that is not decidable? Hilbert's equations are one, as Robinson learned from that telephone call. But we have not proved it. Is there one that we can reach with our own means?
+- Is there an enumerable set that is not decidable? Hilbert's equations are one, as we heard at the beginning. But we have not proved it. Is there one that we can reach with our own means?
 
 One answer will settle both. We shall find it when we look closely at the list of all programs, and ask each program about its own number. That is the subject of the next lecture.
 
