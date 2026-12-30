@@ -37,6 +37,8 @@ Every example comes twice: once in Python and once in Lean 4. Lean 4 has [its ow
 | `structure Cat where ...` | a new type whose values have several named parts |
 | `inductive Animal where ...` | a new type whose values come in several forms |
 | `fun x => x + 1` | the function that Python writes as `lambda x: x + 1` |
+| <code>&#124; none =&gt; &quot;Hello!&quot;</code> | one case of a function: if the argument is `none`, the result is `"Hello!"` |
+| `⟨a, b⟩` | the value that is made of the parts `a` and `b`. Lean 4 knows from the context which type is meant |
 | `#check e` | tell me the type of `e` |
 | `#eval e` | calculate `e` and show me the result |
 
@@ -246,6 +248,7 @@ What is this `α`? It is the Greek letter alpha, and here you meet it for the fi
 - `(α : Type)`: "let `α` be some type".
 - `digits : α → String`: a function that takes a value of this type, whatever it is, and returns a text.
 - `{α : Type}`, with curly brackets: the same, but we do not have to say which type it is. In `call (Mobile.mk "380501234567")` Lean 4 sees a `Mobile` and finds out by itself that `α` is `Mobile`.
+- `[PhoneNumber α]`, with square brackets: a condition on `α`. Somebody must have written an `instance` of `PhoneNumber` for this type. Lean 4 looks for it by itself. For `Mobile` it finds one, for `42` it does not.
 
 Later a whole answer will be about types with such a [gap](#pattern).
 
@@ -1068,14 +1071,14 @@ The letter `T` is a *type variable*. The function works for every type, and it d
 
 Why is the second function wrong? It would be correct if $T$ happened to be `int`. But the type says "for *every* $T$", and somebody may call the function with a string. Then the result would have to be a string, and `42` is none.
 
-Now a small puzzle. **How many different functions are there with the type** `T -> T`? They have to be pure, always return, and must not try to find out what `T` is.
+Now a small puzzle. **How many different functions are there with the type** `T -> T`? They have to be pure, always return, and must not try to find out what `T` is. And two functions count as the same if they give the same result for every argument.
 
 Think about what such a function can do. It gets a `value`, and it has to return something of the type $T$. It knows nothing about $T$. It cannot invent a new value of this type, because it does not know what the values look like. It cannot change the one that it got, because it knows no operation for it. It has exactly one thing of the right type in its hands. So it can only give it back. There is **one** such function, the identity.
 
 This is astonishing. We have not read the program, only its type, and we know what it does.
 
 ::: {.callout-important title="The less a function knows, the more its type tells us"}
-A function that works for every type cannot do anything special with its argument. That is why its type alone can tell us what it does.
+A function that works for every type, and keeps to the rules of the puzzle, cannot do anything special with its argument. That is why its type alone tells us a great deal about what it does, and sometimes everything.
 :::
 
 In 1989 Philip Wadler turned this into a party trick, in a paper with the beautiful title "Theorems for free!". Write down a polymorphic function and do not show it to me. Tell me only its type, and I will tell you a theorem about it.
@@ -1354,7 +1357,7 @@ $$31 \cdot 12 \cdot 70 = 26\,040 .$$
 
 But these seventy years had only $25\,567$ days. So $473$ values of the type are dates that never were, and Hoare names one of them himself: the 31st of February 1931. For the type it is a perfectly normal value.
 
-Now we can say precisely what "make illegal states unrepresentable" means: *every value of the type describes something that can really occur, and everything that can occur has exactly one value.* Then the number of values and the number of things are equal. Counting is a quick test: if the two numbers differ, something is wrong with the type. For dates we have $473$ values too many. Can we find a type that has exactly the right ones, and that is still pleasant to use? With a day, a month and a year side by side we do not get there. Keep the question in mind.
+Now we can say precisely what "make illegal states unrepresentable" means: *every value of the type describes something that can really occur.* For a perfect type we ask for a little more: *and everything that can occur has exactly one value.* Then the number of values and the number of things are equal. Counting is a quick test: if the two numbers differ, something is wrong with the type. For dates we have $473$ values too many. Can we find a type that has exactly the right ones, and that is still pleasant to use? With a day, a month and a year side by side we do not get there. Keep the question in mind.
 
 ::: {.callout-warning title="Check yourself" icon=false}
 A function has the header
@@ -1652,7 +1655,7 @@ Let us put everything that we have collected into one table.
 
 Look at the last row for a while. Multiplication, addition, powers, one and zero. This is the arithmetic that you learned at school.
 
-The entry for functions is new. Why is it a power? Take the functions from `bool` to `bool`, and count only the pure ones that always return. Such a function is completely described by two answers: what it returns for `True`, and what it returns for `False`. For each answer there are two possibilities, so there are $2 \cdot 2 = 2^2 = 4$ functions: the identity, the negation, the one that always says `True` and the one that always says `False`. In general we have to choose one of $|B|$ results for each of the $|A|$ arguments, and this gives $|B|^{|A|}$ possibilities.
+The entry for functions is new. Why is it a power? Take the functions from `bool` to `bool`, and count only the pure ones that always return. Such a function is completely described by two answers: what it returns for `True`, and what it returns for `False`. For each answer there are two possibilities, so there are $2 \cdot 2 = 2^2 = 4$ functions: the identity, the negation, the one that always says `True` and the one that always says `False`. In general, if $A$ and $B$ have finitely many values, we have to choose one of $|B|$ results for each of the $|A|$ arguments, and this gives $|B|^{|A|}$ possibilities.
 
 Does the rest of the school arithmetic work as well? We know that $a \cdot 1 = a$. A pair of a `bool` and a `None` has two values, as many as `bool`, because the second part tells us nothing new. We know that $a \cdot 0 = 0$. A pair of a `bool` and a `Never` cannot be made, because nobody can supply the second part. And $a + 0 = a$. If you have played with the box above, you have seen all of this already.
 

@@ -112,7 +112,7 @@ Here $A$ is the type of the inputs, and $P(x)$ is a condition that a program can
 
 The important difference is what is *missing* in the second one. There is no expected output. And this is good news, because for a random input we do not know it. Take a random list of thirty numbers. What should `my_sort` return? To answer, we would have to sort the list, and then we are back where we began. This is called the *oracle problem*: a test needs somebody who knows the right answer.
 
-One way out is wrong, and it is tempting. One writes the function a second time inside the test. John Hughes, one of the two authors of QuickCheck, the tool for Haskell that made the method widely known, calls this expensive, because you do the same work twice, and of low value, because whoever has misunderstood the task once will misunderstand it the same way the second time. The rule in Hughes's guide is short: "Avoid replicating your code in your tests."
+One way out is wrong, and it is tempting. One writes the function a second time inside the test. John Hughes, one of the two authors of QuickCheck, the tool for Haskell that made the method widely known, calls this expensive, because the copy may be as complicated as the function itself, and of low value, because whoever has misunderstood the task once will misunderstand it the same way the second time. The rule in Hughes's guide is short: "Avoid replicating your code in your tests."
 
 ### The four parts of the machine
 
@@ -120,7 +120,7 @@ No computer can check a sentence about infinitely many numbers by trying them al
 
 1. **A generator** invents inputs, a hundred of them if we do not say otherwise.
 2. **The property** is checked for each of them.
-3. **Shrinking.** If one of them fails, the tool looks for a smaller input that fails too, and then for a still smaller one, until it finds none.
+3. **Shrinking.** An input for which the property fails is called a **counterexample**. If the tool has found one, it looks for a smaller input that fails too, and then for a still smaller one, until it finds none.
 4. **Memory.** The failing input is stored on your computer, and it is tried again in the next run.
 
 ```{mermaid}
@@ -129,7 +129,7 @@ flowchart TD
     G["The generator invents an input"] --> P{{"Does the property hold?"}}
     P -->|no| S["Shrink the input as long as it still fails"]
     P -->|yes| N{{"Was this the hundredth?"}}
-    S --> R["Report the smallest one and remember it"]
+    S --> R["Report the smallest one found and remember it"]
     N -->|no| G
     N -->|yes| OK["No counterexample was found"]
 ```
@@ -213,7 +213,7 @@ Two studies have looked at how the method works in practice, and it is worth kno
 
 In 2025 Savitha Ravi and Michael Coblenz published a study of Python projects that use Hypothesis. In 40 projects they planted small mistakes in the programs and watched which tests noticed. On average one property-based test found about $50$ times as many of these mistakes as one ordinary unit test, that is, what we have called an example test. That sounds like a triumph. But read on, because the authors are careful people. In their collection $98.4\,\%$ of all tests were unit tests, and so all unit tests *together* found more mistakes than all properties together. And here is the surprise: more than half of the mistakes that properties found, $55\,\%$, were found with the very *first* input. So perhaps the strength does not come only from the many random cases. One possible explanation, they write, is that thinking in properties helps people to write better tests. Another is that the more skilled developers choose this kind of test.
 
-A year earlier Harrison Goldstein and four colleagues had asked 30 developers at the company Jane Street, which uses the method a lot. Ten of them told of mistakes that no other method had found. But 16 of the 30 also said that writing down the properties had slowed them down. The most common difficulty, one of them said, is "actually not knowing what properties to test".
+A year earlier Harrison Goldstein and four colleagues had published 30 interviews with developers at the company Jane Street, which uses the method a lot. In ten of them people told of mistakes that no other method had found. But in 16 of the 30 they also said that writing down the properties had slowed them down. The most common difficulty, one of them said, is "actually not knowing what properties to test".
 
 That is what the rest of this lecture is about.
 
@@ -602,7 +602,7 @@ def test_float_addition_is_associative(a: float, b: float, c: float) -> None:
     assert (a + b) + c == a + (b + c)
 ```
 
-It fails at once, for example with $1.0$, $2.0$ and $9007199254740991.0$. Yet with "ordinary" numbers it looks fine: $(1.0 + 2.0) + 3.0$ and $(0.5 + 0.25) + 0.125$ give the same in either order. The moral is a sixth question that you can always ask: *which laws does my program silently rely on?* If you add up a long column of `float`s in several parts, on several computers, you rely on this one.
+It fails, for example with $1.0$, $2.0$ and $9007199254740991.0$. (Not in every run: in $100$ runs Hypothesis found a counterexample $86$ times, and $14$ runs were green. A law that is false can have luck too.) Yet with "ordinary" numbers it looks fine: $(1.0 + 2.0) + 3.0$ and $(0.5 + 0.25) + 0.125$ give the same in either order. The moral is a sixth question that you can always ask: *which laws does my program silently rely on?* If you add up a long column of `float`s in several parts, on several computers, you rely on this one.
 
 > **Not possible in Lean 4 in this form.** Plausible has no generator for `Float`, so the question about all of them cannot be put. For whole numbers there is nothing to test: `Int.add_assoc` is a theorem of the library.
 
@@ -627,7 +627,7 @@ One warning belongs to the third line, and to the fifth. `st.one_of` picks from 
 
 Hypothesis really has a generator for the empty type. Its documentation says that it "never successfully draws a value".
 
-Let us take the `Payment` from [the café of lecture 2](02-the-algebra-of-algebraic-data-types.qmd#signs), $1 + 2 \cdot 2 + 3$, and translate the expression sign by sign.
+Let us take the `Payment` from [the café of lecture 2](02-the-algebra-of-algebraic-data-types.qmd#reading-a-declaration), $1 + 2 \cdot 2 + 3$, and translate the expression sign by sign.
 
 ```python
 from dataclasses import dataclass
@@ -711,7 +711,7 @@ The program is the same, the property is the same, and the tool is the same. In 
 Ask which inputs could reveal a mistake, and make sure that the generator produces them often. If equal values matter, choose from few values. If long lists matter, ask for long lists.
 :::
 
-The same thing happens with *conditions*. Suppose that a property holds only for ordered lists. One can write "if the list is ordered, then …". But a random list is hardly ever ordered, except when it is very short. You remember what Claessen and Hughes found: $43\,\%$ of their hundred green cases were the empty list. Do not wait until a suitable input comes by chance. *Build* one. Here is a function that puts a number into its place in an ordered list, and its property:
+The same thing happens with *conditions*. Suppose that a property holds only for ordered lists. One can write "if the list is ordered, then …". But a random list is hardly ever ordered, except when it is very short. You remember from [the opening lecture](../../opening/02-rice-theorem-informally.qmd#let-the-machine-choose) what Claessen and Hughes found when they tested in this way: $43\,\%$ of their hundred green cases were the empty list. Do not wait until a suitable input comes by chance. *Build* one. Here is a function that puts a number into its place in an ordered list, and its property:
 
 ```python
 def insert(x: int, xs: list[int]) -> list[int]:
@@ -875,10 +875,10 @@ Use properties to look for mistakes that nobody has thought of. Use examples to 
 
 [Required]{.label .required}
 
-An example can be better than a property. And sometimes there is something better than both: a type that makes the mistake impossible. Then there is nothing left to test. You have seen it three times already.
+An example can be better than a property. And sometimes there is something better than both: a type that makes the mistake impossible. Then this mistake needs no test any more. You have seen three times already what a better type can do.
 
 - In [There and back again](#round-trip) the Python program had a mistake with zero. The Lean 4 version, with a list of digits in the place of a text, could not make this mistake at all. The choice of the format had removed it.
-- In [The oracle](#oracle) the function `largest` had no honest answer for the empty list, and the property needed the condition `min_size=1`. We changed the type of the result to "perhaps a number", and the condition disappeared.
+- In [The oracle](#oracle) the function `largest` had no honest answer for the empty list, and the property needed the condition `min_size=1`. We changed the type of the result to "perhaps a number", and the condition disappeared. The property itself stayed, because the type does not say that the number is the largest one.
 - In lecture 2 we found a type of dates that has no place for [the 31st of February](02-the-algebra-of-algebraic-data-types.qmd#february). Nobody has to test whether this date is refused. It cannot be written down.
 
 A property looks for a mistake in a hundred cases. A type excludes it in all cases, it costs nothing while the program runs, and nobody can forget it. So before you write a property, ask whether a type could do the work.
@@ -894,7 +894,7 @@ We want to find as many mistakes as possible **before the program runs**. The co
 Why do we need the second and the third at all? Because the first has its limits.
 
 - **The compiler does not know what you mean.** It checks that you have thought of every case, and not that your answer is right. The function `split` in [the bill](#invariant) had perfect types, and the restaurant lost its cent.
-- **It cannot answer every question.** This is [Rice's theorem](../../opening/02-rice-theorem-informally.qmd#a-fourth-way-out). A type checker that is never wrong has to refuse some correct programs too.
+- **It cannot answer every question.** This is [Rice's theorem](../../opening/02-rice-theorem-informally.qmd#three-virtues-that-do-not-go-together). A type checker that always answers, and never accepts a wrong program, has to refuse some correct programs too.
 - **An exact type can be inconvenient.** With the exact type of dates it is hard to write "the next day". Then one may decide for a simpler type, and has to test what this type no longer promises.
 
 > **Partly in Python.** The types are checked only if somebody runs mypy. Python itself runs a program that mypy has rejected. So run mypy together with your tests, every time.
@@ -913,11 +913,11 @@ Whether the type `int` tells the truth. The function does not work for every `in
 
 [Required]{.label .required}
 
-The next time you sit in front of the empty page, go through these questions. If the answer to the first one is yes, you need no property. If not, the first of the others that has an answer gives you one.
+The next time you sit in front of the empty page, go through these questions. If the answer to the first one is yes, this mistake needs no property. For everything else, the first of the other questions that has an answer gives you one.
 
 | Ask yourself | Pattern | From this lecture |
 |---|---|---|
-| Can a type make the mistake impossible? | [Change the type](#types-win), and no property is needed | the largest number of an empty list |
+| Can a type make the mistake impossible? | [Change the type](#types-win), and this mistake needs no property | zero as an empty list of digits |
 | Is there a function that undoes this one? | [There and back again](#round-trip) | numbers and binary text |
 | Can I reach the result in two ways? | [Different paths, same destination](#two-paths) | reverse and join |
 | Does somebody already know the answer? | [The oracle](#oracle) | the largest number |
@@ -983,7 +983,7 @@ Different paths, same destination: `(s + t).upper() == s.upper() + t.upper()`.
 
 "There and back again" does not fit. `s.upper().lower()` is not always `s`: the text `"Kyiv"` comes back as `"kyiv"`. We have lost the information which letters were capitals.
 
-And "some things never change"? You might think that the length stays the same. Try it, and Hypothesis will show you a surprise: the German letter `"ß"` becomes `"SS"`.
+And "some things never change"? You might think that the length stays the same. Try it, and in most runs Hypothesis will show you a surprise: the German letter `"ß"` becomes `"SS"`.
 :::
 :::
 

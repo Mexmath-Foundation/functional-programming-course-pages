@@ -20,15 +20,15 @@ subtitle: "Algebraic data types, lecture 2"
 
 [Required]{.label .required}
 
-One day somebody with a background in mathematics was reading Haskell programs, and noticed something odd. A list is either empty, or it is an element together with a list. If we write $1$ for "empty", $+$ for "or" and $\cdot$ for "together with", the declaration of a list $L$ with elements from $x$ becomes an equation:
+In February 2012 somebody with a background in mathematics looked at the data types of Haskell, and noticed something odd. A list is either empty, or it is an element together with a list. If we write $1$ for "empty", $+$ for "or" and $\cdot$ for "together with", the declaration of a list $L$ with elements from $x$ becomes an equation:
 
 $$L = 1 + x \cdot L .$$
 
-What does a mathematician do with an equation? They wrote on the site Stack Overflow, under the title "Abusing the algebra of algebraic data types - why does this work?":
+What does a mathematician do with an equation? The answer can be read on the site Stack Overflow, in a question with the title "Abusing the algebra of algebraic data types - why does this work?":
 
 > … my first instinct as a mathematician is to go nuts with these expressions, and try to solve for L and T.
 >
-> (a question on Stack Overflow, shown at the beginning of Chris Taylor's talk, 2012)
+> (Chris Taylor, a question on Stack Overflow, 2012)
 
 So let us go nuts for a moment. We bring $x \cdot L$ to the left side, take $L$ out of the bracket, and divide:
 
@@ -40,7 +40,7 @@ $$L = \frac{1}{1 - x} = 1 + x + x^2 + x^3 + x^4 + \ldots$$
 
 Read the last line aloud: *a list is empty, or it is one element, or two elements, or three elements, or four, and so on.* That is not nonsense at all. It is exactly what a list is. We have walked through a wall and come out in the right room.
 
-How is this possible? This is the question of the lecture. On 28 November 2012 Chris Taylor made a talk out of it for the London Haskell user group, and we shall follow the path of this talk from the first step to the last. The announcement promised that nobody would need any mathematics "beyond what you learned at school", and the same holds here.
+How is this possible? This is the question of the lecture. On 28 November 2012 Taylor made a talk out of it for the London Haskell user group, and we shall follow the path of this talk from the first step to the last. The announcement promised that nobody would need any mathematics "beyond what you learned at school", and the same holds here.
 
 The discovery itself is older. John McCarthy, whom you may know as the father of Lisp, wrote in a paper of 1963 how new sets of data can be made from old ones. He multiplies, he adds, he takes powers. He writes down the equation of the list. And then he solves it "formally" for $S$, his name for the list, gets $1/(1 - A)$, and expands the geometric series, "just as before". He does not say why this is allowed. We shall.
 
@@ -183,7 +183,7 @@ print((0.1 + 0.2) + 0.3 == 0.1 + (0.2 + 0.3))   # False
 
 Addition of `float`s is not even associative. So `float` with $+$ is not a semigroup, let alone a field. A law is a promise, and it is worth knowing which promises our types keep.
 
-| | Operations | Associative | Neutral element | Inverse | $a \ast b = b \ast a$ |
+| | Binary operations | Associative | Neutral element | Inverse | $a \ast b = b \ast a$ |
 |---|---|---|---|---|---|
 | Semigroup | one | yes | | | |
 | Monoid | one | yes | yes | | |
@@ -1169,7 +1169,7 @@ All types so far were finite, if their letters were, and our question "how many 
 
 ### The numerals
 
-The [historical overview](../../opening/01-historical-overview.qmd#how-many-and-what-is-a-number) told how Dedekind and Peano described the natural numbers: there is a zero, and every number has a successor. Written as a type this is
+The [historical overview](../../opening/01-historical-overview.qmd#how-many-and-what-is-a-number) told how Dedekind and Peano described the natural numbers: there is a first number, and every number has a successor. We begin with zero. Written as a type this is
 
 **Python**
 
@@ -1842,7 +1842,7 @@ Write the right side of an equation $T = \ldots$ and see its counting series. Yo
 </script>
 ```
 
-Begin with the four equations of the table. Then try `1 + T`, the equation of the numerals, and `1 + x*T + x*T^2`, a tree whose nodes may also have a single child. What happens with `x*T`?
+Begin with the four equations of the table. Then try `1 + T`, the equation of the numerals, and `1 + x*T + x*T^2`, a tree in which a node may also have only one subtree instead of two. What happens with `x*T`?
 :::
 
 ## Holes {#holes}
@@ -1902,6 +1902,9 @@ def Zipper.moveRight {α : Type} (z : Zipper α) : Zipper α :=
   | [] => z
   | next :: rest => { left := z.focus :: z.left, focus := next, right := rest }
 
+def Zipper.write {α : Type} (z : Zipper α) (value : α) : Zipper α :=
+  { left := z.left, focus := value, right := z.right }
+
 def atThree : Zipper Nat := { left := [2, 1], focus := 3, right := [4, 5, 6] }
 
 #eval atThree.moveRight     -- { left := [3, 2, 1], focus := 4, right := [5, 6] }
@@ -1917,7 +1920,7 @@ The theorem says that a move never changes the list itself, only our place in it
 
 This data structure is called a **zipper**. Gérard Huet described it in 1997, in a paper of six pages, for trees rather than for lists. It was needed for an editor in a proof assistant. The name comes from clothes. Going up in the tree, says the paper, is like closing a zipper, and going down is like opening it. The author is modest about the idea. It "must have been invented on numerous occasions by creative programmers", and the only reason to publish it was that nobody seemed to have written it down.
 
-You have used zippers without knowing it. The buttons "undo" and "redo" are one: what you did, where you are, what you took back. So are "back" and "forward" in a browser. The window manager xmonad stores the windows of a screen in a zipper, and the window in focus is the one in the middle. The language Clojure has zippers for trees in its standard library.
+You have used zippers without knowing it. The buttons "undo" and "redo" are one: what you did, where you are, what you took back. So are "back" and "forward" in a browser. The window manager xmonad stores the windows of a workspace in a zipper, and the window in focus is the one in the middle. The language Clojure has zippers for trees in its standard library.
 
 ### One element is missing {#contexts}
 
@@ -2529,11 +2532,12 @@ Look at the function `seconds` from [the section on the three benefits](#benefit
 
 ## Sources and references
 
-Every source below was opened for this lecture on 27 or 28 December 2026. The list follows the order of the text.
+Every source below was opened for this lecture between 27 and 30 December 2026. The list follows the order of the text.
 
 The question, the talk and the beginnings:
 
-- C. Taylor, [The Algebra of Algebraic Data Types](https://github.com/chris-taylor/LondonHUG), slides of the talk of 28 November 2012: the path of this lecture from the symbols to the derivative of a tree, the question from Stack Overflow, and the remark on initial algebras. The recording was not watched.
+- C. Taylor, [Abusing the algebra of algebraic data types - why does this work?](https://stackoverflow.com/questions/9190352/abusing-the-algebra-of-algebraic-data-types-why-does-this-work), Stack Overflow, February 2012: the question at the beginning of this lecture, with the quote.
+- C. Taylor, [The Algebra of Algebraic Data Types](https://github.com/chris-taylor/LondonHUG), slides of the talk of 28 November 2012: the path of this lecture from the symbols to the derivative of a tree, the question from Stack Overflow (on the second slide), and the remark on initial algebras. The recording was not watched.
 - D. Wright, [announcement of the talk](https://mail.haskell.org/pipermail/haskell/2012-November/023569.html), Haskell mailing list, 23 November 2012: date, place and abstract.
 - J. McCarthy, [A Basis for a Mathematical Theory of Computation](http://www-formal.stanford.edu/jmc/basis1.pdf), 1963, the section "Recursive Definitions of Sets": products, sums, powers, the laws, and the list as $1/(1 - A)$.
 - P. Hudak, J. Hughes, S. Peyton Jones and P. Wadler, [A History of Haskell: Being Lazy with Class](https://www.cse.sc.edu/~mgv/csce590f20/haskell/historyOfHaskell2007.pdf), 2007, section 5.1: the remark on the empty type.
