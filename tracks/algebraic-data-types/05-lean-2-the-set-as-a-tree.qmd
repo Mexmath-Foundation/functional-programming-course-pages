@@ -687,8 +687,6 @@ inductive Tree (α : Type) where
 deriving Repr, DecidableEq, Plausible.Arbitrary, Plausible.Shrinkable
 
 open Tree
-
-abbrev NumeralSet := Tree Numeral
 ```
 
 **Python**
@@ -705,15 +703,56 @@ class Node[A]:
     right: "Tree[A]"
 
 type Tree[A] = Leaf | Node[A]
+```
 
+(`leaf` is the *empty* tree. The elements sit in the nodes.)
+
+### What is `α`? {#type-parameter}
+
+Here is something new. `Numeral` was one type. But `Tree` has an argument, `(α : Type)`. The Greek letter `α` (alpha) is a **placeholder for a type**: "let `α` be some type". It is the type of the elements, and we leave it open, because the shape of a tree does not depend on what lies in its nodes.
+
+If you have programmed in Java, C# or TypeScript, you know this as *generics*, and the placeholder as a *type parameter*. There one usually writes `Tree<T>`. In Python it is `Tree[A]`. The letter makes no difference.
+
+When we *use* the type, we fill the gap, and every `α` in the declaration is replaced:
+
+**Lean 4**
+
+```lean
+#check Tree Numeral                                      -- Tree Numeral : Type
+#check Tree String                                       -- Tree String : Type
+
+def treeOfWords : Tree String := node leaf "hello" leaf
+```
+
+**Python**
+
+```python
+tree_of_words: Tree[str] = Node(Leaf(), "hello", Leaf())
+```
+
+In `Tree Numeral` the `value` of a node is a `Numeral`, and in `Tree String` it is a text. One declaration gives us a whole family of types. But within one tree all elements have the *same* type: once `α` is chosen, it is the same everywhere.
+
+`Tree` alone, without its argument, is not yet a type. It is a [type constructor](01-types-and-other-animals.qmd#pattern): give it a type, and you get a type.
+
+Today we need only one member of this family, and we give it a name.
+
+**Lean 4**
+
+```lean
+abbrev NumeralSet := Tree Numeral
+```
+
+**Python**
+
+```python
 type NumeralSet = Tree[Numeral]
 ```
 
-(`leaf` is the *empty* tree. The elements sit in the nodes. The letter `α`, in Python `A`, stands for the type of the elements.)
-
-The last line makes no new type. It is only [a second name](01-types-and-other-animals.qmd#meaning) for "a tree of numerals". For the type checker the two are the same thing. Keep an eye on this line. It will take its revenge.
+This makes no new type. It is only [a second name](01-types-and-other-animals.qmd#meaning) for "a tree of numerals". For the type checker the two are the same thing. Keep an eye on this line. It will take its revenge.
 
 (Why a set of *numerals*, and not a set of anything? A tree can hold anything. But a set needs an order, and we cannot say yet: "any type that has an order". The lecture on type classes in the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track will teach us the words.)
+
+### The promise {#the-promise}
 
 Not every tree of numerals is a set. A set is a tree that keeps a promise.
 
@@ -1298,18 +1337,19 @@ For the dates lecture 2 had found a better type, by adding and multiplying. Here
 **Lean 4**
 
 ```lean
-def Tree.allLess (x : Numeral) : NumeralSet → Bool
+def Tree.isAllLess (x : Numeral) : NumeralSet → Bool
   | leaf => true
-  | node left value right => less value x && allLess x left && allLess x right
+  | node left value right => less value x && isAllLess x left && isAllLess x right
 
-def Tree.allGreater (x : Numeral) : NumeralSet → Bool
+def Tree.isAllGreater (x : Numeral) : NumeralSet → Bool
   | leaf => true
-  | node left value right => less x value && allGreater x left && allGreater x right
+  | node left value right => less x value && isAllGreater x left && isAllGreater x right
 
 def Tree.keepsPromise : NumeralSet → Bool
   | leaf => true
   | node left value right =>
-      allLess value left && allGreater value right && keepsPromise left && keepsPromise right
+      isAllLess value left && isAllGreater value right
+        && keepsPromise left && keepsPromise right
 
 #eval (keepsPromise small, keepsPromise broken)          -- (true, false)
 ```
@@ -1317,21 +1357,21 @@ def Tree.keepsPromise : NumeralSet → Bool
 **Python**
 
 ```python
-def all_less(x: Numeral, s: NumeralSet) -> bool:
+def is_all_less(x: Numeral, s: NumeralSet) -> bool:
     match s:
         case Leaf():
             return True
         case Node(left, value, right):
-            return less(value, x) and all_less(x, left) and all_less(x, right)
+            return less(value, x) and is_all_less(x, left) and is_all_less(x, right)
         case _:
             assert_never(s)
 
-def all_greater(x: Numeral, s: NumeralSet) -> bool:
+def is_all_greater(x: Numeral, s: NumeralSet) -> bool:
     match s:
         case Leaf():
             return True
         case Node(left, value, right):
-            return less(x, value) and all_greater(x, left) and all_greater(x, right)
+            return less(x, value) and is_all_greater(x, left) and is_all_greater(x, right)
         case _:
             assert_never(s)
 
@@ -1340,7 +1380,7 @@ def keeps_promise(s: NumeralSet) -> bool:
         case Leaf():
             return True
         case Node(left, value, right):
-            here = all_less(value, left) and all_greater(value, right)
+            here = is_all_less(value, left) and is_all_greater(value, right)
             return here and keeps_promise(left) and keeps_promise(right)
         case _:
             assert_never(s)
@@ -1969,7 +2009,7 @@ theorem one_is_less : ∀ m n : Numeral, m ≠ n → (less m n || less n m) = tr
   | succ a, succ b, different => one_is_less a b (fun same => different (congrArg succ same))
 ```
 
-You need not understand every word. In the first case the two are not different, so there is nothing to show. In the next two cases the calculation is enough. In the last one the theorem calls itself for the smaller pair. For the liar nobody can write this proof, because the sentence is false.
+You need not understand every word. In the first case the two are not different, so there is nothing to show. In the next two cases the calculation is enough. In the last one the theorem calls itself for the smaller pair. (`congrArg succ` says: if $a = b$, then also `succ a = succ b`. The next lecture [explains it](06-lean-3-higher-order-functions.qmd#congr-arg).) For the liar nobody can write this proof, because the sentence is false.
 
 The lecture "Proofs 3: induction" in the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track goes on from here.
 
@@ -2005,7 +2045,7 @@ The lecture "Proofs 3: induction" in the [Lean](#tbd-track-lean){.tbd-link} [\[T
 
 In Lean 1 most of the lines had a bold "yes" at the beginning. Here most lines have none, and this is the lesson of the table. We have made a type that says less than we mean, and the rest of the work was done by tests. When you design a type, you decide how much your best friend can do for you.
 
-What comes next? The homework [\[TBD: link to the homework\]]{.tbd}, and one thought for the way home. Look once more at `allLess` and `allGreater`. They are the same function, only the question in the middle is different: "are you less than $x$?", "are you greater than $x$?". And `subset` asks every element "are you in `b`?". Suppose that I also want to know whether all elements are even. Do I have to write a new recursion each time? In the [next lecture](06-lean-3-higher-order-functions.qmd) the *question itself* becomes an argument.
+What comes next? The homework [\[TBD: link to the homework\]]{.tbd}, and one thought for the way home. Look once more at `isAllLess` and `isAllGreater`. They are the same function, only the question in the middle is different: "are you less than $x$?", "are you greater than $x$?". And `subset` asks every element "are you in `b`?". Suppose that I also want to know whether all elements are even. Do I have to write a new recursion each time? In the [next lecture](06-lean-3-higher-order-functions.qmd) the *question itself* becomes an argument.
 
 ## Check yourself {#check-yourself}
 

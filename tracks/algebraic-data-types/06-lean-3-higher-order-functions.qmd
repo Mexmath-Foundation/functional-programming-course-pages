@@ -24,13 +24,13 @@ subtitle: "Algebraic data types, lecture 6"
 You know this game from children's magazines. There are two pictures, almost the same, and you have to find the differences. Here are two pictures from the last lecture.
 
 ```text
-def allLess (x : Numeral) : NumeralSet → Bool
+def Tree.isAllLess (x : Numeral) : NumeralSet → Bool
   | leaf => true
-  | node left value right => less value x && allLess x left && allLess x right
+  | node left value right => less value x && isAllLess x left && isAllLess x right
 
-def allGreater (x : Numeral) : NumeralSet → Bool
+def Tree.isAllGreater (x : Numeral) : NumeralSet → Bool
   | leaf => true
-  | node left value right => less x value && allGreater x left && allGreater x right
+  | node left value right => less x value && isAllGreater x left && isAllGreater x right
 ```
 
 Apart from the names there is one difference: `less value x` in the one, `less x value` in the other. Everything else we have copied.
@@ -202,9 +202,10 @@ Here is the function that remains if we take the question out.
 **Lean 4**
 
 ```lean
-def Tree.forAll (test : Numeral → Bool) : NumeralSet → Bool
+def Tree.forAll (predicate : Numeral → Bool) : NumeralSet → Bool
   | leaf => true
-  | node left value right => test value && forAll test left && forAll test right
+  | node left value right =>
+      predicate value && forAll predicate left && forAll predicate right
 
 #eval forAll isEven small                              -- false
 #eval small.forAll isEven                              -- false
@@ -213,12 +214,16 @@ def Tree.forAll (test : Numeral → Bool) : NumeralSet → Bool
 **Python**
 
 ```python
-def for_all(test: Callable[[Numeral], bool], s: NumeralSet) -> bool:
+def for_all(predicate: Callable[[Numeral], bool], s: NumeralSet) -> bool:
     match s:
         case Leaf():
             return True
         case Node(left, value, right):
-            return test(value) and for_all(test, left) and for_all(test, right)
+            return (
+                predicate(value)
+                and for_all(predicate, left)
+                and for_all(predicate, right)
+            )
         case _:
             assert_never(s)
 
@@ -227,9 +232,15 @@ print(for_all(is_even, small))  # False
 
 (As in the last lecture, every function [belongs to its type](05-lean-2-the-set-as-a-tree.qmd#dot-call). So there are always two ways to call it: `forAll isEven small` and `small.forAll isEven`. The value of the type may stand in front of the dot, even if it is not the first argument.)
 
-Look at the first argument. It is called `test`, and its type is `Numeral → Bool`. In Python this type is written `Callable[[Numeral], bool]`: something that can be called with a numeral and gives a `bool`. In the body we *use* the argument: `test value`.
+Look at the first argument. It is called `predicate`, and its type is `Numeral → Bool`. In Python this type is written `Callable[[Numeral], bool]`: something that can be called with a numeral and gives a `bool`. In the body we *use* the argument: `predicate value`.
 
 And look at the call: `forAll isEven small`. We do not call `isEven` here. We hand over the function itself, as we would hand over a number. `forAll` will call it on the elements, one after the other, until one of them answers *no*.
+
+::: {.callout-note title="Definition: predicate" icon=false}
+A **predicate** is a function that answers a question about a value with *yes* or *no*: a function from some type to `Bool`.
+:::
+
+(The word is much older than programming. In the [historical overview](../../opening/01-historical-overview.qmd#a-script-for-pure-thought) you have met it with Frege.)
 
 ::: {.callout-note title="Definition: higher-order function" icon=false}
 A function is of **higher order** if it takes a function as an argument, or returns a function as its result.
@@ -241,32 +252,37 @@ You have met such functions already. `daysIn 2028` in Lean 1 returned [a functio
 
 ### Functions without a name {#lambda}
 
-To get `allLess` back, we need the question "are you less than $x$?". We could give it a name with `def`. But we need it only once, at this very place. So we write it down without a name.
+To get `isAllLess` back, we need the question "are you less than $x$?". We could give it a name with `def`. But we need it only once, at this very place. So we write it down without a name.
 
 **Lean 4**
 
 ```lean
-def Tree.allLess (x : Numeral) (s : NumeralSet) : Bool := forAll (fun value => less value x) s
-def Tree.allGreater (x : Numeral) (s : NumeralSet) : Bool := forAll (fun value => less x value) s
-def Tree.subset (a b : NumeralSet) : Bool := forAll (fun value => contains b value) a
+def Tree.isAllLess (x : Numeral) (s : NumeralSet) : Bool :=
+  forAll (fun value => less value x) s
 
-#eval (allLess (ofNat 4) small, allGreater three small)  -- (true, false)
+def Tree.isAllGreater (x : Numeral) (s : NumeralSet) : Bool :=
+  forAll (fun value => less x value) s
+
+def Tree.subset (a b : NumeralSet) : Bool :=
+  forAll (fun value => contains b value) a
+
+#eval (isAllLess (ofNat 4) small, isAllGreater three small)  -- (true, false)
 #eval (subset small bigger, subset bigger small)         -- (true, false)
 ```
 
 **Python**
 
 ```python
-def all_less(x: Numeral, s: NumeralSet) -> bool:
+def is_all_less(x: Numeral, s: NumeralSet) -> bool:
     return for_all(lambda value: less(value, x), s)
 
-def all_greater(x: Numeral, s: NumeralSet) -> bool:
+def is_all_greater(x: Numeral, s: NumeralSet) -> bool:
     return for_all(lambda value: less(x, value), s)
 
 def subset(a: NumeralSet, b: NumeralSet) -> bool:
     return for_all(lambda value: contains(b, value), a)
 
-print((all_less(from_int(4), small), all_greater(three, small)))  # (True, False)
+print((is_all_less(from_int(4), small), is_all_greater(three, small)))  # (True, False)
 print((subset(small, bigger), subset(bigger, small)))  # (True, False)
 ```
 
@@ -279,10 +295,10 @@ If two functions differ only in what they *do* with an element, make this an arg
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
-What is `forAll test leaf`, for any `test`? Is this answer reasonable?
+What is `forAll predicate leaf`, for any `predicate`? Is this answer reasonable?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
-`true`. In the empty set all elements are even, and all are odd too. This sounds strange, but it is the only answer that fits. "All elements pass the test" is false only if somebody can show an element that does not pass. In the empty set nobody can. In the Rice lecture this was called [vacuously true](../../opening/02-rice-theorem-informally.qmd#can-your-test-fail).
+`true`. In the empty set all elements are even, and all are odd too. This sounds strange, but it is the only answer that fits. "The predicate is true for all elements" is false only if somebody can show an element for which it is not true. In the empty set nobody can. In the Rice lecture this was called [vacuously true](../../opening/02-rice-theorem-informally.qmd#can-your-test-fail).
 :::
 :::
 
@@ -317,6 +333,8 @@ class Cons[A]:
 
 type MyList[A] = Nil | Cons[A]
 ```
+
+Do you remember [the letter `α`](05-lean-2-the-set-as-a-tree.qmd#type-parameter) from `Tree α`? It is a *type parameter*, a placeholder for the type of the elements. Other languages call this *generics*. So we declare not one list but a whole family of lists: `MyList Numeral` is a list of numerals, `MyList Bool` a list of Booleans, and `MyList (MyList Numeral)` a list of lists. All elements of one list have the same type. In Python the placeholder is the `A` in `MyList[A]`.
 
 `nil` is the empty list. `cons` puts one element, the *head*, in front of a list, the *tail*. (The names `nil` and `cons` are old. They come from the language Lisp.)
 
@@ -356,7 +374,7 @@ def append[A](xs: MyList[A], ys: MyList[A]) -> MyList[A]:
             assert_never(xs)
 ```
 
-(`{α : Type}` in Lean 4 and `[A]` in Python say: this works for elements of any type. The brackets `{ }` mean that Lean 4 finds out the type by itself.)
+(Functions can have a type parameter too. `{α : Type}` in Lean 4 and `[A]` in Python say: this function works for lists with elements of any type. The brackets `{ }` mean that Lean 4 finds out the type by itself.)
 
 `append` joins two lists. If the first is empty, the answer is the second one. Otherwise the head of the first list stays in front, and the rest is joined. The second list is not taken apart. It is [shared](05-lean-2-the-set-as-a-tree.qmd#sharing), like the untouched parts of our trees.
 
@@ -489,6 +507,32 @@ Notice three things.
 - We handed over `succ`, a *constructor*. A constructor is a function too, from a numeral to a numeral.
 - The original list is still there. `map` does not change it. We hold to [our vow](05-lean-2-the-set-as-a-tree.qmd#insert).
 
+(Lists are not the only type with a `map`. We shall write a second one [today](#option). A type constructor with a `map` that obeys [two laws](#laws) is called a **functor**. The [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track has a lecture on type classes for type constructors, "Functor, Monad", where we shall study functors in depth.)
+
+### What do we gain? {#map-gain}
+
+Look at `succ`. It takes *one* numeral and returns the next one. It knows nothing about lists. And now look at the call `map succ xs`. Did we ask whether the list is empty? Did we ask where it ends? No, and we need not:
+
+**Lean 4**
+
+```lean
+#eval look (map succ nil)                              -- []
+```
+
+**Python**
+
+```python
+print(look(map_list(Succ, Nil())))                     # []
+```
+
+The question "is the list empty?" has to be asked, of course. But it is asked in *one* place, in the case `nil` inside `map`. We say that it is **encapsulated** there. Everybody who uses `map` is free of it.
+
+::: {.callout-important title="map takes care of the box, and you take care of the content"}
+Write a function for **one** element, and give it to `map`. All questions about the list (Is it empty? Where does it end? How is the new one built?) are answered inside `map`, once and for all.
+:::
+
+So nobody can forget the check for the empty list, and nobody has to read it a hundred times. What stands in the program is only what is special about it: `succ`.
+
 ### The general function is the safer one {#safer}
 
 Now a mistake on purpose. We forget to *do* something with the head. First in the special function, then in the general one.
@@ -541,15 +585,15 @@ This is the first of our [three defences](04-lean-1-functions-and-pattern-matchi
 
 [Required]{.label .required}
 
-`map` cannot throw anything away. For this we need a question again: which elements may stay?
+`map` cannot throw anything away. For this we need a [predicate](#for-all) again: which elements may stay?
 
 **Lean 4**
 
 ```lean
-def MyList.filter {α : Type} (keep : α → Bool) : MyList α → MyList α
+def MyList.filter {α : Type} (predicate : α → Bool) : MyList α → MyList α
   | nil => nil
   | cons head tail =>
-      if keep head then cons head (filter keep tail) else filter keep tail
+      if predicate head then cons head (filter predicate tail) else filter predicate tail
 
 #eval look (filter isEven xs)                   -- [0, 4]
 #eval look (filter (fun n => less n three) xs)  -- [0, 1]
@@ -558,13 +602,13 @@ def MyList.filter {α : Type} (keep : α → Bool) : MyList α → MyList α
 **Python**
 
 ```python
-def filter_list[A](keep: Callable[[A], bool], xs: MyList[A]) -> MyList[A]:
+def filter_list[A](predicate: Callable[[A], bool], xs: MyList[A]) -> MyList[A]:
     match xs:
         case Nil():
             return Nil()
         case Cons(head, tail):
-            rest = filter_list(keep, tail)
-            return Cons(head, rest) if keep(head) else rest
+            rest = filter_list(predicate, tail)
+            return Cons(head, rest) if predicate(head) else rest
         case _:
             assert_never(xs)
 
@@ -576,7 +620,7 @@ If the head may stay, it stands in front of the filtered tail. If not, the answe
 
 (A word on the name: `filter isEven` *keeps* the even elements. It does not filter them out. Everybody mixes this up once.)
 
-Here the general type helps less than for `map`. If we exchanged `then` and `else`, the types would still be right, and we would keep exactly the wrong elements. The compiler does not know what we mean by "keep". An [example test](03-property-based-testing.qmd#examples-win) such as the one above shows it at once.
+Here the general type helps less than for `map`. If we exchanged `then` and `else`, the types would still be right, and we would keep exactly the wrong elements. The compiler does not know which elements we want to keep. An [example test](03-property-based-testing.qmd#examples-win) such as the one above shows it at once.
 
 ### A pipeline {#pipeline}
 
@@ -685,7 +729,66 @@ print(look(flat_map_list(count_down, xs)))  # [3, 2, 1, 4, 3, 2, 1, 1]
 
 (The name says it: `map`, and then make it flat.) Compare the types. For `map` the function is `α → β`: one answer. For `flatMap` it is `α → MyList β`: as many answers as you like, also none. The $0$ in our list has given none, and it has left no trace.
 
+### Boxes in boxes, and no stairs {#flat-map-gain}
+
+What do we gain this time? Even more than with `map`, because now the *answers* can be empty too. Let us make two steps. First every number counts down, and then every number that comes out is written twice. How would a careful programmer do it step by step, one who trusts nobody?
+
+```python
+def twice(n: Numeral) -> MyList[Numeral]:
+    return Cons(n, Cons(n, Nil()))
+
+def step_by_step(xs: MyList[Numeral]) -> MyList[Numeral]:
+    result: MyList[Numeral] = Nil()
+    if xs != Nil():                                    # is there anything in the box?
+        for x in to_list(xs):
+            ys = count_down(x)
+            if ys != Nil():                            # and in the box that came out?
+                for y in to_list(ys):
+                    zs = twice(y)
+                    if zs != Nil():                    # and in this one?
+                        result = append(result, zs)
+    return result
+
+print(look(step_by_step(of_list([from_int(2), zero, from_int(1)]))))   # [2, 2, 1, 1, 1, 1]
+```
+
+Open the box. Is it empty? If not, apply the function. Now we have a new box. Is it empty? If not, apply the next function. Again a box, again the same question. Every step moves the program further to the right, and with five steps it is a staircase. Where in all this is the *idea*, "count down, and then write twice"? It is buried under questions about boxes.
+
+Here is the same with `flatMap`.
+
+**Lean 4**
+
+```lean
+def twice (n : Numeral) : MyList Numeral := cons n (cons n nil)
+
+def someNumbers : MyList Numeral := ofList ([2, 0, 1].map ofNat)
+
+#eval look (someNumbers |> flatMap countDown |> flatMap twice)         -- [2, 2, 1, 1, 1, 1]
+#eval look (nil |> flatMap countDown |> flatMap twice)                 -- []
+```
+
+**Python**
+
+```python
+some_numbers = of_list([from_int(2), zero, from_int(1)])
+
+counted = flat_map_list(count_down, some_numbers)
+print(look(flat_map_list(twice, counted)))             # [2, 2, 1, 1, 1, 1]
+```
+
+One line for each step, in the order of the steps, and no `if` at all. Is the list empty? Is the answer of `countDown` empty, as it is for zero? We do not care. The case `nil` inside `flatMap` takes care of the empty list, and `append` takes care of an empty answer: it adds nothing.
+
+::: {.callout-important title="A clear flow and no stairs"}
+With `flatMap` you write down *what happens to one element*, step after step. Whether a box on the way is empty is asked inside `flatMap`, and not in your program.
+:::
+
+(To be fair: in Python a `for` loop over an empty list does nothing, so the three `if`s are not even necessary. But one finds them in many programs, because their authors were not sure. With `flatMap` the question does not come up. And there is a box with which one cannot do without the question, the one that holds a value *or nothing*. We shall see its staircase, and how it disappears, [later today](#option).)
+
+### `flatMap` and its two sisters {#sisters}
+
 You have seen `flatMap` in lecture 2. There it made [all lists of a given length](02-the-algebra-of-algebraic-data-types.qmd#the-list): for every possible head, all possible tails. This is typical. Whenever you say "for each of these, all of those", think of `flatMap`.
+
+(`flatMap` too exists for many types, and it is the heart of a famous notion, the **monad**. You will get a [first idea](#names) of it today. The same lecture of the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track, "Functor, Monad", goes into depth.)
 
 And it is stronger than its two sisters. If every element gives a list with *one* element, `flatMap` does the work of `map`. If it gives one or none, it does the work of `filter`:
 
@@ -697,8 +800,8 @@ def unit {α : Type} (x : α) : MyList α := cons x nil  -- the list with one el
 def mapByFlatMap {α β : Type} (f : α → β) (xs : MyList α) : MyList β :=
   flatMap (fun x => unit (f x)) xs
 
-def filterByFlatMap {α : Type} (keep : α → Bool) (xs : MyList α) : MyList α :=
-  flatMap (fun x => if keep x then unit x else nil) xs
+def filterByFlatMap {α : Type} (predicate : α → Bool) (xs : MyList α) : MyList α :=
+  flatMap (fun x => if predicate x then unit x else nil) xs
 
 #eval look (mapByFlatMap succ xs)       -- [4, 1, 5, 2]
 #eval look (filterByFlatMap isEven xs)  -- [0, 4]
@@ -713,8 +816,8 @@ def unit[A](x: A) -> MyList[A]:               # the list with one element
 def map_by_flat_map[A, B](f: Callable[[A], B], xs: MyList[A]) -> MyList[B]:
     return flat_map_list(lambda x: unit(f(x)), xs)
 
-def filter_by_flat_map[A](keep: Callable[[A], bool], xs: MyList[A]) -> MyList[A]:
-    return flat_map_list(lambda x: unit(x) if keep(x) else Nil(), xs)
+def filter_by_flat_map[A](predicate: Callable[[A], bool], xs: MyList[A]) -> MyList[A]:
+    return flat_map_list(lambda x: unit(x) if predicate(x) else Nil(), xs)
 
 print(look(map_by_flat_map(Succ, xs)))        # [4, 1, 5, 2]
 print(look(filter_by_flat_map(is_even, xs)))  # [0, 4]
@@ -822,13 +925,16 @@ Graham Hutton explains `fold` with this picture in a well-known article. There o
 
 If `fold` contains the recursion of all five functions, we should be able to write them with it. We only have to ask: what comes in the place of `cons`, and what in the place of `nil`?
 
+And we add a sixth function, a new one. `zip` goes through *two* lists side by side and makes pairs: the first with the first, the second with the second, and so on. When one of the lists ends, `zip` ends too. (Think of the zip on a jacket.)
+
 | Function | In the place of `cons` | In the place of `nil` |
 |---|---|---|
 | `length` | "one more", whatever the head is | `zero` |
 | `append xs ys` | `cons` itself | `ys` |
 | `map f` | `cons`, but with `f head` | `nil` |
-| `filter keep` | `cons`, or nothing | `nil` |
+| `filter predicate` | `cons`, or nothing | `nil` |
 | `flatMap f` | `append (f head)` | `nil` |
+| `zip xs ys` | a *function*: take the first element of `ys`, make a pair, and go on with the rest of `ys` | a *function*: whatever `ys` is, return `nil` |
 
 **Lean 4**
 
@@ -842,16 +948,25 @@ def appendByFold {α : Type} (xs ys : MyList α) : MyList α :=
 def mapByFold {α β : Type} (f : α → β) (xs : MyList α) : MyList β :=
   fold (fun head rest => cons (f head) rest) nil xs
 
-def filterByFold {α : Type} (keep : α → Bool) (xs : MyList α) : MyList α :=
-  fold (fun head rest => if keep head then cons head rest else rest) nil xs
+def filterByFold {α : Type} (predicate : α → Bool) (xs : MyList α) : MyList α :=
+  fold (fun head rest => if predicate head then cons head rest else rest) nil xs
 
 def flatMapByFold {α β : Type} (f : α → MyList β) (xs : MyList α) : MyList β :=
   fold (fun head rest => append (f head) rest) nil xs
+
+def zipByFold {α β : Type} (xs : MyList α) (ys : MyList β) : MyList (α × β) :=
+  fold (fun x zipRest ys =>
+      match ys with
+      | nil => nil
+      | cons y others => cons (x, y) (zipRest others))
+    (fun _ => nil) xs ys
 
 #eval (toNat (lengthByFold xs), look (appendByFold xs xs))
 -- (4, [3, 0, 4, 1, 3, 0, 4, 1])
 #eval (look (mapByFold succ xs), look (filterByFold isEven xs))
 -- ([4, 1, 5, 2], [0, 4])
+#eval toList (zipByFold (map toNat xs) (map isEven xs))
+-- [(3, false), (0, true), (4, true), (1, false)]
 ```
 
 **Python**
@@ -867,23 +982,48 @@ def map_by_fold[A, B](f: Callable[[A], B], xs: MyList[A]) -> MyList[B]:
     empty: MyList[B] = Nil()
     return fold_list(lambda head, rest: Cons(f(head), rest), empty, xs)
 
-def filter_by_fold[A](keep: Callable[[A], bool], xs: MyList[A]) -> MyList[A]:
+def filter_by_fold[A](predicate: Callable[[A], bool], xs: MyList[A]) -> MyList[A]:
     empty: MyList[A] = Nil()
-    return fold_list(lambda head, rest: Cons(head, rest) if keep(head) else rest, empty, xs)
+    return fold_list(
+        lambda head, rest: Cons(head, rest) if predicate(head) else rest, empty, xs
+    )
 
 def flat_map_by_fold[A, B](f: Callable[[A], MyList[B]], xs: MyList[A]) -> MyList[B]:
     empty: MyList[B] = Nil()
     return fold_list(lambda head, rest: append(f(head), rest), empty, xs)
 
+type Waiting[A, B] = Callable[[MyList[B]], MyList[tuple[A, B]]]
+
+def zip_by_fold[A, B](xs: MyList[A], ys: MyList[B]) -> MyList[tuple[A, B]]:
+    def if_cons(x: A, zip_rest: Waiting[A, B]) -> Waiting[A, B]:
+        def with_second_list(ys: MyList[B]) -> MyList[tuple[A, B]]:
+            match ys:
+                case Nil():
+                    return Nil()
+                case Cons(y, others):
+                    return Cons((x, y), zip_rest(others))
+                case _:
+                    assert_never(ys)
+        return with_second_list
+
+    if_nil: Waiting[A, B] = lambda _: Nil()
+    return fold_list(if_cons, if_nil, xs)(ys)
+
 print((to_int(length_by_fold(xs)), look(append_by_fold(xs, xs))))
 # (4, [3, 0, 4, 1, 3, 0, 4, 1])
 print((look(map_by_fold(Succ, xs)), look(filter_by_fold(is_even, xs))))
 # ([4, 1, 5, 2], [0, 4])
+print(to_list(zip_by_fold(map_list(to_int, xs), map_list(is_even, xs))))
+# [(3, False), (0, True), (4, True), (1, False)]
 ```
 
 Look at `appendByFold`. `cons` stays `cons`, and `nil` becomes the second list. That is all there is to say about joining two lists! The name `rest` in the other functions is worth a thought too. It is not the tail of the list. It is the *answer* for the tail, finished and ready to use. This is the third step of our [recipe](05-lean-2-the-set-as-a-tree.qmd#less), "trust that the function already works for the smaller value", and `fold` has made an argument of it.
 
-(In Python the checker needs a little help. `Nil()` alone has the type `Nil`, so we say once that it is meant as an empty `MyList`.)
+`zipByFold` is the hardest of the six, so take your time. `fold` walks through *one* list, and we have two. The trick: the answer of this `fold` is not a list. It is a **function** that is still waiting for the second list. So `zipRest`, the answer for the tail, is a function too: "give me the rest of `ys`, and I zip it with the tail". The function in the place of `cons` looks at `ys`. If there is nothing in it, we are finished. If there is a `y`, we make the pair `(x, y)` and hand the others to `zipRest`. At the end `fold` has built one function out of the whole list `xs`, and we give it `ys`.
+
+Do you remember [`pairs`](#sisters)? It has the same type as `zip`, and it was made with `flatMap` and `map`. But it pairs *every* element with *every* element. With `flatMap` and `map` alone we cannot write `zip`: the function that we hand over sees one element, and it does not know at which place this element stands. `fold` can do it, because `zipRest` receives the second list without its first element.
+
+(In Python the checker needs a little help. `Nil()` alone has the type `Nil`, so we say once that it is meant as an empty `MyList`. And a `lambda` cannot contain a `match`, so `zip_by_fold` needs functions with names inside. `Waiting` is only a short name for the type of a function that waits for the second list.)
 
 Does this mean that you should write everything with `fold`? No. `map succ xs` says at first sight what it does, and the version with `fold` does not. Take the *weakest* function that does the job, because it tells the reader most: `map` promises as many elements as before, `filter` promises that no element is changed, and `fold` promises nothing at all.
 
@@ -1073,7 +1213,7 @@ print(look(next_of_even(xs)))  # [1, 5]
 
 `compose` in Python shows the second half of the [definition](#for-all) at its clearest. It takes two functions and returns a third one, which did not exist before.
 
-## A step that may fail {#option}
+## A step that may fail [\[homework, remove it\]]{.tbd} {#option}
 
 [Required]{.label .required}
 
@@ -1146,7 +1286,7 @@ def three_back_stairs(n: Numeral) -> MyOption[Numeral]:
     return honest_pred(second.value)
 ```
 
-Imagine this for ten steps! And again we see a pattern that is copied: *if there is nothing, stay with nothing; if there is a value, do the next step with it.* So we write it once, and make the step an argument.
+Here is [the staircase](#flat-map-gain) again: take the box, ask whether something is in it, apply the function, take the new box, ask again. This time the questions are really necessary, because from an empty box we cannot take a value. Imagine this for ten steps! But again we see a pattern that is copied: *if there is nothing, stay with nothing; if there is a value, do the next step with it.* So we write it once, and make the step an argument.
 
 **Lean 4**
 
@@ -1194,7 +1334,7 @@ print(map_option(to_int, three_back(from_int(5))))  # Some(value=2)
 print(map_option(to_int, three_back(from_int(2))))  # Nothing()
 ```
 
-Read the pipeline aloud: go one step back, *and then* another one, *and then* another one. The failure is not mentioned, and it is not forgotten either. Once it has happened, it passes through all the later steps untouched. Whoever calls `threeBack` finds it at the end, in the type of the result.
+Read the pipeline aloud: go one step back, *and then* another one, *and then* another one. The staircase has become a straight line. The failure is not mentioned, and it is not forgotten either: the question "is something in the box?" is encapsulated in `flatMap`. Once it has happened, it passes through all the later steps untouched. Whoever calls `threeBack` finds it at the end, in the type of the result.
 
 Look at the names: `MyOption.map` and `MyOption.flatMap`. Here the call [with a dot](05-lean-2-the-set-as-a-tree.qmd#dot-call) really helps. `xs.map` is the `map` of lists, `o.map` is the `map` of options, and Lean 4 finds out by the type which one we mean. (In Python we have to write the type into the name.)
 
@@ -1437,7 +1577,7 @@ You may have heard two words that frighten many people. After this lecture they 
 
 Why does one need a word for this? Because there are many more such types. We have seen a container with several values, and one with a value that may be missing. Others stand for a program that writes a log, or reads a file. With all of them one says "do this, *and then* do that", and each time it is `flatMap` that knows what "and then" means. The opening lecture said that Lean 4 [wraps effects into types](../../opening/02-rice-theorem-informally.qmd#honest-types). This is how the wrapped programs are put together.
 
-In the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track the two words become type classes, so that one can write a function once for *every* functor.
+In the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track the two words become type classes, so that one can write a function once for *every* functor. The lecture has the title "Type classes over type constructors: Functor, Monad".
 
 ## A proof has the shape of a list {#proof}
 
@@ -1458,11 +1598,61 @@ theorem map_compose {α β γ : Type} (g : β → γ) (f : α → β) :
   | cons head tail => congrArg (cons (g (f head))) (map_compose g f tail)
 ```
 
-For `nil` both sides calculate to `nil`. For `cons` the theorem calls itself for the tail and gets "for the tail the two sides are equal". `congrArg (cons head)` puts the same head in front of both sides, and this is what we wanted.
+For `nil` both sides calculate to `nil`. For `cons` the theorem calls itself for the tail and gets "for the tail the two sides are equal". `congrArg (cons head)` puts the same head in front of both sides, and this is what we wanted. (How and why this works, you can read [below](#congr-arg).)
 
 Compare these proofs with the tests. The tests had four functions and lists of numerals. The theorems hold for *all* functions, and for lists of anything. And they need no generator and no random functions.
 
 This is **induction** on lists. Lecture 2 said that [every recursive type brings its own induction with it](02-the-algebra-of-algebraic-data-types.qmd#benefit-proofs). Now you have seen it for numbers, for numerals and for lists. And if you lay such a proof next to `fold`, you will notice that they are the same thing once more: one ingredient for each constructor.
+
+### What does `congrArg` do? {#congr-arg}
+
+In school you learned: if two things are equal, you may do the same to both, and the results are equal again. From $a = b$ follows $a + 1 = b + 1$. This is all that `congrArg` says, for every function $f$:
+
+$$a = b \quad\Longrightarrow\quad f(a) = f(b)$$
+
+(The name stands for *congruence* and *argument*: the function stays the same, and its argument is replaced by an equal one.)
+
+**How it works.** `congrArg` is a function with two arguments. The first is the function $f$. The second is a *proof* that $a = b$. It returns a proof that $f(a) = f(b)$. Let us look at the case `cons` of `map_id` slowly.
+
+| Step | What we have |
+|---|---|
+| `map_id tail` | a proof of `map id tail = tail` |
+| the function `cons head` | it puts `head` in front of a list |
+| `congrArg (cons head) (map_id tail)` | a proof of `cons head (map id tail) = cons head tail` |
+| what we have to prove | `map id (cons head tail) = cons head tail` |
+
+The last two lines are not quite the same. But Lean 4 can calculate. By the definition of `map`, the left side `map id (cons head tail)` is `cons (id head) (map id tail)`, and `id head` is `head`. So the last two lines say the same thing, and the proof is accepted.
+
+`map_compose` works in the same way. Only the element in front is another one: `g (f head)`.
+
+**Why it works.** We can write `congrArg` ourselves, and it is surprisingly short.
+
+> **Not possible in Python:** a proof as an argument of a function.
+
+```lean
+theorem myCongrArg {α β : Type} {a b : α} (f : α → β) : a = b → f a = f b
+  | rfl => rfl
+
+example : succ (larger zero three) = succ three := myCongrArg succ rfl
+```
+
+This is pattern matching, as in all our functions, but on a *proof*. The type `a = b` has only **one** constructor, and `rfl` stands for it: "every value is equal to itself". So there is only one case. And in this case `a` and `b` are not two things but one. We no longer have to prove `f a = f b`, but only `f a = f a`, and this is `rfl` again.
+
+Behind this stands what we know about functions: the same argument always gives the same result. A function in Lean 4 cannot look at a clock or throw a die. If it could, even `f a = f a` would be false.
+
+::: {.callout-warning title="Only for the real equality, and only in one direction"}
+- `congrArg` needs a proof of `a = b`. Our own [`equal` for sets](05-lean-2-the-set-as-a-tree.qmd#equality) is not enough. Two sets can be `equal` and still be different trees, and then [`draw`](05-lean-2-the-set-as-a-tree.qmd#draw) gives different pictures.
+- It does not work backwards. `isEven zero` and `isEven two` are equal, but `zero` and `two` are not.
+:::
+
+In Python one can see what goes wrong with an equality that is not the real one:
+
+```python
+print(1 == True)            # True
+print(str(1) == str(True))  # False
+```
+
+`==` says that the two are equal, and the function `str` tells them apart.
 
 ## What we have learned {#summary}
 
@@ -1471,7 +1661,7 @@ This is **induction** on lists. Lecture 2 said that [every recursive type brings
 | Function | Its argument | What it promises |
 |---|---|---|
 | `map` | `α → β`: one answer for each element | as many elements as before, in the same order |
-| `filter` | `α → Bool`: a question | only old elements, in the same order, perhaps fewer |
+| `filter` | `α → Bool`: a predicate | only old elements, in the same order, perhaps fewer |
 | `flatMap` | `α → MyList β`: several answers, or none | all answers, in the order of the elements |
 | `fold` | one argument for each constructor | nothing. It can do everything that the others can |
 
@@ -1516,7 +1706,7 @@ What does Lean 4 answer to each line? One of them is an error.
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 1. `map isEven : MyList Numeral → MyList Bool`. A function on lists that is still waiting for its list.
 2. `filter isEven : MyList Numeral → MyList Numeral`. The type of the elements does not change.
-3. An error. `filter` needs a *question*, a function to `Bool`, and `succ` returns a `Numeral`.
+3. An error. `filter` needs a *predicate*, a function to `Bool`, and `succ` returns a `Numeral`.
 4. `fold cons nil xs : MyList Numeral`. Every constructor is replaced by itself, so its value is `xs` again.
 :::
 :::
@@ -1585,8 +1775,8 @@ def foldTree {α β : Type} (ifNode : β → α → β → β) (ifLeaf : β) : T
   | node left value right =>
       ifNode (foldTree ifNode ifLeaf left) value (foldTree ifNode ifLeaf right)
 
-def forAllByFold (test : Numeral → Bool) : NumeralSet → Bool :=
-  foldTree (fun left value right => test value && left && right) true
+def forAllByFold (predicate : Numeral → Bool) : NumeralSet → Bool :=
+  foldTree (fun left value right => predicate value && left && right) true
 
 #eval forAllByFold (fun n => less n (ofNat 4)) small  -- true
 ```
@@ -1603,8 +1793,10 @@ def fold_tree[A, B](if_node: Callable[[B, A, B], B], if_leaf: B, tree: Tree[A]) 
         case _:
             assert_never(tree)
 
-def for_all_by_fold(test: Callable[[Numeral], bool], s: NumeralSet) -> bool:
-    return fold_tree(lambda left, value, right: test(value) and left and right, True, s)
+def for_all_by_fold(predicate: Callable[[Numeral], bool], s: NumeralSet) -> bool:
+    return fold_tree(
+        lambda left, value, right: predicate(value) and left and right, True, s
+    )
 
 print(for_all_by_fold(lambda n: less(n, from_int(4)), small))  # True
 ```
@@ -1677,6 +1869,7 @@ Every source below was opened for this lecture on 29 December 2026.
 - G. Hutton, [A tutorial on the universality and expressiveness of fold](https://www.cs.nott.ac.uk/~pszgmh/fold.pdf), *Journal of Functional Programming* 9(4), 1999, sections 1 and 2: `fold` as replacing the constructors, `length`, `append` and `map` by `fold`, and its origin in the theory of recursive functions.
 - J. McCarthy, [Recursive Functions of Symbolic Expressions and Their Computation by Machine, Part I](http://www-formal.stanford.edu/jmc/recursive.pdf), 1960: the part "Functions with Functions as Arguments", with `maplist`.
 - D. T. Christiansen, *Functional Programming in Lean*, [Polymorphism](https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Polymorphism/): lists and functions for elements of any type; [Standard Classes](https://lean-lang.org/functional_programming_in_lean/Overloading-and-Type-Classes/Standard-Classes/): the two laws of a functor; [Monads](https://lean-lang.org/functional_programming_in_lean/Monads/): the idea of a monad.
+- *Theorem Proving in Lean 4*, [Quantifiers and Equality](https://lean-lang.org/theorem_proving_in_lean4/Quantifiers-and-Equality/): `congrArg` replaces the argument of a function by an equal one. (Opened on 30 December 2026.)
 - Python documentation, [`functools`](https://docs.python.org/3.13/library/functools.html): `partial` and `reduce`.
 
 For monads and effects see also the sources of [Rice's theorem, informally](../../opening/02-rice-theorem-informally.qmd#sources-and-references), and for properties and generators those of [lecture 3](03-property-based-testing.qmd#sources-and-references).

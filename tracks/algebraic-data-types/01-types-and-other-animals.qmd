@@ -241,6 +241,14 @@ def call {α : Type} [PhoneNumber α] (number : α) : String :=
 #eval call 42                           -- compilation error: no instance
 ```
 
+What is this `α`? It is the Greek letter alpha, and here you meet it for the first time. It is not a particular type. It is a **placeholder for a type**. You may know the idea under the name *generics*, or *type parameter*. Other languages often use the letter `T`: `Box<T>` in Java, `Box[T]` in Python. Lean 4 likes Greek letters. Read the new signs like this:
+
+- `(α : Type)`: "let `α` be some type".
+- `digits : α → String`: a function that takes a value of this type, whatever it is, and returns a text.
+- `{α : Type}`, with curly brackets: the same, but we do not have to say which type it is. In `call (Mobile.mk "380501234567")` Lean 4 sees a `Mobile` and finds out by itself that `α` is `Mobile`.
+
+Later a whole answer will be about types with such a [gap](#pattern).
+
 > **Partly in Lean 4.** The word `class` has nothing to do with Python's classes here. In Lean 4 it introduces a *type class*, and that is not a type of values but a statement about a type: "`Mobile` has digits". And the statement has to be written down, in the line with `instance`. So this is a label again, and not a duck.
 
 ### Label against structure
