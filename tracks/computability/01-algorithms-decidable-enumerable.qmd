@@ -123,34 +123,34 @@ Do not evaluate `oddOnly 4`. You would wait for a long time.
 At school a function gives a value for every number. The program `odd_only` does not. For $x = 4$ there is no value, not even a wrong one. So we need a wider notion.
 
 ::: {.callout-note title="Definition 1.1: partial function" icon=false}
-A **partial function** $f$ assigns to some natural numbers $x$ a value $f(x)$, and to the others nothing. A value is a natural number or err. If err is not among its values, we say that $f$ is **number-valued**.
+Let $\mathbb{N} = \{0, 1, 2, \ldots\}$ be the set of natural numbers. A **partial function** $f : \mathbb{N} \to \mathbb{N}$ is a function whose domain is some set of natural numbers and whose values are natural numbers. So for a number $x$ there are two possibilities: $f(x)$ is defined, and then it is a natural number, or $f(x)$ is undefined.
 
 - $f(x)\downarrow$ means that $f(x)$ is defined, and $f(x)\uparrow$ that it is undefined.
 - The **domain** $\mathrm{dom}\, f$ is the set of all $x$ with $f(x)\downarrow$.
-- $f$ is **total** if it is defined for every $x$.
+- $f$ is **total** if its domain is the whole set $\mathbb{N}$.
 - Two partial functions are **equal**, $f = g$, if for every $x$ either both are undefined, or both are defined and have the same value.
 
-*Source: Enderton, p. 3 (partial and total functions), p. 6 (the arrow) and p. 79 (equality). In the book all values are numbers. The value err and the word "number-valued" are added in this course.*
+*Source: Enderton, p. 3 (partial and total functions, for functions of $k$ arguments; here $k = 1$), p. 6 (the arrow $\downarrow$) and p. 79 (equality).*
 :::
 
-The word "partial" does not mean that something must be missing. Every total function is a partial function too. And at the other end there is the function that is defined *nowhere*. We call it $\omega$. It may look like a joke, but it will be one of the most useful functions of this track.
+The arrow in $f : \mathbb{N} \to \mathbb{N}$ says what goes in and what comes out. It does not promise that something comes out for every $x$. Nor does the word "partial" mean that something must be missing: every total function is a partial function too. And at the other end there is the function that is defined *nowhere*. We call it $\omega$. It may look like a joke, but it will be one of the most useful functions of this track.
 
-When we describe a function by a formula, such as $f(x) = x^2$, it is number-valued. The value err appears only because programs can fail.
+Notice that err is not a value of a function. It is something that happens to a *program*.
 
 ::: {.callout-note title="Definition 1.2: computable function" icon=false}
-A program $p$ **computes** the partial function $f$ if for every $x$:
+Let $f : \mathbb{N} \to \mathbb{N}$ be a partial function. A program $p$ **computes** $f$ if for every natural number $x$:
 
 - if $f(x)\downarrow$, then $p$ halts on $x$ with the result $f(x)$;
 - if $f(x)\uparrow$, then $p$ does not halt on $x$.
 
-A partial function is **computable** if some program computes it.
+The partial function $f : \mathbb{N} \to \mathbb{N}$ is **computable** if some program computes it.
 
-*Source: Enderton, p. 4, where the function is called "effectively calculable" and the program is an "effective procedure".*
+*Source: Enderton, p. 4, where the function is called "effectively calculable" and the program is an "effective procedure". In the second condition the book asks only that the procedure "does not halt and return a value".*
 :::
 
-Read the second point again. To compute $f$ is not only to give the right values. The program must also be *silent* in the right places. A program that returns $0$ where $f$ is undefined does not compute $f$. (Enderton says that for such an input the procedure "does not halt and return a value". A program that fails returns no number either, but we see that it has stopped. This is why we give this case a name of its own, err.)
+Read the second point again. To compute $f$ is not only to give the right values. The program must also be *silent* in the right places. A program that returns $0$ where $f$ is undefined does not compute $f$. Neither does a program that ends with err there. Enderton is a little more generous: the program may also stop, as long as it returns no value. This makes no difference to the question which functions are computable, because a program that fails can be rewritten so that it loops.
 
-Every program computes exactly one partial function: the one that assigns to $x$ the result of the run on $x$, if there is one. In the other direction, a computable function has many programs. We can add a comment to a program, and it computes the same function as before.
+A computable function has many programs. We can add a comment to a program, and it computes the same function as before. In the other direction, a program whose result is never err computes exactly one partial function $f : \mathbb{N} \to \mathbb{N}$: the one that assigns to $x$ the result of the run on $x$, if there is one. If err can occur, as in `share`, we may still speak of the function of the program, but it goes from $\mathbb{N}$ to $\mathbb{N} \cup \{\text{err}\}$. We shall need this in lecture 2. Today every function goes from $\mathbb{N}$ to $\mathbb{N}$, unless we say otherwise.
 
 ::: {.callout-tip title="Worked example 1.3" icon=false}
 **Problem.** Show that these functions are computable: (a) $\omega$; (b) the function $f$ with $f(3) = 5$ and $f(8) = 0$ that is undefined everywhere else; (c) $f(x) = x^2$ if $x$ is even, and $f(x) = x + 1$ if $x$ is odd.
@@ -370,7 +370,7 @@ def unpair : Nat → Nat × Nat
 -- [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2), (3, 0)]
 ```
 
-From now on a function of two arguments is called computable if the function $\mathrm{pair}(x, y) \mapsto f(x, y)$ is. And when we speak of a set of pairs, we mean the set of their codes. For three numbers we use the code of a pair twice: $\mathrm{pair}(\mathrm{pair}(x, y), z)$.
+From now on a function $f : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ of two arguments is called computable if the function $\mathrm{pair}(x, y) \mapsto f(x, y)$ is. And when we speak of a set of pairs, we mean the set of their codes. For three numbers we use the code of a pair twice: $\mathrm{pair}(\mathrm{pair}(x, y), z)$.
 
 We have programs, a clock and pairs. Now we can hire the first clerk.
 
@@ -383,7 +383,7 @@ The first clerk always gives an answer. In our words: the test is a *total* comp
 A few signs for sets, in case you have not met them. $x \in A$ means that $x$ is a member of $A$. $\{x \mid \ldots\}$ is the set of all $x$ for which the condition after the bar holds. $\bar A$ is the **complement** of $A$: all natural numbers that are not in $A$. $A \cup B$ is the union, and $A \cap B$ the intersection. The **range** of a function is the set of its values. And a small box $\square$ marks the end of a proof.
 
 ::: {.callout-note title="Definition 1.4: decidable set" icon=false}
-A set $A$ of natural numbers is **decidable** if its membership test
+A set $A$ of natural numbers is **decidable** if its membership test $\chi_A : \mathbb{N} \to \mathbb{N}$,
 
 $$\chi_A(x) = \begin{cases} 1 & \text{if } x \in A,\\ 0 & \text{if } x \notin A\end{cases}$$
 
@@ -401,12 +401,12 @@ The even numbers are decidable, and so are the primes. The set of all numbers wh
 
 (b) If $A$ and $B$ are decidable, then so are the complement $\bar A$, the union $A \cup B$ and the intersection $A \cap B$.
 
-(c) If $A$ is decidable and $f$ is a *total* computable function, then the set $f^{-1}(A) = \{x \mid f(x) \in A\}$ is decidable.
+(c) If $A$ is decidable and $f : \mathbb{N} \to \mathbb{N}$ is a *total* computable function, then the set $f^{-1}(A) = \{x \mid f(x) \in A\}$ is decidable.
 
 *Source: Enderton, p. 2 for (a), p. 48 for (b) and (c); also pp. 11 and 12, Exercises 2, 3 and 8.*
 :::
 
-**Proof.** (a) We write all the elements into the program. It compares $x$ with each of them and answers. (b) We run the tests of $A$ and $B$ on $x$ and combine the answers with `not`, `or` and `and`. The two tests always halt, so the combination always halts. (c) To test $x$, we first calculate $f(x)$. This halts, because $f$ is total. If the result is err, it is not in $A$, and the answer is $0$. If it is a number, we give it to the test of $A$. $\square$
+**Proof.** (a) We write all the elements into the program. It compares $x$ with each of them and answers. (b) We run the tests of $A$ and $B$ on $x$ and combine the answers with `not`, `or` and `and`. The two tests always halt, so the combination always halts. (c) To test $x$, we first calculate $f(x)$. This halts, because $f$ is total. Then we give the result to the test of $A$. $\square$
 
 As programs, the proof of (b) looks like this. In the code we write `True` and `False` for the answers $1$ and $0$.
 
@@ -501,7 +501,7 @@ def f(x):
 If $x$ is in $C$, we find out by waiting. If it is not, then this program never tells us. (The number $0$ is such a case: half of $0$ is $0$, and so on for ever.) Is $C$ decidable? Nobody knows. If the famous conjecture is true, $C$ consists of all numbers except $0$, and then the test is very easy. But we can work with $C$ without knowing this.
 
 ::: {.callout-note title="Definition 1.6: enumerable set" icon=false}
-A set $A$ of natural numbers is **enumerable** if there is a program that halts exactly on the members of $A$. In other words, the function
+A set $A$ of natural numbers is **enumerable** if there is a program that halts exactly on the members of $A$. In other words, the partial function $c_A : \mathbb{N} \to \mathbb{N}$,
 
 $$c_A(x) = \begin{cases} 1 & \text{if } x \in A,\\ \text{undefined} & \text{if } x \notin A\end{cases}$$
 
@@ -600,11 +600,11 @@ Here is the central theorem of the lecture. It says that five descriptions, whic
 ::: {.callout-important title="Theorem 1.7: five faces of an enumerable set"}
 For a set $A$ of natural numbers the following statements are equivalent.
 
-(a) $A$ is the range of a computable function, which may be partial. (Only numbers count, and not err.)
+(a) $A$ is the range of a computable partial function $f : \mathbb{N} \to \mathbb{N}$.
 
-(b) $A$ is the domain of a computable function. In other words, there is a program that halts exactly on the members of $A$. (This is our definition.)
+(b) $A$ is the domain of a computable partial function $f : \mathbb{N} \to \mathbb{N}$. In other words, there is a program that halts exactly on the members of $A$. (This is our definition.)
 
-(c) $A$ is empty, or it is the range of a *total* number-valued computable function.
+(c) $A$ is empty, or it is the range of a *total* computable function $f : \mathbb{N} \to \mathbb{N}$.
 
 (d) There is a decidable set $B$ of pairs such that $x \in A$ if and only if there is a $y$ with $\mathrm{pair}(x, y) \in B$.
 
@@ -877,13 +877,13 @@ The argument `promise` says that there is a step `n` at which one of the printer
 Decidable sets could be combined freely. How is it with enumerable ones?
 
 ::: {.callout-important title="Proposition 1.9: working with enumerable sets"}
-Let $A$ and $B$ be enumerable, and let $f$ be a computable function, which may be partial.
+Let $A$ and $B$ be enumerable sets, and let $f : \mathbb{N} \to \mathbb{N}$ be a computable partial function.
 
 (a) $A \cup B$ and $A \cap B$ are enumerable.
 
-(b) The image $f(A) = \{f(x) \mid x \in A,\ f(x) \text{ is defined and a number}\}$ is enumerable.
+(b) The image $f(A) = \{f(x) \mid x \in A \text{ and } f(x)\downarrow\}$ is enumerable.
 
-(c) The preimage $f^{-1}(A) = \{x \mid f(x) \text{ is defined and } f(x) \in A\}$ is enumerable.
+(c) The preimage $f^{-1}(A) = \{x \mid f(x)\downarrow \text{ and } f(x) \in A\}$ is enumerable.
 
 (d) Let $A_0, A_1, A_2, \ldots$ be sets such that the set of all codes $\mathrm{pair}(i, x)$ with $x \in A_i$ is enumerable. Then the union of all $A_i$ is enumerable.
 
@@ -892,9 +892,9 @@ Let $A$ and $B$ be enumerable, and let $f$ be a computable function, which may b
 
 **Proof.** (a) Take a printer for each set and run them in turn. For the union, print everything that one of them prints. For the intersection, remember what each of them has printed, and print a number as soon as both have printed it.
 
-(b) By 1.7, $A$ is the range of a computable function $g$. Consider the program that on input $k$ calculates $g(k)$. If the result is a number, it goes on to calculate $f(g(k))$. If the result is err, it loops for ever. The numbers in the range of this program are exactly the elements of $f(A)$.
+(b) By 1.7, $A$ is the range of a computable partial function $g$. Consider the program that on input $k$ calculates $g(k)$ and then $f(g(k))$. If one of the two is undefined, the program does not halt. So it computes a partial function, and the range of this function is exactly $f(A)$.
 
-(c) By the definition there is a program that halts exactly on the members of $A$. Given $x$, calculate $f(x)$. If the result is err, loop for ever. If it is a number, run that program on it. This halts if and only if $f(x)$ is defined and lies in $A$.
+(c) By the definition there is a program that halts exactly on the members of $A$. Given $x$, calculate $f(x)$, and run that program on the result. This halts if and only if $f(x)$ is defined and lies in $A$.
 
 (d) The union is the image of the set of codes under the computable function $\mathrm{pair}(i, x) \mapsto x$. So this follows from (b). $\square$
 
@@ -965,7 +965,7 @@ Compare the list in 1.9 with the list in 1.5. Something is missing. For decidabl
 We defined computable functions first, and enumerable sets with their help. One can also go the other way. A function can be written down as the set of all its pairs "argument, value". This is what a `dict` in Python does. The set of these pairs is called the **graph** of the function.
 
 ::: {.callout-important title="Theorem 1.10: the graph theorem"}
-Let $f$ be a number-valued partial function. Then $f$ is computable if and only if its graph
+Let $f : \mathbb{N} \to \mathbb{N}$ be a partial function. Then $f$ is computable if and only if its graph
 
 $$\Gamma_f = \{\mathrm{pair}(x, y) \mid f(x)\downarrow \text{ and } f(x) = y\}$$
 
@@ -1020,11 +1020,11 @@ def graphOfSquare : Printer := fun k => some (pair k (k * k))
 
 So a computable function is a dictionary that fills up while we wait. If a key is missing, we cannot know whether it will still come.
 
-::: {.callout-warning title="Check yourself: why \"number-valued\"?" icon=false}
-In the theorem we asked that err is not among the values of $f$. Suppose that we drop this condition and simply leave the arguments with the value err out of the graph. Which half of the proof breaks?
+::: {.callout-warning title="Check yourself: what about err?" icon=false}
+The theorem speaks about functions with values in $\mathbb{N}$. A friend wants to have it for every program, also for those that can end with err: "If the result is err, there is no number to write down, so we leave this $x$ out of the graph." Can we still get the behaviour of the program back from the graph?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
-The second one. If $f(x) = \text{err}$, there is no pair for $x$ in the graph. The program does not halt, but it should halt with err. The graph does not show the difference between "the value is err" and "there is no value".
+No. If there is no pair for $x$ in the graph, two things may have happened: the program does not halt on $x$, or it halts with err. The graph does not show the difference. The program from the second half of the proof loops in both cases, and in the second case it should halt with err.
 :::
 :::
 
@@ -1033,7 +1033,7 @@ The second one. If $f(x) = \text{err}$, there is no pair for $x$ in the graph. T
 [Optional]{.label .optional}
 
 ::: {.callout-important title="Corollary"}
-A total number-valued function is computable if and only if its graph is decidable.
+A total function $f : \mathbb{N} \to \mathbb{N}$ is computable if and only if its graph is decidable.
 
 *Source: Enderton, p. 11, Exercise 7.*
 :::
@@ -1106,7 +1106,7 @@ What has this to do with programs? By P1 all programs stand in one list $p_0, p_
 *Source: Enderton, p. 2 for (a), and p. 158 for functions. For (b) the book names a set, on pp. 10 and 84. We shall meet it in lecture 2.*
 :::
 
-**Proof.** (a) Let $A_n$ be the set that $p_n$ decides, if $p_n$ computes a membership test, and the empty set otherwise. This list contains every decidable set. By the theorem there is a set that is not in it. (b) The same, with the domain of the function that $p_n$ computes in the place of $A_n$. By the definition this list contains every enumerable set. (c) Suppose that all undecidable sets stood in a list. We could then take sets in turn from this list and from the list in (a), and we should have a list of all sets, against the theorem. $\square$
+**Proof.** (a) Let $A_n$ be the set that $p_n$ decides, if $p_n$ computes a membership test, and the empty set otherwise. This list contains every decidable set. By the theorem there is a set that is not in it. (b) The same, but now $A_n$ is the set of all inputs on which $p_n$ halts. By the definition this list contains every enumerable set. (c) Suppose that all undecidable sets stood in a list. We could then take sets in turn from this list and from the list in (a), and we should have a list of all sets, against the theorem. $\square$
 
 The same holds for functions. The membership test of a set that is not decidable is a function from the natural numbers to $\{0, 1\}$, and it is not computable. It exists, and no program computes it.
 
@@ -1133,7 +1133,7 @@ We have seen that a set with an ordered printer is decidable. It follows that in
 ::: {.callout-important title="Proposition 1.12"}
 (a) Every infinite enumerable set contains an infinite decidable subset.
 
-(b) Every infinite enumerable set is the range of a total computable function that takes no value twice.
+(b) Every infinite enumerable set is the range of a total computable function $f : \mathbb{N} \to \mathbb{N}$ that takes no value twice.
 
 *Source: Enderton, p. 92, Exercise 3, for (a). Exercise 2 there is about lists in nondecreasing order. Part (b) is added in this course.*
 :::
