@@ -144,7 +144,7 @@ A **partial function** $f$ assigns to some natural numbers $x$ a value $f(x)$, a
 - $f$ is **total** if it is defined for every $x$.
 - Two partial functions are **equal**, $f = g$, if for every $x$ either both are undefined, or both are defined and have the same value.
 
-*Source: Open Logic Project, Computability Theory, sec. thy.1 (the arrows and equality); Шкільняк, p. 5 (partial functions). The value err and the word "number-valued" are our own.*
+*Source: Enderton, p. 3 (partial and total functions), p. 6 (the arrow) and p. 79 (equality). In the book all values are numbers. The value err and the word "number-valued" are added in this course.*
 :::
 
 The word "partial" does not mean that something must be missing. Every total function is a partial function too. And at the other end there is the function that is defined *nowhere*. We call it $\omega$. It may look like a joke, but it will be one of the most useful functions of this track.
@@ -159,10 +159,10 @@ A program $p$ **computes** the partial function $f$ if for every $x$:
 
 A partial function is **computable** if some program computes it.
 
-*Source: Шкільняк, p. 5, with "algorithm" in the place of "program".*
+*Source: Enderton, p. 4, where the function is called "effectively calculable" and the program is an "effective procedure".*
 :::
 
-Read the second point again. To compute $f$ is not only to give the right values. The program must also be *silent* in the right places. A program that returns $0$ where $f$ is undefined does not compute $f$.
+Read the second point again. To compute $f$ is not only to give the right values. The program must also be *silent* in the right places. A program that returns $0$ where $f$ is undefined does not compute $f$. (Enderton says that for such an input the procedure "does not halt and return a value". A program that fails returns no number either, but we see that it has stopped. This is why we give this case a name of its own, err.)
 
 Every program computes exactly one partial function: the one that assigns to $x$ the result of the run on $x$, if there is one. In the other direction, a computable function has many programs. We can add a comment to a program, and it computes the same function as before.
 
@@ -192,31 +192,37 @@ def f(x):
 
 The last condition is important. "$f(x) = 1$ if *there is* a number $s$ with a certain property, and $0$ otherwise" is a perfectly good definition of a function. But no program can check all numbers $s$, and so nothing tells us that this $f$ is computable. In lecture 2 we shall meet one that is not.
 
-### Computable, but we do not know how {#nines}
+### Computable, but we do not know how {#without-knowing-how}
 
 [Required]{.label .required}
 
 The definition says "*some* program computes it". It does not say that we know which one. This is worth a moment, because many beginners stumble here.
 
-Take the decimal expansion of $\pi = 3.14159\ldots$ For a natural number $n$ let $f(n) = 1$ if somewhere in it there are at least $n$ nines in a row, and $f(n) = 0$ otherwise.
+[Goldbach's conjecture](../../opening/02-rice-theorem-informally.qmd#four-programs) says that every even number from $4$ on is a sum of two primes. Nobody knows whether it is true. Enderton takes the function
 
-Is $f$ computable? The first idea is to search through the digits. This does not work. If there are no $n$ nines in a row, we search for ever. It is the second clerk again. So one is tempted to say no.
+$$F(x) = \begin{cases} 1 & \text{if the conjecture is true,}\\ 0 & \text{if it is false,}\end{cases}$$
 
-But let us think about what $f$ can look like. There are two possibilities. Either $\pi$ contains runs of nines of every length. Then $f(n) = 1$ for all $n$. Or there is a longest run, of $N$ nines. Then $f(n) = 1$ for $n \le N$ and $f(n) = 0$ for $n > N$. In the first case $f$ is computed by the program `return 1`. In the second case it is computed by `return 1 if x <= N else 0`, with the right number written in the place of `N`. In both cases there is a program. So $f$ is computable.
+and asks whether it is computable. One is tempted to say no: to compute $F$, we should have to settle the conjecture first. But look at $F$ again. The conjecture does not depend on $x$. So $F$ is a constant function. It is $1$ for all $x$, or it is $0$ for all $x$, and for each of the two there is a very short program. Which one is right? "I don't know," writes Enderton, "but I can give you two procedures and be confident that one of them computes $F$."
 
-We do not know *which* of these programs is the right one. But the definition did not ask us. Whether a function is computable is a property of the function, and not of our knowledge about it. The example is well known, and Jim Hefferon sums it up like this: we have shown that the problem is solvable "without showing how to solve it".
+So $F$ is computable. The definition did not ask us to *have* the program. Whether a function is computable is a property of the function, and not of the words with which we describe it, nor of our knowledge about it. If somebody proves the conjecture next year, $F$ will not become computable on that day. It has been computable all along.
+
+In this example there were two candidates. There can also be infinitely many. Take the decimal expansion of $\pi = 3.14159\ldots$ For a natural number $n$ let $f(n) = 1$ if somewhere in it there are $n$ or more sevens in a row, and $f(n) = 0$ otherwise. Is $f$ computable? The first idea is to search through the digits. This does not work. If there are no $n$ sevens in a row, we search for ever. It is the second clerk again.
+
+But let us think about what $f$ can look like. Either $\pi$ contains runs of sevens of every length. Then $f(n) = 1$ for all $n$, and the program `return 1` computes it. Or there is a longest run, of $N$ sevens. Then $f(n) = 1$ for $n \le N$ and $f(n) = 0$ for $n > N$, and $f$ is computed by `return 1 if x <= N else 0`, with the right number written in the place of `N`. In both cases there is a program. So $f$ is computable, and we have shown it, as Enderton asks in his exercise, "without using any special facts about $\pi$".
 
 ::: {.callout-warning title="Check yourself" icon=false}
-Are these functions computable?
+Two primes are *twins* if they differ by $2$, such as $11$ and $13$. Nobody knows whether there are infinitely many pairs of twins. Let $T(n)$ be the smallest $p > n$ such that $p$ and $p + 2$ are both prime, and undefined if there is no such $p$. For example, $T(9) = 11$.
 
-1. $c(n) = 1$ if [Goldbach's conjecture](../../opening/02-rice-theorem-informally.qmd#four-programs) is true, and $c(n) = 0$ if it is false.
-2. $g(n) = 1$ if every even number from $4$ to $n$ is a sum of two primes, and $g(n) = 0$ otherwise.
+1. Is $T$ computable? Is it total?
+2. Let $G(n) = T(n)$ if $T(n)$ is defined, and $G(n) = 0$ otherwise. Is $G$ computable?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
-1. Yes. The conjecture does not depend on $n$. So $c$ is either the constant $1$ or the constant $0$, and there is a program for each of them. We do not know which one computes $c$.
-2. Yes, and here we even know the program. For a given $n$ there are finitely many even numbers to check, and for each of them finitely many pairs of primes.
+1. $T$ is computable, and here we even know the program: try $p = n + 1, n + 2, \ldots$ until $p$ and $p + 2$ are both prime. If there is no such $p$, the program does not halt, and this is right. Whether $T$ is total, nobody knows. It is total exactly if there are infinitely many twins.
+2. Yes, but we do not know the program. If there are infinitely many twins, then $G = T$, and the program for $T$ will do. If there is a last pair, then $G$ is $0$ from some place on. In this case we write the finitely many other values into the program.
 :::
 :::
+
+*Source: Enderton, pp. 5 and 6 (Goldbach's conjecture and the twin primes), and p. 12, Exercise 10 (the sevens in $\pi$).*
 
 ::: {.callout-warning title="Check yourself: why does this not solve everything?" icon=false}
 A friend says: "For every program and every input the answer to *does it halt?* is either yes or no. So one of the programs `return 1` and `return 0` gives the right answer. So halting is computable." What is wrong?
@@ -241,7 +247,7 @@ The proofs of this track need surprisingly little. There are four facts about pr
 
 Today we need P1 and, most of all, P3. The other two get their turn in lectures 2 and 3.
 
-In a textbook that starts from a machine, these facts are theorems about the machine. We assume them. We also assume something that is so natural that one hardly notices it: *if we can describe a procedure clearly, step by step, then there is a program for it.* This is the everyday form of the Church–Turing thesis, which you know from the [historical overview](../../opening/01-historical-overview.qmd#one-and-the-same-notion). When a proof below says "we calculate this, then we compare it with that", we rely on it.
+In a textbook that starts from a machine, these facts are theorems about the machine. We assume them. We also assume something that is so natural that one hardly notices it: *if we can describe a procedure clearly, step by step, then there is a program for it.* This is the everyday form of the Church–Turing thesis, which you know from the [historical overview](../../opening/01-historical-overview.qmd#one-and-the-same-notion). When a proof below says "we calculate this, then we compare it with that", we rely on it. Herbert Enderton, whose book *Computability Theory* is the main source of this track, has a good picture for such a procedure. Its instructions must be so explicit that they can be followed by a "diligent clerk", somebody "who is very good at following directions but is not too clever". So our two clerks are in good company.
 
 ### The clock {#clock}
 
@@ -343,7 +349,7 @@ One thing is still missing. Our programs take one number, but we shall often nee
 
 $$(0,0),\ \ (1,0),\ (0,1),\ \ (2,0),\ (1,1),\ (0,2),\ \ \ldots$$
 
-Every pair has a place in this list, and at every place there is one pair. The number of the place is the code of the pair, and we write it as $\mathrm{pair}(x, y)$. So $\mathrm{pair}(0, 0) = 0$, $\mathrm{pair}(1, 0) = 1$ and $\mathrm{pair}(0, 1) = 2$.
+Every pair has a place in this list, and at every place there is one pair. The number of the place is the code of the pair, and we write it as $\mathrm{pair}(x, y)$. So $\mathrm{pair}(0, 0) = 0$, $\mathrm{pair}(1, 0) = 1$ and $\mathrm{pair}(0, 1) = 2$. (Enderton has the same function on p. 43, with $x$ and $y$ exchanged.)
 
 **Python**
 
@@ -397,7 +403,7 @@ $$\chi_A(x) = \begin{cases} 1 & \text{if } x \in A,\\ 0 & \text{if } x \notin A\
 
 is a computable function.
 
-*Source: Open Logic Project, Computability Theory, Def. thy.7.*
+*Source: Enderton, p. 1, and p. 4 for the form with the membership test, which is called the characteristic function there.*
 :::
 
 (The letter $\chi$ is the Greek "chi". You may find the same notion under the names *recursive set* or *computable set*.)
@@ -410,6 +416,8 @@ The even numbers are decidable, and so are the primes. The set of all numbers wh
 (b) If $A$ and $B$ are decidable, then so are the complement $\bar A$, the union $A \cup B$ and the intersection $A \cap B$.
 
 (c) If $A$ is decidable and $f$ is a *total* computable function, then the set $f^{-1}(A) = \{x \mid f(x) \in A\}$ is decidable.
+
+*Source: Enderton, p. 2 for (a), p. 48 for (b) and (c); also pp. 11 and 12, Exercises 2, 3 and 8.*
 :::
 
 **Proof.** (a) We write all the elements into the program. It compares $x$ with each of them and answers. (b) We run the tests of $A$ and $B$ on $x$ and combine the answers with `not`, `or` and `and`. The two tests always halt, so the combination always halts. (c) To test $x$, we first calculate $f(x)$. This halts, because $f$ is total. If the result is err, it is not in $A$, and the answer is $0$. If it is a number, we give it to the test of $A$. $\square$
@@ -468,7 +476,7 @@ There is one trap. Classical logic knows that every statement is true or false, 
 ::: {.callout-tip title="Worked example" icon=false}
 **Problem.** Show that the set of all $n \ge 1$ for which the $n$-th digit of $\pi$ after the decimal point is $7$ is decidable.
 
-**Solution.** Given $n$, we calculate $\pi$ more and more exactly, from below and from above, until both bounds agree in the first $n$ digits. This must happen at some moment, because $\pi$ is irrational and so its expansion does not end. Then we look at the digit and answer. Compare this with the run of nines. There the question was about *all* digits, and here it is about one.
+**Solution.** Given $n$, we calculate $\pi$ more and more exactly, from below and from above, until both bounds agree in the first $n$ digits. This must happen at some moment, because $\pi$ is irrational and so its expansion does not end. Then we look at the digit and answer. Compare this with the run of sevens. There the question was about *all* digits, and here it is about one.
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
@@ -507,26 +515,30 @@ def f(x):
 If $x$ is in $C$, we find out by waiting. If it is not, then this program never tells us. (The number $0$ is such a case: half of $0$ is $0$, and so on for ever.) Is $C$ decidable? Nobody knows. If the famous conjecture is true, $C$ consists of all numbers except $0$, and then the test is very easy. But we can work with $C$ without knowing this.
 
 ::: {.callout-note title="Definition 1.6: enumerable set" icon=false}
-A set $A$ of natural numbers is **enumerable** if it is the range of a computable function $f$, which may be partial:
+A set $A$ of natural numbers is **enumerable** if there is a program that halts exactly on the members of $A$. In other words, the function
 
-$$A = \{f(n) \mid n \in \mathrm{dom}\, f \text{ and } f(n) \text{ is a number}\}.$$
+$$c_A(x) = \begin{cases} 1 & \text{if } x \in A,\\ \text{undefined} & \text{if } x \notin A\end{cases}$$
+
+is computable. It is called the *semicharacteristic function* of $A$.
 
 $A$ is **co-enumerable** if its complement $\bar A$ is enumerable.
 
-*Source: Hefferon, Def. II.7.1 and Exercise II.7.29 (co-enumerable); Шкільняк, p. 5. The Open Logic Project, Def. thy.8, starts from the equivalent description (c) of Theorem 1.7 below.*
+*Source: Enderton, p. 5 (semidecidable sets) and p. 83 (recursively enumerable relations); p. 84 for the complement ("co-r.e. sets").*
 :::
 
-The function $f$ is a kind of list. It says what stands at place $0$, at place $1$, and so on, with gaps where $f$ is undefined or its value is err. The empty set is enumerable, because it is the range of $\omega$. And the equations *without* a solution are an example of a co-enumerable set: here we can wait for the no.
+The two ways of saying it agree. If a program halts exactly on the members of $A$, we let it return $1$ in place of its own result, whatever that is, and then it computes $c_A$.
 
-The literature has many names for this notion: *computably enumerable* (c.e.), *recursively enumerable* (r.e.), *semi-decidable*, *Turing-recognisable*. In Ukrainian one says *перелічна множина*. When a notion has so many names, it usually means that people have come to it from different sides. This is exactly what happened here, and soon we shall see that all the roads lead to the same place.
+Compare $c_A$ with the membership test $\chi_A$ of a decidable set. They differ in one place only: where the test says $0$, the function $c_A$ is silent. It is half of a test. Imagine a clerk with two lamps, one for yes and one for no. To get from $\chi_A$ to $c_A$, Enderton says, "we simply unscrew the No bulb". What remains can leave us "waiting in vain for an answer, never sure whether to give up or to wait just a bit more".
 
-### Two things that the definition does not say
+So every decidable set is enumerable: where the test would say no, we go into an endless loop. The empty set is enumerable, because $\omega$ halts nowhere. And the equations *without* a solution are an example of a co-enumerable set: here we can wait for the no.
 
-First, the list need not be in increasing order. Second, it may contain the same number many times. We only promise that every member of $A$ is somewhere in it, and that nothing else is.
+The literature has many names for this notion: *recursively enumerable* (r.e.), *computably enumerable* (c.e.), *semidecidable*, *Turing-recognisable*. Look at these names. Some of them speak of a half-finished decision. That is our definition. The others, and also the word "enumerable" itself, speak of a *list*, in which the members are counted out one after the other. But there is no list in the definition. Why should a set with half of a test have a list? This is what we have to find out now.
 
 ### Printers {#printers}
 
-The second clerk had a printer, and it is the most intuitive picture. A **printer** is a program without input that prints natural numbers, one after the other. It may run for ever, and it may stop. A printer that fails counts as one that has stopped. In one step it prints at most one number. We assume the clock of P3 for printers as well: it tells us what a printer has printed within the first $s$ steps. This question always has an answer, and the answer is a finite list.
+Here the second clerk comes back, with the printer. A **printer** is a program without input that prints natural numbers, one after the other. It may run for ever, and it may stop. A printer that fails counts as one that has stopped. In one step it prints at most one number. We assume the clock of P3 for printers as well: it tells us what a printer has printed within the first $s$ steps. This question always has an answer, and the answer is a finite list.
+
+Note two things that we do *not* ask of a printer. The numbers need not come in increasing order. And the same number may be printed many times.
 
 Post described the same thing in his address. Each element of the set "is at some time written down, and earmarked as belonging to the set", and once it has been placed there, "it stays there". A programmer would call it a log file to which one can only append.
 
@@ -589,7 +601,7 @@ The remedy is something that the operating system of your computer does all day 
 
 Every stage is finite, because the clock always answers. So we come to every stage. And if the program halts on the input $x$ after $k$ steps, we notice it in stage $s$ as soon as $s \ge x$ and $s \ge k$. No run is forgotten, and no run blocks the others. (In each stage we start all the runs again from the beginning. This is wasteful, and numbers are found again and again. But it is simple, and repetitions are allowed.)
 
-This way of working is called **dovetailing**, after the joint in which a carpenter fits the ends of two boards into each other like the fingers of two hands.
+This way of working is called **dovetailing** (Enderton, p. 10), after the joint in which a carpenter fits the ends of two boards into each other like the fingers of two hands.
 
 There is a second way to organise the same work. We walk through all pairs $(x, s)$ in the order of their codes, and for each pair we ask whether the program halts on $x$ within $s$ steps. Every pair gets its turn. This needs only one loop, and we shall use it in the programs.
 
@@ -602,18 +614,20 @@ Here is the central theorem of the lecture. It says that five descriptions, whic
 ::: {.callout-important title="Theorem 1.7: five faces of an enumerable set"}
 For a set $A$ of natural numbers the following statements are equivalent.
 
-(a) $A$ is the range of a computable function. (This is our definition.)
+(a) $A$ is the range of a computable function, which may be partial. (Only numbers count, and not err.)
 
-(b) $A$ is the domain of a computable function. In other words, there is a program that halts exactly on the members of $A$.
+(b) $A$ is the domain of a computable function. In other words, there is a program that halts exactly on the members of $A$. (This is our definition.)
 
 (c) $A$ is empty, or it is the range of a *total* number-valued computable function.
 
 (d) There is a decidable set $B$ of pairs such that $x \in A$ if and only if there is a $y$ with $\mathrm{pair}(x, y) \in B$.
 
 (e) There is a printer that prints exactly the members of $A$, in any order, with repetitions allowed.
+
+*Source: Enderton, pp. 82 and 83 for (b) and (d), pp. 86 to 88 for (a) and (c). The printer (e) is added in this course.*
 :::
 
-Before we prove it, let us read (d), because it is the least familiar. Think of $y$ as a piece of *evidence* for the claim that $x$ is in $A$. The set $B$ checks evidence, and this check always ends. For Hilbert's equations the evidence is a solution, and to check it we put the numbers in. For the hailstone sequence the evidence is a number of steps. So (d) says: whoever claims that $x$ is in $A$ can show us something that convinces us. For the claim that $x$ is *not* in $A$ there is no such promise.
+Before we prove it, let us read (d), because it is the least familiar. Think of $y$, as Enderton does, as a piece of *evidence* for the claim that $x$ is in $A$. The set $B$ checks evidence, and this check always ends. For Hilbert's equations the evidence is a solution, and to check it we put the numbers in. For the hailstone sequence the evidence is a number of steps. So (d) says: whoever claims that $x$ is in $A$ can show us something that convinces us. For the claim that $x$ is *not* in $A$ there is no such promise.
 
 We prove the theorem by going round in a circle. If each statement follows from the one before, and the first follows from the last, then all of them are equivalent. The statement (c) gets a small detour.
 
@@ -650,7 +664,7 @@ $B$ is decidable, because this is precisely the question that the clock answers.
 Look back at what we have used. There was no deep idea about sets in it, only the clock, and the patience to give every run its turn.
 
 ::: {.callout-note title="A small point about (c)" icon=false}
-In the last step but one we chose a member $a$ of $A$. We do not say how to find it, and we do not say how to find out whether $A$ is empty. The theorem claims that a function $h$ *exists*. As with the nines in $\pi$, we need not know which program is the right one.
+In the last step but one we chose a member $a$ of $A$. We do not say how to find it, and we do not say how to find out whether $A$ is empty. The theorem claims that a function $h$ *exists*. As with the sevens in $\pi$, we need not know which program is the right one.
 :::
 
 ### The proof as programs {#five-faces-programs}
@@ -745,7 +759,7 @@ def hailstoneWithin : Nat → Nat → Bool
 ::: {.callout-tip title="Worked example" icon=false}
 **Problem.** By P1 every program has a number. Show that the set $H_0$ of the numbers of all programs that halt on the input $0$ is enumerable.
 
-**Solution.** By (b) it is enough to describe a program that halts exactly on the members of $H_0$. Given $n$, find the text $p_n$ by P1. Then ask the clock for $s = 0, 1, 2, \ldots$ whether $p_n$ halts on $0$ within $s$ steps. Return $1$ as soon as the answer is yes. If $p_n$ halts on $0$, this ends, and if not, it does not end. (By the way, this shows that the interpreter P2 can be built from the clock P3: try larger and larger budgets.)
+**Solution.** By the definition we have to describe a program that halts exactly on the members of $H_0$. Given $n$, find the text $p_n$ by P1. Then ask the clock for $s = 0, 1, 2, \ldots$ whether $p_n$ halts on $0$ within $s$ steps. Return $1$ as soon as the answer is yes. If $p_n$ halts on $0$, this ends, and if not, it does not end. (By the way, this shows that the interpreter P2 can be built from the clock P3: try larger and larger budgets.)
 
 By the theorem there is also a printer for $H_0$. It takes all programs, all at once, and prints the number of each one that has come to an end.
 :::
@@ -772,7 +786,7 @@ The range is the set of even numbers. The function $h(n) = 2n$ is total and has 
 :::
 :::
 
-**What we do not know yet.** A decidable set is certainly enumerable: a printer can go through all numbers, test each of them, and print those that pass. So the first clerk can always do the work of the second. What about the other direction?
+**What we do not know yet.** Every decidable set is enumerable, so the first clerk can always do the work of the second. What about the other direction?
 
 ## When a list is a test {#post}
 
@@ -780,13 +794,15 @@ The range is the set of even numbers. The function $h(n) = 2n$ is total and has 
 
 The weak point of the second clerk is the *no*. But suppose that there is a third clerk, with a printer for all numbers that are *not* in the set. Now the two of them sit side by side. You ask about $42$. It must appear on one of the two strips, because every number is either in the set or not. You watch both strips. As soon as $42$ appears on one of them, you have your answer, and this time it may be a no.
 
-This is a theorem from Post's address of 1944.
+This is the complementation theorem. Stephen Kleene published it in 1943, and Emil Post and Andrzej Mostowski found it independently of him. So it has several names. Enderton calls it *Kleene's theorem*, and in many other books you will find it as *Post's theorem*.
 
-::: {.callout-important title="Theorem 1.8 (Post)"}
+::: {.callout-important title="Theorem 1.8: the complementation theorem"}
 A set $A$ is decidable if and only if both $A$ and its complement $\bar A$ are enumerable.
+
+*Source: Enderton, p. 9 with an informal proof, and pp. 84 and 85.*
 :::
 
-**Proof.** Let $A$ be decidable. A printer goes through $x = 0, 1, 2, \ldots$, tests each $x$ and prints it if the test says yes. So $A$ is enumerable. By 1.5 the complement $\bar A$ is decidable as well, so it is enumerable for the same reason.
+**Proof.** Let $A$ be decidable. Then $A$ is enumerable, as we have seen. By 1.5 the complement $\bar A$ is decidable as well, so it is enumerable for the same reason.
 
 Now let $A$ and $\bar A$ be enumerable. By 1.7 there is a printer for each of them. To test $x$, we run the two printers in turn, one step of the first, one step of the second, and so on. (If one of them stops, we go on with the other.) The number $x$ is a member of exactly one of the two sets, so it appears on exactly one of the two strips, after finitely many steps. If it appears on the strip of $A$, we answer $1$, and otherwise $0$. $\square$
 
@@ -883,13 +899,15 @@ Let $A$ and $B$ be enumerable, and let $f$ be a computable function, which may b
 (c) The preimage $f^{-1}(A) = \{x \mid f(x) \text{ is defined and } f(x) \in A\}$ is enumerable.
 
 (d) Let $A_0, A_1, A_2, \ldots$ be sets such that the set of all codes $\mathrm{pair}(i, x)$ with $x \in A_i$ is enumerable. Then the union of all $A_i$ is enumerable.
+
+*Source: Enderton, p. 90 for (c); p. 92, Exercises 4 and 5, for (a) and for a form of (d).*
 :::
 
 **Proof.** (a) Take a printer for each set and run them in turn. For the union, print everything that one of them prints. For the intersection, remember what each of them has printed, and print a number as soon as both have printed it.
 
 (b) By 1.7, $A$ is the range of a computable function $g$. Consider the program that on input $k$ calculates $g(k)$. If the result is a number, it goes on to calculate $f(g(k))$. If the result is err, it loops for ever. The numbers in the range of this program are exactly the elements of $f(A)$.
 
-(c) By 1.7 there is a program that halts exactly on the members of $A$. Given $x$, calculate $f(x)$. If the result is err, loop for ever. If it is a number, run that program on it. This halts if and only if $f(x)$ is defined and lies in $A$.
+(c) By the definition there is a program that halts exactly on the members of $A$. Given $x$, calculate $f(x)$. If the result is err, loop for ever. If it is a number, run that program on it. This halts if and only if $f(x)$ is defined and lies in $A$.
 
 (d) The union is the image of the set of codes under the computable function $\mathrm{pair}(i, x) \mapsto x$. So this follows from (b). $\square$
 
@@ -941,7 +959,7 @@ def printerIntersection (a b : Printer) : Printer := fun k =>
 #eval first 6 2000 (printerIntersection evens squares)     -- [0, 4, 16, 36, 64, 100]
 ```
 
-Compare the list in 1.9 with the list in 1.5. Something is missing. For decidable sets we had the complement, and here we have not said a word about it. This is not an oversight. If the complement of every enumerable set were enumerable, then by Post's theorem every enumerable set would be decidable, and our two clerks would be equally strong. So the question about the clerks and the question about the complement are one and the same. We leave it open for now.
+Compare the list in 1.9 with the list in 1.5. Something is missing. For decidable sets we had the complement, and here we have not said a word about it. This is not an oversight. If the complement of every enumerable set were enumerable, then by the complementation theorem every enumerable set would be decidable, and our two clerks would be equally strong. So the question about the clerks and the question about the complement are one and the same. We leave it open for now.
 
 ::: {.callout-warning title="Check yourself" icon=false}
 1. Is every finite set enumerable?
@@ -965,9 +983,11 @@ Let $f$ be a number-valued partial function. Then $f$ is computable if and only 
 $$\Gamma_f = \{\mathrm{pair}(x, y) \mid f(x)\downarrow \text{ and } f(x) = y\}$$
 
 is enumerable.
+
+*Source: Enderton, p. 10 with an informal proof, and pp. 85 and 86.*
 :::
 
-**Proof.** Let $f$ be computable. The following program halts exactly on the members of $\Gamma_f$: given $\mathrm{pair}(x, y)$, calculate $f(x)$ and compare the result with $y$. If they are equal, return $1$, and otherwise loop for ever. If $f(x)$ is undefined, the program does not halt either, and this is right. So $\Gamma_f$ is enumerable by 1.7 (b).
+**Proof.** Let $f$ be computable. The following program halts exactly on the members of $\Gamma_f$: given $\mathrm{pair}(x, y)$, calculate $f(x)$ and compare the result with $y$. If they are equal, return $1$, and otherwise loop for ever. If $f(x)$ is undefined, the program does not halt either, and this is right. So $\Gamma_f$ is enumerable.
 
 Now let $\Gamma_f$ be enumerable, and take a printer for it. To calculate $f(x)$, run the printer and wait for a pair whose first part is $x$. Return the second part. There is at most one such pair for each $x$, because $f$ is a function. If the printer stops before that, go into an endless loop. If $f(x)$ is undefined, there is no such pair, and the program does not halt, exactly as it should. $\square$
 
@@ -1027,6 +1047,8 @@ The second one. If $f(x) = \text{err}$, there is no pair for $x$ in the graph. T
 
 ::: {.callout-important title="Corollary"}
 A total number-valued function is computable if and only if its graph is decidable.
+
+*Source: Enderton, p. 11, Exercise 7.*
 :::
 
 **Proof.** If $f$ is total and computable, then to test $\mathrm{pair}(x, y)$ we calculate $f(x)$, which always halts, and compare. If the graph is decidable, then it is enumerable, and $f$ is computable by the theorem. $\square$
@@ -1049,6 +1071,8 @@ We can, and we have known the reason since the [historical overview](../../openi
 
 ::: {.callout-important title="Theorem 1.11 (Cantor)"}
 No list $A_0, A_1, A_2, \ldots$ contains all sets of natural numbers.
+
+*Source: Enderton, p. 157, Cantor's theorem, part (b).*
 :::
 
 **Proof.** Let a list be given. We build a set $D$ that is not in it:
@@ -1091,9 +1115,11 @@ What has this to do with programs? By P1 all programs stand in one list $p_0, p_
 (b) There is a set of natural numbers that is not enumerable.
 
 (c) The sets that are not decidable cannot be put into a list.
+
+*Source: Enderton, p. 2, and p. 158 for functions.*
 :::
 
-**Proof.** (a) Let $A_n$ be the set that $p_n$ decides, if $p_n$ computes a membership test, and the empty set otherwise. This list contains every decidable set. By the theorem there is a set that is not in it. (b) The same, with the domain of the function that $p_n$ computes in the place of $A_n$. By 1.7 this list contains every enumerable set. (c) Suppose that all undecidable sets stood in a list. We could then take sets in turn from this list and from the list in (a), and we should have a list of all sets, against the theorem. $\square$
+**Proof.** (a) Let $A_n$ be the set that $p_n$ decides, if $p_n$ computes a membership test, and the empty set otherwise. This list contains every decidable set. By the theorem there is a set that is not in it. (b) The same, with the domain of the function that $p_n$ computes in the place of $A_n$. By the definition this list contains every enumerable set. (c) Suppose that all undecidable sets stood in a list. We could then take sets in turn from this list and from the list in (a), and we should have a list of all sets, against the theorem. $\square$
 
 The same holds for functions. The membership test of a set that is not decidable is a function from the natural numbers to $\{0, 1\}$, and it is not computable. It exists, and no program computes it.
 
@@ -1121,6 +1147,8 @@ We have seen that a set with an ordered printer is decidable. It follows that in
 (a) Every infinite enumerable set contains an infinite decidable subset.
 
 (b) Every infinite enumerable set is the range of a total computable function that takes no value twice.
+
+*Source: Enderton, p. 92, Exercise 3, for (a). Exercise 2 there is about lists in increasing order.*
 :::
 
 **Proof.** (a) Run the printer of the set, and keep only those numbers that are larger than everything kept so far. The set is infinite, so again and again a larger number must come, and we keep infinitely many. They are kept in increasing order, and an infinite set that can be printed in increasing order is decidable, as we have seen in "Check yourself: why not in order?".
@@ -1165,7 +1193,7 @@ Let us return to the office with the two clerks. We can now say exactly what eac
 | No | after finite time | never, as long as the printer is running |
 | Combinations | complement, union, intersection | union, intersection |
 
-The two are equally good if there is a third clerk with a printer for the complement. This was Post's theorem. And the idea that carried most of the proofs was the clock: it turns waiting into a test.
+The two are equally good if there is a third clerk with a printer for the complement. This was the complementation theorem. And the idea that carried most of the proofs was the clock: it turns waiting into a test.
 
 ::: {.callout-warning title="Check yourself: the whole lecture" icon=false}
 What can you say about each of these sets with the means of today: is it decidable, enumerable, co-enumerable?
@@ -1179,7 +1207,7 @@ What can you say about each of these sets with the means of today: is it decidab
 1. Decidable: find the text and count.
 2. Decidable: the clock answers.
 3. Enumerable. The evidence is a pair: an input $x$ and a number of steps $s$ such that the program halts on $x$ within $s$ steps. The clock checks it, so 1.7 (d) applies. (A code of a pair is one number, as (d) requires.) Whether there is a test, we cannot say yet.
-4. Co-enumerable, because it is the complement of the third set. If it were enumerable too, then by Post's theorem both sets would be decidable. Lecture 3 will show that they are not.
+4. Co-enumerable, because it is the complement of the third set. If it were enumerable too, then by the complementation theorem both sets would be decidable. Lecture 3 will show that they are not.
 
 A set that is decidable is also enumerable and co-enumerable.
 :::
@@ -1199,21 +1227,8 @@ The opening:
 - C. Reid, [The Autobiography of Julia Robinson](https://gwern.net/doc/math/1986-reid.pdf), *The College Mathematics Journal* 17, 1986: the birthday wish, the year 1948 and the telephone call of 15 February 1970. A shorter extract is on the site [MacTutor](https://mathshistory.st-andrews.ac.uk/Extras/Robinson_Hilbert_10th/).
 - D. Hilbert, [Mathematical Problems](https://mathcs.clarku.edu/~djoyce/hilbert/problems.html), 1900, English translation by M. W. Newson, 1902: the wording of the tenth problem.
 - M. Davis, [Hilbert's Tenth Problem is Unsolvable](https://www.math.umd.edu/~laskow/Pubs/713/Diophantine.pdf), *The American Mathematical Monthly* 80, 1973: the result (p. 233), and the two lists of equations (p. 264).
-- E. L. Post, [Recursively enumerable sets of positive integers and their decision problems](https://archive.org/details/sim_american-mathematical-society-bulletin_1944-05_50_5), *Bulletin of the American Mathematical Society* 50, 1944: the informal style (p. 284), the elements that stay once they are written down (p. 286), Theorem 1.8 with its proof (p. 290), and the remark on lists in increasing order, which Post credits to Kleene (p. 291).
+- E. L. Post, [Recursively enumerable sets of positive integers and their decision problems](https://archive.org/details/sim_american-mathematical-society-bulletin_1944-05_50_5), *Bulletin of the American Mathematical Society* 50, 1944: the informal style (p. 284), the elements that stay once they are written down (p. 286), a proof of the complementation theorem with two lists (p. 290), and the remark on lists in increasing order, which Post credits to Kleene (p. 291).
 
-Definitions and theorems. The numbers are those of the source.
+The definitions, the theorems and the examples:
 
-- Open Logic Project, [Computability Theory](https://builds.openlogicproject.org/content/computability/computability-theory/computability-theory.pdf), revision e62d1de, 2026, CC BY: the notation for partial functions (section thy.1), decidable and enumerable sets (Definitions thy.7 and thy.8), the equivalent descriptions (Theorems thy.9 and thy.10), Post's theorem (Theorem thy.14), and the preimage of a decidable set (Proposition thy.18).
-- R. Zunino, [Short Lecture Notes: Computability](https://zunino.maths.unitn.it/teaching/computability/computability.pdf), 2016: Proposition 1.5 (Lemmas 224, 226 and 270), the circle of proofs in Theorem 1.7 (Lemmas 235 and 246), and unions and intersections (Lemma 243).
-- S. A. Terwijn, [Syllabus Computability Theory](https://www.math.ru.nl/~terwijn/teaching/syllabus.pdf), 2024: another proof of Theorem 1.7 (Theorem 3.2.3), and lists in increasing order (Proposition 3.2.5).
-- J. van Oosten, [Basic Computability Theory](https://webspace.science.uu.nl/~ooste110/syllabi/compthmoeder.pdf), 2013: the graph theorem (Proposition 3.2.5), and unions of infinitely many enumerable sets (Proposition 3.2.6 and the remark after it).
-- G. Tourlakis, [Computability Notes](https://www.eecs.yorku.ca/~tgeorge/courses/EECS5111F21/Computability-Notes-ROOT.pdf): the idea of assuming a few facts about programs instead of a machine (p. 172), and a set as a printed list (p. 234).
-- J. Gallier and J. Quaintance, [Proofs, Lambda Calculi, Computability](http://www.seas.upenn.edu/~cis5110/notes/proofslambda-w.pdf), draft of 2026: functions with a finite domain (Proposition 10.5), and the graph theorem (Theorem 9.16).
-- P. Baldan, [Computability: Some unofficial notes](https://www.math.unipd.it/~baldan/Computability/notes.pdf): the clock (Corollary 12.3), and Cantor's argument for functions (section 2.2.2).
-- W. Gasarch, [Computability Theory and Ramsey Theory](https://www.cs.umd.edu/~gasarch/COURSES/858/S18/compramsey.pdf): the infinite decidable subset (Theorem 1.3).
-- С. С. Шкільняк, [Теорія алгоритмів. Приклади та задачі](https://csc.knu.ua/uk/filer/canonical/1707844855/2398/), 2023: the Ukrainian terms, and the definitions of a computable function and of an enumerable set (p. 5).
-
-Examples and explanations:
-
-- J. Hefferon, [Theory of Computation](https://gitlab.com/jim.hefferon/toc/-/raw/master/src/00downloads/book.pdf): enumerable and co-enumerable sets (Definition II.7.1 and Exercise II.7.29), the nines in $\pi$ (Example II.4.3), and dovetailing as time-slicing (p. 107).
-- J. Erickson, [Models of Computation, lecture 7](https://jeffe.cs.illinois.edu/teaching/algorithms/models/07-undecidable.pdf): the same example with binary digits, as a point that many beginners miss.
+- H. B. Enderton, *Computability Theory: An Introduction to Recursion Theory*, Academic Press, 2011. This is the main source of the lecture. Chapter 1 (pp. 1 to 12) tells the same story as we do, informally and without a machine: decidable sets, partial functions, Goldbach's conjecture and the twin primes, semidecidable sets, the complementation theorem and the graph theorem. Chapter 4 (pp. 79 to 92) proves the results again for a precise model. Cantor's theorem is in the appendix (pp. 157 and 158). The book does not number its theorems, so the boxes above give the pages.
