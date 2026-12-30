@@ -1,0 +1,52 @@
+---
+title: "Computability"
+subtitle: "Track"
+---
+
+::: {.track-card}
+
+|  |  |
+|---|---|
+| **Status** | [Draft]{.status .draft}: the track is being written and is not open for exams yet |
+| **Required** | [Optional]{.label .optional}. The labels below say what the exam asks of those who take the track |
+| **Lectures** | 3 |
+| **Homework** | Yes. [\[TBD: link to the homework\]]{.tbd} |
+| **Exam** | Yes. The rules are in the [syllabus](../../syllabus.qmd) |
+| **Capstone Project** | No |
+| **Prerequisites** | None. The opening lectures [Proofs and computations](../../opening/01-historical-overview.qmd) and [Rice's theorem, informally](../../opening/02-rice-theorem-informally.qmd) help |
+| **Opens** | [\[TBD: links to the tracks Turing machines and Recursive functions\]]{.tbd} |
+
+: {tbl-colwidths="[24,76]"}
+
+:::
+
+## After this track you can
+
+1. [Say what it means that a program computes a partial function, and give computable functions that are total, partial, and nowhere defined.]{#skill-partial-functions} [Required]{.label .required}
+2. [Define decidable and enumerable sets, name the five equivalent descriptions of an enumerable set, and prove any one equivalence with the clock and dovetailing.]{#skill-decidable-enumerable} [Required]{.label .required}
+3. [Classify a given set as decidable, enumerable but not decidable, co-enumerable but not decidable, or neither, and justify the answer with Post's theorem, the closure properties or a reduction.]{#skill-classify} [Required]{.label .required}
+4. [State and prove: there is no computable universal function for the total computable functions; the set $K$ is enumerable and undecidable; the halting problem is undecidable.]{#skill-halting} [Required]{.label .required}
+5. [Define many-one reduction, prove its two basic properties, and reduce $K$ or its complement to a given set by writing the program transformation; in particular show that the set of total programs is neither enumerable nor co-enumerable.]{#skill-reduction} [Required]{.label .required}
+6. [State the parameter lemma and say why it holds for programs.]{#skill-parameter-lemma} [Required]{.label .required}
+7. [State Rice's theorem and its corollary exactly, prove them, and decide for a given property of programs whether the theorem applies.]{#skill-rice} [Required]{.label .required}
+8. [Prove that every infinite enumerable set contains an infinite decidable subset, and that program equivalence is not enumerable.]{#skill-infinite-subset} [Optional]{.label .optional}
+
+## The question of this track
+
+Two clerks sit in an office, and each of them knows a set of numbers. The first one has a test. Name a number, and after a while you hear "yes" or "no". The second one has a printer, which prints the numbers of the set one after the other, in no particular order, and perhaps for ever. If your number is in the set, you will see it on the paper one day. If it is not, you will wait, and nobody will tell you that you are waiting in vain.
+
+Can a clever clerk turn every printer into a test? And if not, which questions about programs have a test, and for which of them is a printer the best that we can hope for?
+
+## Lectures
+
+1. [A Yes You Can Wait For](01-algorithms-decidable-enumerable.qmd): algorithms, decidable and enumerable sets [Required]{.label .required}
+2. The universal function, the diagonal argument, the halting problem [Required]{.label .required}
+3. Reduction, Rice's theorem [Required]{.label .required}
+
+## Synopsis
+
+[\[TBD: link to the synopsis\]]{.tbd} The synopsis will hold all the theory of the track in compact form, without the explanations.
+
+## Homework
+
+You classify sets on paper, and you write tests and printers for some of them in Python and in Lean 4. [\[TBD: link to the homework\]]{.tbd} The rules for homework are in the [syllabus](../../syllabus.qmd#homework).
