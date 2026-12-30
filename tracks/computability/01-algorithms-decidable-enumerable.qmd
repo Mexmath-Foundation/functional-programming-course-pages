@@ -57,7 +57,7 @@ A **program** is a finite text. We *run* it on the input $x$ like this: Python e
 2. **The result depends on the input alone.** No random numbers, no clock, no files, no network.
 3. **Inputs and results are natural numbers**, $0, 1, 2, 3, \ldots$ This is less of a restriction than it seems. Texts, pairs and lists can be written as numbers, and we shall soon see how.
 
-What can happen when we run a program on an input? Either the run **halts with a result**, or it **does not halt**. A result is a natural number or the special result **err**. The result is err when anything goes wrong on the way: the program raises an exception, the text is not valid Python, it defines no `f`, or `f` returns something that is not a natural number. So err is an answer. It is not the number $0$ or any other number, but we *see* that the run is over. An endless loop is different. There we see nothing. (A program that fails can be rewritten so that it loops instead: catch the exception and go into an endless loop. The other direction, a rewrite that turns every endless loop into an err, is not possible. Lecture 2 will show why.)
+What can happen when we run a program on an input? Either the run **halts with a result**, or it **does not halt**. A result is a natural number or the special result **err**. The result is err when anything goes wrong on the way: the program raises an exception, the text is not valid Python, it defines no `f`, or `f` returns something that is not a natural number. So err is an answer. It is not the number $0$ or any other number, but we *see* that the run is over. An endless loop is different. There we see nothing. (A program that ends with err can be rewritten so that it loops instead. Put it inside a new program, which runs it and looks at the outcome. If the outcome is err, for whatever reason, the new program goes into an endless loop. The other direction, a rewrite that turns every endless loop into an err, is not possible. Lecture 2 will show why.)
 
 Here are four programs, written as texts. As in the other lectures, every example comes in Python and in Lean 4. If Lean 4 is new to you, read the short table [How to read the examples](../algebraic-data-types/01-types-and-other-animals.qmd#how-to-read-the-examples) first.
 
@@ -123,17 +123,17 @@ Do not evaluate `oddOnly 4`. You would wait for a long time.
 At school a function gives a value for every number. The program `odd_only` does not. For $x = 4$ there is no value, not even a wrong one. So we need a wider notion.
 
 ::: {.callout-note title="Definition 1.1: partial function" icon=false}
-Let $\mathbb{N} = \{0, 1, 2, \ldots\}$ be the set of natural numbers. A **partial function** $f : \mathbb{N} \to \mathbb{N}$ is a function whose domain is some set of natural numbers and whose values are natural numbers. So for a number $x$ there are two possibilities: $f(x)$ is defined, and then it is a natural number, or $f(x)$ is undefined.
+Let $\mathbb{N} = \{0, 1, 2, \ldots\}$ be the set of natural numbers. A **partial function** $f : \mathbb{N} \to \mathbb{N}$ assigns to some natural numbers $x$ (perhaps all, perhaps none) one natural number $f(x)$ each. For the other $x$ we say that $f(x)$ is undefined.
 
 - $f(x)\downarrow$ means that $f(x)$ is defined, and $f(x)\uparrow$ that it is undefined.
 - The **domain** $\mathrm{dom}\, f$ is the set of all $x$ with $f(x)\downarrow$.
 - $f$ is **total** if its domain is the whole set $\mathbb{N}$.
 - Two partial functions are **equal**, $f = g$, if for every $x$ either both are undefined, or both are defined and have the same value.
 
-*Source: Enderton, p. 3 (partial and total functions, for functions of $k$ arguments; here $k = 1$), p. 6 (the arrow $\downarrow$) and p. 79 (equality).*
+*Source: Enderton, p. 3 (partial and total functions, for functions of $k$ arguments; here $k = 1$; also the arrow $\uparrow$), p. 6 (the arrow $\downarrow$) and p. 79 (equality).*
 :::
 
-The arrow in $f : \mathbb{N} \to \mathbb{N}$ says what goes in and what comes out. It does not promise that something comes out for every $x$. Nor does the word "partial" mean that something must be missing: every total function is a partial function too. And at the other end there is the function that is defined *nowhere*. We call it $\omega$. It may look like a joke, but it will be one of the most useful functions of this track.
+The arrow in $f : \mathbb{N} \to \mathbb{N}$ says what goes in and what comes out. It does not promise that something comes out for every $x$. Nor does the word "partial" mean that something must be missing: every total function is a partial function too. And at the other end there is the function that is defined *nowhere*. We call it $\omega : \mathbb{N} \to \mathbb{N}$. It may look like a joke, but it will be one of the most useful functions of this track.
 
 Notice that err is not a value of a function. It is something that happens to a *program*.
 
@@ -148,7 +148,7 @@ The partial function $f : \mathbb{N} \to \mathbb{N}$ is **computable** if some p
 *Source: Enderton, p. 4, where the function is called "effectively calculable" and the program is an "effective procedure". In the second condition the book asks only that the procedure "does not halt and return a value".*
 :::
 
-Read the second point again. To compute $f$ is not only to give the right values. The program must also be *silent* in the right places. A program that returns $0$ where $f$ is undefined does not compute $f$. Neither does a program that ends with err there. Enderton is a little more generous: the program may also stop, as long as it returns no value. This makes no difference to the question which functions are computable, because a program that fails can be rewritten so that it loops.
+Read the second point again. To compute $f$ is not only to give the right values. The program must also be *silent* in the right places. A program that returns $0$ where $f$ is undefined does not compute $f$. Neither does a program that ends with err there. Enderton is a little more generous: the program may also stop, as long as it returns no value. This makes no difference to the question which functions are computable, because a program that ends with err can be rewritten so that it loops.
 
 A computable function has many programs. We can add a comment to a program, and it computes the same function as before. In the other direction, a program whose result is never err computes exactly one partial function $f : \mathbb{N} \to \mathbb{N}$: the one that assigns to $x$ the result of the run on $x$, if there is one. If err can occur, as in `share`, we may still speak of the function of the program, but it goes from $\mathbb{N}$ to $\mathbb{N} \cup \{\text{err}\}$. We shall need this in lecture 2. Today every function goes from $\mathbb{N}$ to $\mathbb{N}$, unless we say otherwise.
 
@@ -173,7 +173,7 @@ def f(x):
 """
 ```
 
-(c) One `if` is enough: `return x * x if x % 2 == 0 else x + 1`. In the same way we can compute every function that is given by an arithmetical expression, with different cases if a program can check which case applies.
+(c) One `if` is enough: `return x * x if x % 2 == 0 else x + 1`. In the same way we can compute every function that is given by an arithmetical expression, with different cases if a program can check which case applies. Where the expression has no value in the natural numbers, such as $x - 5$ for $x = 3$, the function is undefined, and the program must loop.
 :::
 
 The last condition is important. "$f(x) = 1$ if *there is* a number $s$ with a certain property, and $0$ otherwise" is a perfectly good definition of a function. But no program can check all numbers $s$, and so nothing tells us that this $f$ is computable. In lecture 2 we shall meet one that is not.
@@ -324,7 +324,7 @@ def runFor (body : Nat → Step) : (x : Nat) → (s : Nat) → Option Nat
 It is worth noticing how the two languages differ. In Python the endless loop is easy, and the clock takes some effort. In Lean 4 the clock is the natural thing, and for the endless loop we have to ask for permission.
 
 ::: {.callout-important title="Our Python clock is only a model"}
-A line of Python is not really a step. The program `return sum(range(10**6))` adds a million numbers in one line, and our clock counts almost nothing. A line that never finishes would stop the clock itself. A function that calls itself without end should run for ever, but Python gives up after about a thousand calls, and our clock reports err. There are also programs that catch our signal and go on. The clock of fact P3 has none of these faults, because it counts the operations of the interpreter and not the lines of the text. The theorems speak about that clock. The function `run_for` is there to make them visible.
+A line of Python is not really a step. The program `return sum(range(10**6))` adds a million numbers in one line, and our clock counts almost nothing. A line that never finishes would stop the clock itself. A function that calls itself without end should run for ever, but Python gives up after about a thousand calls, and our clock reports err. There are also programs that catch our signal and go on, and programs that raise an unusual exception which our clock does not catch. The clock of fact P3 has none of these faults, because it counts the operations of the interpreter and not the lines of the text. The theorems speak about that clock. The function `run_for` is there to make them visible.
 :::
 
 ### Pairs as numbers {#pairs}
@@ -378,21 +378,21 @@ We have programs, a clock and pairs. Now we can hire the first clerk.
 
 [Required]{.label .required}
 
-The first clerk always gives an answer. In our words: the test is a *total* computable function.
+The first clerk always gives an answer. In our words: the test computes a *total* function.
 
 A few signs for sets, in case you have not met them. $x \in A$ means that $x$ is a member of $A$. $\{x \mid \ldots\}$ is the set of all $x$ for which the condition after the bar holds. $\bar A$ is the **complement** of $A$: all natural numbers that are not in $A$. $A \cup B$ is the union, and $A \cap B$ the intersection. The **range** of a function is the set of its values. And a small box $\square$ marks the end of a proof.
 
 ::: {.callout-note title="Definition 1.4: decidable set" icon=false}
-A set $A$ of natural numbers is **decidable** if its membership test $\chi_A : \mathbb{N} \to \mathbb{N}$,
+A set $A$ of natural numbers is **decidable** if its **characteristic function** $\chi_A : \mathbb{N} \to \mathbb{N}$,
 
 $$\chi_A(x) = \begin{cases} 1 & \text{if } x \in A,\\ 0 & \text{if } x \notin A\end{cases}$$
 
-is a computable function.
+is computable. A program that computes $\chi_A$ is called a **test** for $A$.
 
-*Source: Enderton, p. 1, and p. 4 for the form with the membership test, which is called the characteristic function there.*
+*Source: Enderton, p. 1, and p. 4 for the form with the characteristic function. The word "test" is ours.*
 :::
 
-(The letter $\chi$ is the Greek "chi". You may find the same notion under the names *recursive set* or *computable set*.)
+Every set has a characteristic function, but only a decidable set has a test. (The letter $\chi$ is the Greek "chi". You may find the same notion under the names *recursive set* or *computable set*.)
 
 The even numbers are decidable, and so are the primes. The set of all numbers whose text contains the word `while` is decidable too: by P1 we go from the number to the text, and then we search in the text. So is the set of all texts that are valid Python, because the parser always comes to an end. Remember these two. They are questions about the *text* of a program, and the opening lecture has warned us that questions about its *behaviour* are of another kind.
 
@@ -514,9 +514,9 @@ $A$ is **co-enumerable** if its complement $\bar A$ is enumerable.
 
 The two ways of saying it agree. If a program halts exactly on the members of $A$, we let it return $1$ in place of its own result, whatever that is, and then it computes $c_A$.
 
-Compare $c_A$ with the membership test $\chi_A$ of a decidable set. They differ in one respect only: where the test says $0$, the function $c_A$ is silent. It is half of a test. Imagine a clerk with two lamps, one for yes and one for no. To get from $\chi_A$ to $c_A$, Enderton says, "we simply unscrew the No bulb" (p. 5). For us the dark lamp means an endless loop, because a program that stops, even with err, would still tell us something. What remains can leave us "waiting in vain for an answer, never sure whether to give up or to wait just a bit more" (p. 83).
+Compare $c_A$ with the characteristic function $\chi_A$. They differ in one respect only: where $\chi_A$ has the value $0$, the function $c_A$ is undefined. It is half of a test. Imagine a clerk with two lamps, one for yes and one for no. To get from $\chi_A$ to $c_A$, Enderton says, "we simply unscrew the No bulb" (p. 5). For us the dark lamp means an endless loop, because a program that stops, even with err, would still tell us something. What remains can leave us "waiting in vain for an answer, never sure whether to give up or to wait just a bit more" (p. 83).
 
-So every decidable set is enumerable: where the test would say no, we go into an endless loop. The empty set is enumerable, because $\omega$ halts nowhere. And the equations *without* a solution are an example of a co-enumerable set: here we can wait for the no.
+So every decidable set is enumerable: where the test would say no, we go into an endless loop. The empty set is enumerable, because the program `nowhere` halts on no input. And the equations *without* a solution are an example of a co-enumerable set: here we can wait for the no.
 
 The literature has many names for this notion: *recursively enumerable* (r.e.), *computably enumerable* (c.e.), *semidecidable*, *Turing-recognisable*. Look at these names. *Semidecidable* speaks of half a decision, and *Turing-recognisable* of a machine that recognises the members. Both fit our definition. The other two, and also the word "enumerable" itself, speak of a *list*, in which the members are counted out one after the other. But there is no list in the definition. Why should a set with half of a test have a list? This is what we have to find out now.
 
@@ -528,7 +528,7 @@ Note two things that we do *not* ask of a printer. The numbers need not come in 
 
 Post described the same thing in his address. Each element of the set "is at some time written down, and earmarked as belonging to the set", and once it has been placed there, "it stays there". A programmer would call it a log file to which one can only append.
 
-In Python a printer is a *generator*, a function with the word `yield` in it. A call such as `evens()` does not calculate anything yet. It only gives us a fresh printer. Each `next(...)` lets the printer run up to the next `yield` and hands us the value that stands there. With `next(printer, None)` we get `None` if the printer has stopped. For us one `next` is one step. In a step a printer yields a number, or `None` if it has nothing to print yet. So we must write our printers in such a way that every `next` comes back.
+In Python a printer is a *generator*, a function with the word `yield` in it. A call such as `evens()` does not calculate anything yet. It only gives us a fresh printer. Each `next(...)` lets the printer run up to the next `yield` and hands us the value that stands there. With `next(printer, None)` we get `None` if the printer has stopped. For us one `next` is one step. In a step a printer yields a number, or `None` if it has nothing to print yet. So we must write our printers in such a way that every `next` comes back. Our code also assumes that a printer raises no exception. One that does would first have to be wrapped in `try`.
 
 **Python**
 
@@ -751,7 +751,7 @@ def hailstoneWithin : Nat → Nat → Bool
 By the theorem there is also a printer for $H_0$. It takes all programs, all at once, and prints the number of each one that has come to an end.
 :::
 
-> **Not possible in Lean 4** as an ordinary function, for the reason that we know already: Lean has no `exec`. In Python `domain_to_pairs` and `pairs_to_printer` do the work.
+> **Not shown in Lean 4.** We should first have to write a clock for program texts. This is possible, as we said, but long. In Python `domain_to_pairs` and `pairs_to_printer` do the work.
 
 We shall meet $H_0$ again in lecture 3. There we shall see that the second clerk is the best that one can have for it.
 
@@ -1103,12 +1103,12 @@ What has this to do with programs? By P1 all programs stand in one list $p_0, p_
 
 (c) The sets that are not decidable cannot be put into a list.
 
-*Source: Enderton, p. 2 for (a), and p. 158 for functions. For (b) the book names a set, on pp. 10 and 84. We shall meet it in lecture 2.*
+*Source: Enderton, p. 2 for (a) and (c), and p. 158 for functions. For (b) the book names a set, on pp. 10 and 84. We shall meet it in lecture 2.*
 :::
 
-**Proof.** (a) Let $A_n$ be the set that $p_n$ decides, if $p_n$ computes a membership test, and the empty set otherwise. This list contains every decidable set. By the theorem there is a set that is not in it. (b) The same, but now $A_n$ is the set of all inputs on which $p_n$ halts. By the definition this list contains every enumerable set. (c) Suppose that all undecidable sets stood in a list. We could then take sets in turn from this list and from the list in (a), and we should have a list of all sets, against the theorem. $\square$
+**Proof.** (a) Let $A_n$ be the set that $p_n$ decides, if $p_n$ is a test for some set, and the empty set otherwise. This list contains every decidable set. By the theorem there is a set that is not in it. (b) The same, but now $A_n$ is the set of all inputs on which $p_n$ halts. By the definition this list contains every enumerable set. (c) Suppose that all undecidable sets stood in a list. We could then take sets in turn from this list and from the list in (a), and we should have a list of all sets, against the theorem. $\square$
 
-The same holds for functions. The membership test of a set that is not decidable is a function from the natural numbers to $\{0, 1\}$, and it is not computable. It exists, and no program computes it.
+The same holds for functions. The characteristic function $\chi_A : \mathbb{N} \to \mathbb{N}$ of a set $A$ that is not decidable is total, its only values are $0$ and $1$, and it is not computable. It exists, and no program computes it.
 
 Point (c) says something remarkable. The decidable sets fit into one list, and the undecidable ones do not. In this sense nearly every set is undecidable. The sets with a test, among them all the sets that you have ever used in a program, are the rare exception.
 
@@ -1120,7 +1120,7 @@ In the proof of (a) we have not claimed that a program can produce the list $A_0
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 1. No. The set of all natural numbers is enumerable, every set is a subset of it, and some set is not enumerable.
-2. No. Every set is the union of the sets $\{x\}$ for its members $x$, and each of these is finite and therefore enumerable. In 1.9 (d) we asked for more: one single printer had to print the members of all the $A_i$ together with their numbers.
+2. No. Take a set $A$ that is not enumerable. It is infinite, and it is the union of the sets $\{x\}$ for its members $x$. Each of these is finite and therefore enumerable. In 1.9 (d) we asked for more: one single printer had to print the members of all the $A_i$ together with their numbers.
 :::
 :::
 
