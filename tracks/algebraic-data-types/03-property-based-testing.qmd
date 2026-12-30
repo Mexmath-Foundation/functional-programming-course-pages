@@ -530,8 +530,16 @@ example (amount people : Nat) (h : people > 0) : (split amount people).sum = amo
   plausible                                     -- compilation error: a counterexample
 ```
 
+The first of the three sentences has a name of its own. The bill goes in, the parts come out, and one thing is the same before and after: the sum of money.
+
+::: {.callout-note title="Definition: invariant" icon=false}
+An **invariant** is something that an operation does not change: a quantity that stays the same, or a statement that was true before and is still true after.
+:::
+
+For `split` it is a quantity, the sum. A statement can be an invariant too. If a list is ordered and we put a number into its right place, the list is still ordered. (We shall test this [below](#habits).) In Lean 2 a whole data structure will depend on such a statement: [the promise of a search tree](05-lean-2-the-set-as-a-tree.qmd#the-promise). (The other two sentences are not invariants. That the split is fair says something about the result only.)
+
 ::: {.callout-important title="Pattern 4: some things never change"}
-Ask what must be preserved, or what is easy to check afterwards: a sum, a length, the set of elements, an order. The result may be hard to find and still easy to check.
+Ask what must be preserved (the invariant), or what is easy to check afterwards: a sum, a length, the set of elements, an order. The result may be hard to find and still easy to check.
 :::
 
 ### Twice is the same as once {#idempotence}
