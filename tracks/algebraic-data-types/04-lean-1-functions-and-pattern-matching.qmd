@@ -58,7 +58,7 @@ def valentine : DateInYear := { month := .february, day := ⟨14, by decide⟩ }
 def nonsense : DateInYear := { month := .february, day := ⟨31, by decide⟩ }  -- compilation error
 ```
 
-(The line with `deriving` asks Lean 4 to write two things for us: how to print a month, and how to find out whether two months are equal. It looks like magic, but it has a name: *type classes*. They have a lecture of their own in the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track.)
+(The line with `deriving` asks Lean 4 to write two things for us: how to print a month, and how to find out whether two months are equal. `Repr` and `DecidableEq` are the names of two *type classes*. Type classes have a lecture of their own in the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track.)
 
 The line with `abbrev` gives a name to a type. Read `{ d : Nat // 1 ≤ d ∧ d ≤ last }` as "the natural numbers $d$ **such that** $1 \le d$ and $d \le$ `last`". The sign `//` means "such that", and `∧` means "and". (Be careful: `//` is *not* a comment here, as it is in C or Java, and it is not the division of Python either. A comment in Lean 4 begins with `--`.)
 
@@ -106,7 +106,7 @@ We want to find as many mistakes as possible **before the program runs**. So we 
 A best friend does not know everything, and it is good to know where the limits are.
 
 - The compiler checks that you have *thought of* every case. It does not know whether your answer is *right*. If we write that April has $31$ days, it is content.
-- By [Rice's theorem](../../opening/02-rice-theorem-informally.qmd#the-theorem) no checker can answer every interesting question about every program. A compiler that is never wrong has to refuse some good programs as well. [We shall meet one](#termination).
+- By [Rice's theorem](../../opening/02-rice-theorem-informally.qmd#the-theorem) no checker can answer every interesting question about every program. A compiler that always answers, and never accepts a bad program, has to refuse some good programs as well. [We shall meet one](#termination).
 - An exact type has a price. When lecture 2 had found the exact type of dates, it said: "try to write the function 'the next day' for it, and you will miss the three plain numbers."
 - In Python the "compiler" is mypy. It is a separate program, and somebody has to run it.
 
@@ -942,7 +942,7 @@ except AttributeError as error:
     # FrozenInstanceError cannot assign to field 'day'
 ```
 
-In Lean 4 there is no such sentence in the language. In Python the word `frozen` protects us. mypy says that the field "is read-only", and if nobody has asked mypy, Python stops the program in the right place. Without `frozen=True` both would be silent, and the first lecture would move to 5 January, for everybody who uses it.
+In Lean 4 there is no such sentence in the language. (You get a second message too, a type mismatch: Lean 4 takes `date.day` for the result of the function, and this is a `Nat` and not a `Date`.) In Python the word `frozen` protects us. mypy says that the field "is read-only", and if nobody has asked mypy, Python stops the program in the right place. Without `frozen=True` both would be silent, and the first lecture would move to 5 January, for everybody who uses it.
 
 > **Partly in Python:** values that cannot be changed. We have to ask for it with `frozen=True`, for every class.
 
@@ -1507,7 +1507,7 @@ partial def nextLeapYear (year : Nat) : Nat :=
 
 It says: I know that you cannot see the end, let me run it all the same. This is allowed, and it has a price. Lean 4 will not let us *prove* anything about what this function calculates.
 
-The word is a good one. A **partial** function is one that may have no answer for some arguments. A search without a limit can lead to such a function: if there is nothing to find, it never comes back. (Ours always finds a year, but Lean 4 does not know this.) In the [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd} track this search is called the *$\mu$ operator*, and the functions that one can build from zero and "plus one" with composition, primitive recursion and this search are the **partial recursive functions**. (The [historical overview](../../opening/01-historical-overview.qmd#counting-down-to-zero) tells how they were found.) They are exactly the functions on natural numbers that a computer can calculate, if it has enough time and memory.
+The word is a good one. A **partial** function is one that may have no answer for some arguments. A search without a limit can lead to such a function: if there is nothing to find, it never comes back. (Ours always finds a year, but Lean 4 does not know this.) In the [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd} track this search is called the *$\mu$ operator*, and the functions that one can build from zero, "plus one" and the functions that return one of their arguments, by composition, primitive recursion and this search are the **partial recursive functions**. (The [historical overview](../../opening/01-historical-overview.qmd#counting-down-to-zero) tells how they were found.) They are exactly the functions on natural numbers that a computer can calculate, if it has enough time and memory.
 
 The third way is the most interesting one, because it changes the question. Do not search for ever. Search with a limit.
 
@@ -1738,6 +1738,8 @@ issue: 28 = 31 does not hold
 
 $27$ days after the first lecture it is 31 January. The first step leads to 28 February, and the 31 is forgotten. The second step does not bring it back. Nothing has to be repaired here. But now we know what our decision means, and we can tell the people who use our calendar. Two months after the 31st of a month it is not always the 31st, even if that month has one.
 
+(Not every run finds this. Only a few days of a year lead to a counterexample, and in $100$ runs each of the two tools found one $99$ times. One run was green, for a sentence that is false.)
+
 ### A mistake that the test does not find {#habit}
 
 And now the most important example of this section. A colleague says: "Why is your `isLeap` so long? Every fourth year. Test it, if you do not believe me."
@@ -1815,7 +1817,7 @@ theorem twelve_months_later (month : Month) : monthsAfter 12 month = month := by
   cases month <;> rfl
 ```
 
-`cases month` makes twelve cases out of one, and `rfl` says for each of them: calculate both sides, they are the same. (The name is short for *reflexivity*. Equality is a [reflexive relation](https://en.wikipedia.org/wiki/Reflexive_relation): every value is equal to itself, $a = a$. When both sides have been calculated, nothing more than this is left to prove.) In lecture 2 we [tested all eight payments](02-the-algebra-of-algebraic-data-types.qmd#benefit-tests) of a café and called it "as good as a proof". Here Lean 4 agrees.
+`cases month` makes twelve cases out of one, `<;>` means "and then in each of them", and `rfl` says: calculate both sides, they are the same. (The name is short for *reflexivity*. Equality is a [reflexive relation](https://en.wikipedia.org/wiki/Reflexive_relation): every value is equal to itself, $a = a$. When both sides have been calculated, nothing more than this is left to prove.) In lecture 2 we [tested all eight payments](02-the-algebra-of-algebraic-data-types.qmd#benefit-tests) of a café and called it "as good as a proof". Here Lean 4 agrees.
 
 **Always a real date.** Our first property was tested for a hundred numbers. But there are infinitely many, and nobody can look at each of them. We need one more idea, and you know it already. We begin with one step: if a date is real, the next day is real too.
 

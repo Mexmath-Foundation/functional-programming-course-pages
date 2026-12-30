@@ -568,7 +568,7 @@ Remember that the liar says *yes* in one case only: the first number is zero, an
 - `wrongLess a b` is true. Here $b$ is the *second* number, so $b$ is **not zero**.
 - `wrongLess b c` is true. Here $b$ is the *first* number, so $b$ **is zero**.
 
-For the honest `less` this is no problem: $0 < 1$ and $1 < 2$. For the liar both conditions can never be fulfilled together. So the law is true because it is never needed, and the test [is asleep](03-property-based-testing.qmd#habits). Lean 4 has told us. The Python test with `if` has said nothing at all. With `assume` in the place of `if`, Hypothesis reports it too. (`assume` throws an unsuitable case away and draws a new one. If it finds too few suitable cases, the test fails.)
+For the honest `less` this is no problem: $0 < 1$ and $1 < 2$. For the liar both conditions can never be fulfilled together. So the law is true because it is never needed, and the test [checks nothing at all](03-property-based-testing.qmd#habits). It is asleep. Lean 4 has told us. The Python test with `if` has said nothing at all. With `assume` in the place of `if`, Hypothesis reports it too. (`assume` throws an unsuitable case away and draws a new one. If it finds too few suitable cases, the test fails.)
 
 ```python
 @given(numerals, numerals, numerals)
@@ -709,7 +709,7 @@ type Tree[A] = Leaf | Node[A]
 
 ### What is `α`? {#type-parameter}
 
-Here is something new. `Numeral` was one type. But `Tree` has an argument, `(α : Type)`. The Greek letter `α` (alpha) is a **placeholder for a type**: "let `α` be some type". It is the type of the elements, and we leave it open, because the shape of a tree does not depend on what lies in its nodes.
+Here is something that `Numeral` did not have. `Numeral` was one type. But `Tree` has an argument, `(α : Type)`. You met the Greek letter `α` (alpha) in [lecture 1](01-types-and-other-animals.qmd#properties). It is a **placeholder for a type**: "let `α` be some type". Here it is the type of the elements, and we leave it open, because the shape of a tree does not depend on what lies in its nodes.
 
 If you have programmed in Java, C# or TypeScript, you know this as *generics*, and the placeholder as a *type parameter*. There one usually writes `Tree<T>`. In Python it is `Tree[A]`. The letter makes no difference.
 
@@ -718,8 +718,8 @@ When we *use* the type, we fill the gap, and every `α` in the declaration is re
 **Lean 4**
 
 ```lean
-#check Tree Numeral                                      -- Tree Numeral : Type
-#check Tree String                                       -- Tree String : Type
+#check Tree Numeral  -- Tree Numeral : Type
+#check Tree String   -- Tree String : Type
 
 def treeOfWords : Tree String := node leaf "hello" leaf
 ```
@@ -916,7 +916,7 @@ def insert(s: NumeralSet, x: Numeral) -> NumeralSet:
 
 Read the case in which `x` is less than the value. The result is `node (insert left x) value right`: a node with the same value, with the same right part, and with a left part that is the *answer* to a smaller question. The last line says: if `x` stands here already, this part of the tree stays as it is.
 
-(Give our `insert` a numeral, `insert small five`. If you write `insert small 5`, the message is long and confusing, because Lean 4 has another `insert` in its own library and tries both.)
+(Give our `insert` a numeral, for example `insert leaf (ofNat 5)`. If you write `insert leaf 5`, the message is confusing, because Lean 4 has another `insert` in its own library and tries that one too.)
 
 ::: {.callout-tip title="Worked example: putting in a five" icon=false}
 **Problem.** Take again the tree with $2$ at the top, $1$ to the left and $3$ to the right. Trace `insert` for $5$.
@@ -1611,7 +1611,7 @@ Python's sets are fast because they play a guessing game too, but another one th
 And they do have different hashes. We have changed the equality, but the hash was still written for us by the dataclass, from the *tree*. (An ordinary Python class is more careful. If it has its own `__eq__` and no `__hash__`, Python refuses to put its values into a set at all: "unhashable type". A frozen dataclass writes a hash for us, and here this help is a trap.)
 
 ::: {.callout-important title="Equal values must have equal hashes"}
-If you override the equality, override the hash too, so that $a = b$ always gives $\text{hash}(a) = \text{hash}(b)$.
+If you override the equality, override the hash too, so that whenever `a == b` is true, `hash(a) == hash(b)` is true as well.
 
 The other direction is not needed. Two different values may have the same hash. Then they lie in the same drawer, and `==` tells them apart.
 :::
@@ -1975,7 +1975,7 @@ Failing test case: test_a_set_is_a_subset_of_itself(
 )
 ```
 
-A one at the top, and a zero to the *right* of it. This is a tree that lies. The generator knows the type, the type knows nothing about the promise, and so the generator cannot know it either. If you replace `trees` by `sets`, in Lean 4 `NumeralSet` by `ProperSet`, the same property is green.
+A one at the top, and a zero to the *right* of it. This is a tree that lies. The generator knows the type, the type knows nothing about the promise, and so the generator cannot know it either. If you replace `trees` by `sets`, the same property is green. In Lean 4 you replace `NumeralSet` by `ProperSet`, and write `subset s.tree s.tree`.
 
 ::: {.callout-important title="The generator has to keep the promise too"}
 If a type has a promise, do not let the generator follow the type. Make the random values with the functions that keep the promise. Otherwise you test your program on values that it never builds.
@@ -2065,7 +2065,7 @@ What does Lean 4 answer to each line? One of them is an error.
 1. `0`. The predecessor of one is zero, and the predecessor of zero is zero again.
 2. `false`. Nothing is less than itself.
 3. An error. The digits `2` and `3` are not numerals, and Lean 4 does not know how to make numerals from them. Write `less two three`, or `less (ofNat 2) (ofNat 3)`.
-4. `less two : Numeral → Bool`. It is a function that is still waiting for its [second argument](04-lean-1-functions-and-pattern-matching.qmd#pattern-matching). It asks "are you greater than two?".
+4. `two.less : Numeral → Bool`. Lean 4 prints the call [with a dot](#dot-call), and this is the same as `less two`. It is a function that is still waiting for its [second argument](04-lean-1-functions-and-pattern-matching.qmd#a-function-that-is-still-waiting). It asks "are you greater than two?".
 :::
 :::
 
