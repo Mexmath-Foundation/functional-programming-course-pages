@@ -7,30 +7,21 @@ subtitle: "Computability, lecture 2: the universal function, the diagonal argume
 
 **Skills trained:** [the universal function, the set $K$ and the halting problem](index.qmd#skill-halting), [classifying a set](index.qmd#skill-classify).
 
-## Opening, alternative A: a table with holes {#a-table}
+## Opening, alternative A: an hour of waiting {#an-hour}
 
 [Required]{.label .required} · [\[TBD: two alternative openings, A and B. The lecturer chooses one, and the other is removed\]]{.tbd}
 
-Let us draw a very large table. It has a row for every program and a column for every natural number. In the cell where the row of a program meets the column of a number $x$, we write what the program returns on the input $x$. If it returns nothing, because it runs for ever or because it fails, we write a dash.
+You start a program and wait. After a minute there is no result. You get yourself a coffee. After an hour there is still no result, and now you have to decide something. Perhaps the program is only slow, and the result would come in the next second. Or perhaps there is a mistake in a loop, and it will never come. If you stop the program now, you may lose an hour of work. If you go on waiting, you may lose the whole day.
 
-Of course we can draw only a corner of it. Here are four programs that we know from the last lecture.
+Every programmer knows this situation, and every programmer has wished for a tool that helps. There are three things that we should like to ask it.
 
-| | $0$ | $1$ | $2$ | $3$ | $4$ | … |
-|---|---|---|---|---|---|---|
-| `successor` | $1$ | $2$ | $3$ | $4$ | $5$ | … |
-| `odd_only` | – | $1$ | – | $3$ | – | … |
-| `nowhere` | – | – | – | – | – | … |
-| `share` | – | $12$ | $6$ | $4$ | $3$ | … |
+- What will this program return?
+- Will it return anything at all?
+- Will it *always* return something, whatever input I give it?
 
-The whole table contains everything that programs can do. Every function that can be computed is one of its rows. Every Python program that has been written, and every one that will be written in a thousand years, has its row in it. It is a remarkable object, and it is quite well defined. Each cell holds a number or a dash, whether we know it or not.
+The first question is asked whenever we start a program. The second one is asked after an hour. The third one is asked by everybody who has to deliver a program on which others rely.
 
-What should we like to know about it? Point at a cell. Three questions come to mind.
-
-1. What is the number in this cell?
-2. Is there a number in this cell, or a dash?
-3. Is there a dash anywhere in this row?
-
-These are not idle questions. The first is asked whenever we start a program. The second is asked whenever a program has been running for an hour, and we wonder whether to wait. The third is asked by everybody who has to deliver a program that always answers.
+In this lecture we do not ask these questions about one program, but about all programs at once. This sounds like a much harder task. In fact it makes things easier, because all programs together have a clear shape, and we can draw it.
 
 ## Opening, alternative B: the fortune teller {#fortune-teller}
 
@@ -44,17 +35,36 @@ Try it. If the fortune teller says yes, the trickster pays $137$, and the answer
 
 The story is from a course at Stanford University. Notice how little the trickster needs. There is no doubt about the fortune teller's talent in general. Perhaps every other question would be answered correctly. The trickster has only made sure that one particular piece of the future *depends on the answer*, and turns out the other way.
 
-Now replace the fortune teller by a program that claims to know the future of all other programs: whether they will come to an end. We should very much like to have it. And replace the trickster by a program too. At the end of this lecture we shall know exactly why there can be no such fortune teller. But a story is not a proof. For the proof we need a place where all programs and all their futures stand together, and we begin by building it: a table with a row for every program and a column for every input.
+Now replace the fortune teller by a program that claims to know the future of all other programs: whether they will come to an end. We should very much like to have it. And replace the trickster by a program too. At the end of this lecture we shall know exactly why there can be no such fortune teller. But a story is not a proof. For the proof we need a place where all programs and all their results stand together.
 
-## What the last lecture left open {#left-open}
+## The table {#the-table}
 
 [Required]{.label .required}
 
-The [last lecture](01-algorithms-decidable-enumerable.qmd#next) ended with two questions. We had proved that some sets have no test. But we could not name one, apart from Hilbert's equations, for which we only reported the result. And we did not know whether the second clerk, who has only a printer, is really weaker than the first, who has a test. In other words: is there a set that is enumerable and not decidable?
+Let us draw a very large table. It has a row for every program and a column for every natural number. In the cell where the row of a program meets the column of a number $x$, we write what the program returns on the input $x$. If it returns nothing, because it runs for ever or because it fails, we write a dash.
 
-Today one set answers both questions, and it can be read off the table of all programs. We go there in three steps. First we make the table precise, and we find a single program that can fill in every cell that has a number. Then we walk down the diagonal of the table and change every value. And then we see what this small operation destroys.
+Of course we can draw only a small part of it. Here are the rows of four programs that we know from the [last lecture](01-algorithms-decidable-enumerable.qmd#model). In the full table they are far apart.
 
-As before, a function is a partial function $f : \mathbb{N} \to \mathbb{N}$ unless we say otherwise, and a program *halts* on an input only if it returns a natural number there.
+| | $0$ | $1$ | $2$ | $3$ | $4$ | … |
+|---|---|---|---|---|---|---|
+| `successor` | $1$ | $2$ | $3$ | $4$ | $5$ | … |
+| `odd_only` | – | $1$ | – | $3$ | – | … |
+| `nowhere` | – | – | – | – | – | … |
+| `share` | – | $12$ | $6$ | $4$ | $3$ | … |
+
+Every computable function from $\mathbb{N}$ to $\mathbb{N}$ is one of the rows. And each cell holds a number or a dash, whether we know it or not.
+
+There are three questions that we can ask about this table.
+
+1. **The cell.** What is the number in this cell?
+2. **The dash.** Is there a number in this cell, or a dash?
+3. **The row.** Is there a dash anywhere in this row?
+
+The last lecture ended with [two questions](01-algorithms-decidable-enumerable.qmd#next) of its own. We had proved that some sets have no test. But we could not name one, apart from Hilbert's equations, for which we only reported the result. And we had not proved that the second clerk, who has only a printer, is really weaker than the first, who has a test. In other words: is there a set that is enumerable and not decidable?
+
+Today one set answers both, and it can be read off the table. We go there in three steps. First we give the rows their numbers, and find a single program that can tell us the number in any cell, if there is one. Then we walk down the diagonal of the table and change every value. And then we look at what follows from this small change.
+
+As before, we write $f : \mathbb{N} \to \mathbb{N}$ for a partial function, and say so if it is total. A program *halts* on an input only if it returns a natural number there.
 
 ## Programs are numbers {#programs-are-numbers}
 
@@ -62,7 +72,9 @@ As before, a function is a partial function $f : \mathbb{N} \to \mathbb{N}$ unle
 
 The rows of a table need numbers. By fact P1 of the last lecture every program is a finite text, and all texts can be put into one list. Let us do this carefully once.
 
-We use $96$ symbols: the new line and the $95$ symbols of an ordinary keyboard. Now we read a text as a number, in the same way as we read a string of digits. In the decimal system a digit is worth ten times as much as the same digit one place further to the right. Here the factor is $96$, and our "digits" go from $1$ to $96$. Because there is no digit zero, nothing is counted twice: every text has exactly one number, and every natural number belongs to exactly one text. The empty text has the number $0$.
+We use $96$ symbols: the new line and the $95$ symbols of an ordinary keyboard. Now we read a text as a number, in the same way as we read a string of digits. In the decimal system a digit is worth ten times as much as the same digit one place further to the right. Here the factor is $96$, and our "digits" go from $1$ to $96$. Because there is no digit zero, nothing is counted twice: every text has exactly one number, and every natural number belongs to exactly one text. The empty text has the number $0$. A new line followed by a space has the digits $1$ and $2$, and so its number is $1 \cdot 96 + 2 = 98$.
+
+From now on a *text* is a text in these $96$ symbols. We lose no function by this. Other symbols in a Python program can be avoided. A tab, for example, can be replaced by spaces.
 
 **Python**
 
@@ -82,6 +94,7 @@ def decode(n):
         symbols.append(ALPHABET[digit])
     return "".join(reversed(symbols))
 
+# as in lecture 1, but without the empty line at the beginning
 successor = "def f(x):\n    return x + 1\n"
 
 print(encode(successor))
@@ -117,11 +130,11 @@ def successor : String := "def f(x):\n    return x + 1\n"
 (The function `go` in Lean 4 has one argument more than Python needs. It counts the steps that are left, so that Lean can see that the search for digits ends. We begin with $n$ steps, and this is always enough.)
 
 ::: {.callout-note title="Definition 2.1: the numbering of programs" icon=false}
-We fix a list $p_0, p_1, p_2, \ldots$ of all texts, such that a program can go from the number $n$ to the text $p_n$ and from the text back to its number.
+Let $p_n$ be the text with the number $n$. So $p_0, p_1, p_2, \ldots$ is a list of all programs, and a program can go from $n$ to $p_n$ and back.
 
-We write $\varphi_n : \mathbb{N} \to \mathbb{N}$ for the partial function that the program $p_n$ computes. The number $n$ is called **a number of** the function $\varphi_n$.
+We write $\varphi_n : \mathbb{N} \to \mathbb{N}$ for the partial function that the program $p_n$ computes. If $f = \varphi_n$, then the number $n$ is called an **index** of the function $f$.
 
-*Source: Enderton, pp. 7 and 8. The book writes $[\![n]\!]$ for our $\varphi_n$, and on p. 65 it calls $n$ an "index" of the function.*
+*Source: Enderton, pp. 7 and 8. The book writes $[\![n]\!]$ for our $\varphi_n$. The word "index" is on p. 65.*
 :::
 
 (The letter $\varphi$ is the Greek "phi".) So $\varphi_n(x)$ is the number in row $n$ and column $x$ of our table, and $\varphi_n(x)\uparrow$ means that there is a dash.
@@ -130,18 +143,18 @@ Look at the first texts of the list: the empty text, a new line, a space, an exc
 
 This looks wasteful, but it is very convenient. *Every* number is the number of a program, and *every* program computes a partial function. We never have to say "if $n$ is the number of a proper program".
 
-One more thing will be useful. A function does not have only one number.
+One more thing will be useful. A function can have many indices.
 
 ::: {.callout-tip title="Worked example" icon=false}
-**Problem.** Show that every computable partial function $f : \mathbb{N} \to \mathbb{N}$ has infinitely many numbers.
+**Problem.** Show that every computable partial function $f : \mathbb{N} \to \mathbb{N}$ has infinitely many indices.
 
-**Solution.** Some program computes $f$. We add a line with a comment at the end, for example `# 1`. The text is different, so its number is different, but the program does the same as before. We can also add `# 2`, or `# 3`, and so on. Each of these programs computes $f$, and each has a number of its own.
+**Solution.** Some program computes $f$. We add a line with a comment at the end, for example `# 1`. The text is different, so its number is different, but the program does the same as before. We can also add `# 2`, or `# 3`, and so on. Each of these programs computes $f$, and each has a number of its own. All these numbers are indices of $f$.
 :::
 
-So there are many equal rows in the table. A row is a *program*. A function may stand in many rows.
+So there are many equal rows in the table. Each row belongs to one program and shows the function that this program computes. The same function may stand in many rows.
 
 ::: {.callout-warning title="Check yourself" icon=false}
-1. How many numbers $n$ are there with $\varphi_n = \omega$?
+1. How many indices has $\omega$?
 2. Two programs have different numbers. Can we conclude that they compute different functions?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
@@ -154,11 +167,13 @@ So there are many equal rows in the table. A row is a *program*. A function may 
 
 [Required]{.label .required}
 
-Now to the first question. Somebody points at the cell in row $n$ and column $x$. Can a program tell us what is in it?
+Now to the first question, the one about the cell. Somebody points at the cell in row $n$ and column $x$. Can a program tell us which number is in it?
 
-This is easy to answer, because we do it every day. We take the number $n$, find the text $p_n$, and run it on $x$. Enderton describes the procedure in one sentence: "Given $w$ and $x$, decode $w$ to see what it says to do with $x$, and then do it."
+This is easy to answer, because we do it every day. We take the number $n$, find the text $p_n$, and run it on $x$. Enderton describes the procedure in one sentence: "Given $w$ and $x$, decode $w$ to see what it says to do with $x$, and then do it" (p. 7). Here $w$ is our $n$.
 
 The important word is *program*. We do not need a new program for every row. One single program does the work of all of them.
+
+In the next definition we need a sign. If $U : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ is a function of two arguments and we keep the first one fixed at $n$, what remains is a function of $x$ alone. We write it as $x \mapsto U(n, x)$. In a table, it is one row.
 
 ::: {.callout-note title="Definition 2.2: universal function" icon=false}
 Let $F$ be a set of partial functions from $\mathbb{N}$ to $\mathbb{N}$. A partial function $U : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ is **universal** for $F$ if
@@ -181,9 +196,9 @@ is computable, and it is universal for the set of all computable partial functio
 *Source: Enderton, p. 7 informally, and p. 65, where it is called the enumeration theorem.*
 :::
 
-**Proof.** $U$ is computable: from $n$ we find the text $p_n$, and by fact P2 of the last lecture there is a program, the interpreter, that takes the text $p_n$ and the input $x$ and does what $p_n$ does on $x$. If $p_n$ does not halt on $x$, then neither does this program, and this is right, because $U(n, x)$ is undefined.
+**Proof.** $U$ is computable: from the code $\mathrm{pair}(n, x)$ we find $n$, $x$ and the text $p_n$, and by fact P2 of the last lecture there is a program, the interpreter, that takes the text $p_n$ and the input $x$ and does what $p_n$ does on $x$. If $p_n$ does not halt on $x$, then neither does this program, and this is right, because $U(n, x)$ is undefined.
 
-$U$ is universal: for every $n$ the row $x \mapsto U(n, x)$ is the function $\varphi_n$, and it is computable, because the program $p_n$ computes it. In the other direction, let $f$ be a computable partial function. Some program computes it. This program is a text, so it is $p_n$ for some $n$. Then $f = \varphi_n$, and this is a row of $U$. $\square$
+$U$ is universal: for every $n$ the row $x \mapsto U(n, x)$ is the function $\varphi_n$, and it is computable, because the program $p_n$ computes it. In the other direction, let $f : \mathbb{N} \to \mathbb{N}$ be a computable partial function. Some program computes it. This program is a text, so it is $p_n$ for some $n$. Then $f = \varphi_n$, and this is a row of $U$. $\square$
 
 **Python**
 
@@ -213,25 +228,25 @@ Three lines are enough, because Python brings its own interpreter with it. The w
 def universal (p : String) (x : Nat) : Nat := exec p x      -- compilation error
 ```
 
-> **Not possible in Lean 4.** Lean answers that it does not know the name `exec`. There is no function in Lean that takes the text of an arbitrary Lean function and runs it. (Tools *around* Lean can do it. The command `#eval` runs a text that you have written.) This is not an omission. In a moment we shall see that such a function cannot be added.
+> **Not possible in Lean 4.** Lean answers that it does not know the name `exec`. This alone proves nothing. Perhaps the function only has another name? But there is no *ordinary* Lean function of the type `String → Nat → Nat` that runs the text of every ordinary Lean function. (The machinery inside Lean can run a text, of course, and the command `#eval` uses it. But this machinery makes no promise that it halts.) This is not an omission. In the next section we shall see the reason.
 
-The idea is older than any computer that could make use of it. You have met it in the historical overview, in the section [What a computation is](../../opening/01-historical-overview.qmd#what-a-computation-is), as Turing's universal machine of 1936. Today we call it an interpreter, or an operating system, or simply a computer: one machine that does whatever the program tells it to do. For this it is necessary that a program can be *data*. Enderton has a short formula for it: "One person's program is another person's data."
+The idea is older than any computer that could make use of it. You have met it in the historical overview, in the section [What a computation is](../../opening/01-historical-overview.qmd#what-a-computation-is), as Turing's universal machine of 1936. Today we call it an interpreter, or an operating system, or simply a computer: one machine that does whatever the program tells it to do. For this it is necessary that a program can be *data*. Enderton has a short formula for it: "One person's program is another person's data" (p. 6).
 
-So the first of our three questions has a good answer. If there is a number in the cell, one program finds it. If there is a dash, the program runs for ever or fails. We have a yes that we can wait for, once again.
+So the question about the cell has a good answer. If there is a number in the cell, one program finds it. If there is a dash, the program runs for ever or fails. We have a yes that we can wait for, once again.
 
 ::: {.callout-warning title="Check yourself" icon=false}
 Is the function $U$ total?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
-No. If $n$ is a number of $\omega$, then $U(n, x)$ is undefined for every $x$.
+No. If $n$ is an index of $\omega$, then $U(n, x)$ is undefined for every $x$.
 :::
 :::
 
 ::: {.callout-warning title="Check yourself: a table without holes" icon=false}
-Let $V(m, x)$ be the following: read $m$ as the code of a pair $\mathrm{pair}(n, s)$. If $p_n$ halts on $x$ within $s$ steps, then $V(m, x)$ is its result. Otherwise $V(m, x) = 0$. Is $V : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ computable? Is it total? Is it universal for the set of all computable partial functions?
+Let $R : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ be the following function. To find $R(m, x)$, read $m$ as the code of a pair, $m = \mathrm{pair}(n, s)$. If $p_n$ halts on $x$ within $s$ steps, then $R(m, x)$ is its result. Otherwise $R(m, x) = 0$. Is $R$ computable? Is it total? Is it universal for the set of all computable partial functions?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
-It is computable and total, because the clock always answers. It is not universal for this set. Every row of $V$ is a total function, and so $\omega$, which is computable, is not a row.
+It is computable and total, because the clock always answers. It is not universal for this set. Every row of $R$ is a total function, and so $\omega$, which is computable, is not a row.
 :::
 :::
 
@@ -241,25 +256,25 @@ It is computable and total, because the clock always answers. It is not universa
 
 [Required]{.label .required}
 
-Endless loops look like an accident. No programmer wants one. Perhaps our languages are only badly made, and a better one would allow us to write all the useful programs and none that runs for ever. In such a language the third question would have a simple answer: there is no dash in any row.
+Endless loops look like an accident. No programmer wants one. Perhaps our languages are only badly made, and a better one would allow us to write all the useful programs and none that runs for ever. In such a language the question about the row would have a simple answer: there is no dash in any row.
 
-Such languages do exist. Take away `while` and recursion from Python and keep only `for` loops over a range that is fixed before the loop starts. Then every program that does not fail comes to an end. Enderton describes a small language of this kind, the *loop programs* (pp. 21 and 22), and says of it: a loop program "always halts, no matter what". Can we still write everything that we want to write?
+Such languages do exist. Take a small part of Python: numbers, variables, addition and multiplication, `if`, and `for` loops over a `range` that is fixed before the loop starts. There is no `while`, no recursion, no other function from the library, and nothing that can fail. Then every program returns a number on every input. Enderton describes a small language of this kind, the *loop programs*, and says that such a program "always halts, no matter what" (pp. 21 and 22). Can we still write everything that we want to write?
 
-Let us be modest and ask only for total functions. We want a table without holes, whose rows are exactly the *total* computable functions, and a program that fills in its cells.
+Let us be modest and ask only for total functions. We want a table without dashes, whose rows are exactly the *total* computable functions, and a program that fills in its cells. (A language of the kind that we look for, together with its interpreter, would give us such a table: row $n$ belongs to its program number $n$.)
 
 ::: {.callout-important title="Theorem 2.4: no table for the total functions"}
-There is no computable function $V : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ that is universal for the set of all total computable functions from $\mathbb{N}$ to $\mathbb{N}$.
+There is no computable partial function $V : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ that is universal for the set of all total computable functions from $\mathbb{N}$ to $\mathbb{N}$.
 
-*Source: Enderton proves more, on p. 88: for every enumerable set of numbers of total functions there is a total computable function that has no number in this set. The proof is the same.*
+*Source: Enderton, p. 88, in another form: for every enumerable set of indices of total functions there is a total computable function that has no index in this set. The idea of the proof is the same.*
 :::
 
-**Proof.** Suppose that there is such a function $V$. All its rows are total, so $V$ is defined everywhere. Now we go down the diagonal and change every value. Let $d : \mathbb{N} \to \mathbb{N}$ be the function
+**Proof.** Suppose that there is such a function $V$. All its rows are total, so $V$ is defined everywhere. Now we go down the diagonal and change every value. Let $e : \mathbb{N} \to \mathbb{N}$ be the function
 
-$$d(n) = V(n, n) + 1.$$
+$$e(n) = V(n, n) + 1.$$
 
-It is total, because $V$ is. It is computable: calculate $V(n, n)$ and add one. So $d$ is a total computable function, and therefore it must be one of the rows of $V$. Let it be row number $k$. This means that $d(x) = V(k, x)$ for all $x$. We look at the place $x = k$:
+It is total, because $V$ is. It is computable: calculate $V(n, n)$ and add one. So $e$ is a total computable function, and therefore it must be one of the rows of $V$. Let it be row number $k$. This means that $e(x) = V(k, x)$ for all $x$. We look at the place $x = k$:
 
-$$V(k, k) = d(k) = V(k, k) + 1.$$
+$$V(k, k) = e(k) = V(k, k) + 1.$$
 
 No natural number is equal to itself plus one. So there is no such $V$. $\square$
 
@@ -279,12 +294,12 @@ rows = [
 def V(n, x):                        # a small table of total functions
     return run(rows[n], x)
 
-def d(n):
+def e(n):
     return V(n, n) + 1
 
 for n in range(5):
     print([V(n, x) for x in range(5)])
-print([d(n) for n in range(5)])
+print([e(n) for n in range(5)])
 # [0, 0, 0, 0, 0]
 # [0, 1, 2, 3, 4]
 # [0, 1, 4, 9, 16]
@@ -298,28 +313,28 @@ Go down the diagonal: $0, 1, 4, 8, 10$. The last line has $1, 2, 5, 9, 11$. It d
 **Lean 4**
 
 ```lean
-theorem no_total_universal (V : Nat → Nat → Nat) : ∃ d : Nat → Nat, ∀ k, d ≠ V k := by
+theorem no_total_universal (V : Nat → Nat → Nat) : ∃ e : Nat → Nat, ∀ k, e ≠ V k := by
   refine ⟨fun n => V n n + 1, ?_⟩
-  intro k h                                      -- suppose that d is row k
+  intro k h                                      -- suppose that e is row k
   have h' : V k k + 1 = V k k := congrFun h k    -- then look at place k
   omega                                          -- no number is equal to itself plus one
 ```
 
-As with Cantor's theorem, it is enough to read the first line. For every table `V` there is a function `d` that differs from every row. Lean has checked this for all tables at once.
+As with Cantor's theorem, it is enough to read the first line. For every table `V` there is a function `e` that differs from every row. Lean has checked this for all tables at once.
 
 ### What this means for a language {#price-of-totality}
 
 [Required]{.label .required}
 
-Imagine a programming language with three properties: every program in it halts on every input, the programs can be put into a list by a program, and we have an interpreter for it, written in Python. Let $I(n, x)$ be what the interpreter returns for program number $n$ of this language and the input $x$. Then $I$ is total and computable. By the proof above, the function $d(n) = I(n, n) + 1$ is total and computable too, and no program of our language computes it.
+Imagine a programming language with three properties. Every program in it halts on every input. A program can find the text of program number $n$ of this language, for every $n$. And we have an interpreter for the language, written in Python. Let $I : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ be the function whose value $I(n, x)$ is what program number $n$ of this language returns on $x$. Then $I$ is total and computable. By the proof above, the function $e : \mathbb{N} \to \mathbb{N}$ with $e(n) = I(n, n) + 1$ is total and computable too, and no program of our language computes it.
 
 So **every language of this kind misses some total function that a Python program can compute**. It does not matter how the language is made. If somebody extends it by the missing function, the new language misses another one.
 
-Enderton tells it as a story from a programming course. The students keep handing in programs that do not always halt. The annoyed teacher gives them a set of rules, such that every program that follows the rules is total. The price is that "there may be some total functions that can be programmed only by breaking the rules".
+Enderton tells it as a story from a programming course. The students keep handing in programs that do not always halt. The annoyed teacher gives them a set of rules. A program can check whether the rules are followed, and every program that follows them is total. The price is that "there may be some total functions that can be programmed only by breaking the rules" (p. 89).
 
-There is a second consequence. Which function did we miss? It was made from the interpreter $I$ by a very small step: put $n$ in both places, and add one. If the language can do such small steps, then it is $I$ itself that cannot be written in it. **A language in which every program halts cannot contain its own interpreter.**
+There is a second consequence. Which function did we miss? It was made from the interpreter $I$ by a very small step: put $n$ in both places, and add one. If the language can do such small steps, then it is $I$ itself that cannot be written in it. **A language in which every program halts, and in which one can use a number twice and add one, cannot contain its own interpreter.**
 
-And this explains the "Not possible in Lean 4" from above. An ordinary definition in Lean 4 always halts. If Lean had an ordinary function that runs every such definition, given as a text, then Lean could also define $d$, and we should have a contradiction. The gap in the table of Lean's functions is the price for the promise that they all halt. Most of the time it is a good bargain: you will write many programs in Lean 4 before you miss anything.
+And this explains the "Not possible in Lean 4" from above. An ordinary definition in Lean 4 always halts. If Lean had an ordinary function that runs every such definition, given as a text, then Lean could also define $e$, and we should have a contradiction. The missing interpreter is the price for the promise that all these functions halt. Most of the time it is a good bargain: you will write many programs in Lean 4 before you miss anything.
 
 ::: {.callout-warning title="Check yourself" icon=false}
 A friend has an idea. "Let us take the table of *all* programs and simply cross out the rows with a dash. What is left is a table of all total computable functions. You have just proved that this table does not exist!" What do you answer?
@@ -339,11 +354,29 @@ Let us try. Let $d : \mathbb{N} \to \mathbb{N}$ be the partial function
 
 $$d(n) = U(n, n) + 1 .$$
 
-If $U(n, n)$ is undefined, then $d(n)$ is undefined too: a dash plus one is a dash. This function is computable. So it is a row of the table, say row number $k$, and $d(k) = U(k, k)$. On the other hand, $d(k) = U(k, k) + 1$. "This looks like bad news", writes Enderton at this point, "we almost have proved that $1 = 0$."
+If $U(n, n)$ is undefined, then $d(n)$ is undefined too: a dash plus one is a dash. This function is computable: we run the interpreter on $(n, n)$ and add one to the result. So it is a row of the table, say row number $k$, and $d(k) = U(k, k)$. On the other hand, $d(k) = U(k, k) + 1$. "This looks like bad news", writes Enderton at this point, "we almost have proved that $1 = 0$" (p. 80).
 
-But remember what equality means for partial functions. Either both sides are defined and equal, or both sides are undefined. The first is impossible, so it must be the second. There is a dash at the place $(k, k)$, and there is no contradiction. The interpreter survives, because there is a hole in the table exactly where the argument strikes.
+But remember what equality means for partial functions. Either both sides are defined and equal, or both sides are undefined. The first is impossible, so it must be the second. There is a dash at the place $(k, k)$, and there is no contradiction. The interpreter survives, because there is a dash in the table exactly at the place that the argument uses.
 
-So the dashes are not an accident. The table needs them. And we can say even more: they cannot be repaired afterwards. We say that a function $g : \mathbb{N} \to \mathbb{N}$ **extends** a partial function $f : \mathbb{N} \to \mathbb{N}$ if $g(x) = f(x)$ for every $x$ in the domain of $f$. An extension keeps all the values and may fill in some of the dashes.
+So the dashes are not an accident. The table needs them. And we can say even more: they cannot be repaired afterwards. To say this exactly, we need one more word.
+
+::: {.callout-note title="Definition: extension" icon=false}
+Let $f : \mathbb{N} \to \mathbb{N}$ and $g : \mathbb{N} \to \mathbb{N}$ be partial functions. We say that $g$ **extends** $f$ if for every $x$ in the domain of $f$ the value $g(x)$ is defined and $g(x) = f(x)$.
+
+For functions of two arguments we use the word in the same way.
+
+*Source: Enderton, p. 80.*
+:::
+
+An extension keeps all the values, and it may fill in some of the dashes.
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Let $f : \mathbb{N} \to \mathbb{N}$ be the partial function with $f(x) = x / 2$ for even $x$ that is undefined for odd $x$. Find a total computable function that extends $f$.
+
+**Solution.** Let $g : \mathbb{N} \to \mathbb{N}$ be the total function whose value $g(x)$ is the whole part of $x / 2$. The program `return x // 2` computes it. For even $x$ we have $g(x) = f(x)$. For odd $x$ it does not matter what the value is. There are many other solutions, for example the one that returns $0$ for all odd $x$.
+:::
+
+Here it was easy to fill in the dashes. It is not always so.
 
 ::: {.callout-important title="Theorem 2.5: a function that cannot be completed"}
 The computable partial function $d : \mathbb{N} \to \mathbb{N}$ with $d(n) = U(n, n) + 1$ has no extension that is total and computable.
@@ -399,7 +432,7 @@ Here a partial function is a function into `Option Nat`, and `none` is the dash.
 2. Which partial functions extend $\omega$? Has $\omega$ a total computable extension?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
-1. In the step "$g(k)$ is defined". Without it, $U(k, k)$ could be a dash, and nothing would follow. The function $d$ extends itself, for example, and it is computable. It is only not total.
+1. In the step "$g(k)$ is defined". Without it, $U(k, k)$ could be a dash, and nothing would follow. The function $d$ extends itself, for example, and it is computable. It is just not total.
 2. All of them, because there is no value that would have to be kept. The constant function $0$ is a total computable extension of $\omega$. So *some* partial functions can be completed. The theorem names one that cannot.
 :::
 :::
@@ -408,14 +441,20 @@ Here a partial function is a function into `Option Nat`, and `none` is the dash.
 
 [Required]{.label .required}
 
-We can now answer the two questions from the last lecture. The key is the second question about our table: is there a number in this cell, or a dash? We ask it only for the cells on the diagonal.
+We can now answer the two questions from the last lecture. The key is the question about the dash: is there a number in this cell? We ask it only for the cells on the diagonal.
 
 ::: {.callout-note title="Definition: the set K" icon=false}
 $$K = \{n \mid \varphi_n(n)\downarrow\}$$
 
-A number $n$ is in $K$ if the program $p_n$ halts on its own number $n$.
+So $n$ is in $K$ if the program $p_n$ halts on its own number $n$. Here $n$ is used twice. It says which program we run, and it is the input as well.
 
 *Source: Enderton, pp. 9 and 80.*
+:::
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Take the programs `successor`, `nowhere` and `odd_only` from our table. Which of their numbers are in $K$?
+
+**Solution.** The number of `successor` is in $K$, because `successor` halts on every input, and so also on its own number. The number of `nowhere` is not in $K$, because `nowhere` halts on no input. The program `odd_only` halts exactly on the odd inputs. So its number is in $K$ if and only if this number is odd.
 :::
 
 ::: {.callout-important title="Theorem 2.6: K is enumerable and not decidable"}
@@ -430,11 +469,11 @@ The set $K$ is enumerable, and it is not decidable.
 
 $$g(n) = \begin{cases} d(n) & \text{if } n \in K,\\ 0 & \text{if } n \notin K.\end{cases}$$
 
-It is total: if $n \in K$, then $U(n, n)$ is defined, and so $d(n)$ is. It is computable: first we use the test for $K$. If the answer is yes, we calculate $d(n)$, and we know that this will come to an end. If the answer is no, we return $0$. And $g$ extends $d$, because $d(n)$ is defined only for $n \in K$. So $g$ is a total computable extension of $d$. By Theorem 2.5 there is none. So there is no test for $K$. $\square$
+It is total: if $n \in K$, then $U(n, n)$ is defined, and so $d(n)$ is. It is computable: first we use the test for $K$. If the answer is yes, we calculate $d(n)$, and we know that this will come to an end. If the answer is no, we return $0$. And $g$ extends $d$, because $d(n)$ is defined only for $n \in K$. So $g$ is a total computable extension of $d$. By Theorem 2.5 there is no such function. So there is no test for $K$. $\square$
 
-Here it is: a set without a test, and we can say in one line what it is. The set of all programs that halt on their own number. It is also the example that we were looking for in the office with the two clerks. For $K$ the second clerk has a printer, and the first clerk has nothing. **A list is less than a test.**
+Here it is, a set without a test, and we can say in one line what it is: the numbers of all programs that halt on their own number. It is also the example that we were looking for in the office with the two clerks. For $K$ the second clerk has a printer, and the first clerk has nothing. **A list is less than a test.**
 
-Let us watch the printer for $K$ on a few programs. We need the clock from the last lecture.
+Let us search for members of $K$ among a few programs. We need the clock from the last lecture.
 
 ::: {.callout-note collapse="true" title="The clock run_for and the pairs, from lecture 1" icon=false}
 ```python
@@ -504,9 +543,9 @@ def members_of_k(candidates, stages):
 print(members_of_k(programs, 100))      # ['successor', 'loop_if_even', 'slow']
 ```
 
-After a hundred stages three programs have been found. What about the other three? We know the answer, because we can *read* these short programs. `loop` never halts. `garbage` is not a program at all. And `loop_if_odd` runs for ever if its own number is odd, which is the case, because its text ends with a new line. But the printer does not know this. It has only found nothing yet.
+After a hundred stages three programs have been found. What about the other three? We know the answer, because we can *read* these short programs. `loop` never halts. `garbage` is not valid Python, so it fails. And `loop_if_odd` runs for ever if its own number is odd. This is the case: its text ends with a new line, which is the digit $1$, and everything before it contributes a multiple of $96$. But our search does not know this. It has only found nothing yet.
 
-> **Not possible in Lean 4** for programs in Lean, because we should need their interpreter. The core of the matter can be said and proved, though, and we shall do it [below](#trouble).
+> **Not shown in Lean 4.** We should first have to write a clock for program texts. This is possible but long, as we said in the last lecture. The core of the matter can be said and proved, though, and we shall do it [below](#trouble).
 
 ### The complement {#k-complement}
 
@@ -522,7 +561,7 @@ The complement $\bar K = \{n \mid \varphi_n(n)\uparrow\}$ is not enumerable. So 
 
 **Proof.** $K$ is enumerable. If $\bar K$ were enumerable too, then $K$ would be decidable by the [complementation theorem](01-algorithms-decidable-enumerable.qmd#post). But it is not. $\square$
 
-So no printer prints exactly the programs that do *not* halt on their own number. We can wait for the good news that a program has halted. For the bad news nobody can wait.
+So no printer prints exactly the numbers of the programs that do *not* halt on their own number. If a program halts, we shall see it one day. If it never halts, there is no moment at which we learn this, and no clever printer can change it for all programs.
 
 ::: {.callout-warning title="Check yourself" icon=false}
 In the last lecture somebody claimed: if $A$ and $B$ are enumerable, then so is $A \setminus B$, the set of all members of $A$ that are not in $B$. Show that this is false.
@@ -538,14 +577,20 @@ Take $A = \mathbb{N}$ and $B = K$. Both are enumerable. But $A \setminus B = \ba
 
 You may find the set $K$ a little artificial. Who gives a program its own number as input? But the question behind it is the one that every programmer asks: *does this program halt on this input?* Here it is as a set.
 
+::: {.callout-note title="Definition: the halting set H" icon=false}
 $$H = \{\mathrm{pair}(n, x) \mid \varphi_n(x)\downarrow\}$$
 
-In our table, $H$ is the set of all cells with a number, and $K$ is the part of it that lies on the diagonal. To decide $H$ is to answer the second question for every cell.
+So the code of the pair $(n, x)$ is in $H$ if the program $p_n$ halts on the input $x$.
+
+*Source: Enderton, pp. 8 and 80, where $H$ is a relation between two numbers.*
+:::
+
+In our table, $H$ stands for all the cells with a number. The set $K$ tells us which cells on the diagonal are among them. To decide $H$ is to answer the question about the dash for every cell.
 
 ::: {.callout-important title="Theorem 2.8: the halting problem"}
 The set $H$ is enumerable, and it is not decidable. There is no program that takes any $n$ and $x$, always halts, and answers whether the program $p_n$ halts on the input $x$.
 
-*Source: Enderton, pp. 80 and 81, and informally pp. 8 and 9.*
+*Source: Enderton, p. 85 for the first part, pp. 80 and 81 for the second; both informally on pp. 8 and 9.*
 :::
 
 **Proof.** *Enumerable.* The program that takes $\mathrm{pair}(n, x)$ and calculates $U(n, x)$ halts exactly on the members of $H$.
@@ -556,7 +601,13 @@ $$n \in K \iff \varphi_n(n)\downarrow \iff \mathrm{pair}(n, n) \in H .$$
 
 But there is no test for $K$, by Theorem 2.6. $\square$
 
-Look at the form of the second half. We did not go down a diagonal again. We said: *whoever can answer the questions about $H$ can also answer the questions about $K$*. And $K$ is hopeless, so $H$ is hopeless too. This way of arguing is called a **reduction**, and it is the subject of the next lecture. With it one undecidable set gives us a whole gallery of others.
+Look at the form of the second half. We did not go down a diagonal again. We said: *whoever can answer the questions about $H$ can also answer the questions about $K$*. And $K$ has no test, so $H$ has none either. This way of arguing is called a **reduction**, and it is the subject of the next lecture. With it one undecidable set gives us a whole gallery of others.
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Let $Z$ be the set of all $\mathrm{pair}(n, x)$ with $\varphi_n(x) = 0$. Show that $Z$ is enumerable.
+
+**Solution.** We describe a program that halts exactly on the members of $Z$. Given $\mathrm{pair}(n, x)$, it calculates $U(n, x)$. If this ends with the result $0$, it returns $1$. If it ends with another result, it goes into an endless loop. And if $U(n, x)$ is undefined, our program does not halt either, which is right.
+:::
 
 ### What the theorem says, and what it does not say {#what-undecidable-means}
 
@@ -564,13 +615,13 @@ Look at the form of the second half. We did not go down a diagonal again. We sai
 
 The theorem is often quoted in a form that is stronger than what we have proved. Three remarks may help.
 
-**It is about one test for all programs.** For a particular program we may know the answer very well. We know that `successor` halts on every input, and that `nowhere` halts on none. There are tools that find endless loops in a great many programs, and they are useful. The theorem says only that no tool finds the right answer for *every* program and *every* input. Whatever tool you have, there is a program about which it is wrong or silent.
+**It is about one test for all programs.** For a particular program we may know the answer very well. We know that `successor` halts on every input, and that `nowhere` halts on none. There are tools that find endless loops in a great many programs, and they are useful. The theorem says only that no tool finds the right answer for *every* program and *every* input. Whatever tool you have, there are a program and an input for which it is wrong or silent.
 
-**It is not about a lack of time or of cleverness.** We gave the program as much memory and as much time as it liked, and we did not ask how it works.
+**It is not about a lack of time or of cleverness.** We allowed the test as much memory and as much time as it needs, and the proof did not ask how the test works.
 
 **A single question is never undecidable.** Take the question whether $p_{17}$ halts on $5$. The answer is yes or no. So one of the programs `return 1` and `return 0` answers it correctly, just as in the [last lecture](01-algorithms-decidable-enumerable.qmd#without-knowing-how) with Goldbach's conjecture. Only a *set*, with its infinitely many questions, can be undecidable.
 
-And with a clock, the problem disappears altogether. The set of all $\mathrm{pair}(\mathrm{pair}(n, x), s)$ for which $p_n$ halts on $x$ *within $s$ steps* is decidable. The clock is a test for it. It is the word "ever" that makes the question hard.
+And with a clock, the problem disappears altogether. The set of all $\mathrm{pair}(\mathrm{pair}(n, x), s)$ for which $p_n$ halts on $x$ *within $s$ steps* is decidable. The clock is a test for it. The halting problem is hard only because it sets no limit on the number of steps.
 
 ::: {.callout-warning title="Check yourself" icon=false}
 Which of these sets are decidable? Which are enumerable?
@@ -590,12 +641,12 @@ Which of these sets are decidable? Which are enumerable?
 
 [Required]{.label .required}
 
-In the [historical overview](../../opening/01-historical-overview.qmd#what-a-computation-is) you saw another proof. Somebody offers us a function `halts`. We write a program `trouble`, which asks `halts` about itself and then does the opposite. It was a story then. We now have everything that we need to make a proof of it.
+In the [historical overview](../../opening/01-historical-overview.qmd#what-a-computation-is) you heard another argument. Somebody offers us a function `halts`. We write a program `trouble`, which asks `halts` what its input would do with itself, and then does the opposite. Finally we give `trouble` to itself. It was told informally then. We now have everything that we need to make a proof of it.
 
-::: {.callout-important title="Theorem 2.9: K is not decidable, a second time"}
+::: {.callout-important title="Theorem 2.9: no printer for the complement of K, proved directly"}
 No program halts exactly on the members of $\bar K$. So $\bar K$ is not enumerable, and $K$ is not decidable.
 
-*Source: Enderton, pp. 8 to 10. The function $f$ there is computed by our program $t$, if there is a test for $K$.*
+*Source: Enderton, pp. 8 to 10. The function $f$ there has the same domain as the function that our program $t$ would compute. The book starts from a test for $H$, and not for $K$.*
 :::
 
 **Proof.** Suppose that a program $t$ halts exactly on the members of $\bar K$. This program is a text, and so it has a number $m$, that is, $t = p_m$. Does $t$ halt on its own number $m$?
@@ -607,9 +658,9 @@ Both are impossible, and so there is no such program. Hence $\bar K$ is not enum
 
 And if there were a test for $K$, we could write the program $t$ at once: on the input $n$, ask the test whether $n \in K$. If the answer is yes, go into an endless loop. If the answer is no, return $0$. This program halts exactly on the members of $\bar K$. $\square$
 
-The second part is `trouble`, word for word. It asks about its input, and it loops if the input halts. The only difference is that we speak of numbers now. In the overview, `trouble` was given to itself as a program, and this may have looked like a conjuring trick. Here the question is whether one particular number, $m$, belongs to one particular set.
+The program in the second part is `trouble` again, with two small changes. Its input is the number of a program, and not the program itself. And at the end it returns $0$, because for us a program halts only if it returns a number. In the overview, `trouble` was given to itself, and this may have looked like a conjuring trick. Here the question is whether one particular number, $m$, belongs to one particular set.
 
-Why do we give the program its own number? Many people find this step arbitrary. It becomes natural if we think backwards. We want to write a program $t$ that differs from *every* program $p_m$. For this it must differ from $p_m$ at least at one place. Which place shall we take for $p_m$? We have to choose a different place for each program, and there is a very simple choice: for program number $m$ we take the place $m$. So at the place $m$ our program must do the opposite of what $p_m$ does on $m$. This is the whole secret of the diagonal.
+Why do we look at the program's own number? Many people find this step arbitrary. It becomes natural if we think backwards. We describe a behaviour, and we want that *no* program behaves in this way. So the behaviour must differ from that of every program $p_m$ in at least one place. Which place shall we take for $p_m$? If each program gets a place of its own, the demands cannot get in each other's way. And there is a very simple choice: for program number $m$ we take the place $m$. So at the place $m$ our behaviour is the opposite of what $p_m$ does on $m$. This is the whole secret of the diagonal.
 
 **Python**
 
@@ -631,7 +682,7 @@ tests = {
 for name, test in tests.items():
     t = test + trouble              # the test is a part of the program
     m = encode(t)                   # its number
-    claim = run(test + "f = test_for_k\n", m)
+    claim = run(test + "f = test_for_k\n", m)     # run calls f, so the test gets this name
     print(name, "| says about m:", claim, "| what t does on m:", run_for(t, m, 1000))
 # always yes | says about m: 1 | what t does on m: ('running',)
 # always no | says about m: 0 | what t does on m: ('halted', 0)
@@ -651,25 +702,26 @@ theorem no_trouble (halts : Nat → Nat → Prop) :
 
 Read `halts m n` as "program number $m$ halts on $n$". The theorem says: there is no $m$ such that program $m$ halts exactly on those $n$ that do not halt on themselves. The proof has one idea, and it stands in the last line.
 
-### Three diagonals {#three-diagonals}
+### One argument, several tables {#diagonals}
 
 [Required]{.label .required}
 
-We have now used the same argument three times, on three different tables.
+We have now used the same argument four times.
 
 | | The table | On the diagonal we … | The result |
 |---|---|---|---|
 | Cantor, lecture 1 | row $n$ is the set $A_n$ | replace *yes* by *no* | a set that is not in the list |
 | Theorem 2.4 | row $n$ is a total function | add $1$ | a total computable function that is not in the table |
-| Theorem 2.9 | row $n$ says on which inputs $p_n$ halts | halt where $p_n$ loops, and loop where it halts | a program that cannot exist |
+| Theorem 2.5 | row $n$ is $\varphi_n$, with dashes | add $1$ where there is a number | a computable function that no total computable function extends |
+| Theorem 2.9 | row $n$ says on which inputs $p_n$ halts | halt where $p_n$ does not halt, and loop where it halts | a program that cannot exist |
 
-In each case we build something that differs from row $n$ at the place $n$. What we conclude depends on what we assumed. Cantor's list was given, and so the new set is outside of it. In Theorem 2.9 the table contains *all* programs, nothing can be outside of it, and so it is the new program that does not exist.
+In each case we build something that differs from row $n$ at the place $n$. (In Theorem 2.5 this holds only where the row has a number at this place, and so a program for $d$ can exist.) What we conclude depends on what we assumed. Cantor's list was given, and so the new set is outside of it. In Theorem 2.9 the table contains *all* programs, nothing can be outside of it, and so it is the new program that does not exist.
 
 ::: {.callout-warning title="Check yourself" icon=false}
 Consider a language in which every program halts on every input, as [above](#total-languages). Is the halting problem for the programs *of this language* decidable? Could the program $t$ be written in this language?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
-The halting problem for these programs is trivial. The answer is always yes. The program $t$ cannot be written in the language, because it needs an endless loop. This is not a contradiction to our theorem, which speaks about the list of *all* programs. The price that such a language pays is a different one: it does not contain its own interpreter.
+The halting problem for these programs is trivial. The answer is always yes. The program $t$ cannot be written in the language, because it needs an endless loop. This does not contradict our theorem, which speaks about the list of *all* programs. The price that such a language pays is a different one: if it can do the small steps from above, it does not contain its own interpreter.
 :::
 :::
 
@@ -685,11 +737,11 @@ The universal function $U : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ has no 
 *Source: added in this course. It follows from the theorem in Enderton, p. 80.*
 :::
 
-**Proof.** Suppose that $W : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ is total, computable, and extends $U$. Then the function $g : \mathbb{N} \to \mathbb{N}$ with $g(n) = W(n, n) + 1$ is total and computable. Wherever $U(n, n)$ is defined, $W(n, n)$ has the same value, and so $g(n) = d(n)$. So $g$ is a total computable extension of $d$, against Theorem 2.5. $\square$
+**Proof.** Suppose that $W : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ is total, computable, and extends $U$. Then the function $g : \mathbb{N} \to \mathbb{N}$ with $g(n) = W(n, n) + 1$ is total and computable. Wherever $U(n, n)$ is defined, $W(n, n)$ has the same value, and so $g(n) = d(n)$. So $g$ is a total computable extension of $d$, which contradicts Theorem 2.5. $\square$
 
 What do people do in practice? They change the question. Instead of asking "what does this program return?" they ask "what does it return *within a given number of steps*?". This second question always has an answer, and a program can find it. It is our clock.
 
-Every tool that runs other people's programs makes this choice in one form or another. A web server closes a request after half a minute. An online judge stops your solution after two seconds. The interpreter for the λ-calculus that you will write in a later track has a limit on the number of steps. In each case we give up something: when the time is over, we do not know whether the program would have answered a moment later.
+Every tool that runs other people's programs makes this choice in one form or another. A web server gives up a request after a fixed time. A site that checks solutions of programming tasks stops your program after a fixed time as well. The interpreter for the λ-calculus that you will write in the track [Untyped λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} has a limit on the number of steps. In each case we give up something: when the time is over, we do not know whether the program would have answered a moment later.
 
 In Lean 4 we can see both sides of the choice in a small example. We cannot write an interpreter for all of Lean. But we can write one for a tiny language with numbers, addition, and an expression `loop` that never finishes.
 
@@ -705,7 +757,7 @@ def value : Expr → Nat              -- compilation error
   | .loop => value .loop
 ```
 
-Lean rejects the last line, and for a good reason: `value .loop` calls itself without end. With a number of steps as a second argument the interpreter is accepted.
+Lean rejects the last line, and for a good reason: `value .loop` calls itself without end. With a number of steps as a second argument the interpreter is accepted. (This block replaces the first one.)
 
 ```lean
 inductive Expr where
@@ -728,7 +780,9 @@ def five : Expr := .add (.num 2) (.num 3)
 #eval [10, 1000].map (valueWithin .loop)             -- [none, none]
 ```
 
-(Here `s` limits how deep the calls may go, which is a clock too.) About this interpreter Lean can even prove something: with *any* number of steps, `loop` gives no answer.
+The lines after `do` mean: calculate both parts, and if one of them is `none`, then the whole result is `none`. Here `s` limits how deep the calls may go, which is a clock too.
+
+About this interpreter Lean can even prove something: with *any* number of steps, `loop` gives no answer. It is enough to read the first line.
 
 ```lean
 theorem loop_never_halts (s : Nat) : valueWithin .loop s = none := by
@@ -737,10 +791,10 @@ theorem loop_never_halts (s : Nat) : valueWithin .loop s = none := by
   | succ s ih => simpa [valueWithin] using ih
 ```
 
-This is worth a second look. The clock could never tell us that `loop` runs for ever, however long we wait. The proof does. It does not wait. It looks at the text of the program and gives a *reason*. For one program, or for a whole family of programs, there may well be such a reason, and to find it is the work of a mathematician or of a programmer. What we know since today is that no program can do this work for all programs.
+This is worth a second look. The clock could never tell us that `loop` runs for ever, however long we wait. The proof does. It does not wait. It looks at the text of the program and gives a *reason*. For one program, or for a whole family of programs, there may well be such a reason, and to find it is the work of a mathematician or of a programmer. What we know since today is that no program can decide this question for all programs.
 
 ::: {.callout-warning title="Check yourself" icon=false}
-The function $W(n, x)$ returns the result of $p_n$ on $x$ if $p_n$ halts within $1000$ steps, and $0$ otherwise. It is total and computable. Why is this not a contradiction to Corollary 2.10?
+Let $W : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ be the total function whose value $W(n, x)$ is the result of $p_n$ on $x$ if $p_n$ halts on $x$ within $1000$ steps, and $0$ otherwise. It is computable. Why does this not contradict Corollary 2.10?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 Because $W$ does not extend $U$. There are programs that halt after more than $1000$ steps with a result that is not $0$. For them $U$ has a value, and $W$ has another one.
@@ -751,9 +805,9 @@ Because $W$ does not extend $U$. There are programs that halt after more than $1
 
 [Optional]{.label .optional}
 
-Here is one more attempt to escape. If a program halts at all, it halts after some number of steps. Perhaps there is a limit: a number $S(n)$ such that every program with a number up to $n$ that has not halted after $S(n)$ steps will never halt. If we knew this limit, we could simply run the program so long and look.
+Here is one more attempt to escape. If a program halts at all, it halts after some number of steps. Perhaps there is a limit: a number $S(n)$ such that a program with a number up to $n$, on an input up to $n$, will never halt if it has not halted after $S(n)$ steps. If we knew this limit, we could simply run the program for that many steps and look.
 
-The limit exists. Let us define it. For a program $p_m$ that halts on $x$, its *running time* is the smallest $s$ for which the clock reports that it has halted. Let $S : \mathbb{N} \to \mathbb{N}$ be the function whose value $S(n)$ is the largest running time of a program $p_m$ on an input $x$, where $m \le n$, $x \le n$, and $p_m$ halts on $x$. These are finitely many runs, so there is a largest one. (If none of them halts, let $S(n) = 0$.)
+The limit exists. Let us define it. For a program $p_m$ that halts on $x$, its *running time* is the smallest $s$ for which the clock reports that it has halted. Let $S : \mathbb{N} \to \mathbb{N}$ be the function whose value $S(n)$ is the largest running time of a program $p_m$ on an input $x$, where $m \le n$, $x \le n$, and $p_m$ halts on $x$. These are finitely many runs, so there is a largest one. (If none of them halts, let $S(n) = 0$.) A function of this kind, for Turing machines, is known as the *busy beaver*.
 
 ::: {.callout-important title="Proposition 2.11: a limit that nobody can compute"}
 The function $S : \mathbb{N} \to \mathbb{N}$ is total, and it is not computable.
@@ -761,7 +815,7 @@ The function $S : \mathbb{N} \to \mathbb{N}$ is total, and it is not computable.
 *Source: added in this course. For a similar function, the largest number of ones that a Turing machine with $n$ states can write before it halts, the result is Rado's theorem of 1962: Enderton, pp. 16 and 17.*
 :::
 
-**Proof.** $S$ is total, as we have just seen. Suppose that it is computable. Then we have a test for $H$. Given $\mathrm{pair}(m, x)$, let $n$ be the larger one of $m$ and $x$. Calculate $S(n)$, and let the clock run $p_m$ on $x$ for $S(n)$ steps. If $p_m$ halts on $x$ at all, its running time is at most $S(n)$, and the clock reports it. If the clock reports nothing, then $p_m$ does not halt on $x$. This always gives the right answer. But there is no test for $H$. $\square$
+**Proof.** $S$ is total, as we have just seen. Suppose that it is computable. Then we have a test for $H$. Given $\mathrm{pair}(m, x)$, let $n$ be the larger of $m$ and $x$. Calculate $S(n)$, and let the clock run $p_m$ on $x$ for $S(n)$ steps. If $p_m$ halts on $x$ at all, its running time is at most $S(n)$, and the clock reports it. If the clock reports nothing, then $p_m$ does not halt on $x$. This always gives the right answer. But there is no test for $H$. $\square$
 
 So for every $n$ there is a perfectly definite number $S(n)$, and no program can find all these numbers. The story of the first few values of such functions is told in [Rice's theorem, informally](../../opening/02-rice-theorem-informally.qmd#how-small-can-the-trouble-be).
 
@@ -769,14 +823,14 @@ So for every $n$ there is a perfectly definite number $S(n)$, and no program can
 
 [Required]{.label .required}
 
-We return to the table of all programs, and to the three questions that one may ask about it.
+We return to the table of all programs, and to our three questions about it. The clock has added one more.
 
 | The question | Who can answer it? |
 |---|---|
-| What is the number in this cell? | The interpreter, *if* there is a number. Otherwise we wait for ever |
+| The cell: what is the number in it? | The interpreter, *if* there is a number. Otherwise it gives no answer |
 | What is in this cell after $s$ steps? | The clock, always |
-| Is there a number or a dash in this cell? | No program, for all cells (Theorem 2.8) |
-| Is there a dash anywhere in this row? | No program, for all rows. We shall prove it in the next lecture |
+| The dash: is there a number in this cell? | No program, for all cells (Theorem 2.8) |
+| The row: is there a dash anywhere in it? | No program, for all rows (the friend's idea [above](#price-of-totality)) |
 
 And here are the sets that we can now put in their places.
 
@@ -786,9 +840,9 @@ And here are the sets that we can now put in their places.
 | $K$, $H$ | no | yes | no |
 | $\bar K$, $\bar H$ | no | no | yes |
 
-There is an empty place in this table. Is there a set that is neither enumerable nor co-enumerable, a set for which we can wait neither for a yes nor for a no? The question about the rows will turn out to be of this kind.
+One combination is missing from this table: a row with *no* in all three columns. Is there a set that is neither enumerable nor co-enumerable, a set for which we can wait neither for a yes nor for a no? The question about the row will turn out to be of this kind.
 
-It would be a mistake to believe that these are the only questions without an answer, or that they are only about halting. Ask whether a program ever returns $0$. Ask whether it sorts a list correctly, or whether two programs do the same. In the next lecture we shall see that *every* interesting question about what programs do has the same fate, and that the proof is a few lines long. All that we need is a program that writes programs.
+It would be a mistake to believe that these are the only questions without an answer, or that they are only about halting. Ask whether a program ever returns $0$. Ask whether it sorts a list correctly, or whether two programs do the same. In the next lecture we shall see that a very large class of questions about what programs do has no test, and that one short proof covers them all. All that we need is a program that writes programs.
 
 ::: {.callout-warning title="Check yourself: the whole lecture" icon=false}
 True or false?
@@ -796,7 +850,7 @@ True or false?
 1. Every enumerable set is decidable.
 2. Every decidable set is enumerable.
 3. For every partial function that is computable there is a total computable function that extends it.
-4. There is a program that takes the number of any program and an input, and returns the result, if there is one.
+4. There is a program that takes the number of any program and an input, and returns the result, if there is one, and otherwise does not halt.
 5. For the program with the number $1000$ and the input $0$, no program can say whether it halts.
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
@@ -810,5 +864,5 @@ True or false?
 
 ## Sources and references
 
-- H. B. Enderton, *Computability Theory: An Introduction to Recursion Theory*, Academic Press, 2011. This is the main source of the lecture. Section 1.1 (pp. 6 to 10) has the universal function, the table of all programs, the halting problem and the set $K$, all without a machine. The proofs that we follow are on pp. 65 and 66 (the enumeration theorem and the diagonal function), pp. 80 to 82 (Theorems 2.5, 2.6 and 2.8) and p. 84 (Corollary 2.7). The teacher with the rules is on p. 89, and Rado's theorem on pp. 16 and 17.
+- H. B. Enderton, *Computability Theory: An Introduction to Recursion Theory*, Academic Press, 2011. This is the main source of the lecture. Section 1.1 (pp. 6 to 10) has the universal function, the table of all programs, the halting problem and the set $K$, all without a machine. The proofs that we follow are on pp. 65 and 66 (the enumeration theorem and the diagonal function), pp. 80 to 82 (Theorems 2.5, 2.6 and 2.8), p. 84 (Corollary 2.7), p. 85 (the first part of Theorem 2.8) and p. 88 (Theorem 2.4). The loop programs are on pp. 21 and 22, the teacher with the rules is on p. 89, and Rado's theorem is on pp. 16 and 17.
 - Stanford University, CS103, [Decidability and the Halting Problem](https://web.stanford.edu/class/archive/cs/cs103/cs103.1268/lectures/13/Lecture%20Slides%2013%20-%20Decidability%20and%20The%20Halting%20Problem.pdf), lecture slides: the fortune teller and the trickster (slides 17 to 21).
