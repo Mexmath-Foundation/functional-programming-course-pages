@@ -31,7 +31,7 @@ Does it do what we want? Suppose somebody asked you to be sure. You could read i
 
 This lecture is about that tool. We shall walk towards it from the side of a programmer, one step at a time. First we ask what there is to know about a program at all. Then we do what everybody does, and test. Then we look at two ideas, pure functions and types, that make us much safer than tests alone. At that point the perfect checker seems to be only one step away. And there mathematics stops us. It does not say that the step is hard. It says that there is nothing to step on, and it can show exactly where the ground ends. That is Rice's theorem. What remains is not a ruin, however. It is the map of this course.
 
-The previous opening lecture, the historical overview [Proofs and computations: a short history](01-historical-overview.qmd), told how logicians discovered such limits. You will meet the full proofs in the [Computability](#tbd-track-computability){.tbd-link} [\[TBD: link to the track\]]{.tbd} track. Here we want to see what the theorem means for somebody who writes programs.
+The previous opening lecture, the historical overview [Proofs and computations: a short history](01-historical-overview.qmd), told how logicians discovered such limits. You will meet the full proofs in the [Computability](../tracks/computability/index.qmd) track. Here we want to see what the theorem means for somebody who writes programs.
 
 After this lecture you can:
 

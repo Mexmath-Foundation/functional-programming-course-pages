@@ -30,6 +30,8 @@ website:
           # Add a line here for every new track.
           - href: tracks/algebraic-data-types/index.qmd
             text: "Algebraic data types"
+          - href: tracks/computability/index.qmd
+            text: "Computability"
   sidebar:
     style: floating
     contents:

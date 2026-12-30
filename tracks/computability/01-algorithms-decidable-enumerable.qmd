@@ -1,0 +1,1197 @@
+---
+title: "A Yes You Can Wait For"
+subtitle: "Computability, lecture 1: algorithms, decidable and enumerable sets"
+---
+
+[Required]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+
+**Skills trained:** [programs and partial functions](index.qmd#skill-partial-functions), [decidable and enumerable sets](index.qmd#skill-decidable-enumerable), [classifying a set](index.qmd#skill-classify), [infinite decidable subsets](index.qmd#skill-infinite-subset).
+
+## A wish for every birthday {#a-wish}
+
+[Required]{.label .required}
+
+The American mathematician Julia Robinson had the same wish for many birthdays. There was a problem on which she had been working since 1948. "I always wished, year after year," we read in the account of her life that her sister Constance Reid wrote down with her approval, "that the Tenth Problem would be solved—not that I would solve it, but just that it would be solved."
+
+The Tenth Problem is the tenth on the list that David Hilbert presented to the mathematicians of the world in 1900. It is about equations such as
+
+$$x^2 + y^2 = z^2 + 1 \qquad \text{or} \qquad x^3 + y^3 + z^3 = 33,$$
+
+in which all coefficients are whole numbers, and we look for solutions in whole numbers. Some of these equations have a solution, and some have none. Hilbert did not ask for the solutions. He asked for "a process according to which it can be determined by a finite number of operations whether the equation is solvable". Today we should say: he asked for a program that reads the equation and answers *yes* or *no*.
+
+Half of such a program is easy to write. Take an equation and try all possible values of the unknowns, one combination after the other, the small numbers first. If there is a solution, we shall come to it one day, and then we can answer *yes*, and prove it by putting the numbers in. But what if there is no solution? Then the program goes on trying. After an hour it has found nothing, and after a year it has found nothing. At no moment does it know whether it should stop and say *no*, or whether the solution is just round the corner.
+
+So for this problem we have **a yes that we can wait for**, and a no that never comes.
+
+On 15 February 1970 Martin Davis, who had worked on the same problem for many years, telephoned Robinson from New York. The last missing step had been taken, and the answer to Hilbert's question was: there is no such process. The easy half is all that there is. She had got her wish.
+
+We shall not prove this result. It lies far beyond this track. But it shows us two kinds of knowledge that look similar and are not the same, and this lecture is about the difference between them.
+
+### Two clerks {#two-clerks}
+
+Imagine an office with two clerks. Each of them knows a set of numbers.
+
+The first clerk has a *test*. You name a number, the clerk calculates for a while, and then says "it is in the set" or "it is not in the set". There is always an answer.
+
+The second clerk has a *printer*. The printer prints the members of the set, one after the other, on an endless strip of paper. It keeps no particular order, and it may never finish. You ask: is $17$ in the set? The clerk looks at the strip. If $17$ is there, the answer is yes. If it is not there, then as long as the printer is running, the only honest answer is "not yet".
+
+If $17$ is in the set, the second clerk will tell you so sooner or later. If it is not, you will sit in the office for ever.
+
+It is clear that the second clerk knows something. It also looks as if the second clerk knows less than the first. But is this really so? Perhaps a clever clerk could make a test out of any printer. This is the question behind the whole lecture, and we cannot even ask it properly before we have said what a program is, what a test is and what a printer is. So this is our plan. We make the three words exact. We show that several quite different ways of saying "a yes you can wait for" mean the same. And we find out when a list is as good as a test.
+
+## What a program is, for us {#programs}
+
+[Required]{.label .required}
+
+There are precise mathematical models of a program. You met their names in the [historical overview](../../opening/01-historical-overview.qmd#one-and-the-same-notion): Turing machines, recursive functions, the λ-calculus. Each of them has a track of its own in this course. Here we do without them, and there is a good precedent for that.
+
+In February 1944 Emil Post gave an address to the American Mathematical Society on the subject of this lecture. The theory was then eight years old, and most mathematicians took no notice of it. Post thought that this was partly due to "the forbidding, diverse and alien formalisms" in which it was written. He had formal proofs for his results. But he told his audience that "the real mathematics involved must lie in the informal development", and he presented the ideas without any machine. We do the same. You have been writing programs for some time, and you know very well what a program is. We only have to agree on a few details.
+
+### The model {#model}
+
+A **program** is a finite text. We *run* it on the input $x$ like this: Python executes the text, and then we call `f(x)`. So a useful program is a Python text that defines a function `f` of one argument. But every other text counts as a program too, only a bad one. Real Python is not quite clean enough for mathematics, so we idealise it in three points.
+
+1. **There is enough memory and enough time.** A run may use as much memory as it needs, and go on for as long as it needs.
+2. **The result depends on the input alone.** No random numbers, no clock, no files, no network.
+3. **Inputs and results are natural numbers**, $0, 1, 2, 3, \ldots$ This is less of a restriction than it seems. Texts, pairs and lists can be written as numbers, and we shall soon see how.
+
+What can happen when we run a program on an input? Either the run **halts with a result**, or it **does not halt**. A result is a natural number or the special result **err**. The result is err when anything goes wrong on the way: the program raises an exception, the text is not valid Python, it defines no `f`, or `f` returns something that is not a natural number. So err is an answer. It is not the number $0$ or any other number, but we *see* that the run is over. An endless loop is different. There we see nothing. (A program that fails can be rewritten so that it loops instead: catch the exception and go into an endless loop. The other direction, a rewrite that turns every endless loop into an err, is not possible. Lecture 2 will show why.)
+
+Here are four programs, written as texts. As in the other lectures, every example comes in Python and in Lean 4. If Lean 4 is new to you, read the short table [How to read the examples](../algebraic-data-types/01-types-and-other-animals.qmd#how-to-read-the-examples) first.
+
+**Python**
+
+```python
+successor = """
+def f(x):
+    return x + 1
+"""
+
+odd_only = """
+def f(x):
+    while x % 2 == 0:
+        pass
+    return x
+"""
+
+nowhere = """
+def f(x):
+    while True:
+        pass
+"""
+
+share = """
+def f(x):
+    return 12 // x
+"""
+```
+
+The first halts on every input. The second halts on odd numbers and loops on even ones. The third never halts. The fourth halts on every input, and on the input $0$ its result is err.
+
+**Lean 4**
+
+```lean
+def successor (x : Nat) : Nat := x + 1
+
+#eval successor 41          -- 42
+```
+
+```lean
+def oddOnly (x : Nat) : Nat :=        -- compilation error
+  if x % 2 = 0 then oddOnly x else x
+```
+
+> **Partly in Lean 4.** Lean rejects `oddOnly`. Its message begins with *fail to show termination*. An ordinary definition in Lean 4 must halt on every input, and Lean must be able to see that it does.
+
+We can overrule Lean by writing the word `partial`. Then it accepts the definition and runs it. But it does not let us prove anything about what the function does.
+
+```lean
+partial def oddOnly (x : Nat) : Nat :=
+  if x % 2 = 0 then oddOnly x else x
+
+partial def nowhere (x : Nat) : Nat := nowhere x
+
+#eval oddOnly 7             -- 7
+```
+
+Do not evaluate `oddOnly 4`. You would wait for a long time.
+
+### Partial functions {#partial-functions}
+
+At school a function gives a value for every number. The program `odd_only` does not. For $x = 4$ there is no value, not even a wrong one. So we need a wider notion.
+
+::: {.callout-note title="Definition 1.1: partial function" icon=false}
+A **partial function** $f$ assigns to some natural numbers $x$ a value $f(x)$, and to the others nothing. A value is a natural number or err. If err is not among its values, we say that $f$ is **number-valued**.
+
+- $f(x)\downarrow$ means that $f(x)$ is defined, and $f(x)\uparrow$ that it is undefined.
+- The **domain** $\mathrm{dom}\, f$ is the set of all $x$ with $f(x)\downarrow$.
+- $f$ is **total** if it is defined for every $x$.
+- Two partial functions are **equal**, $f = g$, if for every $x$ either both are undefined, or both are defined and have the same value.
+:::
+
+The word "partial" does not mean that something must be missing. Every total function is a partial function too. And at the other end there is the function that is defined *nowhere*. We call it $\omega$. It may look like a joke, but it will be one of the most useful functions of this track.
+
+When we describe a function by a formula, such as $f(x) = x^2$, it is number-valued. The value err appears only because programs can fail.
+
+::: {.callout-note title="Definition 1.2: computable function" icon=false}
+A program $p$ **computes** the partial function $f$ if for every $x$:
+
+- if $f(x)\downarrow$, then $p$ halts on $x$ with the result $f(x)$;
+- if $f(x)\uparrow$, then $p$ does not halt on $x$.
+
+A partial function is **computable** if some program computes it.
+:::
+
+Read the second point again. To compute $f$ is not only to give the right values. The program must also be *silent* in the right places. A program that returns $0$ where $f$ is undefined does not compute $f$.
+
+Every program computes exactly one partial function: the one that assigns to $x$ the result of the run on $x$, if there is one. In the other direction, a computable function has many programs. We can add a comment to a program, and it computes the same function as before.
+
+::: {.callout-tip title="Worked example 1.3" icon=false}
+**Problem.** Show that these functions are computable: (a) $\omega$; (b) the function $f$ with $f(3) = 5$ and $f(8) = 0$ that is undefined everywhere else; (c) $f(x) = x^2$ if $x$ is even, and $f(x) = x + 1$ if $x$ is odd.
+
+**Solution.**
+
+(a) The program `nowhere` computes it.
+
+(b) We write the few values into the program, and let it loop on all other inputs. The same works for every function with a finite domain.
+
+```python
+finite_domain = """
+def f(x):
+    if x == 3:
+        return 5
+    if x == 8:
+        return 0
+    while True:
+        pass
+"""
+```
+
+(c) One `if` is enough: `return x * x if x % 2 == 0 else x + 1`. In the same way we can compute every function that is given by an arithmetical expression, with different cases if a program can check which case applies.
+:::
+
+The last condition is important. "$f(x) = 1$ if *there is* a number $s$ with a certain property, and $0$ otherwise" is a perfectly good definition of a function. But no program can check all numbers $s$, and so nothing tells us that this $f$ is computable. In lecture 2 we shall meet one that is not.
+
+### Computable, but we do not know how {#nines}
+
+[Required]{.label .required}
+
+The definition says "*some* program computes it". It does not say that we know which one. This is worth a moment, because many beginners stumble here.
+
+Take the decimal expansion of $\pi = 3.14159\ldots$ For a natural number $n$ let
+
+$$f(n) = \begin{cases} 1 & \text{if somewhere in it there are at least } n \text{ nines in a row,}\\ 0 & \text{otherwise.}\end{cases}$$
+
+Is $f$ computable? The first idea is to search through the digits. This does not work. If there are no $n$ nines in a row, we search for ever. It is the second clerk again. So one is tempted to say no.
+
+But let us think about what $f$ can look like. There are two possibilities. Either $\pi$ contains runs of nines of every length. Then $f(n) = 1$ for all $n$. Or there is a longest run, of $N$ nines. Then $f(n) = 1$ for $n \le N$ and $f(n) = 0$ for $n > N$. In the first case $f$ is computed by the program `return 1`. In the second case it is computed by `return 1 if x <= N else 0`, with the right number written in the place of `N`. In both cases there is a program. So $f$ is computable.
+
+We do not know *which* of these programs is the right one. But the definition did not ask us. Whether a function is computable is a property of the function, and not of our knowledge about it. The example is well known, and Jim Hefferon sums it up like this: we have shown that the problem is solvable "without showing how to solve it".
+
+::: {.callout-warning title="Check yourself" icon=false}
+Are these functions computable?
+
+1. $c(n) = 1$ if [Goldbach's conjecture](../../opening/02-rice-theorem-informally.qmd#four-programs) is true, and $c(n) = 0$ if it is false.
+2. $g(n) = 1$ if every even number from $4$ to $n$ is a sum of two primes, and $g(n) = 0$ otherwise.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. Yes. The conjecture does not depend on $n$. So $c$ is either the constant $1$ or the constant $0$, and there is a program for each of them. We do not know which one computes $c$.
+2. Yes, and here we even know the program. For a given $n$ there are finitely many even numbers to check, and for each of them finitely many pairs of primes.
+:::
+:::
+
+::: {.callout-warning title="Check yourself: why does this not solve everything?" icon=false}
+A friend says: "For every program and every input the answer to *does it halt?* is either yes or no. So one of the programs `return 1` and `return 0` gives the right answer. So halting is computable." What is wrong?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+For *one* program and *one* input this is quite correct. But we want one program that answers for *all* inputs. For $\pi$ one single program of our list was right for every $n$. For halting, neither "always yes" nor "always no" is right for all inputs, and nobody has shown us a list of candidates in which one must be right.
+:::
+:::
+
+### Four facts about programs {#four-facts}
+
+[Required]{.label .required}
+
+The proofs of this track need surprisingly little. There are four facts about programs that we take for granted.
+
+| | Fact | In Python |
+|---|---|---|
+| **P1. Texts** | A program is a finite text. So all programs can be put into one list $p_0, p_1, p_2, \ldots$, and a program can go from the number to the text and back | sort the texts by length, and texts of equal length by the alphabet |
+| **P2. Interpreter** | There is a program that takes the text of a program $p$ and an input $x$, and does what $p$ does on $x$ | `exec` |
+| **P3. Clock** | There is a program that takes $p$, $x$ and a number $s$, always halts, and says whether $p$ halts on $x$ within $s$ steps, and if so, with which result | `run_for`, below |
+| **P4. Editing** | Programs can be written by programs: a value can be put into a text, and two texts can be combined into one | `replace`, `+`, f-strings |
+
+Today we need P1 and, most of all, P3. The other two get their turn in lectures 2 and 3.
+
+In a textbook that starts from a machine, these facts are theorems about the machine. We assume them. We also assume something that is so natural that one hardly notices it: *if we can describe a procedure clearly, step by step, then there is a program for it.* This is the everyday form of the Church–Turing thesis, which you know from the [historical overview](../../opening/01-historical-overview.qmd#one-and-the-same-notion). When a proof below says "we calculate this, then we compare it with that", we rely on it.
+
+### The clock {#clock}
+
+[Required]{.label .required}
+
+The most important of the four is the clock. "Does this run halt?" is a question on which one can wait for ever. "Does this run halt **within a hundred steps**?" is not. We let the program run for a hundred steps, and then we know.
+
+What is a *step*? One elementary operation of the interpreter. For the proofs it does not matter what exactly we count, as long as three things hold:
+
+- the clock always answers;
+- if $p$ halts on $x$ with the result $v$, then for some $s$ the clock reports this, and if $p$ does not halt on $x$, the clock never reports a result;
+- once the clock has reported a result for $s$, it reports the same result for every larger $s$.
+
+In Python we can build a rough clock by counting lines. The function `sys.settrace` lets us look on while a program runs. Before each line Python calls our function `count_lines`, and when the budget is used up, we stop the run. You need not understand the details. What matters is what goes in and what comes out.
+
+**Python**
+
+```python
+import sys
+
+class OutOfSteps(BaseException):
+    """Our own signal that the budget is used up."""
+
+def run(p, x):
+    names = {}
+    exec(p, names)
+    value = names["f"](x)
+    return value if type(value) is int and value >= 0 else "err"
+
+def run_for(p, x, s):
+    """Run the program p on x for at most s steps."""
+    steps = 0
+
+    def count_lines(frame, event, arg):
+        nonlocal steps
+        if frame.f_code.co_filename != "<string>":   # not a line of p
+            return None
+        if event == "line":
+            steps += 1
+            if steps > s:
+                raise OutOfSteps
+        return count_lines
+
+    before = sys.gettrace()
+    sys.settrace(count_lines)
+    try:
+        return ("halted", run(p, x))
+    except OutOfSteps:
+        return ("running",)
+    except (Exception, SystemExit):
+        return ("halted", "err")
+    finally:
+        sys.settrace(before)
+
+for p in (successor, odd_only, nowhere, share):
+    print([run_for(p, x, 100) for x in range(4)])
+# [('halted', 1), ('halted', 2), ('halted', 3), ('halted', 4)]
+# [('running',), ('halted', 1), ('running',), ('halted', 3)]
+# [('running',), ('running',), ('running',), ('running',)]
+# [('halted', 'err'), ('halted', 12), ('halted', 6), ('halted', 4)]
+```
+
+Look at the word that the clock uses. It says `running`, and not `loops`. After a hundred steps the program was still running, and this is all that we know. Perhaps it would have halted after a hundred and one.
+
+**Lean 4**
+
+```lean
+inductive Step where
+  | done (result : Nat)     -- the loop ends with this result
+  | again (x : Nat)         -- the loop goes on with this value
+
+def oddOnlyBody (x : Nat) : Step := if x % 2 = 0 then .again x else .done x
+def nowhereBody (x : Nat) : Step := .again x
+
+def runFor (body : Nat → Step) : (x : Nat) → (s : Nat) → Option Nat
+  | _, 0 => none            -- no steps left: "not yet"
+  | x, s + 1 =>
+    match body x with
+    | .done v => some v
+    | .again y => runFor body y s
+
+#eval (List.range 4).map fun x => runFor oddOnlyBody x 100   -- [none, some 1, none, some 3]
+#eval (List.range 4).map fun x => runFor nowhereBody x 100   -- [none, none, none, none]
+```
+
+> **Partly in Lean 4.** An ordinary Lean function has nothing like `exec`, and lecture 2 will show that there is a deep reason for this. A clock for program texts could be written, because a clock always halts, but it would be long. So we describe a program by the body of its loop. One step either finishes with a result or goes on with a new value. The type `Option Nat` means "a number or nothing": `some 3` is the number $3$, and `none` is nothing. The clock itself is no problem at all. The number `s` gets smaller with every call, Lean sees this, and accepts the definition without the word `partial`.
+
+It is worth noticing how the two languages differ. In Python the endless loop is easy, and the clock takes some effort. In Lean 4 the clock is the natural thing, and for the endless loop we have to ask for permission.
+
+::: {.callout-important title="Our Python clock is only a model"}
+A line of Python is not really a step. The program `return sum(range(10**6))` adds a million numbers in one line, and our clock counts almost nothing. A line that never finishes would stop the clock itself. A function that calls itself without end should run for ever, but Python gives up after about a thousand calls, and our clock reports err. There are also programs that catch our signal and go on. The clock of fact P3 has none of these faults, because it counts the operations of the interpreter and not the lines of the text. The theorems speak about that clock. The function `run_for` is there to make them visible.
+:::
+
+### Pairs as numbers {#pairs}
+
+[Required]{.label .required}
+
+One thing is still missing. Our programs take one number, but we shall often need two: an input *and* a number of steps, for example. The way out is to write a pair of numbers as a single number. Put all pairs into a square table and walk through it diagonal by diagonal:
+
+$$(0,0),\ \ (1,0),\ (0,1),\ \ (2,0),\ (1,1),\ (0,2),\ \ (3,0),\ \ldots$$
+
+Every pair has a place in this list, and at every place there is one pair. The number of the place is the code of the pair, and we write it as $\mathrm{pair}(x, y)$. So $\mathrm{pair}(0, 0) = 0$, $\mathrm{pair}(1, 0) = 1$ and $\mathrm{pair}(0, 1) = 2$.
+
+**Python**
+
+```python
+from math import isqrt
+
+def pair(x, y):
+    return (x + y) * (x + y + 1) // 2 + y
+
+def unpair(n):
+    d = (isqrt(8 * n + 1) - 1) // 2      # the number of the diagonal
+    y = n - d * (d + 1) // 2
+    return d - y, y
+
+print([unpair(n) for n in range(7)])
+# [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2), (3, 0)]
+```
+
+**Lean 4**
+
+```lean
+def pair (x y : Nat) : Nat := (x + y) * (x + y + 1) / 2 + y
+
+def unpair : Nat → Nat × Nat
+  | 0 => (0, 0)
+  | n + 1 =>
+    match unpair n with
+    | (0, y) => (y + 1, 0)            -- the end of a diagonal: start the next one
+    | (x + 1, y) => (x, y + 1)        -- one step along the diagonal
+
+#eval (List.range 7).map unpair
+-- [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2), (3, 0)]
+```
+
+From now on a function of two arguments is called computable if the function $\mathrm{pair}(x, y) \mapsto f(x, y)$ is. And when we speak of a set of pairs, we mean the set of their codes. For three numbers we use the code of a pair twice: $\mathrm{pair}(\mathrm{pair}(x, y), z)$.
+
+We have programs, a clock and pairs. Now we can hire the first clerk.
+
+## Tests: decidable sets {#decidable}
+
+[Required]{.label .required}
+
+The first clerk always gives an answer. In our words: the test is a *total* computable function.
+
+A few signs for sets, in case you have not met them. $x \in A$ means that $x$ is a member of $A$. $\{x \mid \ldots\}$ is the set of all $x$ for which the condition after the bar holds. $\bar A$ is the **complement** of $A$: all natural numbers that are not in $A$. $A \cup B$ is the union, and $A \cap B$ the intersection. The **range** of a function is the set of its values. And a small box $\square$ marks the end of a proof.
+
+::: {.callout-note title="Definition 1.4: decidable set" icon=false}
+A set $A$ of natural numbers is **decidable** if its membership test
+
+$$\chi_A(x) = \begin{cases} 1 & \text{if } x \in A,\\ 0 & \text{if } x \notin A\end{cases}$$
+
+is a computable function.
+:::
+
+(The letter $\chi$ is the Greek "chi". You may find the same notion under the names *recursive set* or *computable set*.)
+
+The even numbers are decidable, and so are the primes. The set of all numbers whose text contains the word `while` is decidable too: by P1 we go from the number to the text, and then we search in the text. So is the set of all texts that are valid Python, because the parser always comes to an end. Remember these two. They are questions about the *text* of a program, and the opening lecture has warned us that questions about its *behaviour* are of another kind.
+
+::: {.callout-important title="Proposition 1.5: working with decidable sets"}
+(a) Every finite set is decidable.
+
+(b) If $A$ and $B$ are decidable, then so are the complement $\bar A$, the union $A \cup B$ and the intersection $A \cap B$.
+
+(c) If $A$ is decidable and $f$ is a *total* computable function, then the set $f^{-1}(A) = \{x \mid f(x) \in A\}$ is decidable.
+:::
+
+**Proof.** (a) We write all the elements into the program. It compares $x$ with each of them and answers. (b) We run the tests of $A$ and $B$ on $x$ and combine the answers with `not`, `or` and `and`. The two tests always halt, so the combination always halts. (c) To test $x$, we first calculate $f(x)$. This halts, because $f$ is total. If the result is err, it is not in $A$, and the answer is $0$. If it is a number, we give it to the test of $A$. $\square$
+
+As programs, the proof of (b) looks like this. In the code we write `True` and `False` for the answers $1$ and $0$.
+
+**Python**
+
+```python
+def is_even(x):
+    return x % 2 == 0
+
+def is_prime(x):
+    return x >= 2 and all(x % k != 0 for k in range(2, x))
+
+def complement(test):
+    return lambda x: not test(x)
+
+def union(test_a, test_b):
+    return lambda x: test_a(x) or test_b(x)
+
+def intersection(test_a, test_b):
+    return lambda x: test_a(x) and test_b(x)
+
+odd_primes = intersection(is_prime, complement(is_even))
+print([x for x in range(20) if odd_primes(x)])      # [3, 5, 7, 11, 13, 17, 19]
+```
+
+**Lean 4**
+
+```lean
+def isEven (x : Nat) : Bool := x % 2 == 0
+
+def isPrime (x : Nat) : Bool :=
+  x ≥ 2 && (List.range x).all fun k => k < 2 || x % k != 0
+
+def complement (test : Nat → Bool) : Nat → Bool := fun x => !test x
+def union (testA testB : Nat → Bool) : Nat → Bool := fun x => testA x || testB x
+def intersection (testA testB : Nat → Bool) : Nat → Bool := fun x => testA x && testB x
+
+def oddPrimes := intersection isPrime (complement isEven)
+#eval (List.range 20).filter oddPrimes      -- [3, 5, 7, 11, 13, 17, 19]
+```
+
+In Python "this test always halts" is a promise that we make. In Lean 4 the compiler checks it. If a function of the type `Nat → Bool` is an ordinary definition, and uses nothing that is marked `partial`, then it gives an answer for every number.
+
+Lean 4 even has our word in its library. There is a type `Decidable p`, whose value is either a proof of the statement `p` or a proof that `p` is false, together with the information which of the two it is.
+
+```lean
+#eval decide (7 % 2 = 0)                     -- false
+example : ¬ 7 % 2 = 0 := by decide           -- Lean runs the test, and the answer is a proof
+```
+
+There is one trap. Classical logic knows that every statement is true or false, and so it can give us a value of `Decidable p` for *every* `p`. But that value cannot be run, and Lean marks it as `noncomputable`. A set is decidable in our sense if it has a test that really runs.
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Show that the set of all $n \ge 1$ for which the $n$-th digit of $\pi$ after the decimal point is $7$ is decidable.
+
+**Solution.** Given $n$, we calculate $\pi$ more and more exactly, from below and from above, until both bounds agree in the first $n$ digits. This must happen at some moment, because $\pi$ is irrational and so its expansion does not end. Then we look at the digit and answer. Compare this with the run of nines. There the question was about *all* digits, and here it is about one.
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Which of these sets are decidable?
+
+1. The empty set.
+2. The even numbers that are a sum of two primes.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Both.
+
+1. It is finite. The test always answers $0$.
+2. For a given $n$ there are only finitely many pairs of primes to try, because both must be smaller than $n$.
+:::
+:::
+
+**What we could not do.** For Hilbert's equations we had no test, and yet we knew something about them. We could wait for a yes. This knowledge needs a name of its own.
+
+## Lists: enumerable sets {#enumerable}
+
+[Required]{.label .required}
+
+Here is a set for which we can do the same. The *hailstone sequence* of a number begins with the number itself. If it is even, we halve it. If it is odd, we multiply by three and add one. From $6$ we get $6, 3, 10, 5, 16, 8, 4, 2, 1$. You know this from the [opening lecture](../../opening/02-rice-theorem-informally.qmd#four-programs), where nobody could tell us whether the program stops for every start.
+
+Let $C$ be the set of all numbers whose sequence reaches $1$. The following program halts exactly on the members of $C$.
+
+```python
+hailstone = """
+def f(x):
+    while x != 1:
+        x = x // 2 if x % 2 == 0 else 3 * x + 1
+    return 1
+"""
+```
+
+If $x$ is in $C$, we find out by waiting. If it is not, then this program never tells us. (The number $0$ is such a case: half of $0$ is $0$, and so on for ever.) Is $C$ decidable? Nobody knows. If the famous conjecture is true, $C$ consists of all numbers except $0$, and then the test is very easy. But we can work with $C$ without knowing this.
+
+::: {.callout-note title="Definition 1.6: enumerable set" icon=false}
+A set $A$ of natural numbers is **enumerable** if it is the range of a computable function $f$, which may be partial:
+
+$$A = \{f(n) \mid n \in \mathrm{dom}\, f \text{ and } f(n) \text{ is a number}\}.$$
+
+$A$ is **co-enumerable** if its complement $\bar A$ is enumerable.
+:::
+
+The function $f$ is a kind of list. It says what stands at place $0$, at place $1$, and so on, with gaps where $f$ is undefined or its value is err. The empty set is enumerable, because it is the range of $\omega$. And the equations *without* a solution are an example of a co-enumerable set: here we can wait for the no.
+
+The literature has many names for this notion: *computably enumerable* (c.e.), *recursively enumerable* (r.e.), *semi-decidable*, *Turing-recognisable*. In Ukrainian one says *перелічна множина*. When a notion has so many names, it usually means that people have come to it from different sides. This is exactly what happened here, and soon we shall see that all the roads lead to the same place.
+
+### Two things that the definition does not say
+
+First, the list need not be in increasing order. Second, it may contain the same number many times. We only promise that every member of $A$ is somewhere in it, and that nothing else is.
+
+### Printers {#printers}
+
+The second clerk had a printer, and it is the most intuitive picture. A **printer** is a program without input that prints natural numbers, one after the other. It may run for ever, and it may stop. A printer that fails counts as one that has stopped. In one step it prints at most one number. We assume the clock of P3 for printers as well: it tells us what a printer has printed within the first $s$ steps. This question always has an answer, and the answer is a finite list.
+
+Post described the same thing in his address. Each element of the set "is at some time written down, and earmarked as belonging to the set", and once it has been placed there, "it stays there". A programmer would call it a log file to which one can only append.
+
+In Python a printer is a *generator*, a function with the word `yield` in it. A call such as `evens()` does not calculate anything yet. It only gives us a fresh printer. Each `next(...)` lets the printer run up to the next `yield` and hands us the value that stands there. With `next(printer, None)` we get `None` if the printer has stopped. For us one `next` is one step. In a step a printer yields a number, or `None` if it has nothing to print yet. So we must write our printers in such a way that every `next` comes back.
+
+**Python**
+
+```python
+from itertools import count, islice
+
+def evens():
+    for k in count():           # 0, 1, 2, 3, ... for ever
+        yield 2 * k
+
+def first(n, numbers):
+    """The first n different numbers. May wait for ever if there are not so many."""
+    seen = []
+    for x in numbers:
+        if x is not None and x not in seen:
+            seen.append(x)
+            if len(seen) == n:
+                break
+    return seen
+
+print(first(5, evens()))        # [0, 2, 4, 6, 8]
+```
+
+**Lean 4**
+
+```lean
+abbrev Printer := Nat → Option Nat      -- what is printed at step k; none = nothing yet
+
+def evens : Printer := fun k => some (2 * k)
+
+def first (n steps : Nat) (p : Printer) : List Nat :=
+  (((List.range steps).filterMap p).eraseDups).take n
+
+#eval first 5 100 evens                 -- [0, 2, 4, 6, 8]
+```
+
+> **Partly in Lean 4.** A list without end is no problem: it is a function from the number of the step to what is printed at this step. But "wait until there are five numbers" is a search that may never end. So `first` gets a second number, the number of steps that we are ready to watch.
+
+### How to wait for infinitely many things {#dovetailing}
+
+[Required]{.label .required}
+
+Now we come to the main technique of this lecture. We have the program `hailstone`, which halts exactly on the members of $C$. We should like to have a printer for $C$.
+
+A first attempt: run `hailstone` on $0$. When it halts, print $0$ and go on to $1$. When it halts, print $1$ and go on to $2$. This fails at once. On the input $0$ the program never halts, and our printer is stuck before it has printed anything. One endless run blocks all the others.
+
+The remedy is something that the operating system of your computer does all day long. It does not run one program to the end before it starts the next. It gives each of them a little time in turn. We do the same, but with infinitely many runs. In stage $s$ we take the inputs $0, 1, \ldots, s$ and run the program on each of them for $s$ steps.
+
+| Stage | Input 0 | Input 1 | Input 2 | Input 3 | … |
+|---|---|---|---|---|---|
+| $0$ | 0 steps | | | | |
+| $1$ | 1 step | 1 step | | | |
+| $2$ | 2 steps | 2 steps | 2 steps | | |
+| $3$ | 3 steps | 3 steps | 3 steps | 3 steps | |
+| … | … | … | … | … | … |
+
+Every stage is finite, because the clock always answers. So we come to every stage. And if the program halts on the input $x$ after $k$ steps, we notice it in stage $s$ as soon as $s \ge x$ and $s \ge k$. No run is forgotten, and no run blocks the others. (In each stage we start all the runs again from the beginning. This is wasteful, and numbers are found again and again. But it is simple, and repetitions are allowed.)
+
+This way of working is called **dovetailing**, after the joint in which a carpenter fits the ends of two boards into each other like the fingers of two hands.
+
+There is a second way to organise the same work. We walk through all pairs $(x, s)$ in the order of their codes, and for each pair we ask whether the program halts on $x$ within $s$ steps. Every pair gets its turn. This needs only one loop, and we shall use it in the programs.
+
+### Five faces of one notion {#five-faces}
+
+[Required]{.label .required}
+
+Here is the central theorem of the lecture. It says that five descriptions, which look quite different, describe the same sets.
+
+::: {.callout-important title="Theorem 1.7: five faces of an enumerable set"}
+For a set $A$ of natural numbers the following statements are equivalent.
+
+(a) $A$ is the range of a computable function. (This is our definition.)
+
+(b) $A$ is the domain of a computable function. In other words, there is a program that halts exactly on the members of $A$.
+
+(c) $A$ is empty, or it is the range of a *total* number-valued computable function.
+
+(d) There is a decidable set $B$ of pairs such that $x \in A$ if and only if there is a $y$ with $\mathrm{pair}(x, y) \in B$.
+
+(e) There is a printer that prints exactly the members of $A$, in any order, with repetitions allowed.
+:::
+
+Before we prove it, let us read (d), because it is the least familiar. Think of $y$ as a piece of *evidence* for the claim that $x$ is in $A$. The set $B$ checks evidence, and this check always ends. For Hilbert's equations the evidence is a solution, and to check it we put the numbers in. For the hailstone sequence the evidence is a number of steps. So (d) says: whoever claims that $x$ is in $A$ can show us something that convinces us. For the claim that $x$ is *not* in $A$ there is no such promise.
+
+We prove the theorem by going round in a circle. If each statement follows from the one before, and the first follows from the last, then all of them are equivalent. The statement (c) gets a small detour.
+
+```{mermaid}
+flowchart LR
+    a["(a) range"] --> b["(b) domain"]
+    b --> d["(d) evidence"]
+    d --> e["(e) printer"]
+    e --> a
+    e --> c["(c) total list"]
+    c --> a
+```
+
+**(a) ⇒ (b).** Let $A$ be the range of $f$, and let $p$ be a program for $f$. We need a program that halts exactly on the members of $A$. Given $x$, it searches for $x$ in the list, with dovetailing: for $s = 0, 1, 2, \ldots$ and for each $k \le s$ it runs $p$ on $k$ for $s$ steps. As soon as one of these runs halts with the result $x$, it returns $1$. If $x \in A$, then $x = f(k)$ for some $k$, and the search ends. If $x \notin A$, no run ever gives $x$, and the search goes on for ever.
+
+**(b) ⇒ (d).** Let $g$ be a computable function with the domain $A$, and let $p$ be a program for $g$. As evidence we take the number of steps:
+
+$$B = \{\mathrm{pair}(x, s) \mid p \text{ halts on } x \text{ within } s \text{ steps}\}.$$
+
+$B$ is decidable, because this is precisely the question that the clock answers. And $x \in A$ if and only if $p$ halts on $x$, that is, if and only if $\mathrm{pair}(x, s) \in B$ for some $s$.
+
+**(d) ⇒ (e).** Let $B$ be given. The printer goes through $m = 0, 1, 2, \ldots$ For each $m$ it finds the pair $(x, y)$ with the code $m$ and tests whether $m \in B$. If yes, it prints $x$. Every pair gets its turn, so every member of $A$ is printed, and nothing else is.
+
+**(e) ⇒ (a).** Let a printer for $A$ be given. We define $f(k)$ as the $k$-th number that it prints, counting from $0$. To compute $f(k)$, we let the printer run and count. If the printer stops before we have $k + 1$ numbers, our program goes into an endless loop. If the printer runs on without printing anything more, we wait for ever, and this is right too: $f(k)$ is undefined. The range of $f$ is $A$.
+
+**(e) ⇒ (c).** Here we need a *total* function, so we are not allowed to wait. If $A$ is empty, there is nothing to do. Otherwise we choose some member $a$ of $A$ and keep it in reserve. Let
+
+$$h(\mathrm{pair}(s, i)) = \begin{cases} \text{the } i\text{-th number printed within the first } s \text{ steps, counting from } 0, & \text{if there are so many,}\\ a & \text{otherwise.}\end{cases}$$
+
+The clock tells us what has been printed within $s$ steps, so $h$ is computable and total. It takes only values from $A$. And every member of $A$ is printed at some step, so it is a value of $h$.
+
+**(c) ⇒ (a).** If $A$ is empty, it is the range of $\omega$. If it is the range of a total computable function, it is the range of a computable function. $\square$
+
+Look back at what we have used. There was no deep idea about sets in it, only the clock, and the patience to give every run its turn.
+
+::: {.callout-note title="A small point about (c)" icon=false}
+In the last step but one we chose a member $a$ of $A$. We do not say how to find it, and we do not say how to find out whether $A$ is empty. The theorem claims that a function $h$ *exists*. As with the nines in $\pi$, we need not know which program is the right one.
+:::
+
+### The proof as programs {#five-faces-programs}
+
+[Required]{.label .required}
+
+Each arrow of the proof is a construction, so we can write it as a Python function. (The arrow from (c) to (a) needs no code.) Two of them, `range_to_domain` and `domain_to_pairs`, take the *text* of a program, because the clock needs a text. The others take a Python function.
+
+**Python**
+
+```python
+def range_to_domain(p):                         # (a) => (b)
+    def g(x):
+        for s in count():
+            for k in range(s + 1):
+                if run_for(p, k, s) == ("halted", x):
+                    return 1
+    return g
+
+def domain_to_pairs(p):                         # (b) => (d)
+    return lambda x, s: run_for(p, x, s) != ("running",)
+
+def pairs_to_printer(in_b):                     # (d) => (e)
+    def printer():
+        for m in count():
+            x, y = unpair(m)
+            yield x if in_b(x, y) else None
+    return printer
+
+def printer_to_range(printer):                  # (e) => (a)
+    def f(k):
+        for x in printer():
+            if x is not None:
+                if k == 0:
+                    return x
+                k -= 1
+        while True:                             # the printer has stopped too early
+            pass
+    return f
+
+def printer_to_total(printer, a):               # (e) => (c)
+    def h(n):
+        s, i = unpair(n)
+        printed = [x for x in islice(printer(), s) if x is not None]
+        return printed[i] if i < len(printed) else a
+    return h
+```
+
+Let us send the set $C$ along the arrows. We begin with `hailstone`, a program that halts exactly on the members of $C$.
+
+```python
+halts_within = domain_to_pairs(hailstone)
+print(halts_within(6, 10), halts_within(6, 20))       # False True
+
+hailstone_printer = pairs_to_printer(halts_within)
+print(first(15, hailstone_printer()))
+# [1, 2, 4, 8, 5, 3, 10, 6, 16, 12, 13, 20, 21, 11, 7]
+
+f = printer_to_range(hailstone_printer)
+print([f(k) for k in range(6)])                       # [1, 1, 1, 2, 1, 2]
+```
+
+Is $6$ in the set? With ten steps we do not know it yet, and with twenty we do. Now look at the strip of paper. The number $13$ comes before $7$, although it is larger, because its sequence is shorter. And $0$ is missing. We know that it will never come. But nothing on the paper tells us this. The last line shows the list as the printer really makes it, with its repetitions: $1$ is printed again for every larger number of steps.
+
+**Lean 4**
+
+```lean
+def rangeToDomain (f : Nat → Nat) : Nat → Nat → Bool := fun x s =>
+  (List.range s).any fun k => f k == x
+
+def pairsToPrinter (inB : Nat → Nat → Bool) : Printer := fun m =>
+  let (x, y) := unpair m
+  if inB x y then some x else none
+
+def printerToTotal (p : Printer) (a : Nat) : Nat → Nat := fun n =>
+  let (s, i) := unpair n
+  (((List.range s).filterMap p)[i]?).getD a
+
+def hailstoneWithin : Nat → Nat → Bool
+  | _, 0 => false
+  | x, s + 1 => x == 1 || hailstoneWithin (if x % 2 = 0 then x / 2 else 3 * x + 1) s
+
+-- Is 49 a square? Not yet after 5 steps, and yes after 10.
+#eval rangeToDomain (fun k => k * k) 49 5       -- false
+#eval rangeToDomain (fun k => k * k) 49 10      -- true
+#eval first 15 2000 (pairsToPrinter hailstoneWithin)
+-- [1, 2, 4, 5, 3, 8, 6, 10, 16, 12, 13, 7, 11, 20, 21]
+```
+
+> **Partly in Lean 4.** A program that halts exactly on $A$ becomes a function with *two* arguments, the input and the number of steps. And `rangeToDomain` begins with a total function `f`, so it starts from (c) and not from (a). Its answer `false` means "not yet". But this is already the test for the set $B$ of (d). So in Lean 4 the arrow from (b) to (d) is not needed: whoever writes such a function has made this step already. The order of the printed numbers is a little different from Python, because the two clocks count different steps.
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** By P1 every program has a number. Show that the set $H_0$ of the numbers of all programs that halt on the input $0$ is enumerable.
+
+**Solution.** By (b) it is enough to describe a program that halts exactly on the members of $H_0$. Given $n$, find the text $p_n$ by P1. Then ask the clock for $s = 0, 1, 2, \ldots$ whether $p_n$ halts on $0$ within $s$ steps. Return $1$ as soon as the answer is yes. If $p_n$ halts on $0$, this ends, and if not, it does not end. (By the way, this shows that the interpreter P2 can be built from the clock P3: try larger and larger budgets.)
+
+By the theorem there is also a printer for $H_0$. It takes all programs, all at once, and prints the number of each one that has come to an end.
+:::
+
+> **Not possible in Lean 4** as an ordinary function, for the reason that we know already: Lean has no `exec`. In Python `domain_to_pairs` and `pairs_to_printer` do the work.
+
+We shall meet $H_0$ again in lecture 3. There we shall see that the second clerk is the best that one can have for it.
+
+::: {.callout-warning title="Check yourself: why not in order?" icon=false}
+Could we not be a little stricter, and ask that the printer prints the members in increasing order? Show that a set with such a printer is decidable.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+If the set is finite, it is decidable by 1.5. So let it be infinite. To test $x$, wait until a number appears that is equal to $x$ or larger. It must appear, because infinitely many numbers are printed. If it is $x$, answer $1$. If it is larger, answer $0$, because $x$ cannot come any more.
+
+So a printer that keeps the order exists only for decidable sets. For the others the disorder is the price.
+:::
+:::
+
+::: {.callout-warning title="Check yourself: from a partial list to a total one" icon=false}
+Let $f(n) = n$ if $n$ is even, and undefined if $n$ is odd. What is the range of $f$? Give a total computable function with the same range.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+The range is the set of even numbers. The function $h(n) = 2n$ is total and has the same range.
+:::
+:::
+
+**What we do not know yet.** A decidable set is certainly enumerable: a printer can go through all numbers, test each of them, and print those that pass. So the first clerk can always do the work of the second. What about the other direction?
+
+## When a list is a test {#post}
+
+[Required]{.label .required}
+
+The weak point of the second clerk is the *no*. But suppose that there is a third clerk, with a printer for all numbers that are *not* in the set. Now the two of them sit side by side. You ask about $17$. It must appear on one of the two strips, because every number is either in the set or not. You watch both strips. As soon as $17$ appears on one of them, you have your answer, and this time it may be a no.
+
+This is a theorem from Post's address of 1944.
+
+::: {.callout-important title="Theorem 1.8 (Post)"}
+A set $A$ is decidable if and only if both $A$ and its complement $\bar A$ are enumerable.
+:::
+
+**Proof.** Let $A$ be decidable. A printer goes through $x = 0, 1, 2, \ldots$, tests each $x$ and prints it if the test says yes. So $A$ is enumerable. By 1.5 the complement $\bar A$ is decidable as well, so it is enumerable for the same reason.
+
+Now let $A$ and $\bar A$ be enumerable. By 1.7 there is a printer for each of them. To test $x$, we run the two printers in turn, one step of the first, one step of the second, and so on. (If one of them stops, we go on with the other.) The number $x$ is a member of exactly one of the two sets, so it appears on exactly one of the two strips, after finitely many steps. If it appears on the strip of $A$, we answer $1$, and otherwise $0$. $\square$
+
+This brings us back to Hilbert's equations. All equations with a solution can be printed. In a survey of 1973 Davis imagines a second list beside the first, with all the equations that have no solution. If a program could print this second list too, then the two lists together would be the process that Hilbert asked for. There is no such process. So there is no such printer either.
+
+"In turn" is important. If we first waited for $x$ on the strip of $A$ and only then looked at the other one, we should never get to the second strip.
+
+**Python**
+
+```python
+def odds():
+    for k in count():
+        yield 2 * k + 1
+
+def two_printers_to_test(printer, printer_of_complement):
+    def test(x):
+        yes, no = printer(), printer_of_complement()
+        while True:
+            if next(yes, None) == x:        # None if this printer has stopped
+                return 1
+            if next(no, None) == x:
+                return 0
+    return test
+
+even_test = two_printers_to_test(evens, odds)
+print([even_test(x) for x in range(8)])     # [1, 0, 1, 0, 1, 0, 1, 0]
+```
+
+**Lean 4**
+
+```lean
+def search (yes no : Printer) (x k : Nat) : Bool :=      -- compilation error
+  if yes k = some x then true
+  else if no k = some x then false
+  else search yes no x (k + 1)
+```
+
+Why does Lean reject this? We have just proved that the search ends! But look at what we have used in the proof: every number is on one of the two strips. The type of `search` does not say this. It accepts *any* two printers. Give it the printer of the even numbers twice and ask about $7$, and it will search for ever. So Lean is right.
+
+There are two ways to go on. We can use a clock, and then the answer may be "not yet":
+
+```lean
+def odds : Printer := fun k => some (2 * k + 1)
+
+def searchWithin (yes no : Printer) (x : Nat) : (s : Nat) → (k : Nat) → Option Bool
+  | 0, _ => none
+  | s + 1, k =>
+    if yes k = some x then some true
+    else if no k = some x then some false
+    else searchWithin yes no x s (k + 1)
+
+#eval (List.range 4).map fun x => searchWithin evens odds x 100 0
+-- [some true, some false, some true, some false]
+#eval searchWithin evens evens 7 100 0       -- none
+```
+
+Or we can put the missing promise into the type. Then whoever calls the function must *prove* that $x$ is on one of the strips, and with this proof Lean accepts the search as an ordinary definition. The code is longer, and you may skip it.
+
+::: {.callout-note collapse="true" title="Optional: the promise as an argument" icon=false}
+```lean
+def searchWithPromise (yes no : Printer) (x : Nat)
+    (promise : ∃ n, yes n = some x ∨ no n = some x)
+    (k : Nat := 0) (notPassed : k ≤ promise.choose := by omega) : Bool :=
+  if hy : yes k = some x then true
+  else if hn : no k = some x then false
+  else
+    have h : k ≠ promise.choose := by
+      intro e
+      have := promise.choose_spec
+      rw [← e] at this
+      exact this.elim hy hn
+    searchWithPromise yes no x promise (k + 1) (by omega)
+termination_by promise.choose - k
+
+#eval searchWithPromise evens odds 7 ⟨3, by decide⟩      -- false
+```
+
+The argument `promise` says that there is a step `n` at which one of the printers prints `x`. As long as we have not found `x`, we have not passed this step, so the distance to it gets smaller with every call. This is what Lean wanted to know. In the last line, `⟨3, by decide⟩` is the proof for $x = 7$: look at step $3$.
+:::
+
+### What we can build from lists {#closure}
+
+[Required]{.label .required}
+
+Decidable sets could be combined freely. How is it with enumerable ones?
+
+::: {.callout-important title="Proposition 1.9: working with enumerable sets"}
+Let $A$ and $B$ be enumerable, and let $f$ be a computable function, which may be partial.
+
+(a) $A \cup B$ and $A \cap B$ are enumerable.
+
+(b) The image $f(A) = \{f(x) \mid x \in A,\ f(x) \text{ is defined and a number}\}$ is enumerable.
+
+(c) The preimage $f^{-1}(A) = \{x \mid f(x) \text{ is defined and } f(x) \in A\}$ is enumerable.
+
+(d) Let $A_0, A_1, A_2, \ldots$ be sets such that the set of all codes $\mathrm{pair}(i, x)$ with $x \in A_i$ is enumerable. Then the union of all $A_i$ is enumerable.
+:::
+
+**Proof.** (a) Take a printer for each set and run them in turn. For the union, print everything that one of them prints. For the intersection, remember what each of them has printed, and print a number as soon as both have printed it.
+
+(b) By 1.7, $A$ is the range of a computable function $g$. Consider the program that on input $k$ calculates $g(k)$. If the result is a number, it goes on to calculate $f(g(k))$. If the result is err, it loops for ever. The numbers in the range of this program are exactly the elements of $f(A)$.
+
+(c) By 1.7 there is a program that halts exactly on the members of $A$. Given $x$, calculate $f(x)$. If the result is err, loop for ever. If it is a number, run that program on it. This halts if and only if $f(x)$ is defined and lies in $A$.
+
+(d) The union is the image of the set of codes under the computable function $\mathrm{pair}(i, x) \mapsto x$. So this follows from (b). $\square$
+
+**Python**
+
+```python
+def printer_union(printer_a, printer_b):
+    def printer():
+        a, b = printer_a(), printer_b()
+        while True:
+            yield next(a, None)
+            yield next(b, None)
+    return printer
+
+def printer_intersection(printer_a, printer_b):
+    def printer():
+        a, b = printer_a(), printer_b()
+        seen_a, seen_b = set(), set()
+        while True:
+            x = next(a, None)
+            seen_a.add(x)
+            yield x if x in seen_b else None
+            y = next(b, None)
+            seen_b.add(y)
+            yield y if y in seen_a else None
+    return printer
+
+def squares():
+    for k in count():
+        yield k * k
+
+print(first(10, printer_union(evens, squares)()))          # [0, 2, 1, 4, 6, 9, 8, 16, 10, 25]
+print(first(6, printer_intersection(evens, squares)()))    # [0, 4, 16, 36, 64, 100]
+```
+
+**Lean 4**
+
+```lean
+def squares : Printer := fun k => some (k * k)
+
+def printerUnion (a b : Printer) : Printer := fun k =>
+  if k % 2 = 0 then a (k / 2) else b (k / 2)
+
+def printerIntersection (a b : Printer) : Printer := fun k =>
+  let (i, j) := unpair k              -- compare place i of a with place j of b
+  if a i = b j then a i else none
+
+#eval first 10 100 (printerUnion evens squares)            -- [0, 2, 1, 4, 6, 9, 8, 16, 10, 25]
+#eval first 6 2000 (printerIntersection evens squares)     -- [0, 4, 16, 36, 64, 100]
+```
+
+Compare the list in 1.9 with the list in 1.5. Something is missing. For decidable sets we had the complement, and here we have not said a word about it. This is not an oversight. If the complement of every enumerable set were enumerable, then by Post's theorem every enumerable set would be decidable, and our two clerks would be equally strong. So the question about the clerks and the question about the complement are one and the same. We leave it open for now.
+
+::: {.callout-warning title="Check yourself" icon=false}
+1. Is every finite set enumerable?
+2. We know that $A$ and $B$ are enumerable. Somebody claims that then $A \setminus B$, the members of $A$ that are not in $B$, is enumerable too: "Print what the first printer prints, unless the second one has printed it." What is wrong with this argument?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. Yes. A finite set is decidable, and every decidable set is enumerable.
+2. When the first printer prints $x$, the second one may not have printed it *yet*. If we print $x$ now, we may have to regret it later, and what is on the paper stays there. If we wait, we may wait for ever. (This shows that the argument fails, and not that the claim is false. Lecture 2 will show that it is false.)
+:::
+:::
+
+## Functions as lists {#graphs}
+
+[Required]{.label .required}
+
+We defined computable functions first, and enumerable sets with their help. One can also go the other way. A function can be written down as the set of all its pairs "argument, value". This is what a `dict` in Python does. The set of these pairs is called the **graph** of the function.
+
+::: {.callout-important title="Theorem 1.10: the graph theorem"}
+Let $f$ be a number-valued partial function. Then $f$ is computable if and only if its graph
+
+$$\Gamma_f = \{\mathrm{pair}(x, y) \mid f(x)\downarrow \text{ and } f(x) = y\}$$
+
+is enumerable.
+:::
+
+**Proof.** Let $f$ be computable. The following program halts exactly on the members of $\Gamma_f$: given $\mathrm{pair}(x, y)$, calculate $f(x)$ and compare the result with $y$. If they are equal, return $1$, and otherwise loop for ever. If $f(x)$ is undefined, the program does not halt either, and this is right. So $\Gamma_f$ is enumerable by 1.7 (b).
+
+Now let $\Gamma_f$ be enumerable, and take a printer for it. To calculate $f(x)$, run the printer and wait for a pair whose first part is $x$. Return the second part. There is at most one such pair for each $x$, because $f$ is a function. If the printer stops before that, go into an endless loop. If $f(x)$ is undefined, there is no such pair, and the program does not halt, exactly as it should. $\square$
+
+**Python**
+
+```python
+def function_from_graph(printer):
+    def f(x):
+        for n in printer():
+            if n is not None:
+                argument, value = unpair(n)
+                if argument == x:
+                    return value
+        while True:                     # the printer has stopped: undefined
+            pass
+    return f
+
+def graph_of_square():
+    for k in count():
+        yield pair(k, k * k)
+
+square = function_from_graph(graph_of_square)
+print(square(12))                       # 144
+```
+
+**Lean 4**
+
+```lean
+def valueWithin (graph : Printer) (x s : Nat) : Option Nat :=
+  (List.range s).findSome? fun k =>
+    match graph k with
+    | some n => let (argument, value) := unpair n
+                if argument = x then some value else none
+    | none => none
+
+def graphOfSquare : Printer := fun k => some (pair k (k * k))
+
+#eval valueWithin graphOfSquare 12 5        -- none
+#eval valueWithin graphOfSquare 12 20       -- some 144
+```
+
+> **Partly in Lean 4.** Once more the search gets a number of steps. After five steps the pair for $12$ has not come yet, and after twenty it has.
+
+So a computable function is a dictionary that fills up while we wait. If a key is missing, we cannot know whether it will still come.
+
+::: {.callout-warning title="Check yourself: why \"number-valued\"?" icon=false}
+In the theorem we asked that err is not among the values of $f$. Suppose that we drop this condition and simply leave the arguments with the value err out of the graph. Which half of the proof breaks?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+The second one. If $f(x) = \text{err}$, there is no pair for $x$ in the graph. The program does not halt, but it should halt with err. The graph does not show the difference between "the value is err" and "there is no value".
+:::
+:::
+
+### Total functions {#total-graphs}
+
+[Optional]{.label .optional}
+
+::: {.callout-important title="Corollary"}
+A total number-valued function is computable if and only if its graph is decidable.
+:::
+
+**Proof.** If $f$ is total and computable, then to test $\mathrm{pair}(x, y)$ we calculate $f(x)$, which always halts, and compare. If the graph is decidable, then it is enumerable, and $f$ is computable by the theorem. $\square$
+
+::: {.callout-warning title="Check yourself" icon=false}
+If the graph of $f$ is decidable, must $f$ be total?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+No. The graph of $\omega$ is the empty set, which is decidable, and $\omega$ is nowhere defined.
+:::
+:::
+
+## Most sets have no test {#cantor}
+
+[Required]{.label .required}
+
+Hilbert's equations have no test, but we have only reported this and not proved it. Every other set in this lecture has been enumerable, and most of them have been decidable. Can we prove with our own means that some set has no test?
+
+We can, and we have known the reason since the [historical overview](../../opening/01-historical-overview.qmd#how-many-and-what-is-a-number). There Cantor took a table of sequences of zeros and ones and constructed a sequence that was not in the table. A set of numbers is such a sequence: at place $x$ write $1$ if $x$ is in the set and $0$ if it is not.
+
+::: {.callout-important title="Theorem 1.11 (Cantor)"}
+No list $A_0, A_1, A_2, \ldots$ contains all sets of natural numbers.
+:::
+
+**Proof.** Let a list be given. We build a set $D$ that is not in it:
+
+$$D = \{n \mid n \notin A_n\}.$$
+
+Compare $D$ with $A_n$, and look at the number $n$. If $n$ is in $A_n$, then it is not in $D$. If $n$ is not in $A_n$, then it is in $D$. So the two sets differ, at the number $n$. This holds for every $n$, and so $D$ is not in the list. $\square$
+
+**Python**
+
+```python
+def escape(table):
+    """A set that is not a row of the table. table(n, x): is x in set number n?"""
+    return lambda n: not table(n, n)
+
+def table(n, x):                        # x is in set number n if x + n + 1 is prime
+    return is_prime(x + n + 1)
+
+missing = escape(table)
+print([n for n in range(20) if missing(n)])     # [0, 4, 7, 10, 12, 13, 16, 17, 19]
+```
+
+**Lean 4**
+
+```lean
+theorem cantor (table : Nat → Nat → Bool) : ∃ d : Nat → Bool, ∀ n, d ≠ table n := by
+  refine ⟨fun n => !table n n, ?_⟩
+  intro n h                                       -- suppose that d is row n
+  have h' : (!table n n) = table n n := congrFun h n    -- then look at place n
+  cases hv : table n n <;> simp [hv] at h'        -- "not true = true": impossible
+```
+
+This time Lean 4 does more than Python. Python has built the missing set for one table. The theorem in Lean 4 speaks about *every* table and all its rows, and Lean has checked the proof. It is enough to read the first line, the statement: for every table there is a set `d` that differs from every row.
+
+What has this to do with programs? By P1 all programs stand in one list $p_0, p_1, p_2, \ldots$ So there are not more tests than places in a list, and there are more sets than that.
+
+::: {.callout-important title="Corollary: some sets have no test, and some have no printer"}
+(a) There is a set of natural numbers that is not decidable.
+
+(b) There is a set of natural numbers that is not enumerable.
+
+(c) The sets that are not decidable cannot be put into a list.
+:::
+
+**Proof.** (a) Let $A_n$ be the set that $p_n$ decides, if $p_n$ computes a membership test, and the empty set otherwise. This list contains every decidable set. By the theorem there is a set that is not in it. (b) The same, with the domain of the function that $p_n$ computes in the place of $A_n$. By 1.7 this list contains every enumerable set. (c) Suppose that all undecidable sets stood in a list. We could then take sets in turn from this list and from the list in (a), and we should have a list of all sets, against the theorem. $\square$
+
+The same holds for functions. The membership test of a set that is not decidable is a function from the natural numbers to $\{0, 1\}$, and it is not computable. It exists, and no program computes it.
+
+Point (c) says something remarkable. The decidable sets fit into one list, and the undecidable ones do not. In this sense nearly every set is undecidable. The sets with a test, among them all the sets that you have ever used in a program, are the rare exception.
+
+In the proof of (a) we have not claimed that a program can produce the list $A_0, A_1, \ldots$ To do so, it would have to know which programs compute a test. And in fact no program can do it. If there were a program that calculates from $n$ and $x$ whether $x$ is in $A_n$, then our function `escape` would give a test for $D$. So $D$ would be decidable, and it would have to stand in the list. But it does not.
+
+::: {.callout-warning title="Check yourself" icon=false}
+1. Is every subset of an enumerable set enumerable?
+2. Is the union of infinitely many enumerable sets always enumerable?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. No. The set of all natural numbers is enumerable, every set is a subset of it, and some set is not enumerable.
+2. No. Every set is the union of the sets $\{x\}$ for its members $x$, and each of these is finite and therefore enumerable. In 1.9 (d) we asked for more: one single printer had to print the members of all the $A_i$ together with their numbers.
+:::
+:::
+
+## A printer that keeps the order {#infinite-subsets}
+
+[Optional]{.label .optional}
+
+We have seen that a set with an ordered printer is decidable. It follows that inside every infinite enumerable set there is an infinite part with a test.
+
+::: {.callout-important title="Proposition 1.12"}
+(a) Every infinite enumerable set contains an infinite decidable subset.
+
+(b) Every infinite enumerable set is the range of a total computable function that takes no value twice.
+:::
+
+**Proof.** (a) Run the printer of the set, and keep only those numbers that are larger than everything kept so far. The set is infinite, so again and again a larger number must come, and we keep infinitely many. They are kept in increasing order, and an infinite set that can be printed in increasing order is decidable, as we have seen in "Check yourself: why not in order?".
+
+(b) Let $h(k)$ be the $k$-th *new* number that the printer prints, counting from $0$, where repetitions are skipped. The set is infinite, so there is always one more, and $h$ is total. $\square$
+
+**Python**
+
+```python
+def keep_order(numbers):
+    largest = -1
+    for x in numbers:
+        if x is not None and x > largest:
+            largest = x
+            yield x
+
+print(first(7, keep_order(hailstone_printer())))      # [1, 2, 4, 8, 10, 16, 20]
+```
+
+**Lean 4**
+
+```lean
+def keepOrder (numbers : List Nat) : List Nat :=
+  (numbers.foldl (fun kept x =>
+    if kept.all (· < x) then x :: kept else kept) []).reverse
+
+#eval keepOrder (first 15 2000 (pairsToPrinter hailstoneWithin))
+-- [1, 2, 4, 5, 8, 10, 16, 20, 21]
+```
+
+## Two questions for the next lecture {#next}
+
+[Required]{.label .required}
+
+Let us return to the office with the two clerks. We can now say exactly what each of them has.
+
+| | The first clerk | The second clerk |
+|---|---|---|
+| The set is … | decidable | enumerable |
+| The tool | a test that always halts | a printer; a program that halts exactly on the members; a way to check evidence |
+| Yes | after finite time | after finite time |
+| No | after finite time | never, as long as the printer is running |
+| Combinations | complement, union, intersection | union, intersection |
+
+The two are equally good if there is a third clerk with a printer for the complement. This was Post's theorem. And the idea that carried most of the proofs was the clock: it turns waiting into a test.
+
+::: {.callout-warning title="Check yourself: the whole lecture" icon=false}
+What can you say about each of these sets with the means of today: is it decidable, enumerable, co-enumerable?
+
+1. The numbers of all programs whose text has fewer than $100$ characters.
+2. The numbers of all programs that halt on the input $7$ within $1000$ steps.
+3. The numbers of all programs that halt on at least one input.
+4. The numbers of all programs that halt on no input at all.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. Decidable: find the text and count.
+2. Decidable: the clock answers.
+3. Enumerable. The evidence is a pair: an input $x$ and a number of steps $s$ such that the program halts on $x$ within $s$ steps. The clock checks it, so 1.7 (d) applies. (A code of a pair is one number, as (d) requires.) Whether there is a test, we cannot say yet.
+4. Co-enumerable, because it is the complement of the third set. If it were enumerable too, then by Post's theorem both sets would be decidable. Lecture 3 will show that they are not.
+
+A set that is decidable is also enumerable and co-enumerable.
+:::
+:::
+
+Two questions remain.
+
+- We have proved that there are sets without a test. But apart from Hilbert's equations we have not seen one. The proof told us that something is missing from the list, and not what it is good for. Can we *name* a set that is not decidable, one that a programmer would care about?
+- Is there an enumerable set that is not decidable? Hilbert's equations are one, as Robinson learned from that telephone call. But we have not proved it. Is there one that we can reach with our own means?
+
+One answer will settle both. We shall find it when we look closely at the list of all programs, and ask each program about its own number. That is the subject of the next lecture.
+
+## Sources and references
+
+The opening:
+
+- C. Reid, [The Autobiography of Julia Robinson](https://gwern.net/doc/math/1986-reid.pdf), *The College Mathematics Journal* 17, 1986: the birthday wish, the year 1948 and the telephone call of 15 February 1970. A shorter extract is on the site [MacTutor](https://mathshistory.st-andrews.ac.uk/Extras/Robinson_Hilbert_10th/).
+- D. Hilbert, [Mathematical Problems](https://mathcs.clarku.edu/~djoyce/hilbert/problems.html), 1900, English translation by M. W. Newson, 1902: the wording of the tenth problem.
+- M. Davis, [Hilbert's Tenth Problem is Unsolvable](https://www.math.umd.edu/~laskow/Pubs/713/Diophantine.pdf), *The American Mathematical Monthly* 80, 1973: the result (p. 233), and the two lists of equations (p. 264).
+- E. L. Post, [Recursively enumerable sets of positive integers and their decision problems](https://archive.org/details/sim_american-mathematical-society-bulletin_1944-05_50_5), *Bulletin of the American Mathematical Society* 50, 1944: the informal style (p. 284), the elements that stay once they are written down (p. 286), Theorem 1.8 with its proof (p. 290), and the remark on lists in increasing order, which Post credits to Kleene (p. 291).
+
+Definitions and theorems. The numbers are those of the source.
+
+- Open Logic Project, [Computability Theory](https://builds.openlogicproject.org/content/computability/computability-theory/computability-theory.pdf), revision e62d1de, 2026, CC BY: the notation for partial functions (section 1), decidable and enumerable sets (Definitions 7 and 8), the equivalent descriptions (Theorems 9 and 10), Post's theorem (Theorem 14), and the preimage of a decidable set (Proposition 18).
+- R. Zunino, [Short Lecture Notes: Computability](https://zunino.maths.unitn.it/teaching/computability/computability.pdf), 2016: Proposition 1.5 (Lemmas 224, 226 and 270), the circle of proofs in Theorem 1.7 (Lemmas 235 and 246), and unions and intersections (Lemma 243).
+- S. A. Terwijn, [Syllabus Computability Theory](https://www.math.ru.nl/~terwijn/teaching/syllabus.pdf), 2024: another proof of Theorem 1.7 (Theorem 3.2.3), and lists in increasing order (Proposition 3.2.5).
+- J. van Oosten, [Basic Computability Theory](https://webspace.science.uu.nl/~ooste110/syllabi/compthmoeder.pdf), 2013: the graph theorem (Proposition 3.2.5), and unions of infinitely many enumerable sets (Proposition 3.2.6 and the remark after it).
+- G. Tourlakis, [Computability Notes](https://www.eecs.yorku.ca/~tgeorge/courses/EECS5111F21/Computability-Notes-ROOT.pdf): the idea of assuming a few facts about programs instead of a machine (p. 172), and a set as a printed list (p. 234).
+- J. Gallier and J. Quaintance, [Proofs, Lambda Calculi, Computability](http://www.seas.upenn.edu/~cis5110/notes/proofslambda-w.pdf), draft of 2026: functions with a finite domain (Proposition 10.5), and the graph theorem (Theorem 9.16).
+- P. Baldan, [Computability: Some unofficial notes](https://www.math.unipd.it/~baldan/Computability/notes.pdf): the clock (Corollary 12.3), and Cantor's argument for functions (section 2.2.2).
+- W. Gasarch, [Computability Theory and Ramsey Theory](https://www.cs.umd.edu/~gasarch/COURSES/858/S18/compramsey.pdf): the infinite decidable subset (Theorem 1.3).
+- С. С. Шкільняк, [Теорія алгоритмів. Приклади та задачі](https://csc.knu.ua/uk/filer/canonical/1707844855/2398/), 2023: the Ukrainian terms, and the definition of an enumerable set as the range of a partial function (p. 5).
+
+Examples and explanations:
+
+- J. Hefferon, [Theory of Computation](https://gitlab.com/jim.hefferon/toc/-/raw/master/src/00downloads/book.pdf): the nines in $\pi$ (Example 4.3), and dovetailing as time-slicing (p. 107).
+- J. Erickson, [Models of Computation, lecture 7](https://jeffe.cs.illinois.edu/teaching/algorithms/models/07-undecidable.pdf): the same example with binary digits, as a point that many beginners miss.
