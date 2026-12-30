@@ -41,6 +41,7 @@ Published so far:
     6. [Lean 3: Higher-Order Functions; map, filter, flatMap, fold](tracks/algebraic-data-types/06-lean-3-higher-order-functions.qmd)
 - [Computability](tracks/computability/index.qmd) (draft)
     1. [A Yes You Can Wait For](tracks/computability/01-algorithms-decidable-enumerable.qmd)
+    2. [The Table of All Programs](tracks/computability/02-universal-function-halting.qmd)
 :::
 :::
 
