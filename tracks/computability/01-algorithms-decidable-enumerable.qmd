@@ -143,6 +143,8 @@ A **partial function** $f$ assigns to some natural numbers $x$ a value $f(x)$, a
 - The **domain** $\mathrm{dom}\, f$ is the set of all $x$ with $f(x)\downarrow$.
 - $f$ is **total** if it is defined for every $x$.
 - Two partial functions are **equal**, $f = g$, if for every $x$ either both are undefined, or both are defined and have the same value.
+
+*Source: Open Logic Project, Computability Theory, sec. thy.1 (the arrows and equality); Шкільняк, p. 5 (partial functions). The value err and the word "number-valued" are our own.*
 :::
 
 The word "partial" does not mean that something must be missing. Every total function is a partial function too. And at the other end there is the function that is defined *nowhere*. We call it $\omega$. It may look like a joke, but it will be one of the most useful functions of this track.
@@ -156,6 +158,8 @@ A program $p$ **computes** the partial function $f$ if for every $x$:
 - if $f(x)\uparrow$, then $p$ does not halt on $x$.
 
 A partial function is **computable** if some program computes it.
+
+*Source: Шкільняк, p. 5, with "algorithm" in the place of "program".*
 :::
 
 Read the second point again. To compute $f$ is not only to give the right values. The program must also be *silent* in the right places. A program that returns $0$ where $f$ is undefined does not compute $f$.
@@ -392,6 +396,8 @@ A set $A$ of natural numbers is **decidable** if its membership test
 $$\chi_A(x) = \begin{cases} 1 & \text{if } x \in A,\\ 0 & \text{if } x \notin A\end{cases}$$
 
 is a computable function.
+
+*Source: Open Logic Project, Computability Theory, Def. thy.7.*
 :::
 
 (The letter $\chi$ is the Greek "chi". You may find the same notion under the names *recursive set* or *computable set*.)
@@ -506,6 +512,8 @@ A set $A$ of natural numbers is **enumerable** if it is the range of a computabl
 $$A = \{f(n) \mid n \in \mathrm{dom}\, f \text{ and } f(n) \text{ is a number}\}.$$
 
 $A$ is **co-enumerable** if its complement $\bar A$ is enumerable.
+
+*Source: Hefferon, Def. II.7.1 and Exercise II.7.29 (co-enumerable); Шкільняк, p. 5. The Open Logic Project, Def. thy.8, starts from the equivalent description (c) of Theorem 1.7 below.*
 :::
 
 The function $f$ is a kind of list. It says what stands at place $0$, at place $1$, and so on, with gaps where $f$ is undefined or its value is err. The empty set is enumerable, because it is the range of $\omega$. And the equations *without* a solution are an example of a co-enumerable set: here we can wait for the no.
@@ -1195,7 +1203,7 @@ The opening:
 
 Definitions and theorems. The numbers are those of the source.
 
-- Open Logic Project, [Computability Theory](https://builds.openlogicproject.org/content/computability/computability-theory/computability-theory.pdf), revision e62d1de, 2026, CC BY: the notation for partial functions (section 1), decidable and enumerable sets (Definitions 7 and 8), the equivalent descriptions (Theorems 9 and 10), Post's theorem (Theorem 14), and the preimage of a decidable set (Proposition 18).
+- Open Logic Project, [Computability Theory](https://builds.openlogicproject.org/content/computability/computability-theory/computability-theory.pdf), revision e62d1de, 2026, CC BY: the notation for partial functions (section thy.1), decidable and enumerable sets (Definitions thy.7 and thy.8), the equivalent descriptions (Theorems thy.9 and thy.10), Post's theorem (Theorem thy.14), and the preimage of a decidable set (Proposition thy.18).
 - R. Zunino, [Short Lecture Notes: Computability](https://zunino.maths.unitn.it/teaching/computability/computability.pdf), 2016: Proposition 1.5 (Lemmas 224, 226 and 270), the circle of proofs in Theorem 1.7 (Lemmas 235 and 246), and unions and intersections (Lemma 243).
 - S. A. Terwijn, [Syllabus Computability Theory](https://www.math.ru.nl/~terwijn/teaching/syllabus.pdf), 2024: another proof of Theorem 1.7 (Theorem 3.2.3), and lists in increasing order (Proposition 3.2.5).
 - J. van Oosten, [Basic Computability Theory](https://webspace.science.uu.nl/~ooste110/syllabi/compthmoeder.pdf), 2013: the graph theorem (Proposition 3.2.5), and unions of infinitely many enumerable sets (Proposition 3.2.6 and the remark after it).
@@ -1203,9 +1211,9 @@ Definitions and theorems. The numbers are those of the source.
 - J. Gallier and J. Quaintance, [Proofs, Lambda Calculi, Computability](http://www.seas.upenn.edu/~cis5110/notes/proofslambda-w.pdf), draft of 2026: functions with a finite domain (Proposition 10.5), and the graph theorem (Theorem 9.16).
 - P. Baldan, [Computability: Some unofficial notes](https://www.math.unipd.it/~baldan/Computability/notes.pdf): the clock (Corollary 12.3), and Cantor's argument for functions (section 2.2.2).
 - W. Gasarch, [Computability Theory and Ramsey Theory](https://www.cs.umd.edu/~gasarch/COURSES/858/S18/compramsey.pdf): the infinite decidable subset (Theorem 1.3).
-- С. С. Шкільняк, [Теорія алгоритмів. Приклади та задачі](https://csc.knu.ua/uk/filer/canonical/1707844855/2398/), 2023: the Ukrainian terms, and the definition of an enumerable set as the range of a partial function (p. 5).
+- С. С. Шкільняк, [Теорія алгоритмів. Приклади та задачі](https://csc.knu.ua/uk/filer/canonical/1707844855/2398/), 2023: the Ukrainian terms, and the definitions of a computable function and of an enumerable set (p. 5).
 
 Examples and explanations:
 
-- J. Hefferon, [Theory of Computation](https://gitlab.com/jim.hefferon/toc/-/raw/master/src/00downloads/book.pdf): the nines in $\pi$ (Example 4.3), and dovetailing as time-slicing (p. 107).
+- J. Hefferon, [Theory of Computation](https://gitlab.com/jim.hefferon/toc/-/raw/master/src/00downloads/book.pdf): enumerable and co-enumerable sets (Definition II.7.1 and Exercise II.7.29), the nines in $\pi$ (Example II.4.3), and dovetailing as time-slicing (p. 107).
 - J. Erickson, [Models of Computation, lecture 7](https://jeffe.cs.illinois.edu/teaching/algorithms/models/07-undecidable.pdf): the same example with binary digits, as a point that many beginners miss.
