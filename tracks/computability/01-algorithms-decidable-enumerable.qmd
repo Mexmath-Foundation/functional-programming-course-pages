@@ -194,9 +194,7 @@ The last condition is important. "$f(x) = 1$ if *there is* a number $s$ with a c
 
 The definition says "*some* program computes it". It does not say that we know which one. This is worth a moment, because many beginners stumble here.
 
-Take the decimal expansion of $\pi = 3.14159\ldots$ For a natural number $n$ let
-
-$$f(n) = \begin{cases} 1 & \text{if somewhere in it there are at least } n \text{ nines in a row,}\\ 0 & \text{otherwise.}\end{cases}$$
+Take the decimal expansion of $\pi = 3.14159\ldots$ For a natural number $n$ let $f(n) = 1$ if somewhere in it there are at least $n$ nines in a row, and $f(n) = 0$ otherwise.
 
 Is $f$ computable? The first idea is to search through the digits. This does not work. If there are no $n$ nines in a row, we search for ever. It is the second clerk again. So one is tempted to say no.
 
@@ -339,7 +337,7 @@ A line of Python is not really a step. The program `return sum(range(10**6))` ad
 
 One thing is still missing. Our programs take one number, but we shall often need two: an input *and* a number of steps, for example. The way out is to write a pair of numbers as a single number. Put all pairs into a square table and walk through it diagonal by diagonal:
 
-$$(0,0),\ \ (1,0),\ (0,1),\ \ (2,0),\ (1,1),\ (0,2),\ \ (3,0),\ \ldots$$
+$$(0,0),\ \ (1,0),\ (0,1),\ \ (2,0),\ (1,1),\ (0,2),\ \ \ldots$$
 
 Every pair has a place in this list, and at every place there is one pair. The number of the place is the code of the pair, and we write it as $\mathrm{pair}(x, y)$. So $\mathrm{pair}(0, 0) = 0$, $\mathrm{pair}(1, 0) = 1$ and $\mathrm{pair}(0, 1) = 2$.
 
@@ -612,7 +610,7 @@ Before we prove it, let us read (d), because it is the least familiar. Think of 
 We prove the theorem by going round in a circle. If each statement follows from the one before, and the first follows from the last, then all of them are equivalent. The statement (c) gets a small detour.
 
 ```{mermaid}
-flowchart LR
+flowchart TD
     a["(a) range"] --> b["(b) domain"]
     b --> d["(d) evidence"]
     d --> e["(e) printer"]
@@ -633,11 +631,11 @@ $B$ is decidable, because this is precisely the question that the clock answers.
 
 **(e) ⇒ (a).** Let a printer for $A$ be given. We define $f(k)$ as the $k$-th number that it prints, counting from $0$. To compute $f(k)$, we let the printer run and count. If the printer stops before we have $k + 1$ numbers, our program goes into an endless loop. If the printer runs on without printing anything more, we wait for ever, and this is right too: $f(k)$ is undefined. The range of $f$ is $A$.
 
-**(e) ⇒ (c).** Here we need a *total* function, so we are not allowed to wait. If $A$ is empty, there is nothing to do. Otherwise we choose some member $a$ of $A$ and keep it in reserve. Let
+**(e) ⇒ (c).** Here we need a *total* function, so we are not allowed to wait. If $A$ is empty, there is nothing to do. Otherwise we choose some member $a$ of $A$ and keep it in reserve. We define $h(\mathrm{pair}(s, i))$ like this:
 
-$$h(\mathrm{pair}(s, i)) = \begin{cases} \text{the } i\text{-th number printed within the first } s \text{ steps, counting from } 0, & \text{if there are so many,}\\ a & \text{otherwise.}\end{cases}$$
-
-The clock tells us what has been printed within $s$ steps, so $h$ is computable and total. It takes only values from $A$. And every member of $A$ is printed at some step, so it is a value of $h$.
+- if the printer prints an $i$-th number within $s$ steps, counting from $0$, then this number is the value;
+- otherwise the value is $a$.
+ The clock tells us what has been printed within $s$ steps, so $h$ is computable and total. It takes only values from $A$. And every member of $A$ is printed at some step, so it is a value of $h$.
 
 **(c) ⇒ (a).** If $A$ is empty, it is the range of $\omega$. If it is the range of a total computable function, it is the range of a computable function. $\square$
 
