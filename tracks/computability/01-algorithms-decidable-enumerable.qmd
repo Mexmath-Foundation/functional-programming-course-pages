@@ -53,7 +53,7 @@ The second clerk has a *printer*. The printer prints the members of the set, one
 
 If $42$ is in the set, the second clerk will tell you so sooner or later. If it is not, you will sit in the office for ever.
 
-The first clerk clearly knows everything about the set. The second clerk knows something too, but it looks like less: a yes comes sooner or later, and a no does not. But is it really less? Perhaps a clever clerk could make a test out of any printer. This is the question behind the whole lecture, and we cannot even ask it properly before we have said what a program is, what a test is and what a printer is. So this is our plan. We make the three words exact. We show that several quite different ways of saying "a yes you can wait for" mean the same. And we find out when a list is as good as a test.
+The first clerk clearly knows everything about the set. The second clerk knows something too, but it looks like less. Is it really less? Perhaps a clever clerk could make a test out of any printer. This is the question behind the whole lecture, and we cannot even ask it properly before we have said what a program is, what a test is and what a printer is. So this is our plan. We make the three words exact. We show that several quite different ways of saying "a yes you can wait for" mean the same. And we find out when a list is as good as a test.
 
 ## What a program is, for us {#programs}
 
@@ -61,7 +61,7 @@ The first clerk clearly knows everything about the set. The second clerk knows s
 
 There are precise mathematical models of a program. You met their names in the [historical overview](../../opening/01-historical-overview.qmd#one-and-the-same-notion): [Turing machines](#tbd-track-turing-machines){.tbd-link} [\[TBD: link to the track\]]{.tbd}, [recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd}, the [λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd}. Each of them has a track of its own in this course. Here we do without them, and there is a good precedent for that.
 
-In February 1944 Emil Post gave an address to the American Mathematical Society on the subject of this lecture. The theory was then eight years old, and most mathematicians took no notice of it. Post thought that this was partly due to "the forbidding, diverse and alien formalisms" in which it was written. He had formal proofs for his results. But he told his audience that "the real mathematics involved must lie in the informal development", and he presented the ideas without any machine. We do the same. You have been writing programs for some time, and you know very well what a program is. We only have to agree on a few details.
+In February 1944 Emil Post gave an address to the American Mathematical Society on the subject of this lecture. The theory was then eight years old, and most mathematicians took no notice of it. Post thought that this was partly due to "the forbidding, diverse and alien formalisms" in which it was written. He had formal proofs for his results. But he told his audience that "the real mathematics involved must lie in the informal development", and he presented the ideas without any machine. We do the same. The main source of this lecture, Herbert Enderton's book *Computability Theory*, also begins in this way, before it turns to precise models. You have been writing programs for some time, and you know very well what a program is. We only have to agree on a few details.
 
 ### The model {#model}
 
@@ -247,7 +247,7 @@ The proofs of this track need surprisingly little. There are four facts about pr
 
 Today we need P1 and, most of all, P3. The other two get their turn in lectures 2 and 3.
 
-In a textbook that starts from a machine, these facts are theorems about the machine. We assume them. We also assume something that is so natural that one hardly notices it: *if we can describe a procedure clearly, step by step, then there is a program for it.* This is the everyday form of the Church–Turing thesis, which you know from the [historical overview](../../opening/01-historical-overview.qmd#one-and-the-same-notion). When a proof below says "we calculate this, then we compare it with that", we rely on it. Herbert Enderton, whose book *Computability Theory* is the main source of this track, has a good picture for such a procedure. Its instructions must be so explicit that they can be followed by a "diligent clerk", somebody "who is very good at following directions but is not too clever". So our two clerks are in good company.
+In a textbook that starts from a machine, these facts are theorems about the machine. We assume them. We also assume something that is so natural that one hardly notices it: *if we can describe a procedure clearly, step by step, then there is a program for it.* This is the everyday form of the Church–Turing thesis, which you know from the [historical overview](../../opening/01-historical-overview.qmd#one-and-the-same-notion). When a proof below says "we calculate this, then we compare it with that", we rely on it. Enderton has a good picture for such a procedure. Its instructions must be so explicit that they can be followed by a "diligent clerk", somebody "who is very good at following directions but is not too clever". So our two clerks are in good company.
 
 ### The clock {#clock}
 
@@ -528,11 +528,11 @@ $A$ is **co-enumerable** if its complement $\bar A$ is enumerable.
 
 The two ways of saying it agree. If a program halts exactly on the members of $A$, we let it return $1$ in place of its own result, whatever that is, and then it computes $c_A$.
 
-Compare $c_A$ with the membership test $\chi_A$ of a decidable set. They differ in one place only: where the test says $0$, the function $c_A$ is silent. It is half of a test. Imagine a clerk with two lamps, one for yes and one for no. To get from $\chi_A$ to $c_A$, Enderton says, "we simply unscrew the No bulb". What remains can leave us "waiting in vain for an answer, never sure whether to give up or to wait just a bit more".
+Compare $c_A$ with the membership test $\chi_A$ of a decidable set. They differ in one respect only: where the test says $0$, the function $c_A$ is silent. It is half of a test. Imagine a clerk with two lamps, one for yes and one for no. To get from $\chi_A$ to $c_A$, Enderton says, "we simply unscrew the No bulb" (p. 5). For us the dark lamp means an endless loop, because a program that stops, even with err, would still tell us something. What remains can leave us "waiting in vain for an answer, never sure whether to give up or to wait just a bit more" (p. 83).
 
 So every decidable set is enumerable: where the test would say no, we go into an endless loop. The empty set is enumerable, because $\omega$ halts nowhere. And the equations *without* a solution are an example of a co-enumerable set: here we can wait for the no.
 
-The literature has many names for this notion: *recursively enumerable* (r.e.), *computably enumerable* (c.e.), *semidecidable*, *Turing-recognisable*. Look at these names. Some of them speak of a half-finished decision. That is our definition. The others, and also the word "enumerable" itself, speak of a *list*, in which the members are counted out one after the other. But there is no list in the definition. Why should a set with half of a test have a list? This is what we have to find out now.
+The literature has many names for this notion: *recursively enumerable* (r.e.), *computably enumerable* (c.e.), *semidecidable*, *Turing-recognisable*. Look at these names. *Semidecidable* speaks of half a decision, and *Turing-recognisable* of a machine that recognises the members. Both fit our definition. The other two, and also the word "enumerable" itself, speak of a *list*, in which the members are counted out one after the other. But there is no list in the definition. Why should a set with half of a test have a list? This is what we have to find out now.
 
 ### Printers {#printers}
 
@@ -641,7 +641,7 @@ flowchart TD
     c --> a
 ```
 
-**(a) ⇒ (b).** Let $A$ be the range of $f$, and let $p$ be a program for $f$. We need a program that halts exactly on the members of $A$. Given $x$, it searches for $x$ in the list, with dovetailing: for $s = 0, 1, 2, \ldots$ and for each $k \le s$ it runs $p$ on $k$ for $s$ steps. As soon as one of these runs halts with the result $x$, it returns $1$. If $x \in A$, then $x = f(k)$ for some $k$, and the search ends. If $x \notin A$, no run ever gives $x$, and the search goes on for ever.
+**(a) ⇒ (b).** Let $A$ be the range of $f$, and let $p$ be a program for $f$. We need a program that halts exactly on the members of $A$. Given $x$, it searches for $x$ among the values of $f$, with dovetailing: for $s = 0, 1, 2, \ldots$ and for each $k \le s$ it runs $p$ on $k$ for $s$ steps. As soon as one of these runs halts with the result $x$, it returns $1$. If $x \in A$, then $x = f(k)$ for some $k$, and the search ends. If $x \notin A$, no run ever gives $x$, and the search goes on for ever.
 
 **(b) ⇒ (d).** Let $g$ be a computable function with the domain $A$, and let $p$ be a program for $g$. As evidence we take the number of steps:
 
@@ -657,7 +657,8 @@ $B$ is decidable, because this is precisely the question that the clock answers.
 
 - if the printer prints an $i$-th number within $s$ steps, counting from $0$, then this number is the value;
 - otherwise the value is $a$.
- The clock tells us what has been printed within $s$ steps, so $h$ is computable and total. It takes only values from $A$. And every member of $A$ is printed at some step, so it is a value of $h$.
+
+The clock tells us what has been printed within $s$ steps, so $h$ is computable and total. It takes only values from $A$. And every member of $A$ is printed at some step, so it is a value of $h$.
 
 **(c) ⇒ (a).** If $A$ is empty, it is the range of $\omega$. If it is the range of a total computable function, it is the range of a computable function. $\square$
 
@@ -778,7 +779,7 @@ So a printer that keeps the order exists only for decidable sets. For the others
 :::
 :::
 
-::: {.callout-warning title="Check yourself: from a partial list to a total one" icon=false}
+::: {.callout-warning title="Check yourself: from a partial function to a total one" icon=false}
 Let $f(n) = n$ if $n$ is even, and undefined if $n$ is odd. What is the range of $f$? Give a total computable function with the same range.
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
@@ -794,7 +795,7 @@ The range is the set of even numbers. The function $h(n) = 2n$ is total and has 
 
 The weak point of the second clerk is the *no*. But suppose that there is a third clerk, with a printer for all numbers that are *not* in the set. Now the two of them sit side by side. You ask about $42$. It must appear on one of the two strips, because every number is either in the set or not. You watch both strips. As soon as $42$ appears on one of them, you have your answer, and this time it may be a no.
 
-This is the complementation theorem. Stephen Kleene published it in 1943, and Emil Post and Andrzej Mostowski found it independently of him. So it has several names. Enderton calls it *Kleene's theorem*, and in many other books you will find it as *Post's theorem*.
+We call this the complementation theorem, after what it says. Stephen Kleene published it in 1943, and Emil Post and Andrzej Mostowski found it independently of him. So Enderton calls it *Kleene's theorem*, and you may also meet it as *Post's theorem*. (In Enderton's book this second name belongs to another result, on p. 137.)
 
 ::: {.callout-important title="Theorem 1.8: the complementation theorem"}
 A set $A$ is decidable if and only if both $A$ and its complement $\bar A$ are enumerable.
@@ -900,7 +901,7 @@ Let $A$ and $B$ be enumerable, and let $f$ be a computable function, which may b
 
 (d) Let $A_0, A_1, A_2, \ldots$ be sets such that the set of all codes $\mathrm{pair}(i, x)$ with $x \in A_i$ is enumerable. Then the union of all $A_i$ is enumerable.
 
-*Source: Enderton, p. 90 for (c); p. 92, Exercises 4 and 5, for (a) and for a form of (d).*
+*Source: Enderton, p. 90 for (c); p. 92, Exercises 4 and 5, for (a) and for a form of (d). Part (b) is added in this course.*
 :::
 
 **Proof.** (a) Take a printer for each set and run them in turn. For the union, print everything that one of them prints. For the intersection, remember what each of them has printed, and print a number as soon as both have printed it.
@@ -1116,7 +1117,7 @@ What has this to do with programs? By P1 all programs stand in one list $p_0, p_
 
 (c) The sets that are not decidable cannot be put into a list.
 
-*Source: Enderton, p. 2, and p. 158 for functions.*
+*Source: Enderton, p. 2 for (a), and p. 158 for functions. For (b) the book names a set, on pp. 10 and 84. We shall meet it in lecture 2.*
 :::
 
 **Proof.** (a) Let $A_n$ be the set that $p_n$ decides, if $p_n$ computes a membership test, and the empty set otherwise. This list contains every decidable set. By the theorem there is a set that is not in it. (b) The same, with the domain of the function that $p_n$ computes in the place of $A_n$. By the definition this list contains every enumerable set. (c) Suppose that all undecidable sets stood in a list. We could then take sets in turn from this list and from the list in (a), and we should have a list of all sets, against the theorem. $\square$
@@ -1148,7 +1149,7 @@ We have seen that a set with an ordered printer is decidable. It follows that in
 
 (b) Every infinite enumerable set is the range of a total computable function that takes no value twice.
 
-*Source: Enderton, p. 92, Exercise 3, for (a). Exercise 2 there is about lists in increasing order.*
+*Source: Enderton, p. 92, Exercise 3, for (a). Exercise 2 there is about lists in nondecreasing order. Part (b) is added in this course.*
 :::
 
 **Proof.** (a) Run the printer of the set, and keep only those numbers that are larger than everything kept so far. The set is infinite, so again and again a larger number must come, and we keep infinitely many. They are kept in increasing order, and an infinite set that can be printed in increasing order is decidable, as we have seen in "Check yourself: why not in order?".
@@ -1188,7 +1189,7 @@ Let us return to the office with the two clerks. We can now say exactly what eac
 | | The first clerk | The second clerk |
 |---|---|---|
 | The set is … | decidable | enumerable |
-| The tool | a test that always halts | a printer; a program that halts exactly on the members; a way to check evidence |
+| The tool | a test that always halts | a program that halts exactly on the members; a printer; a way to check evidence |
 | Yes | after finite time | after finite time |
 | No | after finite time | never, as long as the printer is running |
 | Combinations | complement, union, intersection | union, intersection |
@@ -1231,4 +1232,4 @@ The opening:
 
 The definitions, the theorems and the examples:
 
-- H. B. Enderton, *Computability Theory: An Introduction to Recursion Theory*, Academic Press, 2011. This is the main source of the lecture. Chapter 1 (pp. 1 to 12) tells the same story as we do, informally and without a machine: decidable sets, partial functions, Goldbach's conjecture and the twin primes, semidecidable sets, the complementation theorem and the graph theorem. Chapter 4 (pp. 79 to 92) proves the results again for a precise model. Cantor's theorem is in the appendix (pp. 157 and 158). The book does not number its theorems, so the boxes above give the pages.
+- H. B. Enderton, *Computability Theory: An Introduction to Recursion Theory*, Academic Press, 2011. This is the main source of the lecture. Section 1.1 (pp. 1 to 12) tells the same story as we do, informally and without a machine: decidable sets, partial functions, Goldbach's conjecture and the twin primes, semidecidable sets, the complementation theorem and the graph theorem. The beginning of chapter 4 (pp. 79 to 92) proves the results again for a precise model. Cantor's theorem is in the appendix (pp. 157 and 158). The book does not number its theorems, so the boxes above give the pages.
