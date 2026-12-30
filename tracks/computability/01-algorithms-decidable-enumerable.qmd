@@ -57,7 +57,13 @@ A **program** is a finite text. We *run* it on the input $x$ like this: Python e
 2. **The result depends on the input alone.** No random numbers, no clock, no files, no network.
 3. **Inputs and results are natural numbers**, $0, 1, 2, 3, \ldots$ This is less of a restriction than it seems. Texts, pairs and lists can be written as numbers, and we shall soon see how.
 
-What can happen when we run a program on an input? Either the run **halts with a result**, or it **does not halt**. A result is a natural number or the special result **err**. The result is err when anything goes wrong on the way: the program raises an exception, the text is not valid Python, it defines no `f`, or `f` returns something that is not a natural number. So err is an answer. It is not the number $0$ or any other number, but we *see* that the run is over. An endless loop is different. There we see nothing. (A program that ends with err can be rewritten so that it loops instead. Put it inside a new program, which runs it and looks at the outcome. If the outcome is err, for whatever reason, the new program goes into an endless loop. The other direction, a rewrite that turns every endless loop into an err, is not possible. Lecture 2 will show why.)
+What can happen when we run a program on an input? There are three possibilities.
+
+- The run comes to an end and returns a natural number, the **result**. In this case, and only in this case, we say that the program **halts** on this input.
+- The run goes on for ever.
+- The run **fails**: the program raises an exception, the text is not valid Python, it defines no `f`, or `f` returns something that is not a natural number.
+
+You may object that a program that fails has come to an end as well. This is true, but it has not given us an answer, and here nothing else counts. So we treat the last two cases alike, and say that the program *does not halt*. Enderton does the same. For him it matters only whether a procedure does "halt and return a value" (p. 4). If this way of speaking troubles you, imagine that every program that fails goes into an endless loop instead. A program can always be rewritten in this way: we put it inside a new program, which runs it, notices the failure and starts to loop.
 
 Here are four programs, written as texts. As in the other lectures, every example comes in Python and in Lean 4. If Lean 4 is new to you, read the short table [How to read the examples](../algebraic-data-types/01-types-and-other-animals.qmd#how-to-read-the-examples) first.
 
@@ -88,7 +94,7 @@ def f(x):
 """
 ```
 
-The first halts on every input. The second halts on odd numbers and loops on even ones. The third never halts. The fourth halts on every input, and on the input $0$ its result is err.
+The first halts on every input. The second halts on odd numbers and loops on even ones. The third never halts. The fourth halts on every input except $0$, where it fails.
 
 **Lean 4**
 
@@ -144,8 +150,6 @@ The domain is about what goes in, and the image is about what comes out. Take th
 
 Its domain is the set of even numbers, and its image is the set of odd numbers. Neither of them is the whole set $\mathbb{N}$. (Many books, Enderton's among them, call the image the *range*. We avoid this word, because in Python `range` is something else.)
 
-Notice that err is not a value of a function. It is something that happens to a *program*.
-
 ::: {.callout-note title="Definition 1.2: computable function" icon=false}
 Let $f : \mathbb{N} \to \mathbb{N}$ be a partial function. A program $p$ **computes** $f$ if for every natural number $x$:
 
@@ -154,12 +158,12 @@ Let $f : \mathbb{N} \to \mathbb{N}$ be a partial function. A program $p$ **compu
 
 The partial function $f : \mathbb{N} \to \mathbb{N}$ is **computable** if some program computes it.
 
-*Source: Enderton, p. 4, where the function is called "effectively calculable" and the program is an "effective procedure". In the second condition the book asks only that the procedure "does not halt and return a value".*
+*Source: Enderton, p. 4, where the function is called "effectively calculable" and the program is an "effective procedure". In the second case the procedure "does not halt and return a value".*
 :::
 
-Read the second point again. To compute $f$ is not only to give the right values. The program must also be *silent* in the right places. A program that returns $0$ where $f$ is undefined does not compute $f$. Neither does a program that ends with err there. Enderton is a little more generous: the program may also stop, as long as it returns no value. This makes no difference to the question which functions are computable, because a program that ends with err can be rewritten so that it loops.
+Read the second point again. To compute $f$ is not only to give the right values. The program must also be *silent* in the right places. A program that returns $0$ where $f$ is undefined does not compute $f$. The program `share` has no result for $x = 0$, neither a right one nor a wrong one. So it computes the function whose value is the whole part of $12 / x$ for $x > 0$, and which is undefined for $x = 0$.
 
-A computable function has many programs. We can add a comment to a program, and it computes the same function as before. In the other direction, a program whose result is never err computes exactly one partial function $f : \mathbb{N} \to \mathbb{N}$: the one that assigns to $x$ the result of the run on $x$, if there is one. If err can occur, as in `share`, we may still speak of the function of the program, but it goes from $\mathbb{N}$ to $\mathbb{N} \cup \{\text{err}\}$. We shall need this in lecture 2. Today every function goes from $\mathbb{N}$ to $\mathbb{N}$, unless we say otherwise.
+A computable function has many programs. We can add a comment to a program, and it computes the same function as before. In the other direction, every program computes exactly one partial function $f : \mathbb{N} \to \mathbb{N}$: the one that assigns to $x$ the result of the run on $x$, if there is one, and is undefined if there is none. This holds even for a text that is not a Python program at all. It fails on every input, so it computes $\omega$.
 
 ::: {.callout-tip title="Worked example 1.3" icon=false}
 **Problem.** Show that these partial functions from $\mathbb{N}$ to $\mathbb{N}$ are computable:
@@ -274,7 +278,9 @@ def run(p, x):
     names = {}
     exec(p, names)
     value = names["f"](x)
-    return value if type(value) is int and value >= 0 else "err"
+    if type(value) is not int or value < 0:
+        raise ValueError("the result is not a natural number")
+    return value
 
 def run_for(p, x, s):
     """Run the program p on x for at most s steps."""
@@ -297,7 +303,7 @@ def run_for(p, x, s):
     except OutOfSteps:
         return ("running",)
     except (Exception, SystemExit):
-        return ("halted", "err")
+        return ("failed",)
     finally:
         sys.settrace(before)
 
@@ -306,10 +312,10 @@ for p in (successor, odd_only, nowhere, share):
 # [('halted', 1), ('halted', 2), ('halted', 3), ('halted', 4)]
 # [('running',), ('halted', 1), ('running',), ('halted', 3)]
 # [('running',), ('running',), ('running',), ('running',)]
-# [('halted', 'err'), ('halted', 12), ('halted', 6), ('halted', 4)]
+# [('failed',), ('halted', 12), ('halted', 6), ('halted', 4)]
 ```
 
-Look at the word that the clock uses. It says `running`, and not `loops`. After a hundred steps the program was still running, and this is all that we know. Perhaps it would have halted after a hundred and one.
+Our clock tells us a little more than fact P3 asks for: it also says when a program has failed. In the theorems we need only the difference between `halted` and everything else. Look at the word `running`. It is not `loops`. After a hundred steps the program was still running, and this is all that we know. Perhaps it would have halted after a hundred and one.
 
 **Lean 4**
 
@@ -337,7 +343,7 @@ def runFor (body : Nat → Step) : (x : Nat) → (s : Nat) → Option Nat
 It is worth noticing how the two languages differ. In Python the endless loop is easy, and the clock takes some effort. In Lean 4 the clock is the natural thing, and for the endless loop we have to ask for permission.
 
 ::: {.callout-important title="Our Python clock is only a model"}
-A line of Python is not really a step. The program `return sum(range(10**6))` adds a million numbers in one line, and our clock counts almost nothing. A line that never finishes would stop the clock itself. A function that calls itself without end should run for ever, but Python gives up after about a thousand calls, and our clock reports err. There are also programs that catch our signal and go on, and programs that raise an unusual exception which our clock does not catch. The clock of fact P3 has none of these faults, because it counts the operations of the interpreter and not the lines of the text. The theorems speak about that clock. The function `run_for` is there to make them visible.
+A line of Python is not really a step. The program `return sum(range(10**6))` adds a million numbers in one line, and our clock counts almost nothing. A line that never finishes would stop the clock itself. A function that calls itself many thousands of times should halt, but Python gives up after about a thousand calls, and our clock reports a failure. There are also programs that catch our signal and go on, and programs that raise an unusual exception which our clock does not catch. The clock of fact P3 has none of these faults, because it counts the operations of the interpreter and not the lines of the text. The theorems speak about that clock. The function `run_for` is there to make them visible.
 :::
 
 ### Pairs as numbers {#pairs}
@@ -527,7 +533,7 @@ $A$ is **co-enumerable** if its complement $\bar A$ is enumerable.
 
 The two ways of saying it agree. If a program halts exactly on the members of $A$, we let it return $1$ in place of its own result, whatever that is, and then it computes $c_A$.
 
-Compare $c_A$ with the characteristic function $\chi_A$. They differ in one respect only: where $\chi_A$ has the value $0$, the function $c_A$ is undefined. It is half of a test. Imagine a clerk with two lamps, one for yes and one for no. To get from $\chi_A$ to $c_A$, Enderton says, "we simply unscrew the No bulb" (p. 5). For us the dark lamp means an endless loop, because a program that stops, even with err, would still tell us something. What remains can leave us "waiting in vain for an answer, never sure whether to give up or to wait just a bit more" (p. 83).
+Compare $c_A$ with the characteristic function $\chi_A$. They differ in one respect only: where $\chi_A$ has the value $0$, the function $c_A$ is undefined. It is half of a test. Imagine a clerk with two lamps, one for yes and one for no. To get from $\chi_A$ to $c_A$, Enderton says, "we simply unscrew the No bulb" (p. 5). What remains can leave us "waiting in vain for an answer, never sure whether to give up or to wait just a bit more" (p. 83).
 
 So every decidable set is enumerable: where the test would say no, we go into an endless loop. The empty set is enumerable, because the program `nowhere` halts on no input. And the equations *without* a solution are an example of a co-enumerable set: here we can wait for the no.
 
@@ -685,7 +691,7 @@ def image_to_domain(p):                         # (a) => (b)
     return g
 
 def domain_to_pairs(p):                         # (b) => (d)
-    return lambda x, s: run_for(p, x, s) != ("running",)
+    return lambda x, s: run_for(p, x, s)[0] == "halted"
 
 def pairs_to_printer(in_b):                     # (d) => (e)
     def printer():
@@ -1033,11 +1039,11 @@ def graphOfSquare : Printer := fun k => some (pair k (k * k))
 
 So a computable function is a dictionary that fills up while we wait. If a key is missing, we cannot know whether it will still come.
 
-::: {.callout-warning title="Check yourself: what about err?" icon=false}
-The theorem speaks about functions with values in $\mathbb{N}$. A friend wants to have it for every program, also for those that can end with err: "If the result is err, there is no number to write down, so we leave this $x$ out of the graph." Can we still get the behaviour of the program back from the graph?
+::: {.callout-warning title="Check yourself" icon=false}
+Which pair with the first part $0$ is in the graph of the function that the program `share` computes? And what does the program from the second half of the proof do with the input $0$?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
-No. If there is no pair for $x$ in the graph, two things may have happened: the program does not halt on $x$, or it halts with err. The graph does not show the difference. The program from the second half of the proof loops in both cases, and in the second case it should halt with err.
+None. On the input $0$ the program `share` fails, so the function is undefined there. The program from the proof waits for a pair that never comes. So it behaves differently from `share`: one fails, and the other runs for ever. But both compute the same function, and the theorem promises no more.
 :::
 :::
 
