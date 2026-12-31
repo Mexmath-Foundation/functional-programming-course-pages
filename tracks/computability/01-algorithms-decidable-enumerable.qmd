@@ -33,13 +33,13 @@ We shall not prove this result. It lies far beyond this track. But it shows us t
 
 Imagine an office with two clerks. Each of them knows a set of numbers.
 
-The first clerk has a *test*. You name a number, the clerk calculates for a while, and then says "it is in the set" or "it is not in the set". There is always an answer.
+The first clerk has a *decision procedure*: a list of instructions that always leads to an answer. You name a number, the clerk follows the instructions for a while, and then says "it is in the set" or "it is not in the set". There is always an answer.
 
 The second clerk has a *printer*. The printer prints the members of the set, one after the other, on an endless strip of paper. It keeps no particular order, and it may never finish. You ask: is $42$ in the set? The clerk looks at the strip. If $42$ is there, the answer is yes. If it is not there, then as long as the printer is running, the only honest answer is "not yet".
 
 If $42$ is in the set, the second clerk will tell you so sooner or later. If it is not, you will sit in the office for ever.
 
-The first clerk clearly knows everything about the set. The second clerk knows something too, but it looks like less. Is it really less? Perhaps a clever clerk could make a test out of any printer. This is the question behind the whole lecture, and we cannot even ask it properly before we have said what a program is, what a test is and what a printer is. So this is our plan. We make the three words exact. We show that several quite different ways of saying "a yes you can wait for" mean the same. And we find out when a list is as good as a test.
+The first clerk clearly knows everything about the set. The second clerk knows something too, but it looks like less. Is it really less? Perhaps a clever clerk could make a decision procedure out of any printer. This is the question behind the whole lecture, and we cannot even ask it properly before we have said what a program is, what a decision procedure is and what a printer is. So this is our plan. We make the three notions exact. We show that several quite different ways of saying "a yes you can wait for" mean the same. And we find out when a list is as good as a decision procedure.
 
 ## What a program is, for us {#programs}
 
@@ -410,11 +410,11 @@ From now on a function $f : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ of two 
 
 We have programs, a clock and pairs. Now we can hire the first clerk.
 
-## Tests: decidable sets {#decidable}
+## Decision procedures: decidable sets {#decidable}
 
 [Required]{.label .required}
 
-The first clerk always gives an answer. In our words: the test computes a *total* function.
+The first clerk always gives an answer. In our words: the decision procedure computes a *total* function.
 
 A few signs for sets, in case you have not met them. $x \in A$ means that $x$ is a member of $A$. $\{x \mid \ldots\}$ is the set of all $x$ for which the condition after the bar holds. $\bar A$ is the **complement** of $A$: all natural numbers that are not in $A$. $A \cup B$ is the union, and $A \cap B$ the intersection. And a small box $\square$ marks the end of a proof.
 
@@ -423,12 +423,14 @@ A set $A$ of natural numbers is **decidable** if its **characteristic function**
 
 $$\chi_A(x) = \begin{cases} 1 & \text{if } x \in A,\\ 0 & \text{if } x \notin A\end{cases}$$
 
-is computable. A program that computes $\chi_A$ is called a **test** for $A$.
+is computable. A program that computes $\chi_A$ is called a **decision procedure** for $A$.
 
-*Source: Enderton, p. 1, and p. 4 for the form with the characteristic function. The word "test" is ours.*
+*Source: Enderton, p. 1, and p. 4 for the form with the characteristic function. The words "decision procedure" are used on pp. 2 and 5.*
 :::
 
-Every set has a characteristic function, but only a decidable set has a test. (The letter $\chi$ is the Greek "chi". You may find the same notion under the names *recursive set* or *computable set*.)
+Every set has a characteristic function, but only a decidable set has a decision procedure. (The letter $\chi$ is the Greek "chi". You may find decidable sets under the names *recursive sets* or *computable sets*, and a decision procedure under the name *decider*.)
+
+Do not confuse a decision procedure with the tests that programmers write. A test tries a program on a few inputs, and it may miss a mistake. A decision procedure gives an answer for every number, and the answer is always right.
 
 The even numbers are decidable, and so are the primes. The set of all numbers whose text contains the word `while` is decidable too: by P1 we go from the number to the text, and then we search in the text. So is the set of all texts that are valid Python, because the parser always comes to an end. Remember these two. They are questions about the *text* of a program, and the opening lecture has warned us that questions about its *behaviour* are of another kind.
 
@@ -442,7 +444,7 @@ The even numbers are decidable, and so are the primes. The set of all numbers wh
 *Source: Enderton, p. 2 for (a), p. 48 for (b) and (c); also pp. 11 and 12, Exercises 2, 3 and 8.*
 :::
 
-**Proof.** (a) We write all the elements into the program. It compares $x$ with each of them and answers. (b) We run the tests of $A$ and $B$ on $x$ and combine the answers with `not`, `or` and `and`. The two tests always halt, so the combination always halts. (c) To test $x$, we first calculate $f(x)$. This halts, because $f$ is total. Then we give the result to the test of $A$. $\square$
+**Proof.** (a) We write all the elements into the program. It compares $x$ with each of them and answers. (b) We run the decision procedures for $A$ and $B$ on $x$ and combine the answers with `not`, `or` and `and`. Both always halt, so the combination always halts. (c) To decide whether $x \in f^{-1}(A)$, we first calculate $f(x)$. This halts, because $f$ is total. Then we give the result to the decision procedure for $A$. $\square$
 
 As programs, the proof of (b) looks like this. In the code we write `True` and `False` for the answers $1$ and $0$.
 
@@ -455,14 +457,14 @@ def is_even(x):
 def is_prime(x):
     return x >= 2 and all(x % k != 0 for k in range(2, x))
 
-def complement(test):
-    return lambda x: not test(x)
+def complement(decide):
+    return lambda x: not decide(x)
 
-def union(test_a, test_b):
-    return lambda x: test_a(x) or test_b(x)
+def union(decide_a, decide_b):
+    return lambda x: decide_a(x) or decide_b(x)
 
-def intersection(test_a, test_b):
-    return lambda x: test_a(x) and test_b(x)
+def intersection(decide_a, decide_b):
+    return lambda x: decide_a(x) and decide_b(x)
 
 odd_primes = intersection(is_prime, complement(is_even))
 print([x for x in range(20) if odd_primes(x)])      # [3, 5, 7, 11, 13, 17, 19]
@@ -476,24 +478,24 @@ def isEven (x : Nat) : Bool := x % 2 == 0
 def isPrime (x : Nat) : Bool :=
   x ≥ 2 && (List.range x).all fun k => k < 2 || x % k != 0
 
-def complement (test : Nat → Bool) : Nat → Bool := fun x => !test x
-def union (testA testB : Nat → Bool) : Nat → Bool := fun x => testA x || testB x
-def intersection (testA testB : Nat → Bool) : Nat → Bool := fun x => testA x && testB x
+def complement (inA : Nat → Bool) : Nat → Bool := fun x => !inA x
+def union (inA inB : Nat → Bool) : Nat → Bool := fun x => inA x || inB x
+def intersection (inA inB : Nat → Bool) : Nat → Bool := fun x => inA x && inB x
 
 def oddPrimes := intersection isPrime (complement isEven)
 #eval (List.range 20).filter oddPrimes      -- [3, 5, 7, 11, 13, 17, 19]
 ```
 
-In Python "this test always halts" is a promise that we make. In Lean 4 the compiler checks it. If a function of the type `Nat → Bool` is an ordinary definition, and uses nothing that is marked `partial`, then it gives an answer for every number.
+In Python "this function always halts" is a promise that we make. In Lean 4 the compiler checks it. If a function of the type `Nat → Bool` is an ordinary definition, and uses nothing that is marked `partial`, then it gives an answer for every number.
 
 Lean 4 even has our word in its library. There is a type `Decidable p`, whose value is either a proof of the statement `p` or a proof that `p` is false, together with the information which of the two it is.
 
 ```lean
 #eval decide (7 % 2 = 0)                     -- false
-example : ¬ 7 % 2 = 0 := by decide           -- Lean runs the test, and the answer is a proof
+example : ¬ 7 % 2 = 0 := by decide           -- Lean decides it, and the answer is a proof
 ```
 
-There is one trap. Classical logic knows that every statement is true or false, and so it can give us a value of `Decidable p` for *every* `p`. But that value cannot be run, and Lean marks it as `noncomputable`. A set is decidable in our sense if it has a test that really runs.
+There is one trap. Classical logic knows that every statement is true or false, and so it can give us a value of `Decidable p` for *every* `p`. But that value cannot be run, and Lean marks it as `noncomputable`. A set is decidable in our sense if it has a decision procedure that really runs.
 
 ::: {.callout-tip title="Worked example" icon=false}
 **Problem.** Show that the set of all $n \ge 1$ for which the $n$-th digit of $\pi$ after the decimal point is $7$ is decidable.
@@ -510,12 +512,12 @@ Which of these sets are decidable?
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 Both.
 
-1. It is finite. The test always answers $0$.
+1. It is finite. The decision procedure always answers $0$.
 2. For a given $n$ there are only finitely many pairs of primes to try, because both must be smaller than $n$.
 :::
 :::
 
-**What we could not do.** For Hilbert's equations we had no test, and yet we knew something about them. We could wait for a yes. This knowledge needs a name of its own.
+**What we could not do.** For Hilbert's equations we had no decision procedure, and yet we knew something about them. We could wait for a yes. This knowledge needs a name of its own.
 
 ## Lists: enumerable sets {#enumerable}
 
@@ -534,7 +536,7 @@ def f(x):
 """
 ```
 
-If $x$ is in $C$, we find out by waiting. If it is not, then this program never tells us. (The number $0$ is such a case: half of $0$ is $0$, and so on for ever.) Is $C$ decidable? Nobody knows. If the famous conjecture is true, $C$ consists of all numbers except $0$, and then the test is very easy. But we can work with $C$ without knowing this.
+If $x$ is in $C$, we find out by waiting. If it is not, then this program never tells us. (The number $0$ is such a case: half of $0$ is $0$, and so on for ever.) Is $C$ decidable? Nobody knows. If the famous conjecture is true, $C$ consists of all numbers except $0$, and then the decision procedure is very easy. But we can work with $C$ without knowing this.
 
 ::: {.callout-note title="Definition 1.6: enumerable set" icon=false}
 A set $A$ of natural numbers is **enumerable** if there is a program that halts exactly on the members of $A$. In other words, the partial function $c_A : \mathbb{N} \to \mathbb{N}$,
@@ -550,11 +552,11 @@ $A$ is **co-enumerable** if its complement $\bar A$ is enumerable.
 
 The two ways of saying it agree. If a program halts exactly on the members of $A$, we let it return $1$ in place of its own result, whatever that is, and then it computes $c_A$.
 
-Compare $c_A$ with the characteristic function $\chi_A$. They differ in one respect only: where $\chi_A$ has the value $0$, the function $c_A$ is undefined. It is half of a test. Imagine a clerk with two lamps, one for yes and one for no. To get from $\chi_A$ to $c_A$, Enderton says, "we simply unscrew the No bulb" (p. 5). What remains can leave us "waiting in vain for an answer, never sure whether to give up or to wait just a bit more" (p. 83).
+Compare $c_A$ with the characteristic function $\chi_A$. They differ in one respect only: where $\chi_A$ has the value $0$, the function $c_A$ is undefined. It is half of a decision. Imagine a clerk with two lamps, one for yes and one for no. To get from $\chi_A$ to $c_A$, Enderton says, "we simply unscrew the No bulb" (p. 5). What remains can leave us "waiting in vain for an answer, never sure whether to give up or to wait just a bit more" (p. 83).
 
-So every decidable set is enumerable: where the test would say no, we go into an endless loop. The empty set is enumerable, because the program `nowhere` halts on no input. And the equations *without* a solution are an example of a co-enumerable set: here we can wait for the no.
+So every decidable set is enumerable: where the decision procedure would say no, we go into an endless loop. The empty set is enumerable, because the program `nowhere` halts on no input. And the equations *without* a solution are an example of a co-enumerable set: here we can wait for the no.
 
-The literature has many names for this notion: *recursively enumerable* (r.e.), *computably enumerable* (c.e.), *semidecidable*, *Turing-recognisable*. Look at these names. *Semidecidable* speaks of half a decision, and *Turing-recognisable* of a machine that recognises the members. Both fit our definition. The other two, and also the word "enumerable" itself, speak of a *list*, in which the members are counted out one after the other. But there is no list in the definition. Why should a set with half of a test have a list? This is what we have to find out now.
+The literature has many names for this notion: *recursively enumerable* (r.e.), *computably enumerable* (c.e.), *semidecidable*, *Turing-recognisable*. Look at these names. *Semidecidable* speaks of half a decision, and *Turing-recognisable* of a machine that recognises the members. Both fit our definition. The other two, and also the word "enumerable" itself, speak of a *list*, in which the members are counted out one after the other. But there is no list in the definition. Why should a set with half of a decision have a list? This is what we have to find out now.
 
 ### Printers {#printers}
 
@@ -671,7 +673,7 @@ $$B = \{\mathrm{pair}(x, s) \mid p \text{ halts on } x \text{ within } s \text{ 
 
 $B$ is decidable, because this is precisely the question that the clock answers. And $x \in A$ if and only if $p$ halts on $x$, that is, if and only if $\mathrm{pair}(x, s) \in B$ for some $s$.
 
-**(d) ⇒ (e).** Let $B$ be given. The printer goes through $m = 0, 1, 2, \ldots$ For each $m$ it finds the pair $(x, y)$ with the code $m$ and tests whether $m \in B$. If yes, it prints $x$. Every pair gets its turn, so every member of $A$ is printed, and nothing else is.
+**(d) ⇒ (e).** Let $B$ be given. The printer goes through $m = 0, 1, 2, \ldots$ For each $m$ it finds the pair $(x, y)$ with the code $m$ and decides whether $m \in B$. If yes, it prints $x$. Every pair gets its turn, so every member of $A$ is printed, and nothing else is.
 
 **(e) ⇒ (a).** Let a printer for $A$ be given. We define a partial function $f : \mathbb{N} \to \mathbb{N}$: its value $f(k)$ is the $k$-th number that the printer prints, counting from $0$. To compute $f(k)$, we let the printer run and count. If the printer stops before we have $k + 1$ numbers, our program goes into an endless loop. If the printer runs on without printing anything more, we wait for ever, and this is right too: $f(k)$ is undefined. The image of $f$ is $A$.
 
@@ -777,7 +779,7 @@ def hailstoneWithin : Nat → Nat → Bool
 -- [1, 2, 4, 5, 3, 8, 6, 10, 16, 12, 13, 7, 11, 20, 21]
 ```
 
-> **Partly in Lean 4.** A program that halts exactly on $A$ becomes a function with *two* arguments, the input and the number of steps. And `imageToDomain` begins with a total function `f`, so it starts from (c) and not from (a). Its answer `false` means "not yet". But this is already the test for the set $B$ of (d). So in Lean 4 the arrow from (b) to (d) is not needed: whoever writes such a function has made this step already. The order of the printed numbers is a little different from Python, because the two clocks count different steps.
+> **Partly in Lean 4.** A program that halts exactly on $A$ becomes a function with *two* arguments, the input and the number of steps. And `imageToDomain` begins with a total function `f`, so it starts from (c) and not from (a). Its answer `false` means "not yet". But this is already the decision procedure for the set $B$ of (d). So in Lean 4 the arrow from (b) to (d) is not needed: whoever writes such a function has made this step already. The order of the printed numbers is a little different from Python, because the two clocks count different steps.
 
 ::: {.callout-tip title="Worked example" icon=false}
 **Problem.** By P1 every program has a number. Show that the set $H_0$ of the numbers of all programs that halt on the input $0$ is enumerable.
@@ -795,7 +797,7 @@ We shall meet $H_0$ again in lecture 3. There we shall see that the second clerk
 Could we not be a little stricter, and ask that the printer prints the members in increasing order? Show that a set with such a printer is decidable.
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
-If the set is finite, it is decidable by 1.5. So let it be infinite. To test $x$, wait until a number appears that is equal to $x$ or larger. It must appear, because infinitely many numbers are printed. If it is $x$, answer $1$. If it is larger, answer $0$, because $x$ cannot come any more.
+If the set is finite, it is decidable by 1.5. So let it be infinite. To decide about $x$, wait until a number appears that is equal to $x$ or larger. It must appear, because infinitely many numbers are printed. If it is $x$, answer $1$. If it is larger, answer $0$, because $x$ cannot come any more.
 
 So a printer that keeps the order exists only for decidable sets. For the others the disorder is the price.
 :::
@@ -811,7 +813,7 @@ The image is the set of even numbers. The function $h : \mathbb{N} \to \mathbb{N
 
 **What we do not know yet.** Every decidable set is enumerable, so the first clerk can always do the work of the second. What about the other direction?
 
-## When a list is a test {#post}
+## When a list is enough for a decision {#post}
 
 [Required]{.label .required}
 
@@ -827,7 +829,7 @@ A set $A$ is decidable if and only if both $A$ and its complement $\bar A$ are e
 
 **Proof.** Let $A$ be decidable. Then $A$ is enumerable, as we have seen. By 1.5 the complement $\bar A$ is decidable as well, so it is enumerable for the same reason.
 
-Now let $A$ and $\bar A$ be enumerable. By 1.7 there is a printer for each of them. To test $x$, we run the two printers in turn, one step of the first, one step of the second, and so on. (If one of them stops, we go on with the other.) The number $x$ is a member of exactly one of the two sets, so it appears on exactly one of the two strips, after finitely many steps. If it appears on the strip of $A$, we answer $1$, and otherwise $0$. $\square$
+Now let $A$ and $\bar A$ be enumerable. By 1.7 there is a printer for each of them. To decide whether $x \in A$, we run the two printers in turn, one step of the first, one step of the second, and so on. (If one of them stops, we go on with the other.) The number $x$ is a member of exactly one of the two sets, so it appears on exactly one of the two strips, after finitely many steps. If it appears on the strip of $A$, we answer $1$, and otherwise $0$. $\square$
 
 This brings us back to Hilbert's equations. All equations with a solution can be printed. In a survey of 1973 Davis imagines a second list beside the first, with all the equations that have no solution. If a program could print this second list too, then the two lists together would be the process that Hilbert asked for. There is no such process. So there is no such printer either.
 
@@ -840,18 +842,18 @@ def odds():
     for k in count():
         yield 2 * k + 1
 
-def two_printers_to_test(printer, printer_of_complement):
-    def test(x):
+def two_printers_to_decision(printer, printer_of_complement):
+    def decide(x):
         yes, no = printer(), printer_of_complement()
         while True:
             if next(yes, None) == x:        # None if this printer has stopped
                 return 1
             if next(no, None) == x:
                 return 0
-    return test
+    return decide
 
-even_test = two_printers_to_test(evens, odds)
-print([even_test(x) for x in range(8)])     # [1, 0, 1, 0, 1, 0, 1, 0]
+decide_even = two_printers_to_decision(evens, odds)
+print([decide_even(x) for x in range(8)])     # [1, 0, 1, 0, 1, 0, 1, 0]
 ```
 
 **Lean 4**
@@ -1074,7 +1076,7 @@ A total function $f : \mathbb{N} \to \mathbb{N}$ is computable if and only if it
 *Source: Enderton, p. 11, Exercise 7.*
 :::
 
-**Proof.** If $f$ is total and computable, then to test $\mathrm{pair}(x, y)$ we calculate $f(x)$, which always halts, and compare. If the graph is decidable, then it is enumerable, and $f$ is computable by the theorem. $\square$
+**Proof.** If $f$ is total and computable, then to decide whether $\mathrm{pair}(x, y)$ is in the graph we calculate $f(x)$, which always halts, and compare. If the graph is decidable, then it is enumerable, and $f$ is computable by the theorem. $\square$
 
 ::: {.callout-warning title="Check yourself" icon=false}
 If the graph of $f$ is decidable, must $f$ be total?
@@ -1084,11 +1086,11 @@ No. The graph of $\omega$ is the empty set, which is decidable, and $\omega$ is 
 :::
 :::
 
-## Most sets have no test {#cantor}
+## Most sets have no decision procedure {#cantor}
 
 [Required]{.label .required}
 
-Hilbert's equations have no test, but we have only reported this and not proved it. Every other set in this lecture has been enumerable, and most of them have been decidable. Can we prove with our own means that some set has no test?
+Hilbert's equations have no decision procedure, but we have only reported this and not proved it. Every other set in this lecture has been enumerable, and most of them have been decidable. Can we prove with our own means that some set has no decision procedure?
 
 We can, and we have known the reason since the [historical overview](../../opening/01-historical-overview.qmd#how-many-and-what-is-a-number). There Cantor took a table of sequences of zeros and ones and constructed a sequence that was not in the table. A set of numbers is such a sequence: at place $x$ write $1$ if $x$ is in the set and $0$ if it is not.
 
@@ -1130,9 +1132,9 @@ theorem cantor (table : Nat → Nat → Bool) : ∃ d : Nat → Bool, ∀ n, d �
 
 This time Lean 4 does more than Python. Python has built the missing set for one table. The theorem in Lean 4 speaks about *every* table and all its rows, and Lean has checked the proof. It is enough to read the first line, the statement: for every table there is a set `d` that differs from every row.
 
-What has this to do with programs? By P1 all programs stand in one list $p_0, p_1, p_2, \ldots$ So there are not more tests than places in a list, and there are more sets than that.
+What has this to do with programs? By P1 all programs stand in one list $p_0, p_1, p_2, \ldots$ So there are not more decision procedures than places in a list, and there are more sets than that.
 
-::: {.callout-important title="Corollary: some sets have no test, and some have no printer"}
+::: {.callout-important title="Corollary: some sets have no decision procedure, and some have no printer"}
 (a) There is a set of natural numbers that is not decidable.
 
 (b) There is a set of natural numbers that is not enumerable.
@@ -1142,13 +1144,13 @@ What has this to do with programs? By P1 all programs stand in one list $p_0, p_
 *Source: Enderton, p. 2 for (a) and (c), and p. 158 for functions. For (b) the book names a set, on pp. 10 and 84. We shall meet it in lecture 2.*
 :::
 
-**Proof.** (a) Let $A_n$ be the set that $p_n$ decides, if $p_n$ is a test for some set, and the empty set otherwise. This list contains every decidable set. By the theorem there is a set that is not in it. (b) The same, but now $A_n$ is the set of all inputs on which $p_n$ halts. By the definition this list contains every enumerable set. (c) Suppose that all undecidable sets stood in a list. We could then take sets in turn from this list and from the list in (a), and we should have a list of all sets, against the theorem. $\square$
+**Proof.** (a) Let $A_n$ be the set that $p_n$ decides, if $p_n$ is a decision procedure for some set, and the empty set otherwise. This list contains every decidable set. By the theorem there is a set that is not in it. (b) The same, but now $A_n$ is the set of all inputs on which $p_n$ halts. By the definition this list contains every enumerable set. (c) Suppose that all undecidable sets stood in a list. We could then take sets in turn from this list and from the list in (a), and we should have a list of all sets, against the theorem. $\square$
 
 The same holds for functions. The characteristic function $\chi_A : \mathbb{N} \to \mathbb{N}$ of a set $A$ that is not decidable is total, its only values are $0$ and $1$, and it is not computable. It exists, and no program computes it.
 
-Point (c) says something remarkable. The decidable sets fit into one list, and the undecidable ones do not. In this sense nearly every set is undecidable. The sets with a test, among them all the sets that you have ever used in a program, are the rare exception.
+Point (c) says something remarkable. The decidable sets fit into one list, and the undecidable ones do not. In this sense nearly every set is undecidable. The sets with a decision procedure, among them all the sets that you have ever used in a program, are the rare exception.
 
-In the proof of (a) we have not claimed that a program can produce the list $A_0, A_1, \ldots$ To do so, it would have to know which programs compute a test. And in fact no program can do it. If there were a program that calculates from $n$ and $x$ whether $x$ is in $A_n$, then our function `escape` would give a test for $D$. So $D$ would be decidable, and it would have to stand in the list. But it does not.
+In the proof of (a) we have not claimed that a program can produce the list $A_0, A_1, \ldots$ To do so, it would have to know which programs are decision procedures. And in fact no program can do it. If there were a program that calculates from $n$ and $x$ whether $x$ is in $A_n$, then our function `escape` would give a decision procedure for $D$. So $D$ would be decidable, and it would have to stand in the list. But it does not.
 
 ::: {.callout-warning title="Check yourself" icon=false}
 1. Is every subset of an enumerable set enumerable?
@@ -1164,7 +1166,7 @@ In the proof of (a) we have not claimed that a program can produce the list $A_0
 
 [Optional]{.label .optional}
 
-We have seen that a set with an ordered printer is decidable. It follows that inside every infinite enumerable set there is an infinite part with a test.
+We have seen that a set with an ordered printer is decidable. It follows that inside every infinite enumerable set there is an infinite part with a decision procedure.
 
 ::: {.callout-important title="Proposition 1.12"}
 (a) Every infinite enumerable set contains an infinite decidable subset.
@@ -1211,12 +1213,12 @@ Let us return to the office with the two clerks. We can now say exactly what eac
 | | The first clerk | The second clerk |
 |---|---|---|
 | The set is … | decidable | enumerable |
-| The tool | a test that always halts | a program that halts exactly on the members; a printer; a way to check evidence |
+| The tool | a decision procedure, which always halts | a program that halts exactly on the members; a printer; a way to check evidence |
 | Yes | after finite time | after finite time |
 | No | after finite time | never, as long as the printer is running |
 | Combinations | complement, union, intersection | union, intersection |
 
-The two are equally good if there is a third clerk with a printer for the complement. This was the complementation theorem. And the idea that carried most of the proofs was the clock: it turns waiting into a test.
+The two are equally good if there is a third clerk with a printer for the complement. This was the complementation theorem. And the idea that carried most of the proofs was the clock: it turns waiting into a decision.
 
 ::: {.callout-warning title="Check yourself: the whole lecture" icon=false}
 What can you say about each of these sets with the means of today: is it decidable, enumerable, co-enumerable?
@@ -1229,7 +1231,7 @@ What can you say about each of these sets with the means of today: is it decidab
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 1. Decidable: find the text and count.
 2. Decidable: the clock answers.
-3. Enumerable. The evidence is a pair: an input $x$ and a number of steps $s$ such that the program halts on $x$ within $s$ steps. The clock checks it, so 1.7 (d) applies. (A code of a pair is one number, as (d) requires.) Whether there is a test, we cannot say yet.
+3. Enumerable. The evidence is a pair: an input $x$ and a number of steps $s$ such that the program halts on $x$ within $s$ steps. The clock checks it, so 1.7 (d) applies. (A code of a pair is one number, as (d) requires.) Whether there is a decision procedure, we cannot say yet.
 4. Co-enumerable, because it is the complement of the third set. If it were enumerable too, then by the complementation theorem both sets would be decidable. Lecture 3 will show that they are not.
 
 A set that is decidable is also enumerable and co-enumerable.
@@ -1238,7 +1240,7 @@ A set that is decidable is also enumerable and co-enumerable.
 
 Two questions remain.
 
-- We have proved that there are sets without a test. But apart from Hilbert's equations we have not seen one. The proof told us that something is missing from the list, and not what it is good for. Can we *name* a set that is not decidable, one that a programmer would care about?
+- We have proved that there are sets without a decision procedure. But apart from Hilbert's equations we have not seen one. The proof told us that something is missing from the list, and not what it is good for. Can we *name* a set that is not decidable, one that a programmer would care about?
 - Is there an enumerable set that is not decidable? Hilbert's equations are one, as we heard at the beginning. But we have not proved it. Is there one that we can reach with our own means?
 
 One answer will settle both. We shall find it when we look closely at the list of all programs, and ask each program about its own number. That is the subject of the next lecture.
