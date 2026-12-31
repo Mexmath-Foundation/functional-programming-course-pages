@@ -60,7 +60,7 @@ There are three questions that we can ask about this table.
 2. **The dash.** Is there a number in this cell, or a dash?
 3. **The row.** Is there a dash anywhere in this row?
 
-The last lecture ended with [two questions](01-algorithms-decidable-enumerable.qmd#next) of its own. We had proved that some sets have no test. But we could not name one, apart from Hilbert's equations, for which we only reported the result. And we had not proved that the second clerk, who has only a printer, is really weaker than the first, who has a test. In other words: is there a set that is enumerable and not decidable?
+The last lecture ended with [two questions](01-algorithms-decidable-enumerable.qmd#next) of its own. We had proved that some sets have no decision procedure. But we could not name one, apart from Hilbert's equations, for which we only reported the result. And we had not proved that the second clerk, who has only a printer, is really weaker than the first, who has a decision procedure. In other words: is there a set that is enumerable and not decidable?
 
 Today one set answers both, and it can be read off the table. We go there in three steps. First we give the rows their numbers, and find a single program that can tell us the number in any cell, if there is one. Then we walk down the diagonal of the table and change every value. And then we look at what follows from this small change.
 
@@ -465,13 +465,13 @@ The set $K$ is enumerable, and it is not decidable.
 
 **Proof.** *Enumerable.* We need a program that halts exactly on the members of $K$. Given $n$, it calculates $U(n, n)$ with the interpreter. This halts exactly if $\varphi_n(n)$ is defined.
 
-*Not decidable.* Suppose that there is a test for $K$. Then we can complete the function $d$ from Theorem 2.5. Let $g : \mathbb{N} \to \mathbb{N}$ be the function
+*Not decidable.* Suppose that there is a decision procedure for $K$. Then we can complete the function $d$ from Theorem 2.5. Let $g : \mathbb{N} \to \mathbb{N}$ be the function
 
 $$g(n) = \begin{cases} d(n) & \text{if } n \in K,\\ 0 & \text{if } n \notin K.\end{cases}$$
 
-It is total: if $n \in K$, then $U(n, n)$ is defined, and so $d(n)$ is. It is computable: first we use the test for $K$. If the answer is yes, we calculate $d(n)$, and we know that this will come to an end. If the answer is no, we return $0$. And $g$ extends $d$, because $d(n)$ is defined only for $n \in K$. So $g$ is a total computable extension of $d$. By Theorem 2.5 there is no such function. So there is no test for $K$. $\square$
+It is total: if $n \in K$, then $U(n, n)$ is defined, and so $d(n)$ is. It is computable: first we use the decision procedure for $K$. If the answer is yes, we calculate $d(n)$, and we know that this will come to an end. If the answer is no, we return $0$. And $g$ extends $d$, because $d(n)$ is defined only for $n \in K$. So $g$ is a total computable extension of $d$. By Theorem 2.5 there is no such function. So there is no decision procedure for $K$. $\square$
 
-Here it is, a set without a test, and we can say in one line what it is: the numbers of all programs that halt on their own number. It is also the example that we were looking for in the office with the two clerks. For $K$ the second clerk has a printer, and the first clerk has nothing. **A list is less than a test.**
+Here it is, a set without a decision procedure, and we can say in one line what it is: the numbers of all programs that halt on their own number. It is also the example that we were looking for in the office with the two clerks. For $K$ the second clerk has a printer, and the first clerk has nothing. **A list is less than a decision procedure.**
 
 Let us search for members of $K$ among a few programs. We need the clock from the last lecture.
 
@@ -595,13 +595,13 @@ The set $H$ is enumerable, and it is not decidable. There is no program that tak
 
 **Proof.** *Enumerable.* The program that takes $\mathrm{pair}(n, x)$ and calculates $U(n, x)$ halts exactly on the members of $H$.
 
-*Not decidable.* Suppose that there is a test for $H$. Then we have a test for $K$ as well. To find out whether $n \in K$, we ask the test for $H$ about $\mathrm{pair}(n, n)$, because
+*Not decidable.* Suppose that there is a decision procedure for $H$. Then we have one for $K$ as well. To find out whether $n \in K$, we ask the decision procedure for $H$ about $\mathrm{pair}(n, n)$, because
 
 $$n \in K \iff \varphi_n(n)\downarrow \iff \mathrm{pair}(n, n) \in H .$$
 
-But there is no test for $K$, by Theorem 2.6. $\square$
+But there is no decision procedure for $K$, by Theorem 2.6. $\square$
 
-Look at the form of the second half. We did not go down a diagonal again. We said: *whoever can answer the questions about $H$ can also answer the questions about $K$*. And $K$ has no test, so $H$ has none either. This way of arguing is called a **reduction**, and it is the subject of the next lecture. With it one undecidable set gives us a whole gallery of others.
+Look at the form of the second half. We did not go down a diagonal again. We said: *whoever can answer the questions about $H$ can also answer the questions about $K$*. And $K$ has no decision procedure, so $H$ has none either. This way of arguing is called a **reduction**, and it is the subject of the next lecture. With it one undecidable set gives us a whole gallery of others.
 
 ::: {.callout-tip title="Worked example" icon=false}
 **Problem.** Let $Z$ be the set of all $\mathrm{pair}(n, x)$ with $\varphi_n(x) = 0$. Show that $Z$ is enumerable.
@@ -615,13 +615,13 @@ Look at the form of the second half. We did not go down a diagonal again. We sai
 
 The theorem is often quoted in a form that is stronger than what we have proved. Three remarks may help.
 
-**It is about one test for all programs.** For a particular program we may know the answer very well. We know that `successor` halts on every input, and that `nowhere` halts on none. There are tools that find endless loops in a great many programs, and they are useful. The theorem says only that no tool finds the right answer for *every* program and *every* input. Whatever tool you have, there are a program and an input for which it is wrong or silent.
+**It is about one procedure for all programs.** For a particular program we may know the answer very well. We know that `successor` halts on every input, and that `nowhere` halts on none. There are tools that find endless loops in a great many programs, and they are useful. The theorem says only that no tool finds the right answer for *every* program and *every* input. Whatever tool you have, there are a program and an input for which it is wrong or silent.
 
-**It is not about a lack of time or of cleverness.** We allowed the test as much memory and as much time as it needs, and the proof did not ask how the test works.
+**It is not about a lack of time or of cleverness.** We allowed the decision procedure as much memory and as much time as it needs, and the proof did not ask how it works.
 
 **A single question is never undecidable.** Take the question whether $p_{17}$ halts on $5$. The answer is yes or no. So one of the programs `return 1` and `return 0` answers it correctly, just as in the [last lecture](01-algorithms-decidable-enumerable.qmd#without-knowing-how) with Goldbach's conjecture. Only a *set*, with its infinitely many questions, can be undecidable.
 
-And with a clock, the problem disappears altogether. The set of all $\mathrm{pair}(\mathrm{pair}(n, x), s)$ for which $p_n$ halts on $x$ *within $s$ steps* is decidable. The clock is a test for it. The halting problem is hard only because it sets no limit on the number of steps.
+And with a clock, the problem disappears altogether. The set of all $\mathrm{pair}(\mathrm{pair}(n, x), s)$ for which $p_n$ halts on $x$ *within $s$ steps* is decidable. The clock is a decision procedure for it. The halting problem is hard only because it sets no limit on the number of steps.
 
 ::: {.callout-warning title="Check yourself" icon=false}
 Which of these sets are decidable? Which are enumerable?
@@ -646,7 +646,7 @@ In the [historical overview](../../opening/01-historical-overview.qmd#what-a-com
 ::: {.callout-important title="Theorem 2.9: no printer for the complement of K, proved directly"}
 No program halts exactly on the members of $\bar K$. So $\bar K$ is not enumerable, and $K$ is not decidable.
 
-*Source: Enderton, pp. 8 to 10. The function $f$ there has the same domain as the function that our program $t$ would compute. The book starts from a test for $H$, and not for $K$.*
+*Source: Enderton, pp. 8 to 10. The function $f$ there has the same domain as the function that our program $t$ would compute. The book starts from a decision procedure for $H$, and not for $K$.*
 :::
 
 **Proof.** Suppose that a program $t$ halts exactly on the members of $\bar K$. This program is a text, and so it has a number $m$, that is, $t = p_m$. Does $t$ halt on its own number $m$?
@@ -656,7 +656,7 @@ No program halts exactly on the members of $\bar K$. So $\bar K$ is not enumerab
 
 Both are impossible, and so there is no such program. Hence $\bar K$ is not enumerable, by the definition of "enumerable".
 
-And if there were a test for $K$, we could write the program $t$ at once: on the input $n$, ask the test whether $n \in K$. If the answer is yes, go into an endless loop. If the answer is no, return $0$. This program halts exactly on the members of $\bar K$. $\square$
+And if there were a decision procedure for $K$, we could write the program $t$ at once: on the input $n$, ask it whether $n \in K$. If the answer is yes, go into an endless loop. If the answer is no, return $0$. This program halts exactly on the members of $\bar K$. $\square$
 
 The program in the second part is `trouble` again, with two small changes. Its input is the number of a program, and not the program itself. And at the end it returns $0$, because for us a program halts only if it returns a number. In the overview, `trouble` was given to itself, and this may have looked like a conjuring trick. Here the question is whether one particular number, $m$, belongs to one particular set.
 
@@ -667,29 +667,29 @@ Why do we look at the program's own number? Many people find this step arbitrary
 ```python
 trouble = """
 def f(n):
-    if test_for_k(n) == 1:
+    if decide_k(n) == 1:
         while True:
             pass
     return 0
 """
 
-tests = {
-    "always yes": "def test_for_k(n):\n    return 1\n",
-    "always no": "def test_for_k(n):\n    return 0\n",
-    "yes for odd numbers": "def test_for_k(n):\n    return n % 2\n",
+candidates = {
+    "always yes": "def decide_k(n):\n    return 1\n",
+    "always no": "def decide_k(n):\n    return 0\n",
+    "yes for odd numbers": "def decide_k(n):\n    return n % 2\n",
 }
 
-for name, test in tests.items():
-    t = test + trouble              # the test is a part of the program
+for name, candidate in candidates.items():
+    t = candidate + trouble         # the candidate is a part of the program
     m = encode(t)                   # its number
-    claim = run(test + "f = test_for_k\n", m)     # run calls f, so the test gets this name
+    claim = run(candidate + "f = decide_k\n", m)  # run calls f, so decide_k gets this name
     print(name, "| says about m:", claim, "| what t does on m:", run_for(t, m, 1000))
 # always yes | says about m: 1 | what t does on m: ('running',)
 # always no | says about m: 0 | what t does on m: ('halted', 0)
 # yes for odd numbers | says about m: 1 | what t does on m: ('running',)
 ```
 
-These three tests for $K$ are silly, of course. But the program does not care. For every test that anybody will ever offer us, `t` is a program about which the test is wrong. In the lines with `running` we have seen only a thousand steps. That the program never halts, we know from its text: if the test says $1$, the next line is an endless loop.
+These three candidates for a decision procedure are silly, of course. But the argument does not care. For every candidate that anybody will ever offer us, `t` is a program about which the candidate is wrong, or gives no answer. In the lines with `running` we have seen only a thousand steps. That the program never halts, we know from its text: if `decide_k` says $1$, the next line is an endless loop.
 
 **Lean 4**
 
@@ -815,7 +815,7 @@ The function $S : \mathbb{N} \to \mathbb{N}$ is total, and it is not computable.
 *Source: added in this course. For a similar function, the largest number of ones that a Turing machine with $n$ states can write before it halts, the result is Rado's theorem of 1962: Enderton, pp. 16 and 17.*
 :::
 
-**Proof.** $S$ is total, as we have just seen. Suppose that it is computable. Then we have a test for $H$. Given $\mathrm{pair}(m, x)$, let $n$ be the larger of $m$ and $x$. Calculate $S(n)$, and let the clock run $p_m$ on $x$ for $S(n)$ steps. If $p_m$ halts on $x$ at all, its running time is at most $S(n)$, and the clock reports it. If the clock reports nothing, then $p_m$ does not halt on $x$. This always gives the right answer. But there is no test for $H$. $\square$
+**Proof.** $S$ is total, as we have just seen. Suppose that it is computable. Then we have a decision procedure for $H$. Given $\mathrm{pair}(m, x)$, let $n$ be the larger of $m$ and $x$. Calculate $S(n)$, and let the clock run $p_m$ on $x$ for $S(n)$ steps. If $p_m$ halts on $x$ at all, its running time is at most $S(n)$, and the clock reports it. If the clock reports nothing, then $p_m$ does not halt on $x$. This always gives the right answer. But there is no decision procedure for $H$. $\square$
 
 So for every $n$ there is a perfectly definite number $S(n)$, and no program can find all these numbers. The story of the first few values of such functions is told in [Rice's theorem, informally](../../opening/02-rice-theorem-informally.qmd#how-small-can-the-trouble-be).
 
@@ -842,7 +842,7 @@ And here are the sets that we can now put in their places.
 
 One combination is missing from this table: a row with *no* in all three columns. Is there a set that is neither enumerable nor co-enumerable, a set for which we can wait neither for a yes nor for a no? The question about the row will turn out to be of this kind.
 
-It would be a mistake to believe that these are the only questions without an answer, or that they are only about halting. Ask whether a program ever returns $0$. Ask whether it sorts a list correctly, or whether two programs do the same. In the next lecture we shall see that a very large class of questions about what programs do has no test, and that one short proof covers them all. All that we need is a program that writes programs.
+It would be a mistake to believe that these are the only questions without an answer, or that they are only about halting. Ask whether a program ever returns $0$. Ask whether it sorts a list correctly, or whether two programs do the same. In the next lecture we shall see that a very large class of questions about what programs do has no decision procedure, and that one short proof covers them all. All that we need is a program that writes programs.
 
 ::: {.callout-warning title="Check yourself: the whole lecture" icon=false}
 True or false?
