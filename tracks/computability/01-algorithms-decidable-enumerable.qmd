@@ -213,17 +213,34 @@ In this example there were two candidates. There can also be infinitely many. Ta
 
 But let us think about what $f$ can look like. Either $\pi$ contains runs of sevens of every length. Then $f(n) = 1$ for all $n$, and the program `return 1` computes it. Or there is a longest run, of $N$ sevens. Then $f(n) = 1$ for $n \le N$ and $f(n) = 0$ for $n > N$, and $f$ is computed by `return 1 if x <= N else 0`, with the right number written in the place of `N`. In both cases there is a program. So $f$ is computable, and we have shown it, as Enderton asks in his exercise, "without using any special facts about $\pi$".
 
-::: {.callout-warning title="Check yourself" icon=false}
+### Filling the gaps {#filling-the-gaps}
+
+[Required]{.label .required}
+
 Two primes are *twins* if they differ by $2$, such as $11$ and $13$, or $2027$ and $2029$. Nobody knows whether there are infinitely many pairs of twins. Let $T : \mathbb{N} \to \mathbb{N}$ be the partial function whose value $T(n)$ is the smallest $p > n$ such that $p$ and $p + 2$ are both prime. If there is no such $p$, then $T(n)$ is undefined. For example, $T(9) = 11$.
 
-1. Is $T$ computable? Is it total?
-2. Let $G : \mathbb{N} \to \mathbb{N}$ be the total function with $G(n) = T(n)$ if $T(n)$ is defined, and $G(n) = 0$ otherwise. Is $G$ computable?
+::: {.callout-warning title="Check yourself" icon=false}
+Is $T$ computable? Is it total?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
-1. $T$ is computable, and here we even know the program: try $p = n + 1, n + 2, \ldots$ until $p$ and $p + 2$ are both prime. If there is no such $p$, the program does not halt, and this is right. Whether $T$ is total, nobody knows. It is total exactly if there are infinitely many twins.
-2. Yes, but we do not know the program. If there are infinitely many twins, then $G = T$, and the program for $T$ will do. If there is a last pair, then $G$ is $0$ from some place on. In this case we write the finitely many other values into the program.
+$T$ is computable, and here we even know the program: try $p = n + 1, n + 2, \ldots$ until $p$ and $p + 2$ are both prime. If there is no such $p$, the program does not halt, and this is right. Whether $T$ is total, nobody knows. It is total exactly if there are infinitely many twins.
 :::
 :::
+
+Now we fill the gaps, if there are any. Let $G : \mathbb{N} \to \mathbb{N}$ be the total function with $G(n) = T(n)$ if $T(n)$ is defined, and $G(n) = 0$ otherwise. Is $G$ computable?
+
+The obvious program is: "calculate $T(n)$, and if it is undefined, return $0$." But this program does not work. If there is no larger pair of twins, the search goes on for ever, and the program never comes to the point where it would return $0$. To do it right, it seems, we should have to know whether a search will end. So it looks as if $G$ were not computable.
+
+And yet it is. We only have to remember that *some* program must compute $G$, and it need not be the obvious one. There are two cases.
+
+- **There are infinitely many twins.** Then $T$ is total, and $G = T$. The program for $T$ computes $G$.
+- **There is a last pair of twins, $q$ and $q + 2$.** Then $G(n) = T(n)$ for all $n < q$, and $G(n) = 0$ for all $n \ge q$. This is computed by the program "if $n < q$, search as before, and otherwise return $0$", with the right number written in the place of $q$. Here the search always ends, because it finds $q$ at the latest.
+
+One of these programs is right, and each of them halts on every input. We do not know which one it is, just as with Goldbach's conjecture and with the sevens in $\pi$.
+
+**Does $G$ know the answer?** It seems that $G$ knows something that no mathematician knows. For $T$ is total exactly if $G$ never has the value $0$. This is true, but the knowledge lies in the *choice* of the program, and nobody can tell us which choice is right. Even if somebody gave us the right program without telling us why it is right, we could only calculate one value after the other. If a $0$ appeared, we should know that there is a last pair. But as long as no $0$ appears, we know nothing about the numbers that we have not tried yet.
+
+**Can we always fill the gaps with $0$?** No. It worked here for a special reason. $T$ is one fixed function, and the set of the places where it is undefined is very simple: it is empty, or it contains all numbers from $q$ on. In [lecture 2](index.qmd#lectures) we shall meet a computable partial function whose gaps are scattered in such a way that no program can fill them all, neither with $0$ nor with anything else. This will lead us directly to the halting problem.
 
 *Source: Enderton, pp. 5 and 6 (Goldbach's conjecture and the twin primes), and p. 12, Exercise 10 (the sevens in $\pi$).*
 
