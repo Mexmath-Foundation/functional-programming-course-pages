@@ -498,9 +498,20 @@ example : ¬ 7 % 2 = 0 := by decide           -- Lean decides it, and the answer
 There is one trap. Classical logic knows that every statement is true or false, and so it can give us a value of `Decidable p` for *every* `p`. But that value cannot be run, and Lean marks it as `noncomputable`. A set is decidable in our sense if it has a decision procedure that really runs.
 
 ::: {.callout-tip title="Worked example" icon=false}
-**Problem.** Show that the set of all $n \ge 1$ for which the $n$-th digit of $\pi$ after the decimal point is $7$ is decidable.
+**Problem.** Let $S$ be the set of all $n \ge 1$ for which the $n$-th digit of $\pi$ after the decimal point is $7$. Show that $S$ is decidable.
 
-**Solution.** Given $n$, we calculate $\pi$ more and more exactly, from below and from above, until both bounds agree in the first $n$ digits. This must happen at some moment, because $\pi$ is irrational and so its expansion does not end. Then we look at the digit and answer. Compare this with the run of sevens. There the question was about *all* digits, and here it is about one.
+**Solution.** We do not have to build the whole set. We need a program that takes *one* number $n$ and answers whether $n$ is in $S$. For $n = 0$ it answers $0$. For $n \ge 1$ it calculates the first $n$ digits of $\pi$ after the decimal point and looks at the last of them. If this digit is $7$, it answers $1$, and otherwise $0$.
+
+For example, $\pi = 3.14159265358979\ldots$ So $1$ is not in $S$, because the first digit is $1$. And $13$ is in $S$, because the thirteenth digit is $7$.
+
+*Does the program always halt?* It does, if the first $n$ digits of $\pi$ can always be calculated in finitely many steps. This needs a reason, because a program never has the whole number $\pi$. It has only a lower and an upper bound, which it can bring as close together as it likes. Suppose that we want three digits.
+
+- If we know that $3.1412 < \pi < 3.1419$, we are done. Both bounds begin with $3.141$, and so does $\pi$.
+- If we know only that $3.1409 < \pi < 3.1419$, we are not done. The third digit may be $0$ or $1$. We have to calculate more exactly.
+
+Can it happen that we have to go on for ever? Only if $\pi$ were exactly the number $3.141$. Then every lower bound would begin with $3.140$, and every upper bound with $3.141$ or more. In general, it could happen only if the decimal expansion of $\pi$ came to an end. But $\pi$ is irrational, and so its expansion does not end. After finitely many steps both bounds agree in the first $n$ digits.
+
+Compare this with the run of sevens. There the question was about *all* digits, and no finite part of them was enough to answer *no*. Here it is about one digit, and we know where to look.
 :::
 
 ::: {.callout-warning title="Check yourself" icon=false}
