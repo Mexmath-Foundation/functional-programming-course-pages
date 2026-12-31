@@ -127,13 +127,22 @@ Let $\mathbb{N} = \{0, 1, 2, \ldots\}$ be the set of natural numbers. A **partia
 
 - $f(x)\downarrow$ means that $f(x)$ is defined, and $f(x)\uparrow$ that it is undefined.
 - The **domain** $\mathrm{dom}\, f$ is the set of all $x$ with $f(x)\downarrow$.
+- The **image** $\mathrm{im}\, f$ is the set of all results: $\mathrm{im}\, f = \{f(x) \mid x \in \mathrm{dom}\, f\}$.
 - $f$ is **total** if its domain is the whole set $\mathbb{N}$.
 - Two partial functions are **equal**, $f = g$, if for every $x$ either both are undefined, or both are defined and have the same value.
 
-*Source: Enderton, p. 3 (partial and total functions, for functions of $k$ arguments; here $k = 1$; also the arrow $\uparrow$), p. 6 (the arrow $\downarrow$) and p. 79 (equality).*
+*Source: Enderton, p. 3 (partial and total functions, for functions of $k$ arguments; here $k = 1$; also the arrow $\uparrow$), p. 6 (the arrow $\downarrow$), p. 79 (equality) and pp. 86 and 87 (the image, which is called the *range* there).*
 :::
 
 The arrow in $f : \mathbb{N} \to \mathbb{N}$ says what goes in and what comes out. It does not promise that something comes out for every $x$. Nor does the word "partial" mean that something must be missing: every total function is a partial function too. And at the other end there is the function that is defined *nowhere*. We call it $\omega : \mathbb{N} \to \mathbb{N}$. It may look like a joke, but it will be one of the most useful functions of this track.
+
+The domain is about what goes in, and the image is about what comes out. Take the partial function $f : \mathbb{N} \to \mathbb{N}$ with $f(x) = x + 1$ for even $x$ that is undefined for odd $x$.
+
+| $x$ | $0$ | $1$ | $2$ | $3$ | $4$ | … |
+|---|---|---|---|---|---|---|
+| $f(x)$ | $1$ | undefined | $3$ | undefined | $5$ | … |
+
+Its domain is the set of even numbers, and its image is the set of odd numbers. Neither of them is the whole set $\mathbb{N}$. (Many books, Enderton's among them, call the image the *range*. We avoid this word, because in Python `range` is something else.)
 
 Notice that err is not a value of a function. It is something that happens to a *program*.
 
@@ -153,7 +162,11 @@ Read the second point again. To compute $f$ is not only to give the right values
 A computable function has many programs. We can add a comment to a program, and it computes the same function as before. In the other direction, a program whose result is never err computes exactly one partial function $f : \mathbb{N} \to \mathbb{N}$: the one that assigns to $x$ the result of the run on $x$, if there is one. If err can occur, as in `share`, we may still speak of the function of the program, but it goes from $\mathbb{N}$ to $\mathbb{N} \cup \{\text{err}\}$. We shall need this in lecture 2. Today every function goes from $\mathbb{N}$ to $\mathbb{N}$, unless we say otherwise.
 
 ::: {.callout-tip title="Worked example 1.3" icon=false}
-**Problem.** Show that these functions are computable: (a) $\omega$; (b) the function $f$ with $f(3) = 5$ and $f(8) = 0$ that is undefined everywhere else; (c) $f(x) = x^2$ if $x$ is even, and $f(x) = x + 1$ if $x$ is odd.
+**Problem.** Show that these partial functions from $\mathbb{N}$ to $\mathbb{N}$ are computable:
+
+- (a) $\omega : \mathbb{N} \to \mathbb{N}$;
+- (b) $f : \mathbb{N} \to \mathbb{N}$ with $f(3) = 5$ and $f(8) = 0$ that is undefined everywhere else;
+- (c) $g : \mathbb{N} \to \mathbb{N}$ with $g(x) = x^2$ if $x$ is even, and $g(x) = x + 1$ if $x$ is odd.
 
 **Solution.**
 
@@ -176,7 +189,7 @@ def f(x):
 (c) One `if` is enough: `return x * x if x % 2 == 0 else x + 1`. In the same way we can compute every function that is given by an arithmetical expression, with different cases if a program can check which case applies. Where the expression has no value in the natural numbers, such as $x - 5$ for $x = 3$, the function is undefined, and the program must loop.
 :::
 
-The last condition is important. "$f(x) = 1$ if *there is* a number $s$ with a certain property, and $0$ otherwise" is a perfectly good definition of a function. But no program can check all numbers $s$, and so nothing tells us that this $f$ is computable. In lecture 2 we shall meet one that is not.
+The last condition is important. "$f(x) = 1$ if *there is* a number $s$ with a certain property, and $0$ otherwise" is a perfectly good definition of a total function $f : \mathbb{N} \to \mathbb{N}$. But no program can check all numbers $s$, and so nothing tells us that this $f$ is computable. In lecture 2 we shall meet one that is not.
 
 ### Computable, but we do not know how {#without-knowing-how}
 
@@ -184,7 +197,7 @@ The last condition is important. "$f(x) = 1$ if *there is* a number $s$ with a c
 
 The definition says "*some* program computes it". It does not say that we know which one. This is worth a moment, because many beginners stumble here.
 
-[Goldbach's conjecture](../../opening/02-rice-theorem-informally.qmd#four-programs) says that every even number from $4$ on is a sum of two primes. Nobody knows whether it is true. Enderton takes the function
+[Goldbach's conjecture](../../opening/02-rice-theorem-informally.qmd#four-programs) says that every even number from $4$ on is a sum of two primes. Nobody knows whether it is true. Enderton looks at the total function $F : \mathbb{N} \to \mathbb{N}$,
 
 $$F(x) = \begin{cases} 1 & \text{if the conjecture is true,}\\ 0 & \text{if it is false,}\end{cases}$$
 
@@ -192,15 +205,15 @@ and asks whether it is computable. One is tempted to say no: to compute $F$, we 
 
 So $F$ is computable. The definition did not ask us to *have* the program. Whether a function is computable is a property of the function, and not of the words with which we describe it, nor of our knowledge about it. If somebody proves the conjecture next year, $F$ will not become computable on that day. It has been computable all along.
 
-In this example there were two candidates. There can also be infinitely many. Take the decimal expansion of $\pi = 3.14159\ldots$ For a natural number $n$ let $f(n) = 1$ if somewhere in it there are $n$ or more sevens in a row, and $f(n) = 0$ otherwise. Is $f$ computable? The first idea is to search through the digits. This does not work. If there are no $n$ sevens in a row, we search for ever. It is the second clerk again.
+In this example there were two candidates. There can also be infinitely many. Take the decimal expansion of $\pi = 3.14159\ldots$ Let $f : \mathbb{N} \to \mathbb{N}$ be the total function with $f(n) = 1$ if somewhere in it there are $n$ or more sevens in a row, and $f(n) = 0$ otherwise. Is $f$ computable? The first idea is to search through the digits. This does not work. If there are no $n$ sevens in a row, we search for ever. It is the second clerk again.
 
 But let us think about what $f$ can look like. Either $\pi$ contains runs of sevens of every length. Then $f(n) = 1$ for all $n$, and the program `return 1` computes it. Or there is a longest run, of $N$ sevens. Then $f(n) = 1$ for $n \le N$ and $f(n) = 0$ for $n > N$, and $f$ is computed by `return 1 if x <= N else 0`, with the right number written in the place of `N`. In both cases there is a program. So $f$ is computable, and we have shown it, as Enderton asks in his exercise, "without using any special facts about $\pi$".
 
 ::: {.callout-warning title="Check yourself" icon=false}
-Two primes are *twins* if they differ by $2$, such as $11$ and $13$. Nobody knows whether there are infinitely many pairs of twins. Let $T(n)$ be the smallest $p > n$ such that $p$ and $p + 2$ are both prime, and undefined if there is no such $p$. For example, $T(9) = 11$.
+Two primes are *twins* if they differ by $2$, such as $11$ and $13$. Nobody knows whether there are infinitely many pairs of twins. Let $T : \mathbb{N} \to \mathbb{N}$ be the partial function whose value $T(n)$ is the smallest $p > n$ such that $p$ and $p + 2$ are both prime. If there is no such $p$, then $T(n)$ is undefined. For example, $T(9) = 11$.
 
 1. Is $T$ computable? Is it total?
-2. Let $G(n) = T(n)$ if $T(n)$ is defined, and $G(n) = 0$ otherwise. Is $G$ computable?
+2. Let $G : \mathbb{N} \to \mathbb{N}$ be the total function with $G(n) = T(n)$ if $T(n)$ is defined, and $G(n) = 0$ otherwise. Is $G$ computable?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 1. $T$ is computable, and here we even know the program: try $p = n + 1, n + 2, \ldots$ until $p$ and $p + 2$ are both prime. If there is no such $p$, the program does not halt, and this is right. Whether $T$ is total, nobody knows. It is total exactly if there are infinitely many twins.
@@ -380,7 +393,7 @@ We have programs, a clock and pairs. Now we can hire the first clerk.
 
 The first clerk always gives an answer. In our words: the test computes a *total* function.
 
-A few signs for sets, in case you have not met them. $x \in A$ means that $x$ is a member of $A$. $\{x \mid \ldots\}$ is the set of all $x$ for which the condition after the bar holds. $\bar A$ is the **complement** of $A$: all natural numbers that are not in $A$. $A \cup B$ is the union, and $A \cap B$ the intersection. The **range** of a function is the set of its values. And a small box $\square$ marks the end of a proof.
+A few signs for sets, in case you have not met them. $x \in A$ means that $x$ is a member of $A$. $\{x \mid \ldots\}$ is the set of all $x$ for which the condition after the bar holds. $\bar A$ is the **complement** of $A$: all natural numbers that are not in $A$. $A \cup B$ is the union, and $A \cap B$ the intersection. And a small box $\square$ marks the end of a proof.
 
 ::: {.callout-note title="Definition 1.4: decidable set" icon=false}
 A set $A$ of natural numbers is **decidable** if its **characteristic function** $\chi_A : \mathbb{N} \to \mathbb{N}$,
@@ -600,11 +613,11 @@ Here is the central theorem of the lecture. It says that five descriptions, whic
 ::: {.callout-important title="Theorem 1.7: five faces of an enumerable set"}
 For a set $A$ of natural numbers the following statements are equivalent.
 
-(a) $A$ is the range of a computable partial function $f : \mathbb{N} \to \mathbb{N}$.
+(a) $A$ is the image of a computable partial function $f : \mathbb{N} \to \mathbb{N}$.
 
 (b) $A$ is the domain of a computable partial function $f : \mathbb{N} \to \mathbb{N}$. In other words, there is a program that halts exactly on the members of $A$. (This is our definition.)
 
-(c) $A$ is empty, or it is the range of a *total* computable function $f : \mathbb{N} \to \mathbb{N}$.
+(c) $A$ is empty, or it is the image of a *total* computable function $f : \mathbb{N} \to \mathbb{N}$.
 
 (d) There is a decidable set $B$ of pairs such that $x \in A$ if and only if there is a $y$ with $\mathrm{pair}(x, y) \in B$.
 
@@ -619,7 +632,7 @@ We prove the theorem by going round in a circle. If each statement follows from 
 
 ```{mermaid}
 flowchart TD
-    a["(a) range"] --> b["(b) domain"]
+    a["(a) image"] --> b["(b) domain"]
     b --> d["(d) evidence"]
     d --> e["(e) printer"]
     e --> a
@@ -627,9 +640,9 @@ flowchart TD
     c --> a
 ```
 
-**(a) ⇒ (b).** Let $A$ be the range of $f$, and let $p$ be a program for $f$. We need a program that halts exactly on the members of $A$. Given $x$, it searches for $x$ among the values of $f$, with dovetailing: for $s = 0, 1, 2, \ldots$ and for each $k \le s$ it runs $p$ on $k$ for $s$ steps. As soon as one of these runs halts with the result $x$, it returns $1$. If $x \in A$, then $x = f(k)$ for some $k$, and the search ends. If $x \notin A$, no run ever gives $x$, and the search goes on for ever.
+**(a) ⇒ (b).** Let $A$ be the image of a computable partial function $f : \mathbb{N} \to \mathbb{N}$, and let $p$ be a program for $f$. We need a program that halts exactly on the members of $A$. Given $x$, it searches for $x$ among the values of $f$, with dovetailing: for $s = 0, 1, 2, \ldots$ and for each $k \le s$ it runs $p$ on $k$ for $s$ steps. As soon as one of these runs halts with the result $x$, it returns $1$. If $x \in A$, then $x = f(k)$ for some $k$, and the search ends. If $x \notin A$, no run ever gives $x$, and the search goes on for ever.
 
-**(b) ⇒ (d).** Let $g$ be a computable function with the domain $A$, and let $p$ be a program for $g$. As evidence we take the number of steps:
+**(b) ⇒ (d).** Let $g : \mathbb{N} \to \mathbb{N}$ be a computable partial function with the domain $A$, and let $p$ be a program for $g$. As evidence we take the number of steps:
 
 $$B = \{\mathrm{pair}(x, s) \mid p \text{ halts on } x \text{ within } s \text{ steps}\}.$$
 
@@ -637,16 +650,16 @@ $B$ is decidable, because this is precisely the question that the clock answers.
 
 **(d) ⇒ (e).** Let $B$ be given. The printer goes through $m = 0, 1, 2, \ldots$ For each $m$ it finds the pair $(x, y)$ with the code $m$ and tests whether $m \in B$. If yes, it prints $x$. Every pair gets its turn, so every member of $A$ is printed, and nothing else is.
 
-**(e) ⇒ (a).** Let a printer for $A$ be given. We define $f(k)$ as the $k$-th number that it prints, counting from $0$. To compute $f(k)$, we let the printer run and count. If the printer stops before we have $k + 1$ numbers, our program goes into an endless loop. If the printer runs on without printing anything more, we wait for ever, and this is right too: $f(k)$ is undefined. The range of $f$ is $A$.
+**(e) ⇒ (a).** Let a printer for $A$ be given. We define a partial function $f : \mathbb{N} \to \mathbb{N}$: its value $f(k)$ is the $k$-th number that the printer prints, counting from $0$. To compute $f(k)$, we let the printer run and count. If the printer stops before we have $k + 1$ numbers, our program goes into an endless loop. If the printer runs on without printing anything more, we wait for ever, and this is right too: $f(k)$ is undefined. The image of $f$ is $A$.
 
-**(e) ⇒ (c).** Here we need a *total* function, so we are not allowed to wait. If $A$ is empty, there is nothing to do. Otherwise we choose some member $a$ of $A$ and keep it in reserve. We define $h(\mathrm{pair}(s, i))$ like this:
+**(e) ⇒ (c).** Here we need a *total* function, so we are not allowed to wait. If $A$ is empty, there is nothing to do. Otherwise we choose some member $a$ of $A$ and keep it in reserve. We define a total function $h : \mathbb{N} \to \mathbb{N}$. Every number is the code $\mathrm{pair}(s, i)$ of exactly one pair, and the value $h(\mathrm{pair}(s, i))$ is chosen like this:
 
 - if the printer prints an $i$-th number within $s$ steps, counting from $0$, then this number is the value;
 - otherwise the value is $a$.
 
-The clock tells us what has been printed within $s$ steps, so $h$ is computable and total. It takes only values from $A$. And every member of $A$ is printed at some step, so it is a value of $h$.
+The clock tells us what has been printed within $s$ steps, so $h$ is computable and total. It returns only members of $A$. And every member of $A$ is printed at some step, so $h$ returns it for some input. So the image of $h$ is $A$.
 
-**(c) ⇒ (a).** If $A$ is empty, it is the range of $\omega$. If it is the range of a total computable function, it is the range of a computable function. $\square$
+**(c) ⇒ (a).** If $A$ is empty, it is the image of $\omega$. Otherwise it is the image of a total computable function $f : \mathbb{N} \to \mathbb{N}$, and every total function is a partial function. $\square$
 
 Look back at what we have used. There was no deep idea about sets in it, only the clock, and the patience to give every run its turn.
 
@@ -658,12 +671,12 @@ In the last step but one we chose a member $a$ of $A$. We do not say how to find
 
 [Required]{.label .required}
 
-Each arrow of the proof is a construction, so we can write it as a Python function. (The arrow from (c) to (a) needs no code.) Two of them, `range_to_domain` and `domain_to_pairs`, take the *text* of a program, because the clock needs a text. The others take a Python function.
+Each arrow of the proof is a construction, so we can write it as a Python function. (The arrow from (c) to (a) needs no code.) Two of them, `image_to_domain` and `domain_to_pairs`, take the *text* of a program, because the clock needs a text. The others take a Python function.
 
 **Python**
 
 ```python
-def range_to_domain(p):                         # (a) => (b)
+def image_to_domain(p):                         # (a) => (b)
     def g(x):
         for s in count():
             for k in range(s + 1):
@@ -681,7 +694,7 @@ def pairs_to_printer(in_b):                     # (d) => (e)
             yield x if in_b(x, y) else None
     return printer
 
-def printer_to_range(printer):                  # (e) => (a)
+def printer_to_image(printer):                  # (e) => (a)
     def f(k):
         for x in printer():
             if x is not None:
@@ -710,7 +723,7 @@ hailstone_printer = pairs_to_printer(halts_within)
 print(first(15, hailstone_printer()))
 # [1, 2, 4, 8, 5, 3, 10, 6, 16, 12, 13, 20, 21, 11, 7]
 
-f = printer_to_range(hailstone_printer)
+f = printer_to_image(hailstone_printer)
 print([f(k) for k in range(6)])                       # [1, 1, 1, 2, 1, 2]
 ```
 
@@ -719,7 +732,7 @@ Is $6$ in the set? With ten steps we do not know it yet, and with twenty we do. 
 **Lean 4**
 
 ```lean
-def rangeToDomain (f : Nat → Nat) : Nat → Nat → Bool := fun x s =>
+def imageToDomain (f : Nat → Nat) : Nat → Nat → Bool := fun x s =>
   (List.range s).any fun k => f k == x
 
 def pairsToPrinter (inB : Nat → Nat → Bool) : Printer := fun m =>
@@ -735,13 +748,13 @@ def hailstoneWithin : Nat → Nat → Bool
   | x, s + 1 => x == 1 || hailstoneWithin (if x % 2 = 0 then x / 2 else 3 * x + 1) s
 
 -- Is 49 a square? Not yet after 5 steps, and yes after 10.
-#eval rangeToDomain (fun k => k * k) 49 5       -- false
-#eval rangeToDomain (fun k => k * k) 49 10      -- true
+#eval imageToDomain (fun k => k * k) 49 5       -- false
+#eval imageToDomain (fun k => k * k) 49 10      -- true
 #eval first 15 2000 (pairsToPrinter hailstoneWithin)
 -- [1, 2, 4, 5, 3, 8, 6, 10, 16, 12, 13, 7, 11, 20, 21]
 ```
 
-> **Partly in Lean 4.** A program that halts exactly on $A$ becomes a function with *two* arguments, the input and the number of steps. And `rangeToDomain` begins with a total function `f`, so it starts from (c) and not from (a). Its answer `false` means "not yet". But this is already the test for the set $B$ of (d). So in Lean 4 the arrow from (b) to (d) is not needed: whoever writes such a function has made this step already. The order of the printed numbers is a little different from Python, because the two clocks count different steps.
+> **Partly in Lean 4.** A program that halts exactly on $A$ becomes a function with *two* arguments, the input and the number of steps. And `imageToDomain` begins with a total function `f`, so it starts from (c) and not from (a). Its answer `false` means "not yet". But this is already the test for the set $B$ of (d). So in Lean 4 the arrow from (b) to (d) is not needed: whoever writes such a function has made this step already. The order of the printed numbers is a little different from Python, because the two clocks count different steps.
 
 ::: {.callout-tip title="Worked example" icon=false}
 **Problem.** By P1 every program has a number. Show that the set $H_0$ of the numbers of all programs that halt on the input $0$ is enumerable.
@@ -766,10 +779,10 @@ So a printer that keeps the order exists only for decidable sets. For the others
 :::
 
 ::: {.callout-warning title="Check yourself: from a partial function to a total one" icon=false}
-Let $f(n) = n$ if $n$ is even, and undefined if $n$ is odd. What is the range of $f$? Give a total computable function with the same range.
+Let $f : \mathbb{N} \to \mathbb{N}$ be the partial function with $f(n) = n$ if $n$ is even, and $f(n)$ undefined if $n$ is odd. What is the image of $f$? Give a total computable function with the same image.
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
-The range is the set of even numbers. The function $h(n) = 2n$ is total and has the same range.
+The image is the set of even numbers. The function $h : \mathbb{N} \to \mathbb{N}$ with $h(n) = 2n$ is total and has the same image.
 :::
 :::
 
@@ -892,11 +905,11 @@ Let $A$ and $B$ be enumerable sets, and let $f : \mathbb{N} \to \mathbb{N}$ be a
 
 **Proof.** (a) Take a printer for each set and run them in turn. For the union, print everything that one of them prints. For the intersection, remember what each of them has printed, and print a number as soon as both have printed it.
 
-(b) By 1.7, $A$ is the range of a computable partial function $g$. Consider the program that on input $k$ calculates $g(k)$ and then $f(g(k))$. If one of the two is undefined, the program does not halt. So it computes a partial function, and the range of this function is exactly $f(A)$.
+(b) By 1.7, $A$ is the image of a computable partial function $g : \mathbb{N} \to \mathbb{N}$. Consider the program that on input $k$ calculates $g(k)$ and then $f(g(k))$. If one of the two is undefined, the program does not halt. So it computes the partial function from $\mathbb{N}$ to $\mathbb{N}$ that assigns $f(g(k))$ to $k$, and the image of this function is exactly $f(A)$.
 
 (c) By the definition there is a program that halts exactly on the members of $A$. Given $x$, calculate $f(x)$, and run that program on the result. This halts if and only if $f(x)$ is defined and lies in $A$.
 
-(d) The union is the image of the set of codes under the computable function $\mathrm{pair}(i, x) \mapsto x$. So this follows from (b). $\square$
+(d) The union is the image of the set of codes under the total computable function from $\mathbb{N}$ to $\mathbb{N}$ that assigns $x$ to $\mathrm{pair}(i, x)$. So this follows from (b). $\square$
 
 **Python**
 
@@ -1133,14 +1146,14 @@ We have seen that a set with an ordered printer is decidable. It follows that in
 ::: {.callout-important title="Proposition 1.12"}
 (a) Every infinite enumerable set contains an infinite decidable subset.
 
-(b) Every infinite enumerable set is the range of a total computable function $f : \mathbb{N} \to \mathbb{N}$ that takes no value twice.
+(b) Every infinite enumerable set is the image of a total computable function $f : \mathbb{N} \to \mathbb{N}$ that never returns the same number for two different inputs.
 
 *Source: Enderton, p. 92, Exercise 3, for (a). Exercise 2 there is about lists in nondecreasing order. Part (b) is added in this course.*
 :::
 
 **Proof.** (a) Run the printer of the set, and keep only those numbers that are larger than everything kept so far. The set is infinite, so again and again a larger number must come, and we keep infinitely many. They are kept in increasing order, and an infinite set that can be printed in increasing order is decidable, as we have seen in "Check yourself: why not in order?".
 
-(b) Let $h(k)$ be the $k$-th *new* number that the printer prints, counting from $0$, where repetitions are skipped. The set is infinite, so there is always one more, and $h$ is total. $\square$
+(b) Define $h : \mathbb{N} \to \mathbb{N}$ like this: $h(k)$ is the $k$-th *new* number that the printer prints, counting from $0$, where repetitions are skipped. The set is infinite, so there is always one more, and $h$ is total. $\square$
 
 **Python**
 
