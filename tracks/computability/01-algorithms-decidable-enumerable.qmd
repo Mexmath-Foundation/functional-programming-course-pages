@@ -23,7 +23,7 @@ Half of such a program is easy to write. Take an equation and try all possible v
 
 So for this problem we have **a yes that we can wait for**, and a no that never comes.
 
-On 15 February 1970 Martin Davis, who had worked on the same problem for many years, telephoned Robinson from New York. The last missing step had been taken, and the answer to Hilbert's question was: there is no such process. The easy half is all that there is. She had got her wish.
+On 15 February 1970 Martin Davis, who had worked on the same problem for many years, telephoned Robinson from New York. The last missing step had been taken by a young mathematician, Yuri Matiyasevich. He had completed what Davis, Hilary Putnam and Robinson herself had begun, and the answer to Hilbert's question was: there is no such process. The easy half is all that there is. She had got her wish.
 
 We shall not prove this result. It lies far beyond this track. But it shows us two kinds of knowledge that look similar and are not the same, and this lecture is about the difference between them.
 
@@ -1232,11 +1232,11 @@ The opening:
 
 - C. Reid, [The Autobiography of Julia Robinson](https://gwern.net/doc/math/1986-reid.pdf), *The College Mathematics Journal* 17, 1986: the birthday wish, the year 1948 and the telephone call of 15 February 1970. A shorter extract is on the site [MacTutor](https://mathshistory.st-andrews.ac.uk/Extras/Robinson_Hilbert_10th/).
 - D. Hilbert, [Mathematical Problems](https://mathcs.clarku.edu/~djoyce/hilbert/problems.html), 1900, English translation by M. W. Newson, 1902: the wording of the tenth problem, "Determination of the solvability of a diophantine equation".
-- M. Davis, [Hilbert's Tenth Problem is Unsolvable](https://www.math.umd.edu/~laskow/Pubs/713/Diophantine.pdf), *The American Mathematical Monthly* 80, 1973: the source to read about Hilbert's tenth problem. It has the result (p. 233), a complete proof, the two lists of equations (p. 264) and the history of the problem (pp. 264 to 267).
+- M. Davis, [Hilbert's Tenth Problem is Unsolvable](https://www.math.umd.edu/~laskow/Pubs/713/Diophantine.pdf), *The American Mathematical Monthly* 80, 1973: the source to read about Hilbert's tenth problem. It has Matiyasevich's result (p. 233) and how it was reached (p. 234), a complete proof, the two lists of equations (p. 264) and the history of the problem (pp. 264 to 267).
 - R. D. Carmichael, [Diophantine Analysis](https://archive.org/details/diophantineanaly00carm), 1915: Diophantine equations in general. The definition is on p. 1, and examples of equations with no solution are on p. 2.
 - MacTutor, [Diophantus of Alexandria](https://mathshistory.st-andrews.ac.uk/Biographies/Diophantus/): the man and his *Arithmetica*.
 - E. L. Post, [Recursively enumerable sets of positive integers and their decision problems](https://archive.org/details/sim_american-mathematical-society-bulletin_1944-05_50_5), *Bulletin of the American Mathematical Society* 50, 1944: the informal style (p. 284), the elements that stay once they are written down (p. 286), a proof of the complementation theorem with two lists (p. 290), and the remark on lists in increasing order, which Post credits to Kleene (p. 291).
 
 The definitions, the theorems and the examples:
 
-- H. B. Enderton, *Computability Theory: An Introduction to Recursion Theory*, Academic Press, 2011. This is the main source of the lecture. Section 1.1 (pp. 1 to 12) tells the same story as we do, informally and without a machine: decidable sets, partial functions, Goldbach's conjecture and the twin primes, semidecidable sets, the complementation theorem and the graph theorem. The beginning of chapter 4 (pp. 79 to 92) proves the results again for a precise model. Cantor's theorem is in the appendix (pp. 157 and 158). The book does not number its theorems, so the boxes above give the pages.
+- H. B. Enderton, *Computability Theory: An Introduction to Recursion Theory*, Academic Press, 2011. This is the main source of the lecture. Section 1.1 (pp. 1 to 12) tells the same story as we do, informally and without a machine: decidable sets, partial functions, Goldbach's conjecture and the twin primes, semidecidable sets, the complementation theorem and the graph theorem. The beginning of chapter 4 (pp. 79 to 92) proves the results again for a precise model. Cantor's theorem is in the appendix (pp. 157 and 158). Hilbert's tenth problem, with the names of the four mathematicians who solved it, is on p. 81. The book does not number its theorems, so the boxes above give the pages.
