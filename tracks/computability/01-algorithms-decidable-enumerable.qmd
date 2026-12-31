@@ -214,7 +214,7 @@ In this example there were two candidates. There can also be infinitely many. Ta
 But let us think about what $f$ can look like. Either $\pi$ contains runs of sevens of every length. Then $f(n) = 1$ for all $n$, and the program `return 1` computes it. Or there is a longest run, of $N$ sevens. Then $f(n) = 1$ for $n \le N$ and $f(n) = 0$ for $n > N$, and $f$ is computed by `return 1 if x <= N else 0`, with the right number written in the place of `N`. In both cases there is a program. So $f$ is computable, and we have shown it, as Enderton asks in his exercise, "without using any special facts about $\pi$".
 
 ::: {.callout-warning title="Check yourself" icon=false}
-Two primes are *twins* if they differ by $2$, such as $11$ and $13$. Nobody knows whether there are infinitely many pairs of twins. Let $T : \mathbb{N} \to \mathbb{N}$ be the partial function whose value $T(n)$ is the smallest $p > n$ such that $p$ and $p + 2$ are both prime. If there is no such $p$, then $T(n)$ is undefined. For example, $T(9) = 11$.
+Two primes are *twins* if they differ by $2$, such as $11$ and $13$, or $2027$ and $2029$. Nobody knows whether there are infinitely many pairs of twins. Let $T : \mathbb{N} \to \mathbb{N}$ be the partial function whose value $T(n)$ is the smallest $p > n$ such that $p$ and $p + 2$ are both prime. If there is no such $p$, then $T(n)$ is undefined. For example, $T(9) = 11$.
 
 1. Is $T$ computable? Is it total?
 2. Let $G : \mathbb{N} \to \mathbb{N}$ be the total function with $G(n) = T(n)$ if $T(n)$ is defined, and $G(n) = 0$ otherwise. Is $G$ computable?
