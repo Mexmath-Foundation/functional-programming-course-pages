@@ -1,0 +1,18 @@
+<style>
+/* A displayed formula that is wider than the page scrolls inside its own box. */
+mjx-container[display="true"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+</style>
+<script>
+// Keep short formulas in one piece. MathJax may break a formula at the end of a line,
+// and a λ-term that is torn after "λx." is hard to read. Long formulas may still break.
+// This runs before MathJax, which is loaded with "defer".
+document.querySelectorAll('span.math.inline').forEach(function (formula) {
+  var tex = formula.textContent.replace(/^\\\(|\\\)$/g, '');
+  var signs = tex.replace(/\\[a-zA-Z]+|\\./g, 'x').replace(/[{}\s_^]/g, '');
+  if (signs.length <= 24) { formula.textContent = '\\({' + tex + '}\\)'; }
+});
+</script>
