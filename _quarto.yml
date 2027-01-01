@@ -32,6 +32,8 @@ website:
             text: "Algebraic data types"
           - href: tracks/computability/index.qmd
             text: "Computability"
+          - href: tracks/untyped-lambda-calculus/index.qmd
+            text: "Untyped λ-calculus"
   sidebar:
     style: floating
     contents:

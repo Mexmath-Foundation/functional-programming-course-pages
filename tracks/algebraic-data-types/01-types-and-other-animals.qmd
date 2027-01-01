@@ -1089,7 +1089,7 @@ In 1989 Philip Wadler turned this into a party trick, in a paper with the beauti
 
 [Optional]{.label .optional}
 
-In the [Untyped λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} track the identity is written $\lambda x.\, x$: take $x$ and return $x$. This notation contains no type at all.
+In the [Untyped λ-calculus](../untyped-lambda-calculus/index.qmd) track the identity is written $\lambda x.\, x$: take $x$ and return $x$. This notation contains no type at all.
 
 ```lean
 #check fun x => x               -- fun x => x : ?m.1 → ?m.1
