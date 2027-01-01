@@ -40,7 +40,7 @@ Can a clever clerk turn every printer into a decision procedure? And if not, whi
 ## Lectures
 
 1. [A Yes You Can Wait For](01-algorithms-decidable-enumerable.qmd): algorithms, decidable and enumerable sets [Required]{.label .required}
-2. The universal function, the diagonal argument, the halting problem [Required]{.label .required}
+2. [The Table of All Programs](02-universal-function-halting.qmd): the universal function, the diagonal argument, the halting problem [Required]{.label .required}
 3. Reduction, Rice's theorem [Required]{.label .required}
 
 ## Synopsis
