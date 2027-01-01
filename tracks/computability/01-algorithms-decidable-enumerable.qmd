@@ -573,7 +573,7 @@ The literature has many names for this notion: *recursively enumerable* (r.e.), 
 
 Here the second clerk comes back, with the printer. A **printer** is a program without input that prints natural numbers, one after the other. It may run for ever, and it may stop. A printer that fails counts as one that has stopped. In one step it prints at most one number. We assume the clock of P3 for printers as well: it tells us what a printer has printed within the first $s$ steps. This question always has an answer, and the answer is a finite list.
 
-Note two things that we do *not* ask of a printer. The numbers need not come in increasing order. And the same number may be printed many times.
+A printer has two freedoms. It may print the numbers in **any order**. A large number can come before a small one. And it may print the same number **more than once**. For example, a printer for the set $\{1, 2, 3\}$ may print $3, 1, 3, 2$ and then stop. Only two things are required: every member of the set is printed at some time, and nothing else is ever printed.
 
 Post described the same thing in his address. Each element of the set "is at some time written down, and earmarked as belonging to the set", and once it has been placed there, "it stays there". A programmer would call it a log file to which one can only append.
 
