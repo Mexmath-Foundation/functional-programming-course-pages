@@ -1,5 +1,4 @@
-# Not active yet. To switch on automatic publishing, move this file to
-# .github/workflows/publish.yml (see README, "Publishing").
+# Builds the site of main and publishes it. See README, "Publishing".
 
 name: Publish site
 
@@ -8,18 +7,21 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
+# Two merges in a row: the site of the later one must be stored last.
 concurrency:
-  group: pages
+  group: publish-main
   cancel-in-progress: false
 
 jobs:
   build:
+    name: Build the site of main
+    # "Run workflow" on GitHub can be started on any branch. Only main may become the course site.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # the built site is stored in the branch gh-pages
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
@@ -30,18 +32,16 @@ jobs:
       - name: Render the site
         run: quarto render
 
-      - name: Upload the site
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: _site
+      - name: Store the site in the root of gh-pages (published branches are kept)
+        run: bash _ci/deploy-pages.sh publish _site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
   deploy:
+    name: Put it on the web
     needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

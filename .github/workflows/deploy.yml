@@ -1,0 +1,54 @@
+# Puts the content of the branch gh-pages on the web: the site of main and all published branches.
+# It is called by publish.yml and publish-branch.yml and does not run by itself.
+
+name: Deploy gh-pages
+
+on:
+  workflow_call:
+    outputs:
+      site_url:
+        description: The address of the course site, with a slash at the end
+        value: ${{ jobs.deploy.outputs.site_url }}
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: Deploy to GitHub Pages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    # GitHub Pages takes one deployment at a time. The others wait, and none is dropped.
+    concurrency:
+      group: pages
+      queue: max
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      site_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the stored site
+        uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          persist-credentials: false
+
+      # A deployment replaces everything on the web, so it must never go out without the course site.
+      - name: Check that the site of main is there
+        run: |
+          if [ ! -f index.html ]; then
+            echo "::error::gh-pages does not hold the site of main yet. Run the workflow 'Publish site' first."
+            exit 1
+          fi
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

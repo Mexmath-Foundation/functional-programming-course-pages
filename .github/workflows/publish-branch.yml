@@ -1,0 +1,183 @@
+# The comment "publish branch" in a pull request publishes its branch under branch/<name>/.
+# Closing or merging the pull request removes it. See README, "Publishing a branch".
+#
+# GitHub always takes this file from main, for both events below. A change to it works only after the merge.
+
+name: Publish a branch
+
+on:
+  issue_comment:
+    types: [created]
+  # Used only to remove a published branch. Code of the pull request is never checked out on this event.
+  pull_request_target:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  request:
+    name: Read the request
+    # The comparison ignores the case of the letters.
+    if: >-
+      github.event_name == 'issue_comment'
+      && github.event.issue.pull_request
+      && github.event.issue.state == 'open'
+      && startsWith(github.event.comment.body, 'publish branch')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    outputs:
+      branch: ${{ steps.read.outputs.branch }}
+      sha: ${{ steps.read.outputs.sha }}
+    steps:
+      - name: Check who asks, and find the branch
+        id: read
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          # The repository is public, so anyone can write the comment. Only people who can push may publish.
+          permission="$(gh api "repos/${GITHUB_REPOSITORY}/collaborators/${COMMENTER}/permission" --jq .permission)"
+          case "${permission}" in
+            admin|write) ;;
+            *) echo "::notice::${COMMENTER} has no write access, so nothing is published."; exit 0 ;;
+          esac
+
+          pr="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}")"
+          if [ "$(jq -r '.head.repo.full_name' <<< "${pr}")" != "${GITHUB_REPOSITORY}" ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --silent \
+              -f body="Not published: this branch is in a fork, and only branches of this repository can be published."
+            exit 0
+          fi
+
+          # The eyes on the comment say that the work has started.
+          gh api "repos/${GITHUB_REPOSITORY}/issues/comments/${COMMENT_ID}/reactions" --silent -f content=eyes \
+            || echo "::warning::Could not add the reaction to the comment."
+
+          {
+            echo "branch=$(jq -r '.head.ref' <<< "${pr}")"
+            echo "sha=$(jq -r '.head.sha' <<< "${pr}")"
+          } >> "${GITHUB_OUTPUT}"
+
+  build:
+    name: Build the branch
+    needs: request
+    if: needs.request.outputs.branch != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the built site is stored in the branch gh-pages
+    # Building and removing the same branch never overlap.
+    concurrency:
+      group: publish-branch-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    outputs:
+      folder: ${{ steps.store.outputs.folder }}
+    steps:
+      - name: Check out main, for the scripts
+        uses: actions/checkout@v6
+        with:
+          path: main
+          persist-credentials: false
+
+      # The branch as it is, not merged into main: a branch with conflicts can be published too.
+      - name: Check out the branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.request.outputs.sha }}
+          path: branch
+          persist-credentials: false
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      # The preview settings come from main, so a branch older than them can be published too.
+      - name: Render the branch with the "Draft preview" note
+        run: |
+          cp -R main/_ci main/_quarto-preview.yml branch/
+          cd branch
+          quarto render --profile preview
+
+      - name: Store it in gh-pages, folder branch/<name>/
+        id: store
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # The branch name is passed as data, never pasted into a command.
+          BRANCH: ${{ needs.request.outputs.branch }}
+          SOURCE_SHA: ${{ needs.request.outputs.sha }}
+        run: |
+          bash main/_ci/deploy-pages.sh preview branch/_site "${BRANCH}"
+          echo "folder=branch/$(bash main/_ci/deploy-pages.sh slug "${BRANCH}")/" >> "${GITHUB_OUTPUT}"
+
+  remove:
+    name: Remove the branch of a closed pull request
+    if: >-
+      github.event_name == 'pull_request_target'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the folder is deleted from the branch gh-pages
+    concurrency:
+      group: publish-branch-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    outputs:
+      removed: ${{ steps.remove.outputs.removed }}
+    steps:
+      - name: Check out main, for the scripts
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Delete the folder branch/<name>/ from gh-pages
+        id: remove
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          result="$(bash _ci/deploy-pages.sh remove "${BRANCH}")"
+          echo "${result}"
+          if ! grep -q "nothing to change" <<< "${result}"; then
+            echo "removed=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+  deploy:
+    name: Put it on the web
+    needs: [build, remove]
+    # One of the two jobs is always skipped, and without always() this one would be skipped with it.
+    if: always() && (needs.build.result == 'success' || needs.remove.outputs.removed == 'true')
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+
+  reply:
+    name: Answer in the pull request
+    needs: [request, build, deploy]
+    # A build is cancelled when a newer request for the same branch takes its place: that one answers.
+    if: always() && needs.request.outputs.branch != '' && needs.build.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Write the address, or the link to the failed run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          RESULT: ${{ needs.deploy.result }}
+          SHA: ${{ needs.request.outputs.sha }}
+          URL: ${{ needs.deploy.outputs.site_url }}${{ needs.build.outputs.folder }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "${RESULT}" = success ]; then
+            body="Published: ${URL}
+
+          Built from ${SHA}. After new commits, comment \"publish branch\" again. The page is removed when the pull request is merged or closed."
+          else
+            body="Publishing ${SHA} failed: [see the run](${RUN_URL})."
+          fi
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --silent -f body="${body}"

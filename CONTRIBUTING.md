@@ -171,7 +171,7 @@ Nothing is committed to `main` directly.
 
 1. **Branch.** Start from the current `main`. Name the branch `track/<track>/<what>` for new material (for example `track/computability/lecture-1`) or `fix/<what>` for a fix.
 2. **Write.** One pull request holds one lecture (its part of the synopsis may come with it), or the synopsis of one or more lectures, or one track page, or one fix. Small pull requests are reviewed quickly.
-3. **Preview.** Run `quarto preview` and read your pages in the browser, in light and in dark mode, at a desktop width and at a phone width. Run `quarto render` once at the end: it must finish without errors.
+3. **Preview.** Run `quarto preview` and read your pages in the browser, in light and in dark mode, at a desktop width and at a phone width. Run `quarto render` once at the end: it must finish without errors. To read the pages on the web, or to show them to someone, write the comment "publish branch" in the pull request (see [README.md](README.md), "Publishing a branch").
 4. **Pull request.** Push the branch and open a pull request into `main`. Fill in the checklist that appears in it.
 5. **Review and merge.** The lecturer reviews and merges. A teaching assistant may merge a small fix without waiting for a review.
 6. **Published.** About a minute after the merge the change is on the site.

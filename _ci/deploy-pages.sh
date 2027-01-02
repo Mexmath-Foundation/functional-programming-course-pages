@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts a built site into the branch that GitHub Pages serves (gh-pages).
+# Stores a built site in the branch gh-pages. The workflow deploy.yml puts that branch on the web.
 #
 #   deploy-pages.sh publish <site-dir>            the site of main goes to the root; previews are kept
 #   deploy-pages.sh preview <site-dir> <branch>   the site of a branch goes to branch/<name>/
@@ -11,8 +11,9 @@
 #
 # Environment:
 #   PAGES_REMOTE   where to push. Default: this repository on GitHub, with GITHUB_TOKEN.
-#   PAGES_BRANCH   the branch that Pages serves. Default: gh-pages.
+#   PAGES_BRANCH   the branch that holds the built site. Default: gh-pages.
 #   PREVIEW_DIR    the folder that holds the previews. Default: branch.
+#   SOURCE_SHA     the commit the site was built from, for the commit message. Default: GITHUB_SHA.
 #
 # Several runs can write at the same time (two pull requests, or a pull request and main).
 # Each run changes only its own folder, so a refused push is repeated on a fresh copy.
@@ -60,7 +61,7 @@ if [ -z "${PAGES_REMOTE:-}" ]; then
   PAGES_REMOTE="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 fi
 
-sha="${GITHUB_SHA:-}"
+sha="${SOURCE_SHA:-${GITHUB_SHA:-}}"
 case "$mode" in
   publish) message="Publish main${sha:+ at ${sha:0:7}}" ;;
   preview) message="Preview of ${branch}${sha:+ at ${sha:0:7}}" ;;
@@ -137,6 +138,10 @@ write_list() {
 
 for attempt in $(seq 1 "$ATTEMPTS"); do
   fresh_copy
+  if [ "$mode" = remove ] && [ ! -d "$work/$PREVIEW_DIR/$name" ]; then
+    echo "deploy-pages: nothing to change: there is no preview of $branch"
+    exit 0
+  fi
   apply_change
   git -C "$work" add --all
   if git -C "$work" diff --cached --quiet; then
