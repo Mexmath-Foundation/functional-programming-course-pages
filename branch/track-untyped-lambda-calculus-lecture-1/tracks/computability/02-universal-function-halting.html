@@ -1851,6 +1851,14 @@ def five : Expr := .add (.num 2) (.num 3)
   window.addEventListener('load', fit);
 })();
 </script>
+<script>
+// The names of the sections in the left menu are shown in capitals (see theme.scss).
+// The capital of λ is Λ, and in the λ-calculus this is another sign: the set of all λ-terms.
+// So λ keeps its form: UNTYPED λ-CALCULUS.
+document.querySelectorAll('.sidebar-item-section > .sidebar-item-container .menu-text').forEach(function (name) {
+  name.innerHTML = name.innerHTML.replace(/λ/g, '<span style="text-transform: none">λ</span>');
+});
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right

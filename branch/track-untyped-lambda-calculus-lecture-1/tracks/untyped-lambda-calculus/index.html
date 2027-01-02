@@ -731,6 +731,14 @@ window.Quarto = {
   window.addEventListener('load', fit);
 })();
 </script>
+<script>
+// The names of the sections in the left menu are shown in capitals (see theme.scss).
+// The capital of λ is Λ, and in the λ-calculus this is another sign: the set of all λ-terms.
+// So λ keeps its form: UNTYPED λ-CALCULUS.
+document.querySelectorAll('.sidebar-item-section > .sidebar-item-container .menu-text').forEach(function (name) {
+  name.innerHTML = name.innerHTML.replace(/λ/g, '<span style="text-transform: none">λ</span>');
+});
+</script>
 <style>
 /* A displayed formula that is wider than the page scrolls inside its own box. */
 mjx-container[display="true"] {
