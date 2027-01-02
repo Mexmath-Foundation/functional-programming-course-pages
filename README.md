@@ -69,7 +69,7 @@ publish branch
 
 1. The comment gets an 👀 reaction: the work has started.
 2. In about two minutes `github-actions` answers with the address, or with a link to the run if the build failed.
-3. After new commits, write the comment again. The address stays the same.
+3. After new commits, write the comment again. The address stays the same. A browser may show the old version for up to 10 minutes: reload the page without the cache.
 4. When the pull request is merged or closed, the published branch is removed.
 
 The address is the address of the site, then `branch/`, then the name of the branch with every `/` replaced by `-`. For example, `track/untyped-lambda-calculus` is published at `branch/track-untyped-lambda-calculus/`. Inside it the pages have the same paths as on the site. All published branches are listed at <https://mexmath-foundation.github.io/functional-programming-course-pages/branch/> (the page exists while there is at least one).
@@ -81,7 +81,7 @@ What to keep in mind:
 - **What is published** is the last commit of the branch as it is, not merged into `main`. A branch with merge conflicts can be published too.
 - **The comment must begin with "publish branch"**, in capital or small letters, and it must be a comment in the conversation of an open pull request, not a comment on a line of a file.
 - **A branch of a fork is not published.** Its build can be downloaded from the check (below).
-- **Two branches can give the same folder name** (`fix/a-b` and `fix-a/b`). Then the later one overwrites the earlier one. Rename one of the branches.
+- **Two branches can give the same folder name** (`fix/a-b` and `fix-a/b`). Then the later one overwrites the earlier one, and closing either pull request removes it. Rename one of the branches.
 - The site itself cannot have a top-level folder named `branch`: the publishing stops with an error if such a folder appears.
 - GitHub takes `publish-branch.yml` from `main` only. A change to it starts to work after the merge.
 

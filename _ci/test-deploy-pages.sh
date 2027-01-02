@@ -77,6 +77,7 @@ check "site with top-level branch/ refused" '! bash "$S" publish "$T/bad" 2>/dev
 mkdir "$T/empty"
 check "folder without index.html refused"   '! bash "$S" publish "$T/empty" 2>/dev/null'
 check "no remote and no token refused"      '! env -u PAGES_REMOTE -u GITHUB_TOKEN bash "$S" remove x 2>/dev/null'
+check "remove fails if the remote cannot be read" '! PAGES_REMOTE="file://$T/no-such.git" bash "$S" remove fix/typo >/dev/null 2>&1'
 
 echo "9. six writers at the same time (five previews and main)"
 pids=()

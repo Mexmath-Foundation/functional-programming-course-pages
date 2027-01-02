@@ -74,14 +74,20 @@ work="$tmp/pages"
 
 # A fresh copy of the Pages branch, or an empty one if the branch does not exist yet.
 fresh_copy() {
+  local status=0
   rm -rf "$work"
-  if git ls-remote --exit-code --heads "$PAGES_REMOTE" "$PAGES_BRANCH" >/dev/null 2>&1; then
-    git clone --quiet --depth 1 --single-branch --branch "$PAGES_BRANCH" "$PAGES_REMOTE" "$work"
-  else
-    git init --quiet "$work"
-    git -C "$work" checkout --quiet --orphan "$PAGES_BRANCH"
-    git -C "$work" remote add origin "$PAGES_REMOTE"
-  fi
+  git ls-remote --exit-code "$PAGES_REMOTE" "refs/heads/$PAGES_BRANCH" >/dev/null || status=$?
+  case "$status" in
+    0)
+      git clone --quiet --depth 1 --single-branch --branch "$PAGES_BRANCH" "$PAGES_REMOTE" "$work"
+      ;;
+    2) # git's answer for "there is no such branch"; any other code is a real error
+      git init --quiet "$work"
+      git -C "$work" checkout --quiet --orphan "$PAGES_BRANCH"
+      git -C "$work" remote add origin "$PAGES_REMOTE"
+      ;;
+    *) die "could not read $PAGES_BRANCH (git ls-remote ended with $status)" ;;
+  esac
 }
 
 apply_change() {

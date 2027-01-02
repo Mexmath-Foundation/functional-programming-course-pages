@@ -69,13 +69,27 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # the built site is stored in the branch gh-pages
-    # Building and removing the same branch never overlap.
+      pull-requests: read
+    # Building and removing the same branch never overlap, and no removal is dropped from the queue.
     concurrency:
       group: publish-branch-${{ github.event.issue.number }}
-      cancel-in-progress: false
+      queue: max
     outputs:
       folder: ${{ steps.store.outputs.folder }}
     steps:
+      # It may have been closed since the comment, or this is a re-run of an old run.
+      # Nothing would remove the published branch then.
+      - name: Check that the pull request is still open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          state="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .state)"
+          if [ "${state}" != open ]; then
+            echo "::error::The pull request is ${state}, so its branch is not published."
+            exit 1
+          fi
+
       - name: Check out main, for the scripts
         uses: actions/checkout@v6
         with:
@@ -121,7 +135,7 @@ jobs:
       contents: write # the folder is deleted from the branch gh-pages
     concurrency:
       group: publish-branch-${{ github.event.pull_request.number }}
-      cancel-in-progress: false
+      queue: max
     outputs:
       removed: ${{ steps.remove.outputs.removed }}
     steps:
@@ -157,7 +171,7 @@ jobs:
   reply:
     name: Answer in the pull request
     needs: [request, build, deploy]
-    # A build is cancelled when a newer request for the same branch takes its place: that one answers.
+    # No answer if a person cancelled the build.
     if: always() && needs.request.outputs.branch != '' && needs.build.result != 'cancelled'
     runs-on: ubuntu-latest
     permissions:

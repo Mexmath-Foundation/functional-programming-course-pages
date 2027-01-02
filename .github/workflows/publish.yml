@@ -9,9 +9,9 @@ on:
 
 permissions: {}
 
-# Two merges in a row: the site of the later one must be stored last.
+# One run at a time. A newer one takes the place of a waiting one, because it builds the same or a newer main.
 concurrency:
-  group: publish-main
+  group: publish-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -23,8 +23,12 @@ jobs:
     permissions:
       contents: write # the built site is stored in the branch gh-pages
     steps:
-      - name: Check out the repository
+      # The newest main, not the commit that started the run: re-running an old run must not bring an old site back.
+      - name: Check out main
         uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
 
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
@@ -33,7 +37,7 @@ jobs:
         run: quarto render
 
       - name: Store the site in the root of gh-pages (published branches are kept)
-        run: bash _ci/deploy-pages.sh publish _site
+        run: SOURCE_SHA="$(git rev-parse HEAD)" bash _ci/deploy-pages.sh publish _site
         env:
           GITHUB_TOKEN: ${{ github.token }}
 

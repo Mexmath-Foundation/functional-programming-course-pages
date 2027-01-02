@@ -26,9 +26,9 @@ jobs:
       queue: max
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.first.outputs.page_url || steps.second.outputs.page_url }}
     outputs:
-      site_url: ${{ steps.deployment.outputs.page_url }}
+      site_url: ${{ steps.first.outputs.page_url || steps.second.outputs.page_url }}
     steps:
       - name: Check out the stored site
         uses: actions/checkout@v6
@@ -48,7 +48,28 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: .
+          # Each "Re-run" needs its own name: two artifacts with one name make the deployment fail.
+          name: github-pages-${{ github.run_attempt }}
+
+      # GitHub may list a new artifact only after some seconds, and until then the deployment fails:
+      # https://github.com/actions/deploy-pages/issues/451. Hence the pause and the second attempt.
+      - name: Wait until GitHub lists the upload
+        run: sleep 10
 
       - name: Deploy to GitHub Pages
-        id: deployment
+        id: first
+        continue-on-error: true
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: Wait before the second attempt
+        if: steps.first.outcome == 'failure'
+        run: sleep 60
+
+      - name: Deploy to GitHub Pages, second attempt
+        id: second
+        if: steps.first.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
