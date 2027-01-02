@@ -1,0 +1,28 @@
+/* Layout rules that do not depend on the colour theme. Colours and fonts are in theme.scss and theme-dark.scss */
+
+/* The course facts table at the top of the syllabus has no header row */
+.info-table thead {
+  display: none;
+}
+
+.info-table td:first-child {
+  white-space: nowrap;
+}
+
+/* Diagrams scroll sideways inside their own box when they are wider than the page (see diagrams.html) */
+.cell-output-display {
+  overflow-x: auto;
+}
+
+@media (max-width: 767.98px) {
+  /* Wide tables scroll inside their own box instead of widening the page */
+  main table.table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+/* Long words and links break instead of widening the page on a phone */
+main {
+  overflow-wrap: break-word;
+}

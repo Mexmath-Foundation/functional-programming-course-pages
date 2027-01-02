@@ -1,0 +1,669 @@
+/*
+ * lambda-games.css: the look of the λ-calculus games (lambda-games.js). Every class begins with lg-.
+ *
+ * The colours come from the Bootstrap variables of the site theme. In the dark mode Quarto puts the class
+ * quarto-dark on <body>, but it does not set data-bs-theme="dark". Bootstrap keeps its dark greys behind
+ * that attribute, so without it a box would stay white in the dark mode. That is why the dark colours are
+ * given here, for the class and for the attribute.
+ */
+
+/* ---------- Colours ---------- */
+
+.lg-game {
+  --lg-text: var(--bs-body-color, #1f2328);
+  --lg-page: var(--bs-body-bg, #fff);
+  --lg-box: var(--bs-tertiary-bg, #f6f8fa);
+  --lg-border: var(--bs-border-color, #d0d7de);
+  --lg-token-border: #b3bac2;
+
+  /* redexes, chosen functions, active tabs */
+  --lg-accent: var(--bs-primary, #0d6efd);
+  --lg-accent-bg: rgba(var(--bs-primary-rgb, 13, 110, 253), 0.14);
+  --lg-on-accent: #fff;
+
+  /* free or replaced, bound or renamed, chosen as argument or as the bug */
+  --lg-blue: #0a58ca;
+  --lg-blue-bg: rgba(13, 110, 253, 0.14);
+  --lg-violet: #6f42c1;
+  --lg-violet-bg: rgba(111, 66, 193, 0.15);
+  --lg-amber: #a64b08;
+  --lg-amber-bg: rgba(245, 158, 11, 0.18);
+
+  /* feedback: the text and the line around it */
+  --lg-ok: #2a7d10;
+  --lg-ok-line: var(--bs-success, #198754);
+  --lg-ok-bg: rgba(63, 182, 24, 0.14);
+  --lg-warn: var(--bs-warning-text-emphasis, #664d03);
+  --lg-warn-line: var(--bs-warning-text-emphasis, #997404);
+  --lg-warn-bg: rgba(245, 158, 11, 0.16);
+  --lg-err: #c2002d;
+  --lg-err-line: var(--bs-danger, #dc3545);
+  --lg-err-bg: rgba(220, 53, 69, 0.14);
+}
+
+body.quarto-dark .lg-game,
+[data-bs-theme="dark"] .lg-game {
+  --lg-box: #25262e;
+  --lg-border: #4b4e5e;
+  --lg-token-border: #777b90;
+  --lg-accent-bg: rgba(var(--bs-primary-rgb, 110, 168, 254), 0.17);
+  --lg-on-accent: #14162b;
+  --lg-blue: #7ab2ff;
+  --lg-blue-bg: rgba(110, 168, 254, 0.2);
+  --lg-violet: #c9a8fc;
+  --lg-violet-bg: rgba(194, 159, 250, 0.2);
+  --lg-amber: #fbbf24;
+  --lg-amber-bg: rgba(251, 191, 36, 0.18);
+  --lg-ok: #8fd977;
+  --lg-ok-line: #4f9a38;
+  --lg-ok-bg: rgba(63, 182, 24, 0.2);
+  --lg-warn: #f4c27a;
+  --lg-warn-line: #a8792f;
+  --lg-warn-bg: rgba(251, 191, 36, 0.16);
+  --lg-err: #ff8fa6;
+  --lg-err-line: #c9405f;
+  --lg-err-bg: rgba(255, 102, 136, 0.18);
+}
+
+/* ---------- The frame: header, buttons, feedback ---------- */
+
+/* Two classes, because Quarto sets the padding of the first and the last element in a callout */
+.lambda-game.lg-game {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem 0;
+  color: var(--lg-text);
+}
+
+.lg-game [hidden] {
+  display: none !important;
+}
+
+.lg-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lg-header > .lg-hint {
+  flex: 1 1 16rem;
+}
+
+.lg-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.lg-tab {
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--lg-border);
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--lg-text);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.lg-tab.lg-active {
+  border-color: var(--lg-accent);
+  background: var(--lg-accent);
+  color: var(--lg-on-accent);
+}
+
+.lg-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
+.lg-counters {
+  display: flex;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+.lg-stage,
+.lg-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.lg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.lg-pager {
+  display: flex;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+
+.lg-game button {
+  touch-action: manipulation;
+}
+
+/* Bootstrap draws these buttons in a dark grey, which cannot be seen on a dark page */
+body.quarto-dark .lg-game .btn-outline-secondary,
+[data-bs-theme="dark"] .lg-game .btn-outline-secondary {
+  --bs-btn-color: var(--lg-text);
+  --bs-btn-border-color: #777b90;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #4b4e5e;
+  --bs-btn-hover-border-color: #9ea2b5;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #4b4e5e;
+  --bs-btn-active-border-color: #9ea2b5;
+  --bs-btn-disabled-color: var(--lg-text);
+  --bs-btn-disabled-border-color: #777b90;
+}
+
+.lg-feedback {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--lg-border);
+  border-radius: 0.375rem;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+/* An empty line takes no space, but it stays on the page: screen readers announce what appears in it */
+.lg-feedback:empty {
+  margin-top: -0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.lg-feedback.lg-ok { border-color: var(--lg-ok-line); color: var(--lg-ok); }
+.lg-feedback.lg-warn { border-color: var(--lg-warn-line); color: var(--lg-warn); }
+.lg-feedback.lg-err { border-color: var(--lg-err-line); color: var(--lg-err); }
+
+.lg-failure {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #c2002d;
+  border-radius: 0.375rem;
+}
+
+/* ---------- Text around a term ---------- */
+
+.lg-hint {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.lg-hint-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.lg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+}
+
+.lg-swatch {
+  padding: 0.12rem 0.45rem;
+  border: 1px solid var(--lg-token-border);
+  border-radius: 0.25rem;
+}
+
+.lg-target,
+.lg-preview {
+  font-size: 0.92rem;
+}
+
+.lg-problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+
+/* Quarto keeps inline code on one line (white-space: pre). A long term must be able to wrap */
+.lg-game code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.lg-game .lg-hint code {
+  white-space: nowrap;
+}
+
+/* The same selector as in theme.scss, which colours inline code */
+main .lg-problem code:not(.sourceCode),
+main .lg-target code:not(.sourceCode),
+main .lg-preview code:not(.sourceCode) {
+  padding: 0.12rem 0.45rem;
+  border: 1px solid var(--lg-border);
+  background: var(--lg-box);
+  font-size: 1rem;
+}
+
+main .lg-problem code:last-child:not(.sourceCode) {
+  font-size: 0.85rem;
+}
+
+/* ---------- The box with a term and its tokens ---------- */
+
+.lg-box {
+  max-height: 24rem;
+  padding: 0.85rem 1rem;
+  overflow: auto;
+  border: 1px solid var(--lg-border);
+  border-radius: 0.5rem;
+  background: var(--lg-box);
+  font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 1.15rem;
+  line-height: 1.85;
+  white-space: pre;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.lg-box.lg-large {
+  font-size: 1.25rem;
+}
+
+/* A line breaks only at a space */
+.lg-space {
+  white-space: pre-wrap;
+}
+
+/* A line of code. If it is too long for the screen, it goes on two characters further to the right */
+.lg-line {
+  padding-left: calc((var(--lg-indent) + 2) * 1ch);
+  text-indent: -2ch;
+}
+
+.lg-token {
+  display: inline-block;
+  margin: 0 0.04rem;
+  padding: 0.02rem 0.3rem;
+  border: 1.5px dashed var(--lg-token-border);
+  border-radius: 0.3rem;
+  background: var(--lg-page);
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.6;
+  text-indent: 0;
+  cursor: pointer;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+
+.lg-token:hover {
+  border-color: var(--lg-accent);
+}
+
+.lg-token:focus-visible,
+.lg-tab:focus-visible {
+  outline: 2px solid var(--lg-accent);
+  outline-offset: 2px;
+}
+
+/* Parentheses, and the signs between them, look like text until the mouse is on them */
+.lg-paren,
+.lg-sign {
+  padding: 0 0.16rem;
+  border: 1px solid transparent;
+  background: none;
+}
+
+.lg-sign:hover,
+.lg-paren.lg-lit {
+  border-color: var(--lg-accent);
+  background: var(--lg-accent-bg);
+}
+
+.lg-sign.lg-chosen {
+  border-color: var(--lg-accent);
+  background: var(--lg-accent-bg);
+  color: var(--lg-accent);
+}
+
+.lg-paren.lg-gone {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.lg-paren.lg-cross {
+  border-color: var(--lg-err-line);
+  background: var(--lg-err-bg);
+  color: var(--lg-err);
+}
+
+.lg-binding {
+  font-style: italic;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  opacity: 0.7;
+}
+
+.lg-lambda {
+  font-style: italic;
+}
+
+.lg-free,
+.lg-replaced {
+  border-style: solid;
+  border-color: var(--lg-blue);
+  background: var(--lg-blue-bg);
+  color: var(--lg-blue);
+}
+
+/* A bound variable is underlined like its binder, so the two marks differ in more than the colour */
+.lg-bound {
+  border-style: solid;
+  border-color: var(--lg-violet);
+  background: var(--lg-violet-bg);
+  color: var(--lg-violet);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.lg-renamed {
+  border-style: solid;
+  border-color: var(--lg-violet);
+  background: var(--lg-violet-bg);
+  color: var(--lg-violet);
+}
+
+.lg-renamed-name {
+  color: var(--lg-violet);
+  font-weight: 600;
+}
+
+.lg-replaced.lg-renamed-name {
+  color: var(--lg-blue);
+}
+
+.lg-picked,
+.lg-token.lg-argument {
+  border-style: solid;
+  border-color: var(--lg-amber);
+  background: var(--lg-amber-bg);
+  color: var(--lg-amber);
+}
+
+.lg-token.lg-function {
+  border-style: solid;
+  border-color: var(--lg-accent);
+  background: var(--lg-accent-bg);
+  color: var(--lg-accent);
+}
+
+.lg-answer {
+  border-style: solid;
+  border-color: var(--lg-ok-line);
+  box-shadow: 0 0 0 2px var(--lg-ok-bg);
+}
+
+.lg-token.lg-wrong {
+  border-style: solid;
+  border-color: var(--lg-err-line);
+  box-shadow: 0 0 0 2px var(--lg-err-bg);
+}
+
+/* Spans around a whole subterm. They are higher than the tokens in them, and a span that goes over
+   several lines has its frame on every line */
+.lg-span,
+.lg-pending,
+.lg-redex {
+  padding: 0.36rem 0.16rem;
+  border-radius: 0.4rem;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.lg-span.lg-function {
+  background: var(--lg-accent-bg);
+  box-shadow: inset 0 0 0 1px var(--lg-accent);
+}
+
+.lg-span.lg-argument {
+  background: var(--lg-amber-bg);
+  box-shadow: inset 0 0 0 1px var(--lg-amber);
+}
+
+/* The chosen token in such a span. A second tint would make its text hard to read */
+.lg-span > .lg-token.lg-function,
+.lg-span > .lg-token.lg-argument {
+  background: var(--lg-page);
+}
+
+.lg-pending {
+  opacity: 0.78;
+}
+
+.lg-pending.lg-current {
+  padding: 0.2rem 0.28rem;
+  background: var(--lg-violet-bg);
+  box-shadow: inset 0 0 0 1.5px var(--lg-violet);
+  color: var(--lg-violet);
+  opacity: 1;
+}
+
+.lg-redex.lg-lit {
+  background: var(--lg-accent-bg);
+  box-shadow: inset 0 0 0 1px var(--lg-accent);
+}
+
+.lg-redex-button {
+  border: 1.5px solid var(--lg-accent);
+  background: var(--lg-accent-bg);
+  color: var(--lg-accent);
+  font-weight: 600;
+}
+
+.lg-redex-button:hover {
+  background: var(--lg-accent);
+  color: var(--lg-on-accent);
+}
+
+/* ---------- Single games ---------- */
+
+/* Substitution: the button "No bug" */
+.lg-valid {
+  --bs-btn-color: var(--lg-ok);
+  --bs-btn-border-color: var(--lg-ok-line);
+  --bs-btn-hover-color: var(--lg-ok);
+  --bs-btn-hover-border-color: var(--lg-ok-line);
+  --bs-btn-hover-bg: var(--lg-ok-bg);
+}
+
+.btn.lg-valid.lg-chosen {
+  border-color: var(--lg-ok-line);
+  background: var(--lg-ok);
+  color: var(--lg-page);
+}
+
+.btn.lg-valid.lg-wrong {
+  border-color: var(--lg-err-line);
+  background: transparent;
+  box-shadow: 0 0 0 2px var(--lg-err-bg);
+  color: var(--lg-err);
+}
+
+/* β-game: the rules of substitution */
+.lg-rules {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--lg-violet);
+  border-radius: 0.45rem;
+  background: var(--lg-violet-bg);
+}
+
+.lg-rules-label {
+  color: var(--lg-violet);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.lg-rules-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.lg-rule {
+  --bs-btn-color: var(--lg-accent);
+  --bs-btn-border-color: var(--lg-accent);
+  --bs-btn-hover-color: var(--lg-on-accent);
+  --bs-btn-hover-bg: var(--lg-accent);
+  --bs-btn-hover-border-color: var(--lg-accent);
+}
+
+.btn.lg-rule.lg-chosen {
+  border-color: var(--lg-violet);
+  background: var(--lg-violet);
+  color: var(--lg-on-accent);
+}
+
+/* Strategies: the kinds of path that were found */
+.lg-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.lg-badge {
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--lg-token-border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.lg-badge.lg-ok,
+.lg-badge.lg-warn {
+  font-weight: 600;
+  opacity: 1;
+}
+
+.lg-badge.lg-ok { border-color: var(--lg-ok-line); background: var(--lg-ok-bg); color: var(--lg-ok); }
+.lg-badge.lg-warn { border-color: var(--lg-warn-line); background: var(--lg-warn-bg); color: var(--lg-warn); }
+
+/* ---------- The reduction trace ---------- */
+
+.lg-trace-box {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--lg-border);
+  border-radius: 0.5rem;
+  background: var(--lg-box);
+}
+
+.lg-trace-title {
+  margin-bottom: 0.3rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.lg-trace {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  max-height: 24rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.95rem;
+  list-style: none;
+}
+
+/* A column for the arrow, and next to it the term and the note */
+.lg-trace li {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1.8rem minmax(0, 1fr);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.lg-arrow {
+  opacity: 0.7;
+}
+
+.lg-note {
+  font-family: var(--bs-body-font-family, system-ui, sans-serif);
+  font-size: 0.82rem;
+  opacity: 0.78;
+}
+
+/* ---------- Fullscreen ---------- */
+
+.lg-game:is(:fullscreen, .lg-fullscreen) {
+  margin: 0;
+  padding: 2rem clamp(1rem, 6vw, 4rem);
+  overflow-y: auto;
+  gap: 1rem;
+  background: var(--lg-page);
+}
+
+.lg-game.lg-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  overscroll-behavior: contain;
+}
+
+/* In the middle of the screen, or from the top if the game is higher than the screen */
+.lg-game:is(:fullscreen, .lg-fullscreen)::before,
+.lg-game:is(:fullscreen, .lg-fullscreen)::after {
+  content: "";
+  margin: auto;
+}
+
+.lg-game:is(:fullscreen, .lg-fullscreen) .lg-box {
+  max-height: none;
+  padding: 1.25rem 1.4rem;
+  font-size: 1.5rem;
+}
+
+/* ---------- Small screens and fingers ---------- */
+
+@media (pointer: coarse) {
+  .lg-paren {
+    padding: 0 0.35rem;
+  }
+
+  .lg-tab,
+  .lg-game .btn {
+    min-height: 2.4rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .lg-tab {
+    padding: 0.45rem 0.7rem;
+  }
+
+  .lg-box {
+    padding: 0.7rem 0.75rem;
+  }
+
+  .lg-trace {
+    font-size: 0.9rem;
+  }
+}
