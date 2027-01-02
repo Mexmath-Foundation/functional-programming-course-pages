@@ -1,5 +1,4 @@
-# Not active yet. To switch on the build check for pull requests, move this file to
-# .github/workflows/check.yml (see README, "Checks on pull requests").
+# Builds the site for every pull request into main. See README, "Checks on pull requests".
 
 name: Check that the site builds
 
@@ -24,7 +23,7 @@ jobs:
         run: quarto render
 
       - name: Keep the built site for the reviewer
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: site-preview
           path: _site
