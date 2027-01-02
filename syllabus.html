@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Syllabus – Functional Programming</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./opening/01-historical-overview.html" rel="next">
+<link href="./index.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-ebf6eb003069627826a343437370d14f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-0c6d39123a740e659c4e5b0c22e263b8.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-ebf6eb003069627826a343437370d14f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-acf63c666e2687ddb1e54ea632a73a13.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-cfb5547d9065ca72d8aa15d2adaca87c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-acf63c666e2687ddb1e54ea632a73a13.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Functional Programming</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="./syllabus.html" aria-current="page"> 
+<span class="menu-text">Syllabus</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./opening/01-historical-overview.html"> 
+<span class="menu-text">Proofs and computations</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./opening/02-rice-theorem-informally.html"> 
+<span class="menu-text">Rice’s theorem</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-tracks" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Tracks</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-tracks">    
+        <li>
+    <a class="dropdown-item" href="./tracks/algebraic-data-types/index.html">
+ <span class="dropdown-text">Algebraic data types</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./tracks/computability/index.html">
+ <span class="dropdown-text">Computability</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./syllabus.html">Course</a></li><li class="breadcrumb-item"><a href="./syllabus.html">Syllabus</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Course</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./syllabus.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Syllabus</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Opening lectures</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./opening/01-historical-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Proofs and computations: a short history</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./opening/02-rice-theorem-informally.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rice’s theorem, informally</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Tracks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./tracks/algebraic-data-types/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Algebraic data types</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false" aria-label="Toggle section: Algebraic data types">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tracks/algebraic-data-types/01-types-and-other-animals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Types and Other Animals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tracks/algebraic-data-types/02-the-algebra-of-algebraic-data-types.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Algebra of Algebraic Data Types</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tracks/algebraic-data-types/03-property-based-testing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Property-Based Testing: the Concept</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tracks/algebraic-data-types/04-lean-1-functions-and-pattern-matching.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lean 1: Functions and Pattern Matching; a Calendar</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tracks/algebraic-data-types/05-lean-2-the-set-as-a-tree.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lean 2: Recursive Data; Numerals and the Set as a Tree</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tracks/algebraic-data-types/06-lean-3-higher-order-functions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lean 3: Higher-Order Functions; map, filter, flatMap, fold</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./tracks/computability/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Computability</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false" aria-label="Toggle section: Computability">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tracks/computability/01-algorithms-decidable-enumerable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A Yes You Can Wait For</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tracks/computability/02-universal-function-halting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Table of All Programs</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a>
+  <ul class="collapse">
+  <li><a href="#background-and-course-rationale" id="toc-background-and-course-rationale" class="nav-link" data-scroll-target="#background-and-course-rationale">Background and course rationale</a></li>
+  <li><a href="#course-aims" id="toc-course-aims" class="nav-link" data-scroll-target="#course-aims">Course aims</a></li>
+  <li><a href="#prerequisites" id="toc-prerequisites" class="nav-link" data-scroll-target="#prerequisites">Prerequisites</a></li>
+  <li><a href="#learning-outcomes" id="toc-learning-outcomes" class="nav-link" data-scroll-target="#learning-outcomes">Learning outcomes</a></li>
+  <li><a href="#learning-materials" id="toc-learning-materials" class="nav-link" data-scroll-target="#learning-materials">Learning materials</a></li>
+  </ul></li>
+  <li><a href="#course-faculty" id="toc-course-faculty" class="nav-link" data-scroll-target="#course-faculty">Course Faculty</a>
+  <ul class="collapse">
+  <li><a href="#teacher-assistants" id="toc-teacher-assistants" class="nav-link" data-scroll-target="#teacher-assistants">Teacher Assistants</a></li>
+  </ul></li>
+  <li><a href="#questions-about-the-course" id="toc-questions-about-the-course" class="nav-link" data-scroll-target="#questions-about-the-course">Questions about the Course</a></li>
+  <li><a href="#communication-policy-and-netiquette" id="toc-communication-policy-and-netiquette" class="nav-link" data-scroll-target="#communication-policy-and-netiquette">Communication Policy and Netiquette</a>
+  <ul class="collapse">
+  <li><a href="#language-and-how-to-address-me" id="toc-language-and-how-to-address-me" class="nav-link" data-scroll-target="#language-and-how-to-address-me">Language and how to address me</a></li>
+  <li><a href="#when-to-write-or-call" id="toc-when-to-write-or-call" class="nav-link" data-scroll-target="#when-to-write-or-call">When to write or call</a></li>
+  <li><a href="#if-you-are-afraid-to-forget" id="toc-if-you-are-afraid-to-forget" class="nav-link" data-scroll-target="#if-you-are-afraid-to-forget">If you are afraid to forget</a></li>
+  </ul></li>
+  <li><a href="#course-structure" id="toc-course-structure" class="nav-link" data-scroll-target="#course-structure">Course Structure</a>
+  <ul class="collapse">
+  <li><a href="#tracks" id="toc-tracks" class="nav-link" data-scroll-target="#tracks">Tracks</a></li>
+  <li><a href="#course-flow" id="toc-course-flow" class="nav-link" data-scroll-target="#course-flow">Course flow</a></li>
+  <li><a href="#lectures" id="toc-lectures" class="nav-link" data-scroll-target="#lectures">Lectures</a></li>
+  <li><a href="#practice-classes-and-office-hours" id="toc-practice-classes-and-office-hours" class="nav-link" data-scroll-target="#practice-classes-and-office-hours">Practice classes and office hours</a></li>
+  <li><a href="#lecture-plan" id="toc-lecture-plan" class="nav-link" data-scroll-target="#lecture-plan">Lecture plan</a></li>
+  <li><a href="#lecture-notes" id="toc-lecture-notes" class="nav-link" data-scroll-target="#lecture-notes">Lecture notes</a></li>
+  <li><a href="#homework" id="toc-homework" class="nav-link" data-scroll-target="#homework">Homework</a></li>
+  <li><a href="#course-seminar" id="toc-course-seminar" class="nav-link" data-scroll-target="#course-seminar">Course seminar</a></li>
+  </ul></li>
+  <li><a href="#grading-policy" id="toc-grading-policy" class="nav-link" data-scroll-target="#grading-policy">Grading Policy</a>
+  <ul class="collapse">
+  <li><a href="#pass-marks" id="toc-pass-marks" class="nav-link" data-scroll-target="#pass-marks">Pass marks</a></li>
+  <li><a href="#exams" id="toc-exams" class="nav-link" data-scroll-target="#exams">Exams</a></li>
+  <li><a href="#exam-flow" id="toc-exam-flow" class="nav-link" data-scroll-target="#exam-flow">Exam flow</a></li>
+  <li><a href="#free-repeat-of-a-required-track" id="toc-free-repeat-of-a-required-track" class="nav-link" data-scroll-target="#free-repeat-of-a-required-track">Free repeat of a required track</a></li>
+  <li><a href="#rewrites" id="toc-rewrites" class="nav-link" data-scroll-target="#rewrites">Rewrites</a></li>
+  <li><a href="#capstone-projects" id="toc-capstone-projects" class="nav-link" data-scroll-target="#capstone-projects">Capstone Projects</a></li>
+  <li><a href="#requirements-for-every-capstone-project" id="toc-requirements-for-every-capstone-project" class="nav-link" data-scroll-target="#requirements-for-every-capstone-project">Requirements for every Capstone Project</a></li>
+  <li><a href="#capstone-project-flow" id="toc-capstone-project-flow" class="nav-link" data-scroll-target="#capstone-project-flow">Capstone Project flow</a></li>
+  <li><a href="#routes-to-60-points" id="toc-routes-to-60-points" class="nav-link" data-scroll-target="#routes-to-60-points">Routes to 60 points</a></li>
+  </ul></li>
+  <li><a href="#wolkov-points" id="toc-wolkov-points" class="nav-link" data-scroll-target="#wolkov-points">Wolkov Points</a>
+  <ul class="collapse">
+  <li><a href="#motivation" id="toc-motivation" class="nav-link" data-scroll-target="#motivation">Motivation</a></li>
+  <li><a href="#how-students-can-obtain-wolkov-points" id="toc-how-students-can-obtain-wolkov-points" class="nav-link" data-scroll-target="#how-students-can-obtain-wolkov-points">How students can obtain Wolkov points</a></li>
+  <li><a href="#how-students-can-use-wolkov-points" id="toc-how-students-can-use-wolkov-points" class="nav-link" data-scroll-target="#how-students-can-use-wolkov-points">How students can use Wolkov points</a></li>
+  <li><a href="#rewriting-an-exam" id="toc-rewriting-an-exam" class="nav-link" data-scroll-target="#rewriting-an-exam">Rewriting an exam</a></li>
+  <li><a href="#rewrite-flow" id="toc-rewrite-flow" class="nav-link" data-scroll-target="#rewrite-flow">Rewrite flow</a></li>
+  <li><a href="#backer-flow" id="toc-backer-flow" class="nav-link" data-scroll-target="#backer-flow">Backer flow</a></li>
+  <li><a href="#how-students-can-transfer-wolkov-points" id="toc-how-students-can-transfer-wolkov-points" class="nav-link" data-scroll-target="#how-students-can-transfer-wolkov-points">How students can transfer Wolkov points</a></li>
+  </ul></li>
+  <li><a href="#academic-integrity-warning" id="toc-academic-integrity-warning" class="nav-link" data-scroll-target="#academic-integrity-warning">Academic Integrity Warning</a>
+  <ul class="collapse">
+  <li><a href="#ai-tools-usage-policy" id="toc-ai-tools-usage-policy" class="nav-link" data-scroll-target="#ai-tools-usage-policy">AI Tools usage policy</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./syllabus.html">Course</a></li><li class="breadcrumb-item"><a href="./syllabus.html">Syllabus</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Syllabus</h1>
+<p class="subtitle lead">Functional Programming: Yet Another Way of Thinking about Programming</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">15 December 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>2026/2027, Spring Semester</strong><br>
+Computer Science Department</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Early version
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This syllabus is published early and is updated step by step. Items marked <span class="tbd">[TBD]</span> are not decided yet.</p>
+</div>
+</div>
+<table class="info-table caption-top table">
+<colgroup>
+<col style="width: 22%">
+<col style="width: 78%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><strong>Course faculty</strong></td>
+<td>Igor Wolkov, e-mail: <span class="tbd">[TBD]</span></td>
+</tr>
+<tr class="even">
+<td><strong>Course assistants</strong></td>
+<td><span class="tbd">[TBD]</span></td>
+</tr>
+<tr class="odd">
+<td><strong>Office hours</strong></td>
+<td>Weekly, in the evening, online. <span class="tbd">[TBD: day and time]</span></td>
+</tr>
+<tr class="even">
+<td><strong>ECTS credits</strong></td>
+<td>5</td>
+</tr>
+<tr class="odd">
+<td><strong>Duration</strong></td>
+<td>15 weeks, 4 January to 18 April 2027</td>
+</tr>
+<tr class="even">
+<td><strong>Language</strong></td>
+<td><span class="tbd">[TBD: language of the lectures]</span>. The lecture notes are written in English.</td>
+</tr>
+<tr class="odd">
+<td><strong>Class hours</strong></td>
+<td>35 lectures. There are no scheduled practice classes: practical work is moved to office hours. Exam slots are not included in this number.</td>
+</tr>
+<tr class="even">
+<td><strong>Course venue</strong></td>
+<td>KSE Dragon Capital Building, 3 Mykola Shpak Street, Kyiv, in the in-person weeks. Online in the other weeks.</td>
+</tr>
+</tbody>
+</table>
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<section id="background-and-course-rationale" class="level3">
+<h3 class="anchored" data-anchor-id="background-and-course-rationale">Background and course rationale</h3>
+<p>A program is a text. What the program does when it runs is a different thing, and the distance between the two is the subject of this course.</p>
+<p>In the 1930s three definitions of a computable function appeared: Turing machines, recursive functions and the λ-calculus. They turned out to describe the same class of functions. The same decade brought the first limit: no program can decide, for every program, whether it halts. Rice’s theorem extends this limit to every non-trivial property of what a program computes. No tool can check, in general, that a program does what it should.</p>
+<p>The course follows what programmers do about this limit. They test, and property-based testing is a disciplined way to choose the test cases. They use types, which reject some correct programs in exchange for guarantees about the programs they accept. They prove, and in Lean 4 a proof is a program that the type checker verifies. Algebraic data types, recursion and higher-order functions are the working tools throughout, first in Python and then in Lean 4.</p>
+<p>The course is not linear. It consists of eight tracks. Four of them contain required material. The others are optional: each student decides which tracks to take, in which order, and at which exam slot to write the exam on each track. Full lecture notes are published for every track, so a track can be studied before its lectures or without them.</p>
+</section>
+<section id="course-aims" class="level3">
+<h3 class="anchored" data-anchor-id="course-aims">Course aims</h3>
+<ul>
+<li>To present three models of computation and show that they agree.</li>
+<li>To show where computation ends: the halting problem and Rice’s theorem, and what they mean for testing, type checking and verification.</li>
+<li>To teach the working tools of functional programming: algebraic data types, recursion and higher-order functions, in Python and in Lean 4.</li>
+<li>To introduce types, from the simply typed λ-calculus to the dependent types of Lean 4, and proofs as programs.</li>
+<li>To let each student go deeper in a direction they choose, up to a Capstone Project that is defended in public.</li>
+</ul>
+</section>
+<section id="prerequisites" class="level3">
+<h3 class="anchored" data-anchor-id="prerequisites">Prerequisites</h3>
+<p><strong>Required:</strong> programming in Python at the level of the first-year courses.</p>
+<p><strong>Recommended:</strong> sets, functions and proof by induction from a discrete mathematics course. <span class="tbd">[TBD: check against the first-year programme]</span></p>
+<p>No earlier knowledge of functional programming, Lean or the theory of computation is expected.</p>
+</section>
+<section id="learning-outcomes" class="level3">
+<h3 class="anchored" data-anchor-id="learning-outcomes">Learning outcomes</h3>
+<p>Every student who passes the course will be able to:</p>
+<ul>
+<li>define data types as sums and products, and implement <em>map</em>, <em>flatMap</em>, <em>filter</em> and <em>fold</em> for them in Python and in Lean 4;</li>
+<li>define a function by primitive recursion and by minimisation, and show that a given function is primitive recursive;</li>
+<li>reduce λ-terms by hand, represent booleans, numerals and recursion in the untyped λ-calculus, and write an algorithm as a λ-term;</li>
+<li>derive the type of a term in the simply typed λ-calculus, and explain what typing excludes and what it guarantees.</li>
+</ul>
+<p>Depending on the optional tracks they take, students will also be able to:</p>
+<ul>
+<li>prove that the halting problem is undecidable, use reductions, and apply Rice’s theorem to questions about testing and verification (Computability);</li>
+<li>build a Turing machine for a given task and explain how a universal machine works (Turing machines);</li>
+<li>read a typed term as a proof and a type as a proposition, and place a type system in Barendregt’s cube (Typed λ-calculus, optional part);</li>
+<li>write polymorphic programs with type classes in Lean 4 and prove their properties, including proofs by induction (Lean);</li>
+<li>describe a small language, parse it and interpret it, with textX and in Lean 4 (Compilers);</li>
+<li>design, build and defend in public a project that implements one of the models of computation (Capstone Project).</li>
+</ul>
+</section>
+<section id="learning-materials" class="level3">
+<h3 class="anchored" data-anchor-id="learning-materials">Learning materials</h3>
+<p>There is no single list of learning materials for the whole course. Each lecture has a section “Sources and references”: there you find the learning materials, resources and references for that lecture.</p>
+</section>
+</section>
+<section id="course-faculty" class="level2">
+<h2 class="anchored" data-anchor-id="course-faculty">Course Faculty</h2>
+<p><strong>Igor Wolkov</strong></p>
+<p>I’m a software engineer and consultant with 14 years of experience in the industry, primarily focused on backend development.</p>
+<p>I lack the imagination to be a true mathematician, but I enjoy exploring the fundamentals of Category Theory and its applications in functional programming.</p>
+<p><strong>Teaching philosophy:</strong> I firmly believe that my role as a lecturer is only a small part of the educational process. The true essence lies in the students’ own investigations and their efforts to identify and resolve errors or issues. If you can complete all tasks on the first attempt, it means the complexity is too low to learn something new. While I am highly tolerant of mistakes, I am equally intolerant of cheating.</p>
+<section id="teacher-assistants" class="level3">
+<h3 class="anchored" data-anchor-id="teacher-assistants">Teacher Assistants</h3>
+<p><span class="tbd">[TBD: names and office hours. At least one assistant holds office hours in person on campus.]</span></p>
+</section>
+</section>
+<section id="questions-about-the-course" class="level2">
+<h2 class="anchored" data-anchor-id="questions-about-the-course">Questions about the Course</h2>
+<p>Questions about the course structure, requirements, rules, schedule and deadlines are answered in this order:</p>
+<ol type="1">
+<li>Read the syllabus carefully.</li>
+<li>Ask an AI tool to answer your question, and give it this syllabus.</li>
+<li>Ask your coursemates.</li>
+<li>Ask a course assistant.</li>
+<li>Ask me, if you have done the previous four steps.</li>
+</ol>
+<p><span class="tbd">[TBD: where to ask the assistants and the lecturer: the course chat or e-mail]</span></p>
+</section>
+<section id="communication-policy-and-netiquette" class="level2">
+<h2 class="anchored" data-anchor-id="communication-policy-and-netiquette">Communication Policy and Netiquette</h2>
+<p>These rules apply to every message, call and conversation with me during the course. They exist so that neither side misreads the other’s tone or intent.</p>
+<section id="language-and-how-to-address-me" class="level3">
+<h3 class="anchored" data-anchor-id="language-and-how-to-address-me">Language and how to address me</h3>
+<p>You can write and speak to me in Ukrainian or in English.</p>
+<p>In Ukrainian:</p>
+<ul>
+<li>Use the formal «Ви» («Вам», «Вас», «Ваш»), in speech and in writing.</li>
+<li>Call me «пан Ігор» or «Ігор Вікторович».</li>
+<li>When you address me directly, the vocative is «Ігорю», not «Ігоре»: «пане Ігорю» or «Ігорю Вікторовичу».</li>
+</ul>
+<p>In English, address me as “Mr Wolkov”.</p>
+</section>
+<section id="when-to-write-or-call" class="level3">
+<h3 class="anchored" data-anchor-id="when-to-write-or-call">When to write or call</h3>
+<p>This part is about messengers and calls. E-mail has no such limit: write at any time.</p>
+<p>I accept messages and calls from 11:00 to 19:00, Kyiv time, Monday to Friday. Outside these hours, and on weekends, you may write or call in five cases:</p>
+<ul>
+<li>we have agreed on a call or a conversation for that time;</li>
+<li>we are in the middle of an active conversation;</li>
+<li>I am waiting for your answer, and we have already talked or texted today;</li>
+<li>a lecture or office hours take place close to that time;</li>
+<li>the matter is urgent. For example: the exam form is unavailable, or for some reason you cannot submit it for the upcoming exam; you cannot attend a seminar or a public defence where you are a speaker.</li>
+</ul>
+<p>Everything else waits until 11:00 on the next working day.</p>
+</section>
+<section id="if-you-are-afraid-to-forget" class="level3">
+<h3 class="anchored" data-anchor-id="if-you-are-afraid-to-forget">If you are afraid to forget</h3>
+<p>If you worry that by tomorrow you will forget to write to me, you have two options:</p>
+<ul>
+<li>schedule the message for delivery on the next working day after 11:00;</li>
+<li>let it go: if you do not remember it tomorrow, perhaps it was not that important.</li>
+</ul>
+</section>
+</section>
+<section id="course-structure" class="level2">
+<h2 class="anchored" data-anchor-id="course-structure">Course Structure</h2>
+<section id="tracks" class="level3">
+<h3 class="anchored" data-anchor-id="tracks">Tracks</h3>
+<p>The course consists of three opening lectures and eight tracks. A track is a sequence of lectures on one subject with its own lecture notes and, for most tracks, its own homework and its own exam.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Track</th>
+<th>Lectures</th>
+<th>Homework</th>
+<th>Exam</th>
+<th>Capstone Project</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Opening lectures</td>
+<td>3</td>
+<td>No</td>
+<td>No exam of their own</td>
+<td>No</td>
+<td><a href="#topics-of-the-opening-lectures">Four topics</a> can appear in the exam on any required track</td>
+</tr>
+<tr class="even">
+<td>Algebraic data types</td>
+<td>6</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+<td>Required</td>
+</tr>
+<tr class="odd">
+<td>Recursive functions</td>
+<td>3</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No</td>
+<td>Required, except Kleene’s normal form theorem</td>
+</tr>
+<tr class="even">
+<td>Untyped λ-calculus</td>
+<td>4</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Required</td>
+</tr>
+<tr class="odd">
+<td>Typed λ-calculus</td>
+<td>4</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>The simply typed calculus is required. The Curry-Howard correspondence and Barendregt’s cube are optional.</td>
+</tr>
+<tr class="even">
+<td>Computability</td>
+<td>3</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No</td>
+<td>Optional</td>
+</tr>
+<tr class="odd">
+<td>Turing machines</td>
+<td>2</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Optional</td>
+</tr>
+<tr class="even">
+<td>Lean</td>
+<td>6</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Tools for a project</td>
+<td>Optional</td>
+</tr>
+<tr class="odd">
+<td>Compilers</td>
+<td>4</td>
+<td>No</td>
+<td>No</td>
+<td>Tools for a project</td>
+<td>Optional</td>
+</tr>
+</tbody>
+</table>
+<p>Optional tracks are examined in the same way as required ones. The difference is that a student chooses whether to take them.</p>
+<p>The required tracks are necessary to pass the course, but they are not sufficient. Their exams, written exactly at the pass mark, give 36 points of the 60 needed. The rest comes from optional tracks and Capstone Projects. See “Routes to 60 points” below.</p>
+</section>
+<section id="course-flow" class="level3">
+<h3 class="anchored" data-anchor-id="course-flow">Course flow</h3>
+<p>The whole course is one loop: a student chooses a track, works through it and chooses the next one. The boxes with double side borders stand for the detailed diagrams further down: <a href="#exam-flow">Exam flow</a>, <a href="#rewrite-flow">Rewrite flow</a> and <a href="#capstone-project-flow">Capstone Project flow</a>. In the diagram these boxes are links.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+    start(["I start the course"])
+    choose["I choose a track"]
+    study["I study the track: lecture notes, lectures, homework"]
+    hasexam{{"Does the track have an exam?"}}
+    exam[["I write the exam on the track: see Exam flow"]]
+    better{{"Do I want a better result?"}}
+    rewrite[["I write the exam again, as a free repeat or as a rewrite for Wolkov points: see Rewrite flow"]]
+    cap{{"Do I want to do the Capstone Project of the track?"}}
+    capstone[["I do the Capstone Project: see Capstone Project flow"]]
+    done["I finish the track"]
+    more{{"Do I take another track?"}}
+    finish(["I finish the course"])
+
+    start --&gt; choose
+    choose --&gt; study
+    study --&gt; hasexam
+    hasexam -- no --&gt; done
+    hasexam -- yes --&gt; exam
+    exam --&gt; better
+    better -- no --&gt; cap
+    better -- yes --&gt; rewrite
+    rewrite --&gt; better
+    cap -- no --&gt; done
+    cap -- yes --&gt; capstone
+    capstone --&gt; done
+    done --&gt; more
+    more -- no --&gt; finish
+    more -- yes --&gt; choose
+
+    click exam href "#exam-flow"
+    click rewrite href "#rewrite-flow"
+    click capstone href "#capstone-project-flow"
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>This diagram uses only sequence, selection and iteration. Böhm and Jacopini showed in 1966 that this is always enough.</p>
+</section>
+<section id="lectures" class="level3">
+<h3 class="anchored" data-anchor-id="lectures">Lectures</h3>
+<p>There are 35 lectures: up to four a week in January and fewer afterwards. Two tracks often run in parallel, with lectures of one track alternating with lectures of the other. The last two weeks have no lectures and are left for the Capstone Projects and the last exam slot.</p>
+<p>About one week a month the lectures are given in person in Kyiv. In the other weeks they are online. All lectures are recorded. <span class="tbd">[TBD: days and times of the weekly slots]</span></p>
+<p>Attendance is not graded.</p>
+</section>
+<section id="practice-classes-and-office-hours" class="level3">
+<h3 class="anchored" data-anchor-id="practice-classes-and-office-hours">Practice classes and office hours</h3>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>There are no practice classes in this course
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The schedule contains lectures only. No dedicated practice classes or seminars are planned for this course. Instead, the lecturer and the teaching assistants hold office hours every week.</p>
+</div>
+</div>
+<p><strong>Why there are no practice classes.</strong> The course is not linear: students take different tracks, in a different order and at different times. A practice class fixed to one week of the schedule would suit only a part of the group, so such classes are hard to schedule.</p>
+<p><strong>What students have instead.</strong></p>
+<ul>
+<li><strong>All the materials.</strong> Students are given all the theoretical and practical materials they need: full lecture notes with a synopsis of every track, homework statements and recordings of the lectures.</li>
+<li><strong>AI tools pointed at these materials.</strong> Students are encouraged to study with an AI tool: give the tool the lecture notes and the homework statement of the track, and ask your questions against them. The rules are in “AI Tools usage policy”.</li>
+<li><strong>Office hours.</strong> The lecturer and the teaching assistants hold office hours, where a student can ask any reasonable question.</li>
+</ul>
+<p>Office hours are held every week: online in the evening by the lecturer, and in person on campus by a teaching assistant. Material left for self-study, such as the tools for property-based testing and the parts of Python that the lectures do not cover, is also discussed there. <span class="tbd">[TBD: schedule]</span></p>
+</section>
+<section id="lecture-plan" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-plan">Lecture plan</h3>
+<p>The plan can change during the semester. The current version is published on the course site. The plan lists lectures only: there are no practice classes, see “Practice classes and office hours” above.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 16%">
+<col style="width: 13%">
+<col style="width: 40%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Week</th>
+<th>Dates</th>
+<th>Format</th>
+<th>Lecture</th>
+<th>Exam</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>4 to 10 January</td>
+<td>In person</td>
+<td>Introduction to the course</td>
+<td>No exam</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td></td>
+<td>Historical overview</td>
+<td>No separate exam. Two <a href="#topics-of-the-opening-lectures">topics</a> for the exams on all required tracks</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td>Thematic introduction: Rice’s theorem informally</td>
+<td>No separate exam. Four <a href="#topics-of-the-opening-lectures">topics</a> for the exams on all required tracks</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td></td>
+<td>Algebraic data types: kinds of types</td>
+<td>No exam (homework of Algebraic data types)</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>11 to 17 January</td>
+<td>Online</td>
+<td>Computability 1: algorithms, decidable and enumerable sets</td>
+<td>Computability</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td></td>
+<td>Computability 2: the universal function, the diagonal argument, the halting problem</td>
+<td>Computability</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td>Algebraic data types: sums, products, counting, numerals</td>
+<td>No exam (homework of Algebraic data types)</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td></td>
+<td>Property-based testing: the concept</td>
+<td>No exam (homework of Algebraic data types)</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>18 to 24 January</td>
+<td>Online</td>
+<td>Computability 3: reduction, Rice’s theorem</td>
+<td>Computability</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td></td>
+<td>Lean 1: functions and pattern matching; a calendar</td>
+<td>No exam (homework of Algebraic data types)</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td>Lean 2: recursive data; numerals and the set as a tree</td>
+<td>No exam (homework of Algebraic data types)</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td></td>
+<td>Lean 3: higher-order functions; map, filter, flatMap, fold</td>
+<td>No exam (homework of Algebraic data types)</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>25 to 31 January</td>
+<td>To be confirmed</td>
+<td>Recursive functions 1: primitive recursion</td>
+<td>Recursive functions</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td></td>
+<td>Recursive functions 2: the Ackermann function, the μ operator, loops</td>
+<td>Recursive functions</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td>Turing machines 1: the model, one traced machine, the Church-Turing thesis</td>
+<td>Turing machines</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td></td>
+<td>Turing machines 2: several tapes, the universal machine</td>
+<td>Turing machines</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>1 to 7 February</td>
+<td>Online</td>
+<td>Recursive functions 3: Kleene’s normal form theorem</td>
+<td>Recursive functions (optional part)</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>8 to 14 February</td>
+<td>In person</td>
+<td>Untyped λ-calculus 1: terms and reduction</td>
+<td>Untyped λ-calculus</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td>Untyped λ-calculus 2: programming</td>
+<td>Untyped λ-calculus</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>15 to 21 February</td>
+<td>Online</td>
+<td>Untyped λ-calculus 3: recursion and definability</td>
+<td>Untyped λ-calculus</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td>Untyped λ-calculus 4: the Church-Rosser theorem, reduction strategies, Scott’s theorem</td>
+<td>Untyped λ-calculus</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>22 to 28 February</td>
+<td>In person</td>
+<td>Simply typed λ-calculus 1: rules, type preservation, the price of types</td>
+<td>Typed λ-calculus</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td>Simply typed λ-calculus 2: two styles, type inference, decision problems</td>
+<td>Typed λ-calculus</td>
+</tr>
+<tr class="even">
+<td>9</td>
+<td>1 to 7 March</td>
+<td>Online</td>
+<td>The Curry-Howard correspondence</td>
+<td>Typed λ-calculus (optional part)</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td>Barendregt’s cube</td>
+<td>Typed λ-calculus (optional part)</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>8 to 14 March</td>
+<td>Online</td>
+<td>Polymorphism</td>
+<td>Lean</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td>Type classes</td>
+<td>Lean</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td></td>
+<td>Type classes over type constructors: Functor, Monad</td>
+<td>Lean</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>15 to 21 March</td>
+<td>In person</td>
+<td>Proofs 1: propositions as types in Lean</td>
+<td>Lean</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td></td>
+<td>Proofs 2: tactics</td>
+<td>Lean</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td>Proofs 3: induction</td>
+<td>Lean</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>22 to 28 March</td>
+<td>Online</td>
+<td>Compilers 1: from text to meaning</td>
+<td>No exam (tools for Capstone Projects)</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td>Compilers 2: textX</td>
+<td>No exam (tools for Capstone Projects)</td>
+</tr>
+<tr class="even">
+<td>13</td>
+<td>29 March to 4 April</td>
+<td>To be confirmed</td>
+<td>Compilers 3: embedded languages in Lean</td>
+<td>No exam (tools for Capstone Projects)</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td>Compilers 4: parsing in Lean, and proofs about a language processor</td>
+<td>No exam (tools for Capstone Projects)</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>5 to 11 April</td>
+<td></td>
+<td>No lectures: Capstone Projects</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>12 to 18 April</td>
+<td></td>
+<td>No lectures: Capstone Projects</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lecture-notes" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-notes">Lecture notes</h3>
+<p>Every lecture has full lecture notes on the course site, with cross-references between the tracks. The homework statement of a track is published together with its notes.</p>
+<p>Every track also has a <strong>synopsis</strong>: one page with all the theory of the track in compact form. It holds the notation, the definitions, the statements and the methods, without the explanations and the examples of the lectures. Each part of the synopsis is labelled Required or Optional. The Required parts are the theory that the exam on the track can ask, and the Optional parts are the optional theory in the same compact form. The topics of the opening lectures that can appear in an exam are listed under <a href="#topics-of-the-opening-lectures">Topics of the opening lectures</a> and are not repeated in the synopsis of a track. The synopsis is part of the lecture notes of the track and is published with them. It is a tool for revision before an exam and does not replace the lectures, where the theory is explained.</p>
+<p>A track opens for exams when its lecture notes and its homework statement are published. From that moment its exam can be written at any exam slot, whether or not the lectures of the track have taken place. <span class="tbd">[TBD: publication dates by track]</span></p>
+</section>
+<section id="homework" class="level3">
+<h3 class="anchored" data-anchor-id="homework">Homework</h3>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Homework is required, and it gives no points
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A student is admitted to the exam on a track only after passing all homework of that track. Homework gets feedback only: no academic points are given for it. The reason is that there is no reliable way to check that homework was done by the student alone, without outside help, AI tools included. Points are given only for supervised work: the exams and the defended Capstone Projects.</p>
+</div>
+</div>
+<p><strong>Originality is not checked.</strong> We do not check whether homework is the student’s own work, because that cannot be checked. A student who wants to solve the homework with an AI tool is welcome to do so. The exam is written on paper and without tools, and it shows the real level.</p>
+<p><strong>Why homework has a bar of 60%.</strong> A homework counts as passed at 60% or more. The bar is there so that an empty or token submission, handed in only to meet the condition, does not open the exam. The mark is used only for admission (see “Exams”) and is not added to the course total.</p>
+<ul>
+<li>Practical homework is written in Python or in Lean 4.</li>
+<li>Homework in both languages is tested with property-based tests.</li>
+<li>The homework of Algebraic data types produces the student’s own data structures. The interpreters written later, for Turing machines and for the λ-calculus, may use only these data structures.</li>
+<li>Some homework is done on paper: proofs, reductions, definitions.</li>
+</ul>
+<p><span class="tbd">[TBD: how homework is checked and scored; the cut-off before each exam slot; how the homework of Algebraic data types, which has no exam, is enforced]</span></p>
+</section>
+<section id="course-seminar" class="level3">
+<h3 class="anchored" data-anchor-id="course-seminar">Course seminar</h3>
+<p>About once a month the course holds a public seminar where students give talks. <span class="tbd">[TBD: dates, format, list of themes for talks, and whether Capstone Projects are defended there]</span></p>
+</section>
+</section>
+<section id="grading-policy" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="grading-policy">Grading Policy</h2>
+<p>The course uses a 100-point scale. The course is passed from 60 points. More than 100 points can be collected. <span class="tbd">[TBD: how points above 100 are recorded, and the conversion to the KSE grade scale]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 69%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Activity</th>
+<th>Academic points</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Exam on one track: the main part (theoretical and practical)</td>
+<td>Up to 20</td>
+</tr>
+<tr class="even">
+<td>Optional tasks of an exam, where the track has them and the two conditions hold</td>
+<td>Extra points, and Wolkov points <span class="tbd">[TBD: how many]</span></td>
+</tr>
+<tr class="odd">
+<td>Capstone Project in Lean 4</td>
+<td>Up to 20</td>
+</tr>
+<tr class="even">
+<td>Capstone Project in Python</td>
+<td><span class="tbd">[TBD: between 10 and 15]</span></td>
+</tr>
+<tr class="odd">
+<td>Homework</td>
+<td>None. Feedback only. Required for admission to the exam on its track.</td>
+</tr>
+</tbody>
+</table>
+<p>Six tracks have an exam: Recursive functions, Untyped λ-calculus, Typed λ-calculus, Computability, Turing machines and Lean. Six exams at 100% give 120 points. The opening lectures have no exam of their own, but some of their topics can appear in the exams on the required tracks: see “Topics of the opening lectures” below.</p>
+<section id="pass-marks" class="level3">
+<h3 class="anchored" data-anchor-id="pass-marks">Pass marks</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Result of the exam on a track</th>
+<th>Points of 20</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>60% or more</td>
+<td>12 or more</td>
+<td>The track is passed.</td>
+</tr>
+<tr class="even">
+<td>80% or more</td>
+<td>16 or more</td>
+<td>The track opens its Capstone Project, if it has one.</td>
+</tr>
+<tr class="odd">
+<td>Below 60%, optional track</td>
+<td>Fewer than 12</td>
+<td>The track is not passed and its points do not count.</td>
+</tr>
+<tr class="even">
+<td>Below 60%, required track</td>
+<td>Fewer than 12</td>
+<td>The track is not passed. See “Free repeat of a required track”.</td>
+</tr>
+</tbody>
+</table>
+<p>The marks are counted from the 20 points of the main part of the exam. Points for optional tasks do not count towards them.</p>
+<p>To pass the course a student has to pass the exams on the three required tracks, pass the required homework and collect at least 60 points.</p>
+</section>
+<section id="exams" class="level3">
+<h3 class="anchored" data-anchor-id="exams">Exams</h3>
+<p>Exams are written in class, on paper, without any devices. They are held and supervised by the staff of the faculty office. An exam slot is a sitting at which a student writes the exams on the tracks they have chosen. There are four exam slots, in weeks 7, 10, 12 and 15. Additional exam slots can be announced during the semester.</p>
+<p><strong>The exam on a track has three parts.</strong></p>
+<ol type="1">
+<li><strong>Theoretical part</strong>, where the track has one. Example: prove a statement about computable functions.</li>
+<li><strong>Practical part.</strong> The tasks are similar to the homework of the track, but they are not the same tasks. Examples: build a Turing machine; define a function by primitive recursion; reduce a λ-term; write an algorithm as a λ-term.</li>
+<li><strong>Optional tasks</strong>, where the track has them. These are harder tasks that give extra academic points and Wolkov points. They are checked only under the two conditions below.</li>
+</ol>
+<p>The theoretical and the practical part together are the <strong>main part</strong> of the exam. The main part gives up to 20 academic points. The marks of 60% and 80% are counted from these 20 points only. Points for the optional tasks are added on top and do not count towards the two marks. <span class="tbd">[TBD: how the 20 points are split between the two parts, and the points for the optional tasks]</span></p>
+<p><strong>When the optional tasks are checked.</strong> The optional tasks of a student are checked only if both conditions hold:</p>
+<ol type="1">
+<li>The student attempted every task of the main part. An attempt is a written solution of the task; it may contain mistakes.</li>
+<li>The student passed the main part, that is, wrote it at 60% or more.</li>
+</ol>
+<p>If either condition does not hold, the optional tasks are not checked at all and give no points.</p>
+<section id="topics-of-the-opening-lectures" class="level4">
+<h4 class="anchored" data-anchor-id="topics-of-the-opening-lectures">Topics of the opening lectures</h4>
+<p>There is no separate exam on the opening lectures. But four of their topics can appear in the exam on <strong>any required track</strong>, that is, Recursive functions, Untyped λ-calculus and Typed λ-calculus:</p>
+<ol type="1">
+<li>the requirement of Liskov and Wing: when one type is a subtype of another;</li>
+<li>trivial and non-trivial properties of programs;</li>
+<li>the undecidability of the halting problem, and why it leads us to test our programs;</li>
+<li>the informal statement of Rice’s theorem.</li>
+</ol>
+<p>These topics are a foundation for many theoretical and practical problems of the course, so every student should understand the basics: what each of them says, what it means for programming, and a simple example. For the halting problem this means to understand that no program can decide it for all programs, that this is why we have to test our programs, and that tests are the standard in industry because they are much easier than proofs. The proofs of the halting problem and of Rice’s theorem belong to the Computability track and are not required here.</p>
+<p>All four topics are explained in the lecture notes of the opening lecture <a href="./opening/02-rice-theorem-informally.html">Rice’s theorem, informally</a>. The third and the fourth are also in <a href="./opening/01-historical-overview.html">Proofs and computations: a short history</a>. <span class="tbd">[TBD: in which part of the exam these topics appear, and for how many points]</span></p>
+</section>
+<section id="exam-slots-and-admission" class="level4">
+<h4 class="anchored" data-anchor-id="exam-slots-and-admission">Exam slots and admission</h4>
+<ul>
+<li>No track is tied to a particular exam slot. The exam on any open track can be written at any exam slot, required tracks included.</li>
+<li>At one exam slot a student writes the exams on at most two tracks, and in addition at most one free repeat.</li>
+<li>A student is admitted to the exam on a track only if all homework of that track is passed at 60% or more. On the day of an exam slot the faculty office has the list for each track. A student without the homework for one track can still write the exam on another track whose homework is passed.</li>
+<li>A student registers for an exam slot by filling in the exam form. The form is needed so that a room of the right size can be booked. A student who has not filled in the form is not admitted. <span class="tbd">[TBD: link to the form and its deadline]</span></li>
+</ul>
+<p>The exam on the Lean track may be held in a computer room. <span class="tbd">[TBD: form of the Lean exam]</span></p>
+<p>By agreement with the academic director, a student who cannot come to Kyiv regularly can write two extended exams or one exam on the whole course in place of the four exam slots. <span class="tbd">[TBD: how the limit of two tracks per exam slot applies to these formats]</span></p>
+<p>An exam slot missed for a reason outside the student’s control costs no Wolkov points. The reason has to be documented. <span class="tbd">[TBD: who confirms the reason, and the time limit for a claim]</span></p>
+</section>
+</section>
+<section id="exam-flow" class="level3 page-columns page-full">
+<h3 class="anchored" data-anchor-id="exam-flow">Exam flow</h3>
+<p>The diagram shows the way from the decision to write the exam on a track to its result.</p>
+<div class="cell page-columns page-full" data-layout-align="default">
+<div class="cell-output-display column-page-right">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+    start(["I want to write the exam on a track"])
+    open{{"Are the lecture notes and the homework of the track published?"}}
+    notyet["The track is not open yet. I wait until it is published"]
+    hw{{"Have I passed all homework of the track at 60% or more?"}}
+    nohw["I am not admitted to the exam on this track. I can still write the exam on another track"]
+    limit{{"Will this be at most my second track at this exam slot?"}}
+    later["I move this track to a later exam slot"]
+    form{{"Have I filled in the exam form? *"}}
+    noform["I am not admitted to the exam on this track"]
+    write["I write the exam"]
+    r60{{"Did I write the main part at 60% or more?"}}
+    req{{"Is the track required?"}}
+    lost["Not passed. The points do not count and my optional tasks are not checked"]
+    rewrite["I can rewrite the exam for Wolkov points"]
+    repeat["Not passed. My optional tasks are not checked. I have one free repeat at a later exam slot: it can only make the track passed, the points stay"]
+    passed["The track is passed and its points count"]
+    r80{{"Did I write the main part at 80% or more?"}}
+    better["I can rewrite the exam for Wolkov points to improve the result"]
+    cap["I can work on the Capstone Project of the track, if the track has one"]
+    wp["Optional track on the first attempt: I also receive Wolkov points"]
+    opt["My optional tasks are checked, if I attempted every task of the main part"]
+
+    start --&gt; open
+    open -- no --&gt; notyet
+    open -- yes --&gt; hw
+    hw -- no --&gt; nohw
+    hw -- yes --&gt; limit
+    limit -- no --&gt; later
+    limit -- yes --&gt; form
+    form -- no --&gt; noform
+    form -- yes --&gt; write
+    write --&gt; r60
+    r60 -- no --&gt; req
+    req -- no --&gt; lost
+    lost --&gt; rewrite
+    req -- yes --&gt; repeat
+    repeat --&gt; rewrite
+    r60 -- yes --&gt; passed
+    passed --&gt; r80
+    r80 -- no --&gt; better
+    r80 -- yes --&gt; cap
+    r80 -- yes --&gt; wp
+    passed --&gt; opt
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>* The form is needed so that a room of the right size can be booked.</p>
+</section>
+<section id="free-repeat-of-a-required-track" class="level3">
+<h3 class="anchored" data-anchor-id="free-repeat-of-a-required-track">Free repeat of a required track</h3>
+<p>A student who writes the exam on a required track below 60% can write it once more, at any later exam slot, without Wolkov points.</p>
+<ul>
+<li>The repeat can only change the status of the track to passed. The academic points stay those of the first attempt.</li>
+<li>A free repeat does not take one of the two places of an exam slot. At most one free repeat can be written at one exam slot.</li>
+</ul>
+<p>The points lost on the first attempt are made up with optional tracks and Capstone Projects.</p>
+</section>
+<section id="rewrites" class="level3">
+<h3 class="anchored" data-anchor-id="rewrites">Rewrites</h3>
+<p>The exam on any track can be rewritten for Wolkov points. A rewrite can change the result itself, upwards or downwards. The rules are in the section “Wolkov Points”.</p>
+</section>
+<section id="capstone-projects" class="level3">
+<h3 class="anchored" data-anchor-id="capstone-projects">Capstone Projects</h3>
+<p>A Capstone Project belongs to one of three tracks: Turing machines, Untyped λ-calculus or Typed λ-calculus. Each Capstone Project has its own description, which defines its requirements.</p>
+<ul>
+<li>A student can take the project of a track only after writing the main part of the exam on that track at 80% or more.</li>
+<li>In a team project every member of the team has to meet this condition.</li>
+<li>For a given Capstone Project a student or a team chooses one language: Python or Lean 4. The same project cannot be delivered in both languages to get points for both: only one implementation of a project is graded.</li>
+<li>A project gives up to 20 points for an implementation in Lean 4. The same implementation in Python gives fewer points.</li>
+<li>Code is graded only in Capstone Projects.</li>
+<li>Every project is defended in public.</li>
+</ul>
+<p><span class="tbd">[TBD: list of projects and their requirements; team size; how many projects count for one student; dates of the defences]</span></p>
+</section>
+<section id="requirements-for-every-capstone-project" class="level3">
+<h3 class="anchored" data-anchor-id="requirements-for-every-capstone-project">Requirements for every Capstone Project</h3>
+<p>Each project has its own description. Three requirements are the same for all three projects.</p>
+<ol type="1">
+<li><strong>Only your own data structures.</strong> Every Capstone Project builds on the homework of the Algebraic data types track. A project may use only the data structures that the student implemented in that homework: <code>Numeral</code>, <code>Option</code>, <code>List</code>, <code>Tree</code>, <code>Either</code> and the others. The built-in collections of the language and collections from libraries are not allowed in their place.</li>
+<li><strong>Input parsing only with the tools of the Compilers track.</strong> A project does not have to read its input from text. If it does, for example to parse the rules of a Turing machine or to parse λ-terms, the parser is built with the tools taught in the Compilers track. A student who plans to add input parsing therefore needs the Compilers track.</li>
+<li><strong>No ad hoc solutions.</strong> A data structure written only for the project in place of the ones from the homework is not accepted. A parser put together by hand, for example from string operations or regular expressions, is not accepted either.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In short
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>data structures come from your Algebraic data types homework, and input parsing, if the project has any, comes from the Compilers track. Nothing is improvised in their place.</p>
+</div>
+</div>
+</section>
+<section id="capstone-project-flow" class="level3">
+<h3 class="anchored" data-anchor-id="capstone-project-flow">Capstone Project flow</h3>
+<p>The diagram shows the way from the decision to do a Capstone Project to its points.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+    start(["I want to do the Capstone Project of a track"])
+    has{{"Is the track Turing machines, Untyped λ-calculus or Typed λ-calculus?"}}
+    none["This track has no Capstone Project. I choose one of the three"]
+    r80{{"Did I write the main part of the exam on this track at 80% or more?"}}
+    not80["I cannot start yet. I write the exam first, or rewrite it for Wolkov points"]
+    team{{"Do I work alone?"}}
+    all{{"Has every member of the team written the exam on this track at 80% or more?"}}
+    notall["The team cannot take the project yet. A member below 80% can rewrite the exam for Wolkov points"]
+    lang["I choose one language for this project: Python or Lean 4. The same project is not graded in both"]
+    build["I build the project to its requirements. Moderate use of AI tools is allowed"]
+    defend["I defend the project in public"]
+    points["I receive up to 20 academic points for a project in Lean 4, fewer for one in Python"]
+
+    start --&gt; has
+    has -- no --&gt; none
+    has -- yes --&gt; r80
+    r80 -- no --&gt; not80
+    r80 -- yes --&gt; team
+    team -- no --&gt; all
+    all -- no --&gt; notall
+    all -- yes --&gt; lang
+    lang --&gt; build
+    build --&gt; defend
+    defend --&gt; points
+    team -- yes --&gt; lang
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="routes-to-60-points" class="level3">
+<h3 class="anchored" data-anchor-id="routes-to-60-points">Routes to 60 points</h3>
+<p>The table shows the shortest routes for a student who writes every exam exactly at the pass mark.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Route</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Three required tracks at 12</td>
+<td>36: not enough</td>
+</tr>
+<tr class="even">
+<td>Three required tracks and two optional tracks at 12</td>
+<td>60</td>
+</tr>
+<tr class="odd">
+<td>Three required tracks at 12, one optional track at 16 and its Capstone Project at 10</td>
+<td>62</td>
+</tr>
+<tr class="even">
+<td>Three required tracks at 20</td>
+<td>60</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="wolkov-points" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="wolkov-points">Wolkov Points</h2>
+<p>The idea of the points comes from <a href="https://hpmor.com/">Harry Potter and the Methods of Rationality</a> by Eliezer Yudkowsky (chapter 16, Quirrell points).</p>
+<section id="motivation" class="level3">
+<h3 class="anchored" data-anchor-id="motivation">Motivation</h3>
+<p>Wolkov points reward activity beyond the standard programme. They are not academic points and are never converted into academic points, with or without a coefficient. They buy second attempts and flexibility. An academic point still comes only from a supervised result.</p>
+<p>Each student has an account where the points accumulate.</p>
+<p>The points are hard to earn on purpose. In earlier courses about half of the students did not earn enough for one rewrite. A rewrite is not something a student is owed.</p>
+</section>
+<section id="how-students-can-obtain-wolkov-points" class="level3">
+<h3 class="anchored" data-anchor-id="how-students-can-obtain-wolkov-points">How students can obtain Wolkov points</h3>
+<p>Points are given only for activity that is observed.</p>
+<ul>
+<li>The exam on an optional track written at 80% or more on the first attempt: the rewrite fee, that is, the rewriter’s own part of one rewrite.</li>
+<li>The optional tasks of an exam, where the track has them. <span class="tbd">[TBD: points]</span></li>
+<li>A talk at the course seminar, on a theme from the published list. <span class="tbd">[TBD: points]</span></li>
+<li>The book <em>Harry Potter and the Methods of Rationality</em> read to the end and discussed with me: N points, the fee of one rewrite. The discussion is required: without it the reading gives no points.</li>
+<li>Situational incentives.</li>
+</ul>
+<p>Required tracks give no Wolkov points.</p>
+</section>
+<section id="how-students-can-use-wolkov-points" class="level3">
+<h3 class="anchored" data-anchor-id="how-students-can-use-wolkov-points">How students can use Wolkov points</h3>
+<ul>
+<li>Rewriting an exam. <span class="tbd">[TBD: the fee and the deposit]</span></li>
+<li>Coffee with me, in a group or individually. <span class="tbd">[TBD: price]</span></li>
+<li>Interrupting me for 15 minutes at any moment of the educational process, once during the course. <span class="tbd">[TBD: price]</span></li>
+</ul>
+</section>
+<section id="rewriting-an-exam" class="level3">
+<h3 class="anchored" data-anchor-id="rewriting-an-exam">Rewriting an exam</h3>
+<p>A rewrite needs two students and 2N Wolkov points: the rewriter pays a fee of N points, and a backer, who is another student, puts up a deposit of N more points. The backer’s reward is M points, and M is smaller than N. <span class="tbd">[TBD: N and M]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 24%">
+<col style="width: 51%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Who</th>
+<th>Puts in</th>
+<th>If the new result is 60% or more and strictly better than the last one</th>
+<th>Otherwise</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Rewriter</td>
+<td>A fee of N points, spent in any case</td>
+<td>The new result counts.</td>
+<td>The new result counts.</td>
+</tr>
+<tr class="even">
+<td>Backer</td>
+<td>A deposit of N more points</td>
+<td>The deposit is returned, with a reward of M points.</td>
+<td>The deposit is lost.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A rewrite without a backer is not possible. The deposit cannot come from the rewriter, even with 2N points on the rewriter’s account.</li>
+<li>The last result always counts, also when it is worse than the earlier one.</li>
+<li>An equal result loses the deposit.</li>
+<li>A rewrite is written at a later exam slot and takes one of the two places of that slot.</li>
+</ul>
+<p>An exam is always a risk, and a rewrite does not make it safer. The backer has a reason to help the rewriter prepare.</p>
+<p><span class="tbd">[TBD: how the rewriter pays the fee and how the backer makes the deposit, and how both are recorded: a form, e-mail or another way]</span></p>
+</section>
+<section id="rewrite-flow" class="level3 page-columns page-full">
+<h3 class="anchored" data-anchor-id="rewrite-flow">Rewrite flow</h3>
+<p>The diagram shows the way from the decision to rewrite an exam to its result.</p>
+<div class="cell page-columns page-full" data-layout-align="default">
+<div class="cell-output-display column-page-right">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+    start(["I want to rewrite the exam on a track for Wolkov points"])
+    fee{{"Do I have N Wolkov points of my own to pay the fee?"}}
+    nofee["I cannot rewrite yet. I can earn points or receive a transfer from a coursemate"]
+    backer{{"Has another student agreed to deposit N more Wolkov points for me, in addition to my fee?"}}
+    nobacker["I cannot rewrite. The deposit must come from another student, even if I have 2N points myself"]
+    limit{{"Will this be at most my second track at this exam slot?"}}
+    later["I move the rewrite to a later exam slot"]
+    form{{"Have I filled in the exam form? *"}}
+    noform["I am not admitted to the exam on this track"]
+    pay["I pay my fee of N points and my backer deposits N points of their own: 2N points in total. My fee is not returned"]
+    write["I write the exam again"]
+    res{{"Is the new result 60% or more and strictly better than my last result?"}}
+    bad["The new result counts, also if it is worse. My backer loses the deposit"]
+    marks["The pass mark of 60% and the Capstone Project mark of 80% apply to the new result"]
+    good["The new result counts. My backer gets the deposit back and a reward of M points"]
+
+    start --&gt; fee
+    fee -- no --&gt; nofee
+    fee -- yes --&gt; backer
+    backer -- no --&gt; nobacker
+    backer -- yes --&gt; limit
+    limit -- no --&gt; later
+    limit -- yes --&gt; form
+    form -- no --&gt; noform
+    form -- yes --&gt; pay
+    pay --&gt; write
+    write --&gt; res
+    res -- no --&gt; bad
+    bad --&gt; marks
+    res -- yes --&gt; good
+    good --&gt; marks
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>* The form is needed so that a room of the right size can be booked.</p>
+</section>
+<section id="backer-flow" class="level3">
+<h3 class="anchored" data-anchor-id="backer-flow">Backer flow</h3>
+<p>The same rewrite seen by the backer, the student who puts up the deposit.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+    start(["I want to back a coursemate's rewrite with a deposit of Wolkov points"])
+    own{{"Do I have N Wolkov points of my own for the deposit?"}}
+    noown["I cannot back the rewrite yet. I can earn points or receive a transfer from a coursemate"]
+    fee{{"Does my coursemate have N points of their own to pay the fee?"}}
+    nofee["The rewrite cannot take place. My deposit does not replace the fee: 2N points are needed in total"]
+    deposit["I deposit N points. They are held until the result of the rewrite"]
+    help["I can help my coursemate prepare: my deposit depends on the result"]
+    write["My coursemate writes the exam again"]
+    res{{"Is the new result 60% or more and strictly better than the last result?"}}
+    bad["I lose my deposit of N points"]
+    good["I get my N points back and a reward of M points"]
+
+    start --&gt; own
+    own -- no --&gt; noown
+    own -- yes --&gt; fee
+    fee -- no --&gt; nofee
+    fee -- yes --&gt; deposit
+    deposit --&gt; help
+    help --&gt; write
+    write --&gt; res
+    res -- no --&gt; bad
+    res -- yes --&gt; good
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="how-students-can-transfer-wolkov-points" class="level3">
+<h3 class="anchored" data-anchor-id="how-students-can-transfer-wolkov-points">How students can transfer Wolkov points</h3>
+<p>The points a student owns belong to the student. A student can transfer points to a coursemate with a 25% fee, rounded up to a whole point.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Sent</th>
+<th>Fee</th>
+<th>Received</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>2</td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<p><span class="tbd">[TBD: how a student requests a transfer and how it is recorded: a form, e-mail or another way]</span></p>
+</section>
+</section>
+<section id="academic-integrity-warning" class="level2">
+<h2 class="anchored" data-anchor-id="academic-integrity-warning">Academic Integrity Warning</h2>
+<p>Academic integrity is highly valued by the KSE community and its vast majority of students. We do not tolerate plagiarism and cheating. Very competitive essence of the program calls for absolutely equal treatment of all students. Even a single case of violation of academic integrity is a serious misdemeanor which may lead to unjust redistribution of grades and, consequently, overall rankings, possible grants, fee reductions and other merit-based awards. The minimum penalty for a student caught cheating or plagiarizing during any practical task, a presentation or group and final projects will be a zero for this assignment with the consecutive decrease of the final course grade by at least one letter-grade. Repetitive violation of academic integrity may lead to the dismissal of the student from KSE. By enrolling in this course, students affirm that they are familiar with the KSE Code of Academic Integrity.</p>
+<section id="ai-tools-usage-policy" class="level3">
+<h3 class="anchored" data-anchor-id="ai-tools-usage-policy">AI Tools usage policy</h3>
+<ol type="1">
+<li><strong>Scope:</strong> any generative AI tool: chat assistants, code assistants and agents.</li>
+<li><strong>Study and homework:</strong> AI tools can be used to study the material and to work on the homework. The originality of homework is not checked, because it cannot be checked, and for the same reason homework gives no academic points. The exam is written without tools and shows the real level.</li>
+<li><strong>Exams:</strong> AI tools and devices of any kind are prohibited.</li>
+<li><strong>Capstone Projects:</strong> moderate use of AI tools is allowed. Every member of a team answers questions about any part of the project at the defence. <span class="tbd">[TBD: what moderate use means, and how AI use is disclosed]</span></li>
+<li><strong>Penalties for non-compliance:</strong> the use of an AI tool or a device at an exam gives 0 points for that exam. <span class="tbd">[TBD: the consequence of a second violation, to agree with the faculty office]</span></li>
+</ol>
+
+
+</section>
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script>
+// Keep diagram text readable: never shrink a diagram below 65% of its natural size.
+// A diagram wider than the page then scrolls sideways inside its own box.
+(function () {
+  function fit() {
+    document.querySelectorAll('.cell-output-display svg[id^="mermaid"]').forEach(function (svg) {
+      var box = svg.viewBox && svg.viewBox.baseVal;
+      if (box && box.width) {
+        svg.style.minWidth = Math.round(box.width * 0.65) + 'px';
+      }
+    });
+  }
+  var tries = 0;
+  var timer = setInterval(function () {
+    fit();
+    if (++tries > 20) clearInterval(timer);
+  }, 300);
+  window.addEventListener('load', fit);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./index.html" class="pagination-link" aria-label="Welcome">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Welcome</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./opening/01-historical-overview.html" class="pagination-link" aria-label="Proofs and computations: a short history">
+        <span class="nav-page-text">Proofs and computations: a short history</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Igor Wolkov<br>Kyiv School of Economics · Computer Science Department · 2026/2027</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
