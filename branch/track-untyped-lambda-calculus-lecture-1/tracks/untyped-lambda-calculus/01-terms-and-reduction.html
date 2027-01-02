@@ -667,10 +667,14 @@ window.Quarto = {
 <p>The <a href="../../opening/01-historical-overview.html#let-us-calculate">historical overview</a> began with Leibniz, who hoped that two people who disagree would one day take their pens and say: let us calculate. The standard introduction to the subject of this track, by Henk Barendregt and Erik Barendsen, begins with the same man, and it finds two wishes in his plan. The first is a universal language in which every problem can be stated. The second is a method that decides every problem that is stated in it.</p>
 <p>For the problems of mathematics the first wish came true, with set theory written in the language of logic. The second one became a question with a long German name, the <em>Entscheidungsproblem</em>: is there such a method? In 1936 Alonzo Church and Alan Turing showed, independently of each other, that there is none.</p>
 <p>Think for a moment about what they had to do. Whoever claims that there <em>is</em> a method can simply present it. Whoever claims that there is <em>none</em> has to speak about all methods, also about those that nobody has invented yet. So both of them first had to say what a method is. Turing looked at a person who calculates with pencil and paper, and made a machine of what he saw. Church already had something else: a notation for functions.</p>
-<p>You know this notation. Here it is in Python.</p>
+<p>You know this notation. Here it is in our two languages.</p>
+<p><strong>Python</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>f <span class="op">=</span> <span class="kw">lambda</span> x: <span class="dv">2</span> <span class="op">*</span> x <span class="op">+</span> <span class="dv">1</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(f(<span class="dv">3</span>))                         <span class="co"># 7</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The word <code>lambda</code> is the name of the Greek letter λ. On paper, Church’s function is <span class="math inline">\(\lambda x.\, 2 \cdot x + 1\)</span>: the function that takes <span class="math inline">\(x\)</span> and returns <span class="math inline">\(2 \cdot x + 1\)</span>. How do we find its value for the argument <span class="math inline">\(3\)</span>? We take what stands after the dot, write <span class="math inline">\(3\)</span> in the place of <span class="math inline">\(x\)</span>, and get <span class="math inline">\(2 \cdot 3 + 1\)</span>.</p>
+<p><strong>Lean 4</strong></p>
+<pre class="lean"><code>def f := fun x =&gt; 2 * x + 1
+#eval f 3                           -- 7</code></pre>
+<p>The word <code>lambda</code> is the name of the Greek letter λ, and in Lean 4 you may write <code>λ</code> itself in the place of <code>fun</code>. On paper, Church’s function is <span class="math inline">\(\lambda x.\, 2 \cdot x + 1\)</span>: the function that takes <span class="math inline">\(x\)</span> and returns <span class="math inline">\(2 \cdot x + 1\)</span>. How do we find its value for the argument <span class="math inline">\(3\)</span>? We take what stands after the dot, write <span class="math inline">\(3\)</span> in the place of <span class="math inline">\(x\)</span>, and get <span class="math inline">\(2 \cdot 3 + 1\)</span>.</p>
 <p>That is all there is to it. And Church proposed that this is what <em>calculating</em> means. Whatever can be calculated at all can be calculated with functions that are written in this way, and with this one rule.</p>
 </section>
 <section id="a-name-that-does-not-matter" class="level2">
@@ -714,21 +718,32 @@ window.Quarto = {
 <section id="take-the-numbers-away" class="level2">
 <h2 class="anchored" data-anchor-id="take-the-numbers-away">Take the numbers away</h2>
 <p><span class="label required">Required</span></p>
-<p>Take a small Python function, <code>lambda x: 2 * x + 1</code>, and let us remove things from it. First the numbers <code>2</code> and <code>1</code>. Then <code>+</code> and <code>*</code>, because without numbers there is nothing to add. What is left? Names such as <code>x</code>, the word <code>lambda</code>, and one more thing that is easy to forget: a function can be <em>called</em>. Here are three functions that need nothing else.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">lambda</span> x: x                         <span class="co"># take x and return it</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">lambda</span> x: <span class="kw">lambda</span> y: x               <span class="co"># take x, then take y, and return x</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">lambda</span> g: <span class="kw">lambda</span> x: g(g(x))         <span class="co"># take g, then take x, and do g twice</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Take a small function, <code>lambda x: 2 * x + 1</code> in Python or <code>fun x =&gt; 2 * x + 1</code> in Lean 4, and let us remove things from it. First the numbers <code>2</code> and <code>1</code>. Then <code>+</code> and <code>*</code>, because without numbers there is nothing to add. What is left? Names such as <code>x</code>, the word <code>lambda</code> or <code>fun</code>, and one more thing that is easy to forget: a function can be <em>called</em>. Here are three functions that need nothing else.</p>
+<p><strong>Python</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">lambda</span> x: x                         <span class="co"># take x and return it</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">lambda</span> x: <span class="kw">lambda</span> y: x               <span class="co"># take x, then take y, and return x</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">lambda</span> g: <span class="kw">lambda</span> x: g(g(x))         <span class="co"># take g, then take x, and do g twice</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Lean 4</strong></p>
+<pre class="lean"><code>-- take x and return it
+example {α : Type} : α → α := fun x =&gt; x
+-- take x, then take y, and return x
+example {α β : Type} : α → β → α := fun x =&gt; fun y =&gt; x
+-- take g, then take x, and do g twice
+example {α : Type} : (α → α) → α → α := fun g =&gt; fun x =&gt; g (g x)</code></pre>
+<p>In Lean 4 the three functions stand after the sign <code>:=</code>, and before it stand their types. In this track we throw the types away too. That is why it is called <em>untyped</em>. (Lean warns us that the second function does not use its <code>y</code>. It is right, and here we want it so.)</p>
 <p>So we have three ways to write an expression.</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
 </colgroup>
 <thead>
 <tr class="header">
 <th></th>
 <th>In Python</th>
+<th>In Lean 4</th>
 <th>On paper</th>
 </tr>
 </thead>
@@ -736,16 +751,19 @@ window.Quarto = {
 <tr class="odd">
 <td>a <strong>variable</strong></td>
 <td><code>x</code></td>
+<td><code>x</code></td>
 <td><span class="math inline">\(x\)</span></td>
 </tr>
 <tr class="even">
 <td>an <strong>application</strong>: a function is given an argument</td>
 <td><code>g(x)</code></td>
+<td><code>g x</code></td>
 <td><span class="math inline">\(g\, x\)</span></td>
 </tr>
 <tr class="odd">
 <td>an <strong>abstraction</strong>: a function is made</td>
 <td><code>lambda x: …</code></td>
+<td><code>fun x =&gt; …</code></td>
 <td><span class="math inline">\(\lambda x.\, \ldots\)</span></td>
 </tr>
 </tbody>
@@ -767,7 +785,9 @@ window.Quarto = {
 <p><span class="label required">Required</span></p>
 <p>The expressions of the λ-calculus are called <strong>λ-terms</strong>, or simply <em>terms</em>. To deal with functions, say Nederpelt and Geuvers, one needs “two <em>construction principles</em> and one <em>evaluation rule</em>” (p.&nbsp;2). The rule has to wait. First we construct.</p>
 <p>The first principle is <strong>application</strong>. <span class="math inline">\(F A\)</span> is the function <span class="math inline">\(F\)</span> applied to the argument <span class="math inline">\(A\)</span>. As in Lean 4, we write no brackets around the argument. <span class="math inline">\(F\)</span> and <span class="math inline">\(A\)</span> are both terms, and nothing in them says “I am a function” or “I am a value”. So every term may be applied to every term. We may even write <span class="math inline">\(F F\)</span>, a function applied to itself. Does this look absurd? Python has a function <code>callable</code>, which tells us whether a thing can be called. Is <code>callable</code> callable?</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">callable</span>(<span class="bu">callable</span>))           <span class="co"># True</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">callable</span>(<span class="bu">callable</span>))           <span class="co"># True</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Lean 4 has no such function. There the <em>type</em> of a thing says whether it can be applied, and so the question is answered before the program runs. But in Lean 4 too there is a function that can be applied to itself: <code>id</code>, which returns whatever it is given. So <code>id id</code> is <code>id</code> once more.</p>
+<pre class="lean"><code>#eval (id id) 5                     -- 5</code></pre>
 <p>The second principle is <strong>abstraction</strong>. If <span class="math inline">\(M\)</span> is a term, then <span class="math inline">\(\lambda x.\, M\)</span> is the function that takes <span class="math inline">\(x\)</span> and returns <span class="math inline">\(M\)</span>. The part <span class="math inline">\(M\)</span> is called the <strong>body</strong> of the abstraction. Usually <span class="math inline">\(x\)</span> occurs in it, but this is not necessary.</p>
 <p>An abstraction takes exactly one argument. What do we do if a function needs two? You have known the answer since <a href="../../tracks/algebraic-data-types/04-lean-1-functions-and-pattern-matching.html#a-function-that-is-still-waiting">Lean 1</a>: a function of two arguments is a function that returns a function. It takes the first argument, and what it returns is still waiting for the second. The idea is Moses Schönfinkel’s, and it is called <em>currying</em> after Haskell Curry. The <a href="../../opening/01-historical-overview.html#two-more-roads">historical overview</a> tells the story.</p>
 <p>In the following definition <span class="math inline">\(x\)</span> stands for any variable, and <span class="math inline">\(M\)</span> and <span class="math inline">\(N\)</span> stand for any terms.</p>
@@ -952,38 +972,38 @@ F M_1 M_2 \cdots M_n &amp;\equiv (\cdots((F M_1) M_2) \cdots M_n), \\
 <p>From here on most definitions come twice, once for paper and once as a program. The exam is written on paper. The programs are there because they leave nothing vague, and because in your homework you will build such an interpreter yourself.</p>
 <p>So let us write the definition of a term down for the computer. Three clauses, three constructors.</p>
 <p><strong>Python</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections.abc <span class="im">import</span> Callable</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dataclasses <span class="im">import</span> dataclass</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> functools <span class="im">import</span> <span class="bu">reduce</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> typing <span class="im">import</span> assert_never</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Var:</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    name: <span class="bu">str</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> App:</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    fn: <span class="st">"Term"</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    arg: <span class="st">"Term"</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Abs:</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    param: <span class="bu">str</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    body: <span class="st">"Term"</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> Term <span class="op">=</span> Var <span class="op">|</span> App <span class="op">|</span> Abs</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> app(fn: Term, <span class="op">*</span>args: Term) <span class="op">-&gt;</span> Term:         <span class="co"># app(F, M, N) is F M N</span></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">reduce</span>(App, args, fn)</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> lam(names: <span class="bu">str</span>, body: Term) <span class="op">-&gt;</span> Term:        <span class="co"># lam("x y", M) is λxy.M</span></span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    backwards <span class="op">=</span> <span class="bu">reversed</span>(names.split())</span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">reduce</span>(<span class="kw">lambda</span> inner, name: Abs(name, inner), backwards, body)</span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>x, y, z, w <span class="op">=</span> Var(<span class="st">"x"</span>), Var(<span class="st">"y"</span>), Var(<span class="st">"z"</span>), Var(<span class="st">"w"</span>)</span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>example <span class="op">=</span> app(lam(<span class="st">"x y"</span>, app(y, x)), z, w)</span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(example <span class="op">==</span> App(App(Abs(<span class="st">"x"</span>, Abs(<span class="st">"y"</span>, App(y, x))), z), w))     <span class="co"># True</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections.abc <span class="im">import</span> Callable</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dataclasses <span class="im">import</span> dataclass</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> functools <span class="im">import</span> <span class="bu">reduce</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> typing <span class="im">import</span> assert_never</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Var:</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    name: <span class="bu">str</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> App:</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    fn: <span class="st">"Term"</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    arg: <span class="st">"Term"</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Abs:</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    param: <span class="bu">str</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    body: <span class="st">"Term"</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> Term <span class="op">=</span> Var <span class="op">|</span> App <span class="op">|</span> Abs</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> app(fn: Term, <span class="op">*</span>args: Term) <span class="op">-&gt;</span> Term:         <span class="co"># app(F, M, N) is F M N</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">reduce</span>(App, args, fn)</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> lam(names: <span class="bu">str</span>, body: Term) <span class="op">-&gt;</span> Term:        <span class="co"># lam("x y", M) is λxy.M</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    backwards <span class="op">=</span> <span class="bu">reversed</span>(names.split())</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">reduce</span>(<span class="kw">lambda</span> inner, name: Abs(name, inner), backwards, body)</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>x, y, z, w <span class="op">=</span> Var(<span class="st">"x"</span>), Var(<span class="st">"y"</span>), Var(<span class="st">"z"</span>), Var(<span class="st">"w"</span>)</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>sample <span class="op">=</span> app(lam(<span class="st">"x y"</span>, app(y, x)), z, w)</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sample <span class="op">==</span> App(App(Abs(<span class="st">"x"</span>, Abs(<span class="st">"y"</span>, App(y, x))), z), w))      <span class="co"># True</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Lean 4</strong></p>
 <pre class="lean"><code>inductive Term where
   | var (name : String)
@@ -999,29 +1019,30 @@ instance : Coe String Term where        -- lets us write "x" for var "x"
 def apps (fn : Term) (args : List Term) : Term := args.foldl app fn
 def lam (names : List String) (body : Term) : Term := names.foldr abs body
 
-def sample := apps (lam ["x", "y"] (app "y" "x")) ["z", "w"]</code></pre>
+def sample := apps (lam ["x", "y"] (app "y" "x")) ["z", "w"]
+#eval sample == app (app (abs "x" (abs "y" (app "y" "x"))) "z") "w"     -- true</code></pre>
 <p>The two small helpers are the two abbreviations of Convention 1.2, and they are old friends. Application is grouped to the left, so it is a fold from the left. Abstraction is grouped to the right, so it is a <a href="../../tracks/algebraic-data-types/06-lean-3-higher-order-functions.html#fold">fold</a> from the right. (Python’s <code>reduce</code> folds only from the left. That is why <code>lam</code> first turns the list of names round.)</p>
 <p>Here we must be careful with two levels that are easily confused. <code>Abs("x", Var("x"))</code> is a piece of <em>data</em>, like a list or a tree. We can look inside it, but Python cannot call it. <code>lambda x: x</code> is a function of Python. Python can call it, but we cannot take it apart with <code>match</code>. Today we write programs <em>about</em> λ-terms, and so our terms are data.</p>
 <p>A term that is printed as a pile of constructors is no better than the official syntax. So our first function prints a term as we write it. It follows the convention, and puts a space between two names, because in a program a name may have more than one letter.</p>
 <p><strong>Python</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show(t: Term) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> t:</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Var(name):</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> name</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(fn, arg):</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>            left <span class="op">=</span> <span class="ss">f"(</span><span class="sc">{</span>show(fn)<span class="sc">}</span><span class="ss">)"</span> <span class="cf">if</span> <span class="bu">isinstance</span>(fn, Abs) <span class="cf">else</span> show(fn)</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>            right <span class="op">=</span> show(arg) <span class="cf">if</span> <span class="bu">isinstance</span>(arg, Var) <span class="cf">else</span> <span class="ss">f"(</span><span class="sc">{</span>show(arg)<span class="sc">}</span><span class="ss">)"</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="ss">f"</span><span class="sc">{</span>left<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>right<span class="sc">}</span><span class="ss">"</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(param, Abs() <span class="im">as</span> inner):        <span class="co"># λx. λy. becomes λx y.</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="ss">f"λ</span><span class="sc">{</span>param<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>show(inner)[<span class="dv">1</span>:]<span class="sc">}</span><span class="ss">"</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(param, body):</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="ss">f"λ</span><span class="sc">{</span>param<span class="sc">}</span><span class="ss">. </span><span class="sc">{</span>show(body)<span class="sc">}</span><span class="ss">"</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> _:</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>            assert_never(t)</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(example))                                <span class="co"># (λx y. y x) z w</span></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(App(x, App(y, z))))                      <span class="co"># x (y z)</span></span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(App(App(x, y), z)))                      <span class="co"># x y z</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show(t: Term) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> t:</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Var(name):</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> name</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(fn, arg):</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>            left <span class="op">=</span> <span class="ss">f"(</span><span class="sc">{</span>show(fn)<span class="sc">}</span><span class="ss">)"</span> <span class="cf">if</span> <span class="bu">isinstance</span>(fn, Abs) <span class="cf">else</span> show(fn)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>            right <span class="op">=</span> show(arg) <span class="cf">if</span> <span class="bu">isinstance</span>(arg, Var) <span class="cf">else</span> <span class="ss">f"(</span><span class="sc">{</span>show(arg)<span class="sc">}</span><span class="ss">)"</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="ss">f"</span><span class="sc">{</span>left<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>right<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(param, Abs() <span class="im">as</span> inner):        <span class="co"># λx. λy. becomes λx y.</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="ss">f"λ</span><span class="sc">{</span>param<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>show(inner)[<span class="dv">1</span>:]<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(param, body):</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="ss">f"λ</span><span class="sc">{</span>param<span class="sc">}</span><span class="ss">. </span><span class="sc">{</span>show(body)<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> _:</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>            assert_never(t)</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(sample))                                 <span class="co"># (λx y. y x) z w</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(App(x, App(y, z))))                      <span class="co"># x (y z)</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(App(App(x, y), z)))                      <span class="co"># x y z</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Lean 4</strong></p>
 <pre class="lean"><code>def Term.toText : Term → String
   | var name =&gt; name
@@ -1208,14 +1229,18 @@ instance : Repr Term where              -- now #eval prints terms in this way
 <p>There is a simple test. Put a value in the place of the variable. “It does not make sense to substitute 7 for <span class="math inline">\(x\)</span>: <span class="math inline">\(\int_a^b f(7, y)\, d7\)</span>,” write Barendregt and Barendsen, “but substitution for <span class="math inline">\(y\)</span> makes sense: <span class="math inline">\(\int_a^b f(x, 7)\, dx\)</span>” (p.&nbsp;7). Nobody can say what <span class="math inline">\(d7\)</span> should be.</p>
 <p>A free variable gets its meaning from somewhere else. In a program it must get one, and if it does not, this is a mistake. Both of our languages notice it, but not at the same moment.</p>
 <p><strong>Python</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">10</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>add_n <span class="op">=</span> <span class="kw">lambda</span> x: x <span class="op">+</span> n</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(add_n(<span class="dv">1</span>))                     <span class="co"># 11</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>add_m <span class="op">=</span> <span class="kw">lambda</span> x: x <span class="op">+</span> m             <span class="co"># mypy: error</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">10</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>add_n <span class="op">=</span> <span class="kw">lambda</span> x: x <span class="op">+</span> n</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(add_n(<span class="dv">1</span>))                     <span class="co"># 11</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>add_m <span class="op">=</span> <span class="kw">lambda</span> x: x <span class="op">+</span> m             <span class="co"># mypy: error</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>mypy objects to the last line, but Python itself does not complain yet. Only when somebody calls <code>add_m(1)</code> does Python say <code>NameError: name 'm' is not defined</code>.</p>
 <p><strong>Lean 4</strong></p>
-<pre class="lean"><code>#check fun x =&gt; x + m               -- compilation error: unknown identifier</code></pre>
+<pre class="lean"><code>def n := 10
+def addN := fun x =&gt; x + n
+#eval addN 1                        -- 11
+
+def addM := fun x =&gt; x + m          -- compilation error: unknown identifier</code></pre>
 <p>In the λ-calculus a free variable is not a mistake. It stands for something about which we know nothing, like a letter in a formula.</p>
 <p>One variable can play both parts in the same term. In <span class="math inline">\(x(\lambda x.\, xy)\)</span> the first <span class="math inline">\(x\)</span> comes from outside, and the last <span class="math inline">\(x\)</span> is the parameter of the function. They have the same name, and nothing else in common. So “free” and “bound” are not properties of a letter, but of a letter <em>at a certain place</em>. We speak of the <strong>occurrences</strong> of a variable. There are three kinds.</p>
 <ul>
@@ -1267,19 +1292,19 @@ instance : Repr Term where              -- now #eval prints terms in this way
 </div>
 </div>
 <p><strong>Python</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> free_vars(t: Term) <span class="op">-&gt;</span> <span class="bu">frozenset</span>[<span class="bu">str</span>]:</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> t:</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Var(name):</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="bu">frozenset</span>({name})</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(fn, arg):</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> free_vars(fn) <span class="op">|</span> free_vars(arg)</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(param, body):</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> free_vars(body) <span class="op">-</span> {param}</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> _:</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>            assert_never(t)</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>sample <span class="op">=</span> lam(<span class="st">"x"</span>, app(x, lam(<span class="st">"y"</span>, app(y, z)), x))</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(free_vars(sample))            <span class="co"># frozenset({'z'})</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> free_vars(t: Term) <span class="op">-&gt;</span> <span class="bu">frozenset</span>[<span class="bu">str</span>]:</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> t:</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Var(name):</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="bu">frozenset</span>({name})</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(fn, arg):</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> free_vars(fn) <span class="op">|</span> free_vars(arg)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(param, body):</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> free_vars(body) <span class="op">-</span> {param}</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> _:</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>            assert_never(t)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>sample2 <span class="op">=</span> lam(<span class="st">"x"</span>, app(x, lam(<span class="st">"y"</span>, app(y, z)), x))</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(free_vars(sample2))           <span class="co"># frozenset({'z'})</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Lean 4</strong></p>
 <pre class="lean"><code>def Term.freeVars : Term → List String
   | var name =&gt; [name]
@@ -1289,12 +1314,19 @@ instance : Repr Term where              -- now #eval prints terms in this way
 def sample2 := lam ["x"] (apps "x" [lam ["y"] (app "y" "z"), "x"])
 #eval sample2.freeVars              -- ["z"]</code></pre>
 <p>(In Lean 4, <code>(· != param)</code> is short for <code>fun name =&gt; name != param</code>. Here we use a <code>frozenset</code>, and in Lean 4 a list in which a name may stand twice. In your homework the sets will be <a href="../../tracks/algebraic-data-types/05-lean-2-the-set-as-a-tree.html">your own</a>.)</p>
-<p>And if the same name is bound twice? Then an occurrence belongs to the <em>nearest</em> λ with its name that stands around it. Programmers call this <em>shadowing</em>, and Python has the same rule:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> shadow(x: <span class="bu">int</span>) <span class="op">-&gt;</span> <span class="bu">int</span>:</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    add_one <span class="op">=</span> <span class="kw">lambda</span> x: x <span class="op">+</span> <span class="dv">1</span>       <span class="co"># a new x</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> add_one(x <span class="op">*</span> <span class="dv">10</span>)</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(shadow(<span class="dv">5</span>))                    <span class="co"># 51</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>And if the same name is bound twice? Then an occurrence belongs to the <em>nearest</em> λ with its name that stands around it. Programmers call this <em>shadowing</em>, and both of our languages have the same rule.</p>
+<p><strong>Python</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> shadow(x: <span class="bu">int</span>) <span class="op">-&gt;</span> <span class="bu">int</span>:</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    add_one <span class="op">=</span> <span class="kw">lambda</span> x: x <span class="op">+</span> <span class="dv">1</span>       <span class="co"># a new x</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> add_one(x <span class="op">*</span> <span class="dv">10</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(shadow(<span class="dv">5</span>))                    <span class="co"># 51</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Lean 4</strong></p>
+<pre class="lean"><code>def shadow (x : Nat) : Nat :=
+  let addOne := fun x =&gt; x + 1      -- a new x
+  addOne (x * 10)
+
+#eval shadow 5                      -- 51</code></pre>
 <p>The <code>x</code> in <code>x * 10</code> is the outer one, <span class="math inline">\(5\)</span>. The <code>x</code> in <code>x + 1</code> is the inner one, <span class="math inline">\(50\)</span>. (We shall avoid such terms, and soon we shall have the right to do so.)</p>
 <div class="callout callout-style-default callout-caution no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -1487,26 +1519,26 @@ def sample2 := lam ["x"] (apps "x" [lam ["y"] (app "y" "z"), "x"])
 </div>
 <p>A program can do the same as we do with the arrows. It walks through both terms at once, and keeps a list of the pairs of binders that it has passed.</p>
 <p><strong>Python</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> Pairs <span class="op">=</span> <span class="bu">tuple</span>[<span class="bu">tuple</span>[<span class="bu">str</span>, <span class="bu">str</span>], ...]</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> same(s: Term, t: Term, pairs: Pairs <span class="op">=</span> ()) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Is s ≡ t? The pairs are the binders around us, the nearest first."""</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> s, t:</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Var(a), Var(b):</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> left, right <span class="kw">in</span> pairs:</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> a <span class="op">==</span> left <span class="kw">or</span> b <span class="op">==</span> right:         <span class="co"># the nearest λ that binds one</span></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">return</span> a <span class="op">==</span> left <span class="kw">and</span> b <span class="op">==</span> right     <span class="co"># must bind the other too</span></span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> a <span class="op">==</span> b                           <span class="co"># both are free</span></span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(f1, a1), App(f2, a2):</span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> same(f1, f2, pairs) <span class="kw">and</span> same(a1, a2, pairs)</span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(left, body1), Abs(right, body2):</span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> same(body1, body2, ((left, right), <span class="op">*</span>pairs))</span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> _:</span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">False</span></span>
-<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>term <span class="op">=</span> lam(<span class="st">"x"</span>, app(x, lam(<span class="st">"y"</span>, app(x, z))))</span>
-<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(same(term, lam(<span class="st">"y"</span>, app(y, lam(<span class="st">"x"</span>, app(y, z))))))        <span class="co"># True</span></span>
-<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(same(term, lam(<span class="st">"x"</span>, app(x, lam(<span class="st">"x"</span>, app(x, z))))))        <span class="co"># False</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> Pairs <span class="op">=</span> <span class="bu">tuple</span>[<span class="bu">tuple</span>[<span class="bu">str</span>, <span class="bu">str</span>], ...]</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> same(s: Term, t: Term, pairs: Pairs <span class="op">=</span> ()) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Is s ≡ t? The pairs are the binders around us, the nearest first."""</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> s, t:</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Var(a), Var(b):</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> left, right <span class="kw">in</span> pairs:</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> a <span class="op">==</span> left <span class="kw">or</span> b <span class="op">==</span> right:         <span class="co"># the nearest λ that binds one</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">return</span> a <span class="op">==</span> left <span class="kw">and</span> b <span class="op">==</span> right     <span class="co"># must bind the other too</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> a <span class="op">==</span> b                           <span class="co"># both are free</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(f1, a1), App(f2, a2):</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> same(f1, f2, pairs) <span class="kw">and</span> same(a1, a2, pairs)</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(left, body1), Abs(right, body2):</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> same(body1, body2, ((left, right), <span class="op">*</span>pairs))</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> _:</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>term <span class="op">=</span> lam(<span class="st">"x"</span>, app(x, lam(<span class="st">"y"</span>, app(x, z))))</span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(same(term, lam(<span class="st">"y"</span>, app(y, lam(<span class="st">"x"</span>, app(y, z))))))        <span class="co"># True</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(same(term, lam(<span class="st">"x"</span>, app(x, lam(<span class="st">"x"</span>, app(x, z))))))        <span class="co"># False</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Lean 4</strong></p>
 <pre class="lean"><code>def Term.same (s t : Term) (pairs : List (String × String) := []) : Bool :=
   match s, t with
@@ -1578,13 +1610,21 @@ def term := lam ["x"] (app "x" (lam ["y"] (app "x" "z")))
 <p><span class="math display">\[(\lambda y.\, yx)[x := xy] \quad \text{“} {\equiv} \text{”} \quad \lambda y.\, y(xy). \qquad \textbf{Wrong!}\]</span></p>
 <p>What has happened? The <span class="math inline">\(y\)</span> in <span class="math inline">\(xy\)</span> was a stranger from outside. We have carried it into the body of a function whose parameter is called <span class="math inline">\(y\)</span> too. And now it means this parameter. The <span class="math inline">\(\lambda y\)</span> has <strong>captured</strong> it.</p>
 <p>With numbers the same accident looks like this.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="dv">100</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>add <span class="op">=</span> <span class="kw">lambda</span> a: <span class="kw">lambda</span> b: a <span class="op">+</span> b     <span class="co"># take a, then take b, and add them</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(add(b)(<span class="dv">1</span>))                    <span class="co"># 101: a hundred and one, of course</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>wrong <span class="op">=</span> <span class="kw">lambda</span> b: b <span class="op">+</span> b             <span class="co"># the letter a replaced by the letter b</span></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(wrong(<span class="dv">1</span>))                     <span class="co"># 2</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Python does not fall into this trap. It does not replace letters in a text. It remembers that <code>a</code> is <span class="math inline">\(100\)</span>. But our rule speaks about replacing, so <em>we</em> have to be careful.</p>
+<p><strong>Python</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="dv">100</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>add <span class="op">=</span> <span class="kw">lambda</span> a: <span class="kw">lambda</span> b: a <span class="op">+</span> b     <span class="co"># take a, then take b, and add them</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(add(b)(<span class="dv">1</span>))                    <span class="co"># 101: a hundred and one, of course</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>wrong <span class="op">=</span> <span class="kw">lambda</span> b: b <span class="op">+</span> b             <span class="co"># the letter a replaced by the letter b</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(wrong(<span class="dv">1</span>))                     <span class="co"># 2</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Lean 4</strong></p>
+<pre class="lean"><code>def b := 100
+def add : Nat → Nat → Nat := fun a =&gt; fun b =&gt; a + b    -- take a, then b, and add
+#eval add b 1                       -- 101
+
+def wrong : Nat → Nat := fun b =&gt; b + b                 -- the letter a replaced by b
+#eval wrong 1                       -- 2</code></pre>
+<p>Neither language falls into this trap. When the program runs, no letters are replaced in a text. Both languages remember that <code>a</code> is <span class="math inline">\(100\)</span>. But our rule speaks about replacing, so <em>we</em> have to be careful.</p>
 <p>The remedy is the small freedom from the last section. The name of a bound variable does not matter. So before we replace anything, we give the bound <span class="math inline">\(y\)</span> another name, and then there is nothing left that could capture:</p>
 <p><span class="math display">\[(\lambda y.\, yx)[x := xy] \equiv (\lambda z.\, zx)[x := xy] \equiv \lambda z.\, z(xy).\]</span></p>
 </section>
@@ -1676,30 +1716,30 @@ y[x := N] &amp;\equiv y, &amp;&amp; \text{if } x \not\equiv y, \\
 <p>“These identifications are done in our mind and not on paper,” write Barendregt and Barendsen about the renaming of bound variables (p.&nbsp;11). This is fine for people. But a program has no mind in which it could do it, and it cannot make an agreement with its input. It has to do the renaming itself.</p>
 <p>So we need fresh names. Our program makes them as the definition of <span class="math inline">\(V\)</span> does, by adding a prime: if <span class="math inline">\(y\)</span> is taken, it tries <span class="math inline">\(y'\)</span>, then <span class="math inline">\(y''\)</span>, and so on.</p>
 <p><strong>Python</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fresh(name: <span class="bu">str</span>, taken: <span class="bu">frozenset</span>[<span class="bu">str</span>]) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fresh(name <span class="op">+</span> <span class="st">"'"</span>, taken) <span class="cf">if</span> name <span class="kw">in</span> taken <span class="cf">else</span> name</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> subst(t: Term, x: <span class="bu">str</span>, n: Term) <span class="op">-&gt;</span> Term:</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""t[x := n]"""</span></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> t:</span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Var(name):</span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> n <span class="cf">if</span> name <span class="op">==</span> x <span class="cf">else</span> t</span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(fn, arg):</span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> App(subst(fn, x, n), subst(arg, x, n))</span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(param, body):</span>
-<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> x <span class="kw">not</span> <span class="kw">in</span> free_vars(t):           <span class="co"># nothing to replace</span></span>
-<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> t</span>
-<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> param <span class="kw">in</span> free_vars(n):           <span class="co"># capture! rename first</span></span>
-<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>                new <span class="op">=</span> fresh(param, free_vars(n) <span class="op">|</span> free_vars(body))</span>
-<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> Abs(new, subst(subst(body, param, Var(new)), x, n))</span>
-<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> Abs(param, subst(body, x, n))</span>
-<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> _:</span>
-<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>            assert_never(t)</span>
-<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>xy, yz <span class="op">=</span> app(x, y), app(y, z)</span>
-<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(subst(lam(<span class="st">"y"</span>, app(y, x)), <span class="st">"x"</span>, xy)))        <span class="co"># λy'. y' (x y)</span></span>
-<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(subst(lam(<span class="st">"x"</span>, app(y, x)), <span class="st">"x"</span>, xy)))        <span class="co"># λx. y x</span></span>
-<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(subst(lam(<span class="st">"y z"</span>, app(x, y, z)), <span class="st">"x"</span>, yz)))   <span class="co"># λy' z'. y z y' z'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fresh(name: <span class="bu">str</span>, taken: <span class="bu">frozenset</span>[<span class="bu">str</span>]) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fresh(name <span class="op">+</span> <span class="st">"'"</span>, taken) <span class="cf">if</span> name <span class="kw">in</span> taken <span class="cf">else</span> name</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> subst(t: Term, x: <span class="bu">str</span>, n: Term) <span class="op">-&gt;</span> Term:</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""t[x := n]"""</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> t:</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Var(name):</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> n <span class="cf">if</span> name <span class="op">==</span> x <span class="cf">else</span> t</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(fn, arg):</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> App(subst(fn, x, n), subst(arg, x, n))</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(param, body):</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> x <span class="kw">not</span> <span class="kw">in</span> free_vars(t):           <span class="co"># nothing to replace</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> t</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> param <span class="kw">in</span> free_vars(n):           <span class="co"># capture! rename first</span></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>                new <span class="op">=</span> fresh(param, free_vars(n) <span class="op">|</span> free_vars(body))</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> Abs(new, subst(subst(body, param, Var(new)), x, n))</span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> Abs(param, subst(body, x, n))</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> _:</span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>            assert_never(t)</span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>xy, yz <span class="op">=</span> app(x, y), app(y, z)</span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(subst(lam(<span class="st">"y"</span>, app(y, x)), <span class="st">"x"</span>, xy)))        <span class="co"># λy'. y' (x y)</span></span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(subst(lam(<span class="st">"x"</span>, app(y, x)), <span class="st">"x"</span>, xy)))        <span class="co"># λx. y x</span></span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(subst(lam(<span class="st">"y z"</span>, app(x, y, z)), <span class="st">"x"</span>, yz)))   <span class="co"># λy' z'. y z y' z'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>These are the four lines of the definition, but the last one has three parts. If <span class="math inline">\(x\)</span> is not free in the term, nothing changes. If the λ would capture a variable, it gets a new name first. This name must be free neither in <code>n</code> nor in the body, because otherwise the new λ would capture something too. And if there is no danger, we simply go on in the body. (For terms on which the variable convention need not hold, substitution was defined in this way by Curry. You find his definition in Barendregt’s large book, Definition C.1, p.&nbsp;578.)</p>
 <p>If we copy this program to Lean 4, Lean asks a question that Python did not ask: why does it come to an end? In the case with the renaming, the program calls itself on the <em>renamed</em> body, and that is not a part of the term that was given. Of course the renamed body is not larger than the old one, and this can be proved. But there is a nicer way. We do not rename first and substitute afterwards. We do both in one walk.</p>
 <p><strong>Lean 4</strong></p>
@@ -2089,10 +2129,10 @@ M = M' \;\Rightarrow\;\; &amp; \lambda x.\, M = \lambda x.\, M'. \quad (\xi)
 </div>
 <p><span class="math inline">\(\mathsf{I}\)</span> returns its argument. <span class="math inline">\(\mathsf{K}\)</span> returns the first of two arguments, and <span class="math inline">\(\mathsf{K}_*\)</span> the second. <span class="math inline">\(\mathsf{S}\)</span> gives its third argument to both of the others. You know <span class="math inline">\(\mathsf{K}\)</span> and <span class="math inline">\(\mathsf{S}\)</span> from the <a href="../../opening/01-historical-overview.html#two-more-roads">historical overview</a>, where they were Schönfinkel’s building blocks. There they were signs with a rule of their own. Here they are ordinary terms, and the rules follow from <span class="math inline">\((\beta)\)</span>.</p>
 <p><strong>Python</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>I <span class="op">=</span> lam(<span class="st">"x"</span>, x)</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>K <span class="op">=</span> lam(<span class="st">"x y"</span>, x)</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>K_STAR <span class="op">=</span> lam(<span class="st">"x y"</span>, y)</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>S <span class="op">=</span> lam(<span class="st">"x y z"</span>, app(x, z, app(y, z)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>I <span class="op">=</span> lam(<span class="st">"x"</span>, x)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>K <span class="op">=</span> lam(<span class="st">"x y"</span>, x)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>K_STAR <span class="op">=</span> lam(<span class="st">"x y"</span>, y)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>S <span class="op">=</span> lam(<span class="st">"x y z"</span>, app(x, z, app(y, z)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Lean 4</strong></p>
 <pre class="lean"><code>def I := lam ["x"] "x"
 def K := lam ["x", "y"] "x"
@@ -2310,21 +2350,23 @@ example : Provable (app K I) KStar :=
 </div>
 </div>
 <p><em>Source: Barendregt and Barendsen, Examples 4.3 and 4.4, p.&nbsp;24.</em></p>
-<p><strong>Python and Lean 4.</strong> As a term, that is, as data, <span class="math inline">\(\Omega\)</span> is as good as any other.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>omega <span class="op">=</span> lam(<span class="st">"x"</span>, app(x, x))</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>Omega <span class="op">=</span> app(omega, omega)</span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(Omega))                  <span class="co"># (λx. x x) (λx. x x)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>As a term, that is, as data, <span class="math inline">\(\Omega\)</span> is as good as any other.</p>
+<p><strong>Python</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>omega <span class="op">=</span> lam(<span class="st">"x"</span>, app(x, x))</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>Omega <span class="op">=</span> app(omega, omega)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(Omega))                  <span class="co"># (λx. x x) (λx. x x)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Lean 4</strong></p>
 <pre class="lean"><code>def omega := lam ["x"] (app "x" "x")
 def Omega := app omega omega
 
 #eval Omega                         -- (λx. x x) (λx. x x)</code></pre>
 <p>But can we write it as a <em>function of the language itself</em>? In Python we can, and then we get what we deserve. Python works for a moment, and gives up.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>apply_to_itself <span class="op">=</span> <span class="kw">lambda</span> f: f(f)</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
-<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    apply_to_itself(apply_to_itself)</span>
-<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">RecursionError</span> <span class="im">as</span> error:</span>
-<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(error)                    <span class="co"># maximum recursion depth exceeded</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>apply_to_itself <span class="op">=</span> <span class="kw">lambda</span> f: f(f)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    apply_to_itself(apply_to_itself)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">RecursionError</span> <span class="im">as</span> error:</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(error)                    <span class="co"># maximum recursion depth exceeded</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Lean 4 does not even let us write the function:</p>
 <pre class="lean"><code>def applyToItself := fun f =&gt; f f   -- compilation error: f is not a function</code></pre>
 <blockquote class="blockquote">
@@ -2371,30 +2413,30 @@ def Omega := app omega omega
 <p>But a term that reduces only to itself need not be a normal form. <span class="math inline">\(\Omega\)</span> reduces only to <span class="math inline">\(\Omega\)</span>, and it is not a normal form at all. It <em>is</em> a redex.</p>
 <p>The program for one step is the definition once more. <code>reducts</code> returns the list of <em>all</em> terms to which a term reduces in one step: the contractum, if the term itself is a redex, and then the steps in the function, and the steps in the argument.</p>
 <p><strong>Python</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> reducts(t: Term) <span class="op">-&gt;</span> <span class="bu">list</span>[Term]:</span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""All terms N with t →β N."""</span></span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> t:</span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Var(_):</span>
-<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> []</span>
-<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(param, body):</span>
-<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> [Abs(param, new) <span class="cf">for</span> new <span class="kw">in</span> reducts(body)]</span>
-<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(fn, arg):</span>
-<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>            here <span class="op">=</span> [subst(fn.body, fn.param, arg)] <span class="cf">if</span> <span class="bu">isinstance</span>(fn, Abs) <span class="cf">else</span> []</span>
-<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>            in_fn <span class="op">=</span> [App(new, arg) <span class="cf">for</span> new <span class="kw">in</span> reducts(fn)]</span>
-<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>            in_arg <span class="op">=</span> [App(fn, new) <span class="cf">for</span> new <span class="kw">in</span> reducts(arg)]</span>
-<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> here <span class="op">+</span> in_fn <span class="op">+</span> in_arg</span>
-<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> _:</span>
-<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>            assert_never(t)</span>
-<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> is_normal(t: Term) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
-<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> reducts(t) <span class="op">==</span> []</span>
-<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>two_redexes <span class="op">=</span> app(lam(<span class="st">"x"</span>, app(lam(<span class="st">"y"</span>, app(y, x)), z)), w)</span>
-<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(two_redexes))                        <span class="co"># (λx. (λy. y x) z) w</span></span>
-<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([show(t) <span class="cf">for</span> t <span class="kw">in</span> reducts(two_redexes)])</span>
-<span id="cb27-22"><a href="#cb27-22" aria-hidden="true" tabindex="-1"></a><span class="co"># ['(λy. y w) z', '(λx. z x) w']</span></span>
-<span id="cb27-23"><a href="#cb27-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reducts(Omega) <span class="op">==</span> [Omega])                <span class="co"># True</span></span>
-<span id="cb27-24"><a href="#cb27-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(is_normal(Omega), is_normal(S))           <span class="co"># False True</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> reducts(t: Term) <span class="op">-&gt;</span> <span class="bu">list</span>[Term]:</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""All terms N with t →β N."""</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> t:</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Var(_):</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> []</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(param, body):</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> [Abs(param, new) <span class="cf">for</span> new <span class="kw">in</span> reducts(body)]</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(fn, arg):</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>            here <span class="op">=</span> [subst(fn.body, fn.param, arg)] <span class="cf">if</span> <span class="bu">isinstance</span>(fn, Abs) <span class="cf">else</span> []</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>            in_fn <span class="op">=</span> [App(new, arg) <span class="cf">for</span> new <span class="kw">in</span> reducts(fn)]</span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>            in_arg <span class="op">=</span> [App(fn, new) <span class="cf">for</span> new <span class="kw">in</span> reducts(arg)]</span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> here <span class="op">+</span> in_fn <span class="op">+</span> in_arg</span>
+<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> _:</span>
+<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a>            assert_never(t)</span>
+<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> is_normal(t: Term) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
+<span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> reducts(t) <span class="op">==</span> []</span>
+<span id="cb32-18"><a href="#cb32-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-19"><a href="#cb32-19" aria-hidden="true" tabindex="-1"></a>two_redexes <span class="op">=</span> app(lam(<span class="st">"x"</span>, app(lam(<span class="st">"y"</span>, app(y, x)), z)), w)</span>
+<span id="cb32-20"><a href="#cb32-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(show(two_redexes))                        <span class="co"># (λx. (λy. y x) z) w</span></span>
+<span id="cb32-21"><a href="#cb32-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([show(t) <span class="cf">for</span> t <span class="kw">in</span> reducts(two_redexes)])</span>
+<span id="cb32-22"><a href="#cb32-22" aria-hidden="true" tabindex="-1"></a><span class="co"># ['(λy. y w) z', '(λx. z x) w']</span></span>
+<span id="cb32-23"><a href="#cb32-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reducts(Omega) <span class="op">==</span> [Omega])                <span class="co"># True</span></span>
+<span id="cb32-24"><a href="#cb32-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(is_normal(Omega), is_normal(S))           <span class="co"># False True</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Lean 4</strong></p>
 <pre class="lean"><code>def Term.reducts : Term → List Term
   | var _ =&gt; []
@@ -2894,33 +2936,33 @@ This exercise needs JavaScript. The same terms are in the list below.
 <p><span class="label required">Required</span></p>
 <p>Now we can finish our program. For each strategy we write a function that does one step, and returns <code>None</code> if there is no redex. Compare the two. They ask the same questions in a different order. <code>outermost</code> looks first whether the term itself is a redex. <code>innermost</code> asks this last.</p>
 <p><strong>Python</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> outermost(t: Term) <span class="op">-&gt;</span> Term <span class="op">|</span> <span class="va">None</span>:</span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> t:</span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(Abs(param, body), arg):        <span class="co"># first: the redex itself</span></span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> subst(body, param, arg)</span>
-<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(fn, arg):</span>
-<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> (new <span class="op">:=</span> outermost(fn)) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
-<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> App(new, arg)</span>
-<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> (new <span class="op">:=</span> outermost(arg)) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
-<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> App(fn, new)</span>
-<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(param, body):</span>
-<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> (new <span class="op">:=</span> outermost(body)) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
-<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> Abs(param, new)</span>
-<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">None</span></span>
-<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> innermost(t: Term) <span class="op">-&gt;</span> Term <span class="op">|</span> <span class="va">None</span>:</span>
-<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> t:</span>
-<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(fn, arg):</span>
-<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> (new <span class="op">:=</span> innermost(fn)) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
-<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> App(new, arg)</span>
-<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> (new <span class="op">:=</span> innermost(arg)) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
-<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> App(fn, new)</span>
-<span id="cb29-22"><a href="#cb29-22" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="bu">isinstance</span>(fn, Abs):             <span class="co"># last: the redex itself</span></span>
-<span id="cb29-23"><a href="#cb29-23" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> subst(fn.body, fn.param, arg)</span>
-<span id="cb29-24"><a href="#cb29-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(param, body):</span>
-<span id="cb29-25"><a href="#cb29-25" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> (new <span class="op">:=</span> innermost(body)) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
-<span id="cb29-26"><a href="#cb29-26" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> Abs(param, new)</span>
-<span id="cb29-27"><a href="#cb29-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">None</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> outermost(t: Term) <span class="op">-&gt;</span> Term <span class="op">|</span> <span class="va">None</span>:</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> t:</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(Abs(param, body), arg):        <span class="co"># first: the redex itself</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> subst(body, param, arg)</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(fn, arg):</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> (new <span class="op">:=</span> outermost(fn)) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> App(new, arg)</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> (new <span class="op">:=</span> outermost(arg)) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> App(fn, new)</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(param, body):</span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> (new <span class="op">:=</span> outermost(body)) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> Abs(param, new)</span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> innermost(t: Term) <span class="op">-&gt;</span> Term <span class="op">|</span> <span class="va">None</span>:</span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> t:</span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> App(fn, arg):</span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> (new <span class="op">:=</span> innermost(fn)) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> App(new, arg)</span>
+<span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> (new <span class="op">:=</span> innermost(arg)) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> App(fn, new)</span>
+<span id="cb34-22"><a href="#cb34-22" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="bu">isinstance</span>(fn, Abs):             <span class="co"># last: the redex itself</span></span>
+<span id="cb34-23"><a href="#cb34-23" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> subst(fn.body, fn.param, arg)</span>
+<span id="cb34-24"><a href="#cb34-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Abs(param, body):</span>
+<span id="cb34-25"><a href="#cb34-25" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> (new <span class="op">:=</span> innermost(body)) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb34-26"><a href="#cb34-26" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> Abs(param, new)</span>
+<span id="cb34-27"><a href="#cb34-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">None</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Lean 4</strong></p>
 <pre class="lean"><code>def Term.outermost : Term → Option Term
   | var _ =&gt; none
@@ -2939,53 +2981,72 @@ def Term.innermost : Term → Option Term
 <p>(In Lean 4, read <code>a &lt;|&gt; b</code> as “<code>a</code>, and if this is <code>none</code>, then <code>b</code>”. In Python, <code>(new := outermost(fn))</code> calculates <code>outermost(fn)</code> and gives the result the name <code>new</code>. This sign has nothing to do with our <span class="math inline">\([x := N]\)</span>.)</p>
 <p>To <em>normalize</em> a term, we repeat the step until there is no redex left. But we have seen terms for which this never happens. So we do not promise too much. We set a limit, and the honest answer has two forms: here is the normal form, or: the steps were not enough.</p>
 <p><strong>Python</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Normal:</span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    term: Term</span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    steps: <span class="bu">int</span></span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> OutOfSteps:</span>
-<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>    last: Term</span>
-<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> Strategy <span class="op">=</span> Callable[[Term], Term <span class="op">|</span> <span class="va">None</span>]</span>
-<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> normalize(t: Term, max_steps: <span class="bu">int</span>, step: Strategy <span class="op">=</span> outermost) <span class="op">-&gt;</span> Normal <span class="op">|</span> OutOfSteps:</span>
-<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>    steps <span class="op">=</span> <span class="dv">0</span></span>
-<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> (new <span class="op">:=</span> step(t)) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
-<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> steps <span class="op">==</span> max_steps:</span>
-<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> OutOfSteps(t)</span>
-<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a>        t, steps <span class="op">=</span> new, steps <span class="op">+</span> <span class="dv">1</span></span>
-<span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Normal(t, steps)</span>
-<span id="cb31-19"><a href="#cb31-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-20"><a href="#cb31-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> report(result: Normal <span class="op">|</span> OutOfSteps) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
-<span id="cb31-21"><a href="#cb31-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> result:</span>
-<span id="cb31-22"><a href="#cb31-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Normal(term, steps):</span>
-<span id="cb31-23"><a href="#cb31-23" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="ss">f"</span><span class="sc">{</span>show(term)<span class="sc">}</span><span class="ss"> after </span><span class="sc">{</span>steps<span class="sc">}</span><span class="ss"> steps"</span></span>
-<span id="cb31-24"><a href="#cb31-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> OutOfSteps():</span>
-<span id="cb31-25"><a href="#cb31-25" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="st">"not finished"</span></span>
-<span id="cb31-26"><a href="#cb31-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-27"><a href="#cb31-27" aria-hidden="true" tabindex="-1"></a>II <span class="op">=</span> app(I, I)</span>
-<span id="cb31-28"><a href="#cb31-28" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t <span class="kw">in</span> (app(S, K, K, x), app(K, I, II), app(omega, II), app(K, I, Omega)):</span>
-<span id="cb31-29"><a href="#cb31-29" aria-hidden="true" tabindex="-1"></a>    outer, inner <span class="op">=</span> normalize(t, <span class="dv">1000</span>), normalize(t, <span class="dv">1000</span>, innermost)</span>
-<span id="cb31-30"><a href="#cb31-30" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(report(outer), <span class="st">"|"</span>, report(inner))</span>
-<span id="cb31-31"><a href="#cb31-31" aria-hidden="true" tabindex="-1"></a><span class="co"># x after 5 steps | x after 5 steps</span></span>
-<span id="cb31-32"><a href="#cb31-32" aria-hidden="true" tabindex="-1"></a><span class="co"># λx. x after 2 steps | λx. x after 3 steps</span></span>
-<span id="cb31-33"><a href="#cb31-33" aria-hidden="true" tabindex="-1"></a><span class="co"># λx. x after 4 steps | λx. x after 3 steps</span></span>
-<span id="cb31-34"><a href="#cb31-34" aria-hidden="true" tabindex="-1"></a><span class="co"># λx. x after 2 steps | not finished</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Normal:</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>    term: Term</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>    steps: <span class="bu">int</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> OutOfSteps:</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>    last: Term</span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> Result <span class="op">=</span> Normal <span class="op">|</span> OutOfSteps</span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> Strategy <span class="op">=</span> Callable[[Term], Term <span class="op">|</span> <span class="va">None</span>]</span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> normalize(t: Term, max_steps: <span class="bu">int</span>, step: Strategy <span class="op">=</span> outermost) <span class="op">-&gt;</span> Result:</span>
+<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>    steps <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb36-15"><a href="#cb36-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> (new <span class="op">:=</span> step(t)) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb36-16"><a href="#cb36-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> steps <span class="op">==</span> max_steps:</span>
+<span id="cb36-17"><a href="#cb36-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> OutOfSteps(t)</span>
+<span id="cb36-18"><a href="#cb36-18" aria-hidden="true" tabindex="-1"></a>        t, steps <span class="op">=</span> new, steps <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb36-19"><a href="#cb36-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Normal(t, steps)</span>
+<span id="cb36-20"><a href="#cb36-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-21"><a href="#cb36-21" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> report(result: Result) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb36-22"><a href="#cb36-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> result:</span>
+<span id="cb36-23"><a href="#cb36-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Normal(term, steps):</span>
+<span id="cb36-24"><a href="#cb36-24" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="ss">f"</span><span class="sc">{</span>show(term)<span class="sc">}</span><span class="ss"> in </span><span class="sc">{</span>steps<span class="sc">}</span><span class="ss"> steps"</span></span>
+<span id="cb36-25"><a href="#cb36-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> OutOfSteps():</span>
+<span id="cb36-26"><a href="#cb36-26" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="st">"not finished"</span></span>
+<span id="cb36-27"><a href="#cb36-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-28"><a href="#cb36-28" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> both_ways(t: Term) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb36-29"><a href="#cb36-29" aria-hidden="true" tabindex="-1"></a>    outer, inner <span class="op">=</span> normalize(t, <span class="dv">1000</span>), normalize(t, <span class="dv">1000</span>, innermost)</span>
+<span id="cb36-30"><a href="#cb36-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ss">f"</span><span class="sc">{</span>report(outer)<span class="sc">}</span><span class="ss"> | </span><span class="sc">{</span>report(inner)<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb36-31"><a href="#cb36-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-32"><a href="#cb36-32" aria-hidden="true" tabindex="-1"></a>II <span class="op">=</span> app(I, I)</span>
+<span id="cb36-33"><a href="#cb36-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-34"><a href="#cb36-34" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(both_ways(app(S, K, K, x)))   <span class="co"># x in 5 steps | x in 5 steps</span></span>
+<span id="cb36-35"><a href="#cb36-35" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(both_ways(app(K, I, II)))     <span class="co"># λx. x in 2 steps | λx. x in 3 steps</span></span>
+<span id="cb36-36"><a href="#cb36-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(both_ways(app(omega, II)))    <span class="co"># λx. x in 4 steps | λx. x in 3 steps</span></span>
+<span id="cb36-37"><a href="#cb36-37" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(both_ways(app(K, I, Omega)))  <span class="co"># λx. x in 2 steps | not finished</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Lean 4</strong></p>
-<pre class="lean"><code>def normalize (step : Term → Option Term) (t : Term) : (limit : Nat) → Option Term
-  | 0 =&gt; if t.isNormal then some t else none
-  | limit + 1 =&gt;
-      match step t with
-      | none =&gt; some t                      -- no redex: this is the normal form
-      | some new =&gt; normalize step new limit
+<pre class="lean"><code>inductive Result where
+  | normal (term : Term) (steps : Nat)
+  | outOfSteps (last : Term)
 
-#eval normalize outermost (apps S [K, K, "x"]) 5            -- some x
-#eval normalize outermost (apps S [K, K, "x"]) 4            -- none
-#eval normalize outermost (apps K [I, Omega]) 1000          -- some λx. x
-#eval normalize innermost (apps K [I, Omega]) 1000          -- none</code></pre>
-<p>Here are the four terms of the Python program once more, with the number of steps.</p>
+def normalize (t : Term) (maxSteps : Nat) (step : Term → Option Term := outermost)
+    (steps : Nat := 0) : Result :=
+  match step t, maxSteps with
+  | none, _ =&gt; .normal t steps              -- no redex: this is the normal form
+  | some _, 0 =&gt; .outOfSteps t
+  | some new, left + 1 =&gt; normalize new left step (steps + 1)
+
+def Result.report : Result → String
+  | normal term steps =&gt; s!"{term.toText} in {steps} steps"
+  | outOfSteps _ =&gt; "not finished"
+
+def bothWays (t : Term) : String :=
+  let outer := normalize t 1000
+  let inner := normalize t 1000 innermost
+  s!"{outer.report} | {inner.report}"
+
+def II := app I I
+
+#eval bothWays (apps S [K, K, "x"])     -- "x in 5 steps | x in 5 steps"
+#eval bothWays (apps K [I, II])         -- "λx. x in 2 steps | λx. x in 3 steps"
+#eval bothWays (app omega II)           -- "λx. x in 4 steps | λx. x in 3 steps"
+#eval bothWays (apps K [I, Omega])      -- "λx. x in 2 steps | not finished"</code></pre>
+<p>(What is a <code>while</code> loop in Python is a recursion in Lean 4. With every step <code>maxSteps</code> becomes smaller by one, and <code>steps</code> becomes larger by one.)</p>
+<p>Here are the four terms once more, with the number of steps.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -3018,28 +3079,36 @@ def Term.innermost : Term → Option Term
 </tbody>
 </table>
 <p>Neither of the two is always faster. In the second line the inner strategy calculates an argument that nobody needs. In the third line the outer strategy copies an argument before it is calculated, and then it has to do the same work twice. But the last line is of another kind. There it is not a question of time.</p>
-<p>Could it also happen the other way round, that leftmost-outermost runs for ever, and another way would end? No.&nbsp;<strong>If a term has a normal form, leftmost-outermost reduction finds it.</strong> This is the <em>normalization theorem</em>, and we shall come back to it in lecture 4. So normal order is the safe choice, and in Python our <code>normalize</code> uses it if we do not ask for anything else.</p>
+<p>Could it also happen the other way round, that leftmost-outermost runs for ever, and another way would end? No.&nbsp;<strong>If a term has a normal form, leftmost-outermost reduction finds it.</strong> This is the <em>normalization theorem</em>, and we shall come back to it in lecture 4. So normal order is the safe choice, and our <code>normalize</code> uses it if we do not ask for anything else.</p>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>And Python itself?
+<span class="screen-reader-only">Note</span>And our two languages themselves?
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>When Python calls a function, it calculates the argument first. So it behaves much like the inner strategy, and it pays the same price:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> forever() <span class="op">-&gt;</span> <span class="bu">object</span>:</span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> apply_to_itself(apply_to_itself)</span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>ignore <span class="op">=</span> <span class="kw">lambda</span> argument: <span class="st">"done"</span></span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
-<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(ignore(forever()))</span>
-<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">RecursionError</span>:</span>
-<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Python has given up"</span>)    <span class="co"># Python has given up</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>When Python calls a function, it calculates the argument first. So it behaves much like the inner strategy, and it pays the same price.</p>
+<p><strong>Python</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> forever() <span class="op">-&gt;</span> <span class="bu">object</span>:</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> apply_to_itself(apply_to_itself)</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>ignore <span class="op">=</span> <span class="kw">lambda</span> argument: <span class="st">"done"</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(ignore(forever()))</span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">RecursionError</span>:</span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Python has given up"</span>)    <span class="co"># Python has given up</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The function <code>ignore</code> does not need its argument, but it never gets the chance to say so. Yet Python is not exactly leftmost-innermost. It never looks into the body of a function that has not been called. Our <code>innermost</code> does: it also reduces under a λ.</p>
+<p>In Lean 4 we do not get so far. The function <code>ignore</code> is no problem, but Lean does not accept <code>forever</code>.</p>
+<p><strong>Lean 4</strong></p>
+<pre class="lean"><code>def forever (u : Unit) : Nat := forever u   -- compilation error: fail to show termination
+
+def ignore (argument : Nat) : String := "done"
+#eval ignore (2 + 2)                        -- "done"</code></pre>
+<p>A function that Lean 4 accepts comes to an end, unless we have written <code>partial</code> in front of it. So there the order of the steps can cost us time, but not the result.</p>
 </div>
 </div>
 </section>
@@ -3068,7 +3137,7 @@ def Term.innermost : Term → Option Term
 <ol type="1">
 <li>With which of the two strategies do you reach <span class="math inline">\(y\)</span> from <span class="math inline">\((\lambda x.\, y)((\lambda x.\, xx)(\lambda x.\, xx))\)</span>?</li>
 <li>Reduce <span class="math inline">\(\lambda a.\, (\lambda b.\, (\lambda c.\, c)bb)d((\lambda e.\, \mathsf{I})a)\)</span> to its normal form with the leftmost-outermost strategy, and underline the redex in every line. Which redex would the leftmost-innermost strategy contract first?</li>
-<li>Write a property for Hypothesis: if <code>normalize</code> returns a normal form, there is no redex in it. You need a generator for terms.</li>
+<li>Write a property for Hypothesis, and one for Plausible: if <code>normalize</code> returns a normal form, there is no redex in it. You need a generator for terms.</li>
 </ol>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-61-contents" aria-controls="callout-61" aria-expanded="false" aria-label="Toggle callout">
@@ -3094,22 +3163,45 @@ def Term.innermost : Term → Option Term
 <p>The leftmost-innermost strategy looks only at the two redexes that contain no other redex. Of these, <span class="math inline">\((\lambda c.\, c)b\)</span> stands further to the left. (The term is the example in Barendregt’s large book, p.&nbsp;180.)</p></li>
 <li><p>The generator follows the <a href="../../tracks/algebraic-data-types/03-property-based-testing.html#generators">shape of the type</a>. We take only three names, so that the same name is often bound twice, because this is where mistakes hide.</p></li>
 </ol>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hypothesis <span class="im">import</span> given, reject</span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hypothesis <span class="im">import</span> strategies <span class="im">as</span> st</span>
-<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> st.sampled_from([<span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"z"</span>])</span>
-<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>terms: st.SearchStrategy[Term] <span class="op">=</span> st.recursive(</span>
-<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>    st.builds(Var, names),</span>
-<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">lambda</span> t: st.one_of(st.builds(App, t, t), st.builds(Abs, names, t)),</span>
-<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a><span class="at">@given</span>(terms)</span>
-<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_no_redex_is_left(t: Term) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
-<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> normalize(t, <span class="dv">100</span>):</span>
-<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Normal(term, _):</span>
-<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">assert</span> is_normal(term)</span>
-<span id="cb36-15"><a href="#cb36-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> OutOfSteps():</span>
-<span id="cb36-16"><a href="#cb36-16" aria-hidden="true" tabindex="-1"></a>            reject()                <span class="co"># this case says nothing, take another one</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Python</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hypothesis <span class="im">import</span> given, reject</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hypothesis <span class="im">import</span> strategies <span class="im">as</span> st</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> st.sampled_from([<span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"z"</span>])</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>terms: st.SearchStrategy[Term] <span class="op">=</span> st.recursive(</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>    st.builds(Var, names),</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">lambda</span> t: st.one_of(st.builds(App, t, t), st.builds(Abs, names, t)),</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a><span class="at">@given</span>(terms)</span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_no_redex_is_left(t: Term) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> normalize(t, <span class="dv">100</span>):</span>
+<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Normal(term, _):</span>
+<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">assert</span> is_normal(term)</span>
+<span id="cb42-15"><a href="#cb42-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> OutOfSteps():</span>
+<span id="cb42-16"><a href="#cb42-16" aria-hidden="true" tabindex="-1"></a>            reject()                <span class="co"># this case says nothing, take another one</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Lean 4</strong></p>
+<pre class="lean"><code>def randomName : Plausible.Gen String :=
+  Plausible.Gen.elements ["x", "y", "z"] (by decide)
+
+def randomTerm : Nat → Plausible.Gen Term
+  | 0 =&gt; return var (← randomName)
+  | n + 1 =&gt; Plausible.Gen.oneOf #[
+      do return var (← randomName),
+      do return app (← randomTerm n) (← randomTerm n),
+      do return abs (← randomName) (← randomTerm n)] (by simp)
+
+instance : Plausible.Shrinkable Term where
+
+instance : Plausible.Arbitrary Term where
+  arbitrary := randomTerm 5
+
+def Result.noRedexIsLeft : Result → Bool
+  | normal term _ =&gt; term.isNormal
+  | outOfSteps _ =&gt; true            -- this case says nothing
+
+example : ∀ t : Term, (normalize t 100).noRedexIsLeft = true := by plausible</code></pre>
+<p>The Lean 4 file has to begin with <code>import Plausible</code>, and <a href="../../tracks/algebraic-data-types/04-lean-1-functions-and-pattern-matching.html#setup">Lean 1</a> tells how to add this library. <code>elements</code> chooses one of the names, and <code>oneOf</code> chooses one of the three ways to make a term. Nobody can choose from nothing, so both want a proof that there is something to choose from: <code>by decide</code> and <code>by simp</code>. The number <span class="math inline">\(5\)</span> says how deep a term may be.</p>
 </div>
 </div>
 </div>
@@ -3184,7 +3276,7 @@ def Term.innermost : Term → Option Term
 <li>R. Nederpelt and H. Geuvers, <em>Type Theory and Formal Proof: An Introduction</em>, Cambridge University Press, 2014, chapter 1: the two construction principles and the evaluation rule (p.&nbsp;2), subterms (Definition 1.3.5, p.&nbsp;6), the “temporary name” (p.&nbsp;9), the examples for α-equivalence (1.5.3, p.&nbsp;11), the wrong substitution (1.6.4, pp.&nbsp;12 and 13), the substitution lemma reached by repairs (p.&nbsp;13), the term with two redexes (1.8.2, p.&nbsp;17), the calculation “in the wrong direction” (p.&nbsp;19), and the term <span class="math inline">\(\Delta\Delta\)</span> (1.9.3, p.&nbsp;20).</li>
 <li>H. P. Barendregt, <em>The Lambda Calculus: Its Syntax and Semantics</em>, revised edition, North-Holland, 1984: the leftmost redex and the example for it (Definition 8.4.7, p.&nbsp;180), the leftmost strategy (Definition 13.2.1, p.&nbsp;326), Church’s result of 1936 about normal forms (p.&nbsp;145), and from Appendix C the confusion of variables (p.&nbsp;577), Curry’s definition of substitution (C.1, p.&nbsp;578) and de Bruijn’s nameless terms (pp.&nbsp;579 to 581).</li>
 </ul>
-<p>Some statements rest on running the code and not on a page that says so: the messages of Python, mypy and Lean 4, the numbers of steps, and the smallest mistake that Hypothesis found. The code was run with Python 3.13, mypy 2.3.1, Hypothesis 6.179 and Lean 4.37.1.</p>
+<p>Some statements rest on running the code and not on a page that says so: the messages of Python, mypy and Lean 4, the numbers of steps, and the smallest mistake that Hypothesis found. The code was run with Python 3.13, mypy 2.3.1, Hypothesis 6.179, Lean 4.37.1 and Plausible for Lean 4.37.</p>
 
 
 </section>
