@@ -7,9 +7,7 @@ subtitle: "Opening lecture 3"
 
 You read this lecture at home. It has [no class hour](../syllabus.qmd#lecture-plan) and no exam, and nothing in it is on the list of [topics of the opening lectures](../syllabus.qmd#topics-of-the-opening-lectures). What it gives you is a vocabulary. The tracks use words such as *imperative*, *declarative*, *pure* and *first-class function*, and here is the place where they are explained together.
 
-## Opening, alternative A: A perfectly good word {#a-perfectly-good-word}
-
-[\[TBD: two alternative openings, A and B. The lecturer chooses one, and the other is removed\]]{.tbd}
+## A perfectly good word {#a-perfectly-good-word}
 
 Somebody gives a talk about the future of a company, and on the third slide stands the word *paradigm*. Usually the paradigm is shifting. Everybody nods. If you asked the people in the room what a paradigm is, you would get many answers, and most of them would mean no more than "something big".
 
@@ -20,22 +18,6 @@ The word was not always so large. The man who made it famous was a historian of 
 > Thomas Kuhn, quoted by John Forrester, 2007
 
 Kuhn's book came out in 1962. Sixteen years later Robert Floyd gave a lecture with the title "The Paradigms of Programming", and cited Kuhn in it. Since then programmers have had paradigms too. So the word has two lives, one in the history of science and one in programming. We shall follow both, and see what programming has borrowed.
-
-## Opening, alternative B: Two kinds of languages {#two-kinds-of-languages}
-
-[\[TBD: the alternative to opening A\]]{.tbd}
-
-On the home page of Bjarne Stroustrup, who designed C++, there is a list of sentences that people quote, with a note on each of them: did I really say this? One of them is:
-
-> There are only two kinds of languages: the ones people complain about and the ones nobody uses.
->
-> Bjarne Stroustrup
-
-The note says "Yes", and adds that the thought is probably not original.
-
-It is a joke, and it is also good advice. If every language that is used at all is complained about, then the question "which language is the right one?" leads nowhere. You have surely heard people discuss it for a whole evening. There is a better question. A language makes some ways of thinking easy and others hard. Which ways of thinking are there, and how many of them do I know?
-
-Such a way of thinking is called a *programming paradigm*. The word is borrowed. It comes from a book on the history of science, and it has lost something on the way, and gained something. So we begin with the book.
 
 ## What we are going to do {#plan}
 
@@ -128,7 +110,17 @@ Let us be gentle with the speaker, though. We are about to use the word in a loo
 
 ## What do *you* mean by a programming paradigm? {#what-do-you-mean}
 
-Before you read on, take a sheet of paper and finish this sentence: *"A programming paradigm is …"* One line is enough. Write down what you really think, not what you suppose I want to hear. And please do write it. We shall need the paper again at the end.
+We leave the history of science now and come to programming. Before we start, let us settle one discussion. On the website of Bjarne Stroustrup, who designed C++, there is a list of sentences that people like to quote, with a note on each of them: did I really say this? One of them is:
+
+> There are only two kinds of languages: the ones people complain about and the ones nobody uses.
+>
+> Bjarne Stroustrup
+
+The note says "Yes", and adds that the thought is probably not original.
+
+So if people complain about a language, this tells us first of all that they use it. You have surely heard others discuss which language is the best one, and perhaps you have joined in. We shall not do it here, and we shall not ask which *paradigm* is the best one either. Every one of them has its friends and its critics, and we shall hear both. It is more useful to ask what a paradigm makes easy, and what it makes hard.
+
+Now take a sheet of paper and finish this sentence: *"A programming paradigm is …"* One line is enough. Write down what you really think, not what you suppose I want to hear. And please do write it. We shall need the paper again at the end.
 
 Most people write one of three things: a *style*, a *family of languages*, or a *way of thinking*. Let us see who is in your company.
 
