@@ -143,23 +143,25 @@ Let $V = \{v, v', v'', \ldots\}$ be an infinite set of **variables**. The set $\
 
 1. if $x \in V$, then $x \in \Lambda$;
 2. if $M \in \Lambda$ and $N \in \Lambda$, then $(M N) \in \Lambda$;
-3. if $M \in \Lambda$ and $x \in V$, then $(\lambda x M) \in \Lambda$.
+3. if $M \in \Lambda$ and $x \in V$, then $(\lambda x.\, M) \in \Lambda$.
 
 Nothing else is a λ-term.
 
-*Source: Barendregt and Barendsen, Definition 2.1, p. 9.*
+*Source: Barendregt and Barendsen, Definition 2.1, p. 9; the dot as in Nederpelt and Geuvers, Definition 1.3.2, pp. 5 and 6.*
 :::
 
 ($\Lambda$ is the capital letter of λ, and $x \in V$ means that $x$ is a member of $V$.)
 
 You have seen definitions of this form before, under another name. There is one clause for every way to make a term, and two of the clauses use smaller terms. This is a recursive sum type with three constructors, like the [tree](../algebraic-data-types/05-lean-2-the-set-as-a-tree.qmd#promise) of Lean 2. In the signs of our [algebra of types](../algebraic-data-types/02-the-algebra-of-algebraic-data-types.qmd#signs) it reads $\Lambda = V + \Lambda \cdot \Lambda + V \cdot \Lambda$.
 
-The same definition can be written as a **grammar**. Read `::=` as "is" and the bar as "or". What stands between quotes is written down exactly as it is.
+The same definition can be written as a **grammar**. Read `::=` as "is" and the bar as "or".
 
 ```text
-variable  ::=  'v'  |  variable '′'
-λ-term    ::=  variable  |  '(' λ-term λ-term ')'  |  '(λ' variable λ-term ')'
+V ::= v | V′
+Λ ::= V | (Λ Λ) | (λV.Λ)
 ```
+
+The first line makes the variables $v, v', v'', \ldots$, and the second one makes the terms. In the place of $V$ we may write any variable, and in the place of $\Lambda$ any λ-term. (The two $\Lambda$ in `(Λ Λ)` may be two different terms.) All other signs are written down exactly as they are: the parentheses, the λ and the dot.
 
 ### How we write terms {#notation}
 
@@ -167,7 +169,7 @@ variable  ::=  'v'  |  variable '′'
 
 The definition gives us the *official syntax*. It is perfectly clear, and it is hard to read. Here is a term with four variables:
 
-$$(((\lambda v(\lambda v'(v' v)))v'')v''')$$
+$$(((\lambda v.\, (\lambda v'.\, (v' v)))v'')v''')$$
 
 A machine is happy with this. People need something shorter, and so we agree on abbreviations.
 
@@ -180,7 +182,7 @@ A machine is happy with this. People need something shorter, and so we agree on 
 
 $$\begin{aligned}
 F M_1 M_2 \cdots M_n &\equiv (\cdots((F M_1) M_2) \cdots M_n), \\
-\lambda x_1 x_2 \cdots x_n.\, M &\equiv \lambda x_1(\lambda x_2(\cdots(\lambda x_n(M))\cdots)).
+\lambda x_1 x_2 \cdots x_n.\, M &\equiv \lambda x_1.\, (\lambda x_2.\, (\cdots(\lambda x_n.\, (M))\cdots)).
 \end{aligned}$$
 
 *Source: Barendregt and Barendsen, Convention 2.3, pp. 9 and 10.*
@@ -191,11 +193,11 @@ So application is grouped to the left, and abstraction to the right. Both follow
 | Official syntax | How we write it |
 |---|---|
 | $(yx)$ | $yx$ |
-| $(\lambda x(yx))$ | $\lambda x.\, yx$ |
-| $((\lambda x(yx))z)$ | $(\lambda x.\, yx)z$ |
-| $(((\lambda x(\lambda y(yx)))z)w)$ | $(\lambda xy.\, yx)zw$ |
+| $(\lambda x.\, (yx))$ | $\lambda x.\, yx$ |
+| $((\lambda x.\, (yx))z)$ | $(\lambda x.\, yx)z$ |
+| $(((\lambda x.\, (\lambda y.\, (yx)))z)w)$ | $(\lambda xy.\, yx)zw$ |
 
-The last line is the term with the four variables from above, with other letters. (The terms of the table are Example 2.2 of Barendregt and Barendsen.) Read the official syntax slowly. $(\lambda xx)$, for example, is not a λ with two variables. The first $x$ belongs to the λ, and the second one is the body. We write $\lambda x.\, x$.
+The last line is the term with the four variables from above, with other letters. (The terms of the table are Example 2.2 of Barendregt and Barendsen.)
 
 There are two places where beginners fall.
 
@@ -205,11 +207,11 @@ There are two places where beginners fall.
 ::: {.callout-tip title="Worked example: back to the official syntax" icon=false}
 **Problem.** Write $y(\lambda x.\, xy(\lambda zw.\, yz))$ in official syntax.
 
-**Solution.** In official syntax every application and every abstraction has its own pair of parentheses, and there are no dots.
+**Solution.** In official syntax every application and every abstraction has its own pair of parentheses, and after every λ stands exactly one variable.
 
 1. We give every variable its own λ: $y(\lambda x.\, xy(\lambda z.\, \lambda w.\, yz))$.
 2. We put parentheses around every application. There are four of them: $yz$, and $xy$, and $xy$ applied to the inner function, and $y$ applied to the outer one. This gives $(y(\lambda x.\, ((xy)(\lambda z.\, \lambda w.\, (yz)))))$.
-3. We put parentheses around every abstraction that has none yet. Only $\lambda w$ is missing. Then we remove the dots: $(y(\lambda x((xy)(\lambda z(\lambda w(yz))))))$.
+3. We put parentheses around every abstraction that has none yet. Only $\lambda w$ is missing: $(y(\lambda x.\, ((xy)(\lambda z.\, (\lambda w.\, (yz))))))$.
 
 Now we count. Four applications and three abstractions make seven pairs of parentheses, and there are seven.
 
@@ -403,16 +405,16 @@ Cover one of the two columns. (The game writes every λ separately. So $\lambda 
 
 | Official syntax | As short as possible |
 |---|---|
-| $(\lambda x(xy))$ | $\lambda x.\, xy$ |
-| $((\lambda xx)y)$ | $(\lambda x.\, x)y$ |
+| $(\lambda x.\, (xy))$ | $\lambda x.\, xy$ |
+| $((\lambda x.\, x)y)$ | $(\lambda x.\, x)y$ |
 | $((xy)z)$ | $xyz$ |
 | $(x(yz))$ | $x(yz)$ |
-| $(\lambda x(\lambda y((x(yz))w)))$ | $\lambda xy.\, x(yz)w$ |
-| $((\lambda x(xx))(\lambda y(yz)))$ | $(\lambda x.\, xx)(\lambda y.\, yz)$ |
-| $(\lambda f(\lambda g(\lambda x((fx)(gx)))))$ | $\lambda fgx.\, fx(gx)$ |
-| $(((\lambda x(\lambda y(xy)))(\lambda zz))w)$ | $(\lambda xy.\, xy)(\lambda z.\, z)w$ |
-| $(\lambda f((\lambda x(f(xx)))(\lambda y(f(yy)))))$ | $\lambda f.\, (\lambda x.\, f(xx))(\lambda y.\, f(yy))$ |
-| $((\lambda x((x(\lambda y(yx)))z))(\lambda u(u(vw))))$ | $(\lambda x.\, x(\lambda y.\, yx)z)(\lambda u.\, u(vw))$ |
+| $(\lambda x.\, (\lambda y.\, ((x(yz))w)))$ | $\lambda xy.\, x(yz)w$ |
+| $((\lambda x.\, (xx))(\lambda y.\, (yz)))$ | $(\lambda x.\, xx)(\lambda y.\, yz)$ |
+| $(\lambda f.\, (\lambda g.\, (\lambda x.\, ((fx)(gx)))))$ | $\lambda fgx.\, fx(gx)$ |
+| $(((\lambda x.\, (\lambda y.\, (xy)))(\lambda z.\, z))w)$ | $(\lambda xy.\, xy)(\lambda z.\, z)w$ |
+| $(\lambda f.\, ((\lambda x.\, (f(xx)))(\lambda y.\, (f(yy)))))$ | $\lambda f.\, (\lambda x.\, f(xx))(\lambda y.\, f(yy))$ |
+| $((\lambda x.\, ((x(\lambda y.\, (yx)))z))(\lambda u.\, (u(vw))))$ | $(\lambda x.\, x(\lambda y.\, yx)z)(\lambda u.\, u(vw))$ |
 :::
 :::
 
@@ -422,7 +424,7 @@ Cover one of the two columns. (The game writes every λ separately. So $\lambda 
 3. How many subterms has $(\lambda x.\, xx)(\lambda x.\, xx)$? And how many *different* ones?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
-1. $(((\lambda x(\lambda yx))(\lambda zz))w)$. There are two applications and three abstractions, so there must be five pairs.
+1. $(((\lambda x.\, (\lambda y.\, x))(\lambda z.\, z))w)$. There are two applications and three abstractions, so there must be five pairs.
 2. No. $xyz$ is $(xy)z$: here $x$ gets the argument $y$, and the result gets the argument $z$. In $x(yz)$ the variable $x$ gets only one argument, $yz$.
 3. Nine: the whole term, $\lambda x.\, xx$ twice, $xx$ twice, and $x$ four times. Four of them are different.
 :::
@@ -2087,8 +2089,8 @@ But first there is something else to do. We have a language in which one can bui
 
 The definitions and the theorems:
 
-- H. Barendregt and E. Barendsen, [Introduction to Lambda Calculus](https://www.cse.chalmers.se/research/group/logic/TypesSS05/Extra/geuvers.pdf), revised edition, 2000. This is the main source of the lecture and of the whole track. From chapter 1: Leibniz's two wishes and the work of Church and Turing (p. 5), the calculation with the result $253$ (p. 6), application, abstraction and the integral with $d7$ (p. 7), functions of several arguments (p. 8). From chapter 2: terms, free variables, substitution, the variable convention, the theory λ and the standard combinators (2.1 to 2.11, pp. 9 to 12) and the substitution lemma (Exercise 2.2, p. 14). From chapter 4: reduction, normal forms, the Church–Rosser theorem and its consequences (4.1 to 4.12, pp. 23 to 26), and eager evaluation (p. 30). Except for Definitions 1.3, 1.23 and 1.24 and Lemma 1.8, the definitions and theorems in the boxes above follow this text, and each box names its number there.
-- R. Nederpelt and H. Geuvers, *Type Theory and Formal Proof: An Introduction*, Cambridge University Press, 2014, chapter 1: the two construction principles and the evaluation rule (p. 2), subterms (Definition 1.3.5, p. 6), the "temporary name" (p. 9), the examples for α-equivalence (1.5.3, p. 11), the wrong substitution (1.6.4, pp. 12 and 13), the substitution lemma reached by repairs (p. 13), the term with two redexes (1.8.2, p. 17), the calculation "in the wrong direction" (p. 19), and the term $\Delta\Delta$ (1.9.3, p. 20).
+- H. Barendregt and E. Barendsen, [Introduction to Lambda Calculus](https://www.cse.chalmers.se/research/group/logic/TypesSS05/Extra/geuvers.pdf), revised edition, 2000. This is the main source of the lecture and of the whole track. From chapter 1: Leibniz's two wishes and the work of Church and Turing (p. 5), the calculation with the result $253$ (p. 6), application, abstraction and the integral with $d7$ (p. 7), functions of several arguments (p. 8). From chapter 2: terms, free variables, substitution, the variable convention, the theory λ and the standard combinators (2.1 to 2.11, pp. 9 to 12) and the substitution lemma (Exercise 2.2, p. 14). From chapter 4: reduction, normal forms, the Church–Rosser theorem and its consequences (4.1 to 4.12, pp. 23 to 26), and eager evaluation (p. 30). Except for Definitions 1.3, 1.23 and 1.24 and Lemma 1.8, the definitions and theorems in the boxes above follow this text, and each box names its number there. (Their official syntax has no dot after the variable. We always write it.)
+- R. Nederpelt and H. Geuvers, *Type Theory and Formal Proof: An Introduction*, Cambridge University Press, 2014, chapter 1: the two construction principles and the evaluation rule (p. 2), the definition of terms with the dot, and the grammar (Definition 1.3.2, pp. 5 and 6), subterms (Definition 1.3.5, p. 6), the "temporary name" (p. 9), the examples for α-equivalence (1.5.3, p. 11), the wrong substitution (1.6.4, pp. 12 and 13), the substitution lemma reached by repairs (p. 13), the term with two redexes (1.8.2, p. 17), the calculation "in the wrong direction" (p. 19), and the term $\Delta\Delta$ (1.9.3, p. 20).
 - H. P. Barendregt, *The Lambda Calculus: Its Syntax and Semantics*, revised edition, North-Holland, 1984: the leftmost redex and the example for it (Definition 8.4.7, p. 180), the leftmost strategy (Definition 13.2.1, p. 326), Church's result of 1936 about normal forms (p. 145), and from Appendix C the confusion of variables (p. 577), Curry's definition of substitution (C.1, p. 578) and de Bruijn's nameless terms (pp. 579 to 581).
 
 Some statements rest on running the code and not on a page that says so: the messages of Python, mypy and Lean 4, the numbers of steps, and the smallest mistake that Hypothesis found. The code was run with Python 3.13, mypy 2.3.1, Hypothesis 6.179, Lean 4.37.1 and Plausible for Lean 4.37.
