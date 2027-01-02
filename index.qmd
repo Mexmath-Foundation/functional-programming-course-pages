@@ -32,6 +32,10 @@ Eight tracks and 35 lectures, from algebraic data types to λ-calculus, Turing m
 
 Published so far:
 
+- Opening lectures (draft)
+    1. [Proofs and computations: a short history](opening/01-historical-overview.qmd)
+    2. [Rice's theorem, informally](opening/02-rice-theorem-informally.qmd)
+    3. [A repertory of paradigms](opening/03-programming-paradigms.qmd) (home reading)
 - [Algebraic data types](tracks/algebraic-data-types/index.qmd) (draft)
     1. [Types and Other Animals](tracks/algebraic-data-types/01-types-and-other-animals.qmd)
     2. [The Algebra of Algebraic Data Types](tracks/algebraic-data-types/02-the-algebra-of-algebraic-data-types.qmd)

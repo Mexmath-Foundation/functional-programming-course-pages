@@ -142,11 +142,11 @@ If you worry that by tomorrow you will forget to write to me, you have two optio
 
 ### Tracks
 
-The course consists of three opening lectures and eight tracks. A track is a sequence of lectures on one subject with its own lecture notes and, for most tracks, its own homework and its own exam.
+The course consists of four opening lectures and eight tracks. One of the opening lectures is home reading and has no class hour. A track is a sequence of lectures on one subject with its own lecture notes and, for most tracks, its own homework and its own exam.
 
 | Track                | Lectures | Homework | Exam       | Capstone Project    | Status                                                                                                     |
 |----------------------|----------|----------|------------|---------------------|------------------------------------------------------------------------------------------------------------|
-| Opening lectures     | 3        | No       | No exam of their own | No        | [Four topics](#topics-of-the-opening-lectures) can appear in the exam on any required track                |
+| Opening lectures     | 4, one of them home reading | No       | No exam of their own | No        | [Four topics](#topics-of-the-opening-lectures) can appear in the exam on any required track                |
 | Algebraic data types | 6        | Yes      | No         | No                  | Required                                                                                                   |
 | Recursive functions  | 3        | Yes      | Yes        | No                  | Required, except Kleene's normal form theorem                                                              |
 | Untyped λ-calculus   | 4        | Yes      | Yes        | Yes                 | Required                                                                                                   |
@@ -204,7 +204,7 @@ This diagram uses only sequence, selection and iteration. Böhm and Jacopini sho
 
 ### Lectures
 
-There are 35 lectures: up to four a week in January and fewer afterwards. Two tracks often run in parallel, with lectures of one track alternating with lectures of the other. The last two weeks have no lectures and are left for the Capstone Projects and the last exam slot.
+There are 35 lectures: up to four a week in January and fewer afterwards. The home reading among the opening lectures is not counted. Two tracks often run in parallel, with lectures of one track alternating with lectures of the other. The last two weeks have no lectures and are left for the Capstone Projects and the last exam slot.
 
 About one week a month the lectures are given in person in Kyiv. In the other weeks they are online. All lectures are recorded. [\[TBD: days and times of the weekly slots\]]{.tbd}
 
@@ -235,6 +235,7 @@ The plan can change during the semester. The current version is published on the
 | 1 | 4 to 10 January | In person | Introduction to the course | No exam |
 |  |  |  | Historical overview | No separate exam. Two [topics](#topics-of-the-opening-lectures) for the exams on all required tracks |
 |  |  |  | Thematic introduction: Rice's theorem informally | No separate exam. Four [topics](#topics-of-the-opening-lectures) for the exams on all required tracks |
+|  |  |  | [Programming paradigms](opening/03-programming-paradigms.qmd) (home reading) | No exam, no class hour |
 |  |  |  | Algebraic data types: kinds of types | No exam (homework of Algebraic data types) |
 | 2 | 11 to 17 January | Online | Computability 1: algorithms, decidable and enumerable sets | Computability |
 |  |  |  | Computability 2: the universal function, the diagonal argument, the halting problem | Computability |
