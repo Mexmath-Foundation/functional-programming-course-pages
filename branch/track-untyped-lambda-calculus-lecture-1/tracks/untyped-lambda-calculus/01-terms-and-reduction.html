@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-ebf6eb003069627826a343437370d14f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-fdf03c10b35e57a0d989304020520e37.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-477bdecf7f6f3198de9377c2baa29d20.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-fdf03c10b35e57a0d989304020520e37.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-acf63c666e2687ddb1e54ea632a73a13.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-cfb5547d9065ca72d8aa15d2adaca87c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acf63c666e2687ddb1e54ea632a73a13.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -814,9 +814,9 @@ example {α : Type} : (α → α) → α → α := fun g =&gt; fun x =&gt; g (g 
 <p>(<span class="math inline">\(\Lambda\)</span> is the capital letter of λ, and <span class="math inline">\(x \in V\)</span> means that <span class="math inline">\(x\)</span> is a member of <span class="math inline">\(V\)</span>.)</p>
 <p>You have seen definitions of this form before, under another name. There is one clause for every way to make a term, and two of the clauses use smaller terms. This is a recursive sum type with three constructors, like the <a href="../../tracks/algebraic-data-types/05-lean-2-the-set-as-a-tree.html#promise">tree</a> of Lean 2. In the signs of our <a href="../../tracks/algebraic-data-types/02-the-algebra-of-algebraic-data-types.html#signs">algebra of types</a> it reads <span class="math inline">\(\Lambda = V + \Lambda \cdot \Lambda + V \cdot \Lambda\)</span>.</p>
 <p>The same definition can be written as a <strong>grammar</strong>. Read <code>::=</code> as “is” and the bar as “or”.</p>
-<pre class="text"><code>V ::= v | V′
+<pre class="text"><code>V ::= v | V
 Λ ::= V | (Λ Λ) | (λV.Λ)</code></pre>
-<p>The first line makes the variables <span class="math inline">\(v, v', v'', \ldots\)</span>, and the second one makes the terms. In the place of <span class="math inline">\(V\)</span> we may write any variable, and in the place of <span class="math inline">\(\Lambda\)</span> any λ-term. (The two <span class="math inline">\(\Lambda\)</span> in <code>(Λ Λ)</code> may be two different terms.) All other signs are written down exactly as they are: the parentheses, the λ and the dot.</p>
+<p>In the first line <span class="math inline">\(v\)</span> stands for any of the variables <span class="math inline">\(v, v', v'', \ldots\)</span> of the definition. The second line makes the terms. In the place of <span class="math inline">\(V\)</span> we may write any variable, and in the place of <span class="math inline">\(\Lambda\)</span> any λ-term. (The two <span class="math inline">\(\Lambda\)</span> in <code>(Λ Λ)</code> may be two different terms.) All other signs are written down exactly as they are: the parentheses, the λ and the dot.</p>
 <section id="notation" class="level3">
 <h3 class="anchored" data-anchor-id="notation">How we write terms</h3>
 <p><span class="label required">Required</span></p>
