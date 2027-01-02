@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-ebf6eb003069627826a343437370d14f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-acf63c666e2687ddb1e54ea632a73a13.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-cfb5547d9065ca72d8aa15d2adaca87c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-acf63c666e2687ddb1e54ea632a73a13.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-fdf03c10b35e57a0d989304020520e37.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-477bdecf7f6f3198de9377c2baa29d20.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-fdf03c10b35e57a0d989304020520e37.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -805,22 +805,23 @@ example {α : Type} : (α → α) → α → α := fun g =&gt; fun x =&gt; g (g 
 <ol type="1">
 <li>if <span class="math inline">\(x \in V\)</span>, then <span class="math inline">\(x \in \Lambda\)</span>;</li>
 <li>if <span class="math inline">\(M \in \Lambda\)</span> and <span class="math inline">\(N \in \Lambda\)</span>, then <span class="math inline">\((M N) \in \Lambda\)</span>;</li>
-<li>if <span class="math inline">\(M \in \Lambda\)</span> and <span class="math inline">\(x \in V\)</span>, then <span class="math inline">\((\lambda x M) \in \Lambda\)</span>.</li>
+<li>if <span class="math inline">\(M \in \Lambda\)</span> and <span class="math inline">\(x \in V\)</span>, then <span class="math inline">\((\lambda x.\, M) \in \Lambda\)</span>.</li>
 </ol>
 <p>Nothing else is a λ-term.</p>
-<p><em>Source: Barendregt and Barendsen, Definition 2.1, p.&nbsp;9.</em></p>
+<p><em>Source: Barendregt and Barendsen, Definition 2.1, p.&nbsp;9; the dot as in Nederpelt and Geuvers, Definition 1.3.2, pp.&nbsp;5 and 6.</em></p>
 </div>
 </div>
 <p>(<span class="math inline">\(\Lambda\)</span> is the capital letter of λ, and <span class="math inline">\(x \in V\)</span> means that <span class="math inline">\(x\)</span> is a member of <span class="math inline">\(V\)</span>.)</p>
 <p>You have seen definitions of this form before, under another name. There is one clause for every way to make a term, and two of the clauses use smaller terms. This is a recursive sum type with three constructors, like the <a href="../../tracks/algebraic-data-types/05-lean-2-the-set-as-a-tree.html#promise">tree</a> of Lean 2. In the signs of our <a href="../../tracks/algebraic-data-types/02-the-algebra-of-algebraic-data-types.html#signs">algebra of types</a> it reads <span class="math inline">\(\Lambda = V + \Lambda \cdot \Lambda + V \cdot \Lambda\)</span>.</p>
-<p>The same definition can be written as a <strong>grammar</strong>. Read <code>::=</code> as “is” and the bar as “or”. What stands between quotes is written down exactly as it is.</p>
-<pre class="text"><code>variable  ::=  'v'  |  variable '′'
-λ-term    ::=  variable  |  '(' λ-term λ-term ')'  |  '(λ' variable λ-term ')'</code></pre>
+<p>The same definition can be written as a <strong>grammar</strong>. Read <code>::=</code> as “is” and the bar as “or”.</p>
+<pre class="text"><code>V ::= v | V′
+Λ ::= V | (Λ Λ) | (λV.Λ)</code></pre>
+<p>The first line makes the variables <span class="math inline">\(v, v', v'', \ldots\)</span>, and the second one makes the terms. In the place of <span class="math inline">\(V\)</span> we may write any variable, and in the place of <span class="math inline">\(\Lambda\)</span> any λ-term. (The two <span class="math inline">\(\Lambda\)</span> in <code>(Λ Λ)</code> may be two different terms.) All other signs are written down exactly as they are: the parentheses, the λ and the dot.</p>
 <section id="notation" class="level3">
 <h3 class="anchored" data-anchor-id="notation">How we write terms</h3>
 <p><span class="label required">Required</span></p>
 <p>The definition gives us the <em>official syntax</em>. It is perfectly clear, and it is hard to read. Here is a term with four variables:</p>
-<p><span class="math display">\[(((\lambda v(\lambda v'(v' v)))v'')v''')\]</span></p>
+<p><span class="math display">\[(((\lambda v.\, (\lambda v'.\, (v' v)))v'')v''')\]</span></p>
 <p>A machine is happy with this. People need something shorter, and so we agree on abbreviations.</p>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -837,7 +838,7 @@ example {α : Type} : (α → α) → α → α := fun g =&gt; fun x =&gt; g (g 
 <p>(iii)&nbsp;We use the abbreviations</p>
 <p><span class="math display">\[\begin{aligned}
 F M_1 M_2 \cdots M_n &amp;\equiv (\cdots((F M_1) M_2) \cdots M_n), \\
-\lambda x_1 x_2 \cdots x_n.\, M &amp;\equiv \lambda x_1(\lambda x_2(\cdots(\lambda x_n(M))\cdots)).
+\lambda x_1 x_2 \cdots x_n.\, M &amp;\equiv \lambda x_1.\, (\lambda x_2.\, (\cdots(\lambda x_n.\, (M))\cdots)).
 \end{aligned}\]</span></p>
 <p><em>Source: Barendregt and Barendsen, Convention 2.3, pp.&nbsp;9 and 10.</em></p>
 </div>
@@ -856,20 +857,20 @@ F M_1 M_2 \cdots M_n &amp;\equiv (\cdots((F M_1) M_2) \cdots M_n), \\
 <td><span class="math inline">\(yx\)</span></td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\((\lambda x(yx))\)</span></td>
+<td><span class="math inline">\((\lambda x.\, (yx))\)</span></td>
 <td><span class="math inline">\(\lambda x.\, yx\)</span></td>
 </tr>
 <tr class="odd">
-<td><span class="math inline">\(((\lambda x(yx))z)\)</span></td>
+<td><span class="math inline">\(((\lambda x.\, (yx))z)\)</span></td>
 <td><span class="math inline">\((\lambda x.\, yx)z\)</span></td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\((((\lambda x(\lambda y(yx)))z)w)\)</span></td>
+<td><span class="math inline">\((((\lambda x.\, (\lambda y.\, (yx)))z)w)\)</span></td>
 <td><span class="math inline">\((\lambda xy.\, yx)zw\)</span></td>
 </tr>
 </tbody>
 </table>
-<p>The last line is the term with the four variables from above, with other letters. (The terms of the table are Example 2.2 of Barendregt and Barendsen.) Read the official syntax slowly. <span class="math inline">\((\lambda xx)\)</span>, for example, is not a λ with two variables. The first <span class="math inline">\(x\)</span> belongs to the λ, and the second one is the body. We write <span class="math inline">\(\lambda x.\, x\)</span>.</p>
+<p>The last line is the term with the four variables from above, with other letters. (The terms of the table are Example 2.2 of Barendregt and Barendsen.)</p>
 <p>There are two places where beginners fall.</p>
 <ul>
 <li><strong>Where does the body end?</strong> As far to the right as possible. <span class="math inline">\(\lambda x.\, yx\)</span> is <span class="math inline">\(\lambda x.\, (yx)\)</span>, and not <span class="math inline">\((\lambda x.\, y)x\)</span>. The first is a function. The second is a function that is applied to <span class="math inline">\(x\)</span>.</li>
@@ -886,11 +887,11 @@ F M_1 M_2 \cdots M_n &amp;\equiv (\cdots((F M_1) M_2) \cdots M_n), \\
 </div>
 <div class="callout-body-container callout-body">
 <p><strong>Problem.</strong> Write <span class="math inline">\(y(\lambda x.\, xy(\lambda zw.\, yz))\)</span> in official syntax.</p>
-<p><strong>Solution.</strong> In official syntax every application and every abstraction has its own pair of parentheses, and there are no dots.</p>
+<p><strong>Solution.</strong> In official syntax every application and every abstraction has its own pair of parentheses, and after every λ stands exactly one variable.</p>
 <ol type="1">
 <li>We give every variable its own λ: <span class="math inline">\(y(\lambda x.\, xy(\lambda z.\, \lambda w.\, yz))\)</span>.</li>
 <li>We put parentheses around every application. There are four of them: <span class="math inline">\(yz\)</span>, and <span class="math inline">\(xy\)</span>, and <span class="math inline">\(xy\)</span> applied to the inner function, and <span class="math inline">\(y\)</span> applied to the outer one. This gives <span class="math inline">\((y(\lambda x.\, ((xy)(\lambda z.\, \lambda w.\, (yz)))))\)</span>.</li>
-<li>We put parentheses around every abstraction that has none yet. Only <span class="math inline">\(\lambda w\)</span> is missing. Then we remove the dots: <span class="math inline">\((y(\lambda x((xy)(\lambda z(\lambda w(yz))))))\)</span>.</li>
+<li>We put parentheses around every abstraction that has none yet. Only <span class="math inline">\(\lambda w\)</span> is missing: <span class="math inline">\((y(\lambda x.\, ((xy)(\lambda z.\, (\lambda w.\, (yz))))))\)</span>.</li>
 </ol>
 <p>Now we count. Four applications and three abstractions make seven pairs of parentheses, and there are seven.</p>
 <p><em>Barendregt and Barendsen, Exercise 2.1 (i), p.&nbsp;14.</em></p>
@@ -1104,11 +1105,11 @@ instance : Repr Term where              -- now #eval prints terms in this way
 </thead>
 <tbody>
 <tr class="odd">
-<td><span class="math inline">\((\lambda x(xy))\)</span></td>
+<td><span class="math inline">\((\lambda x.\, (xy))\)</span></td>
 <td><span class="math inline">\(\lambda x.\, xy\)</span></td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\(((\lambda xx)y)\)</span></td>
+<td><span class="math inline">\(((\lambda x.\, x)y)\)</span></td>
 <td><span class="math inline">\((\lambda x.\, x)y\)</span></td>
 </tr>
 <tr class="odd">
@@ -1120,27 +1121,27 @@ instance : Repr Term where              -- now #eval prints terms in this way
 <td><span class="math inline">\(x(yz)\)</span></td>
 </tr>
 <tr class="odd">
-<td><span class="math inline">\((\lambda x(\lambda y((x(yz))w)))\)</span></td>
+<td><span class="math inline">\((\lambda x.\, (\lambda y.\, ((x(yz))w)))\)</span></td>
 <td><span class="math inline">\(\lambda xy.\, x(yz)w\)</span></td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\(((\lambda x(xx))(\lambda y(yz)))\)</span></td>
+<td><span class="math inline">\(((\lambda x.\, (xx))(\lambda y.\, (yz)))\)</span></td>
 <td><span class="math inline">\((\lambda x.\, xx)(\lambda y.\, yz)\)</span></td>
 </tr>
 <tr class="odd">
-<td><span class="math inline">\((\lambda f(\lambda g(\lambda x((fx)(gx)))))\)</span></td>
+<td><span class="math inline">\((\lambda f.\, (\lambda g.\, (\lambda x.\, ((fx)(gx)))))\)</span></td>
 <td><span class="math inline">\(\lambda fgx.\, fx(gx)\)</span></td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\((((\lambda x(\lambda y(xy)))(\lambda zz))w)\)</span></td>
+<td><span class="math inline">\((((\lambda x.\, (\lambda y.\, (xy)))(\lambda z.\, z))w)\)</span></td>
 <td><span class="math inline">\((\lambda xy.\, xy)(\lambda z.\, z)w\)</span></td>
 </tr>
 <tr class="odd">
-<td><span class="math inline">\((\lambda f((\lambda x(f(xx)))(\lambda y(f(yy)))))\)</span></td>
+<td><span class="math inline">\((\lambda f.\, ((\lambda x.\, (f(xx)))(\lambda y.\, (f(yy)))))\)</span></td>
 <td><span class="math inline">\(\lambda f.\, (\lambda x.\, f(xx))(\lambda y.\, f(yy))\)</span></td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\(((\lambda x((x(\lambda y(yx)))z))(\lambda u(u(vw))))\)</span></td>
+<td><span class="math inline">\(((\lambda x.\, ((x(\lambda y.\, (yx)))z))(\lambda u.\, (u(vw))))\)</span></td>
 <td><span class="math inline">\((\lambda x.\, x(\lambda y.\, yx)z)(\lambda u.\, u(vw))\)</span></td>
 </tr>
 </tbody>
@@ -1178,7 +1179,7 @@ instance : Repr Term where              -- now #eval prints terms in this way
 <div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li><span class="math inline">\((((\lambda x(\lambda yx))(\lambda zz))w)\)</span>. There are two applications and three abstractions, so there must be five pairs.</li>
+<li><span class="math inline">\((((\lambda x.\, (\lambda y.\, x))(\lambda z.\, z))w)\)</span>. There are two applications and three abstractions, so there must be five pairs.</li>
 <li>No.&nbsp;<span class="math inline">\(xyz\)</span> is <span class="math inline">\((xy)z\)</span>: here <span class="math inline">\(x\)</span> gets the argument <span class="math inline">\(y\)</span>, and the result gets the argument <span class="math inline">\(z\)</span>. In <span class="math inline">\(x(yz)\)</span> the variable <span class="math inline">\(x\)</span> gets only one argument, <span class="math inline">\(yz\)</span>.</li>
 <li>Nine: the whole term, <span class="math inline">\(\lambda x.\, xx\)</span> twice, <span class="math inline">\(xx\)</span> twice, and <span class="math inline">\(x\)</span> four times. Four of them are different.</li>
 </ol>
@@ -3272,8 +3273,8 @@ example : ∀ t : Term, (normalize t 100).noRedexIsLeft = true := by plausible</
 <h2 class="anchored" data-anchor-id="sources-and-references">Sources and references</h2>
 <p>The definitions and the theorems:</p>
 <ul>
-<li>H. Barendregt and E. Barendsen, <a href="https://www.cse.chalmers.se/research/group/logic/TypesSS05/Extra/geuvers.pdf">Introduction to Lambda Calculus</a>, revised edition, 2000. This is the main source of the lecture and of the whole track. From chapter 1: Leibniz’s two wishes and the work of Church and Turing (p.&nbsp;5), the calculation with the result <span class="math inline">\(253\)</span> (p.&nbsp;6), application, abstraction and the integral with <span class="math inline">\(d7\)</span> (p.&nbsp;7), functions of several arguments (p.&nbsp;8). From chapter 2: terms, free variables, substitution, the variable convention, the theory λ and the standard combinators (2.1 to 2.11, pp.&nbsp;9 to 12) and the substitution lemma (Exercise 2.2, p.&nbsp;14). From chapter 4: reduction, normal forms, the Church–Rosser theorem and its consequences (4.1 to 4.12, pp.&nbsp;23 to 26), and eager evaluation (p.&nbsp;30). Except for Definitions 1.3, 1.23 and 1.24 and Lemma 1.8, the definitions and theorems in the boxes above follow this text, and each box names its number there.</li>
-<li>R. Nederpelt and H. Geuvers, <em>Type Theory and Formal Proof: An Introduction</em>, Cambridge University Press, 2014, chapter 1: the two construction principles and the evaluation rule (p.&nbsp;2), subterms (Definition 1.3.5, p.&nbsp;6), the “temporary name” (p.&nbsp;9), the examples for α-equivalence (1.5.3, p.&nbsp;11), the wrong substitution (1.6.4, pp.&nbsp;12 and 13), the substitution lemma reached by repairs (p.&nbsp;13), the term with two redexes (1.8.2, p.&nbsp;17), the calculation “in the wrong direction” (p.&nbsp;19), and the term <span class="math inline">\(\Delta\Delta\)</span> (1.9.3, p.&nbsp;20).</li>
+<li>H. Barendregt and E. Barendsen, <a href="https://www.cse.chalmers.se/research/group/logic/TypesSS05/Extra/geuvers.pdf">Introduction to Lambda Calculus</a>, revised edition, 2000. This is the main source of the lecture and of the whole track. From chapter 1: Leibniz’s two wishes and the work of Church and Turing (p.&nbsp;5), the calculation with the result <span class="math inline">\(253\)</span> (p.&nbsp;6), application, abstraction and the integral with <span class="math inline">\(d7\)</span> (p.&nbsp;7), functions of several arguments (p.&nbsp;8). From chapter 2: terms, free variables, substitution, the variable convention, the theory λ and the standard combinators (2.1 to 2.11, pp.&nbsp;9 to 12) and the substitution lemma (Exercise 2.2, p.&nbsp;14). From chapter 4: reduction, normal forms, the Church–Rosser theorem and its consequences (4.1 to 4.12, pp.&nbsp;23 to 26), and eager evaluation (p.&nbsp;30). Except for Definitions 1.3, 1.23 and 1.24 and Lemma 1.8, the definitions and theorems in the boxes above follow this text, and each box names its number there. (Their official syntax has no dot after the variable. We always write it.)</li>
+<li>R. Nederpelt and H. Geuvers, <em>Type Theory and Formal Proof: An Introduction</em>, Cambridge University Press, 2014, chapter 1: the two construction principles and the evaluation rule (p.&nbsp;2), the definition of terms with the dot, and the grammar (Definition 1.3.2, pp.&nbsp;5 and 6), subterms (Definition 1.3.5, p.&nbsp;6), the “temporary name” (p.&nbsp;9), the examples for α-equivalence (1.5.3, p.&nbsp;11), the wrong substitution (1.6.4, pp.&nbsp;12 and 13), the substitution lemma reached by repairs (p.&nbsp;13), the term with two redexes (1.8.2, p.&nbsp;17), the calculation “in the wrong direction” (p.&nbsp;19), and the term <span class="math inline">\(\Delta\Delta\)</span> (1.9.3, p.&nbsp;20).</li>
 <li>H. P. Barendregt, <em>The Lambda Calculus: Its Syntax and Semantics</em>, revised edition, North-Holland, 1984: the leftmost redex and the example for it (Definition 8.4.7, p.&nbsp;180), the leftmost strategy (Definition 13.2.1, p.&nbsp;326), Church’s result of 1936 about normal forms (p.&nbsp;145), and from Appendix C the confusion of variables (p.&nbsp;577), Curry’s definition of substitution (C.1, p.&nbsp;578) and de Bruijn’s nameless terms (pp.&nbsp;579 to 581).</li>
 </ul>
 <p>Some statements rest on running the code and not on a page that says so: the messages of Python, mypy and Lean 4, the numbers of steps, and the smallest mistake that Hypothesis found. The code was run with Python 3.13, mypy 2.3.1, Hypothesis 6.179, Lean 4.37.1 and Plausible for Lean 4.37.</p>
