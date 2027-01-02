@@ -157,11 +157,11 @@ You have seen definitions of this form before, under another name. There is one 
 The same definition can be written as a **grammar**. Read `::=` as "is" and the bar as "or".
 
 ```text
-V ::= v | V′
+V ::= v | V
 Λ ::= V | (Λ Λ) | (λV.Λ)
 ```
 
-The first line makes the variables $v, v', v'', \ldots$, and the second one makes the terms. In the place of $V$ we may write any variable, and in the place of $\Lambda$ any λ-term. (The two $\Lambda$ in `(Λ Λ)` may be two different terms.) All other signs are written down exactly as they are: the parentheses, the λ and the dot.
+In the first line $v$ stands for any of the variables $v, v', v'', \ldots$ of the definition. The second line makes the terms. In the place of $V$ we may write any variable, and in the place of $\Lambda$ any λ-term. (The two $\Lambda$ in `(Λ Λ)` may be two different terms.) All other signs are written down exactly as they are: the parentheses, the λ and the dot.
 
 ### How we write terms {#notation}
 
