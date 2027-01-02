@@ -62,11 +62,11 @@ Nobody would like to write programs in such a language. But there are three ques
 
 ## Homework
 
-You build an interpreter for the λ-calculus on your own data structures, in Python or in Lean 4, and you find out with property-based tests whether you can trust it. Then you write programs as λ-terms, and run them on your interpreter. Some reductions and proofs are done on paper. [\[TBD: link to the homework\]]{.tbd} The rules for homework are in the [syllabus](../../syllabus.qmd#homework).
+You write programs as λ-terms, and you do reductions and proofs on paper. [\[TBD: link to the homework\]]{.tbd} The rules for homework are in the [syllabus](../../syllabus.qmd#homework).
 
 ## Capstone Project
 
-[\[TBD: description of the project\]]{.tbd} The rules for Capstone Projects are in the [syllabus](../../syllabus.qmd#capstone-projects).
+You build an interpreter for the λ-calculus on your own data structures, and you find out with property-based tests whether you can trust it. [\[TBD: description of the project\]]{.tbd} The rules for Capstone Projects are in the [syllabus](../../syllabus.qmd#capstone-projects).
 
 ## Applications and where it goes next
 

@@ -105,7 +105,7 @@ This is the whole **λ-calculus**: three symbols and one rule. (A strict reader 
 
 It looks as if we had thrown away everything that is useful. There are no numbers, no texts, no lists, no `if` and no loops. And yet all of this can be built again from the three things that are left. We shall do it in the next two lectures. In the fourth we shall find questions about such expressions that no program can answer.
 
-Today we learn the language itself, and we want to learn it so exactly that a machine could do our work. At the end of the lecture a machine will do it: we shall have a small interpreter for the λ-calculus, in Python and in Lean 4. On the way there are four questions.
+Today we learn the language itself, and we want to learn it so exactly that a machine could do our work. (The Capstone Project of this track is to write such a program, an *interpreter* for the λ-calculus. That is why this lecture does not show one. The examples in Python and Lean 4 only compare the λ-calculus with two languages that you know.) Four questions will lead us.
 
 1. What is an expression? ([Terms](#terms))
 2. Which of the names in it matter? ([Free and bound](#free-and-bound))
@@ -270,129 +270,6 @@ If a term occurs at several places, it is counted several times.
 
 The term in the picture has six subterms, one for every box. Notice that the $x$ directly after the λ is not one of them. It is a part of the sign $\lambda x$.
 
-### Terms as data {#terms-as-data}
-
-[Required]{.label .required}
-
-From here on most definitions come twice, once for paper and once as a program. The exam is written on paper. The programs are there because they leave nothing vague, and because in your homework you will build such an interpreter yourself.
-
-So let us write the definition of a term down for the computer. Three clauses, three constructors.
-
-**Python**
-
-```python
-from collections.abc import Callable
-from dataclasses import dataclass
-from functools import reduce
-from typing import assert_never
-
-@dataclass(frozen=True)
-class Var:
-    name: str
-
-@dataclass(frozen=True)
-class App:
-    fn: "Term"
-    arg: "Term"
-
-@dataclass(frozen=True)
-class Abs:
-    param: str
-    body: "Term"
-
-type Term = Var | App | Abs
-
-def app(fn: Term, *args: Term) -> Term:         # app(F, M, N) is F M N
-    return reduce(App, args, fn)
-
-def lam(names: str, body: Term) -> Term:        # lam("x y", M) is λxy.M
-    backwards = reversed(names.split())
-    return reduce(lambda inner, name: Abs(name, inner), backwards, body)
-
-x, y, z, w = Var("x"), Var("y"), Var("z"), Var("w")
-
-sample = app(lam("x y", app(y, x)), z, w)
-print(sample == App(App(Abs("x", Abs("y", App(y, x))), z), w))      # True
-```
-
-**Lean 4**
-
-```lean
-inductive Term where
-  | var (name : String)
-  | app (fn arg : Term)
-  | abs (param : String) (body : Term)
-deriving DecidableEq
-
-open Term
-
-instance : Coe String Term where        -- lets us write "x" for var "x"
-  coe := var
-
-def apps (fn : Term) (args : List Term) : Term := args.foldl app fn
-def lam (names : List String) (body : Term) : Term := names.foldr abs body
-
-def sample := apps (lam ["x", "y"] (app "y" "x")) ["z", "w"]
-#eval sample == app (app (abs "x" (abs "y" (app "y" "x"))) "z") "w"     -- true
-```
-
-The two small helpers are the two abbreviations of Convention 1.2, and they are old friends. Application is grouped to the left, so it is a fold from the left. Abstraction is grouped to the right, so it is a [fold](../algebraic-data-types/06-lean-3-higher-order-functions.qmd#fold) from the right. (Python's `reduce` folds only from the left. That is why `lam` first turns the list of names round.)
-
-Here we must be careful with two levels that are easily confused. `Abs("x", Var("x"))` is a piece of *data*, like a list or a tree. We can look inside it, but Python cannot call it. `lambda x: x` is a function of Python. Python can call it, but we cannot take it apart with `match`. Today we write programs *about* λ-terms, and so our terms are data.
-
-A term that is printed as a pile of constructors is no better than the official syntax. So our first function prints a term as we write it. It follows the convention, and puts a space between two names, because in a program a name may have more than one letter.
-
-**Python**
-
-```python
-def show(t: Term) -> str:
-    match t:
-        case Var(name):
-            return name
-        case App(fn, arg):
-            left = f"({show(fn)})" if isinstance(fn, Abs) else show(fn)
-            right = show(arg) if isinstance(arg, Var) else f"({show(arg)})"
-            return f"{left} {right}"
-        case Abs(param, Abs() as inner):        # λx. λy. becomes λx y.
-            return f"λ{param} {show(inner)[1:]}"
-        case Abs(param, body):
-            return f"λ{param}. {show(body)}"
-        case _:
-            assert_never(t)
-
-print(show(sample))                                 # (λx y. y x) z w
-print(show(App(x, App(y, z))))                      # x (y z)
-print(show(App(App(x, y), z)))                      # x y z
-```
-
-**Lean 4**
-
-```lean
-def Term.toText : Term → String
-  | var name => name
-  | app fn arg =>
-      let left := match fn with
-        | abs .. => s!"({fn.toText})"
-        | _ => fn.toText
-      let right := match arg with
-        | var name => name
-        | _ => s!"({arg.toText})"
-      s!"{left} {right}"
-  | abs param body =>
-      match body with
-      | abs .. => s!"λ{param} {body.toText.drop 1}"     -- λx. λy. becomes λx y.
-      | _ => s!"λ{param}. {body.toText}"
-
-instance : Repr Term where              -- now #eval prints terms in this way
-  reprPrec t _ := t.toText
-
-#eval sample                            -- (λx y. y x) z w
-#eval app "x" (app "y" "z")             -- x (y z)
-#eval app (app "x" "y") "z"             -- x y z
-```
-
-(Two short forms are new in the Lean 4 program. `abs ..` is a pattern for an abstraction whose parts we do not need. And `s!"λ{param}"` puts a value into a text, like an f-string in Python.)
-
 ::: {.callout-caution title="Try it" icon=false}
 Which parentheses can go, and which must stay? In the first tab you remove as many as possible without changing the term. In the second one you put all of them back. If an answer is wrong, the game shows you how the computer reads it.
 
@@ -512,38 +389,6 @@ $$\begin{aligned}
 
 The term is not closed, because $z$ comes from outside.
 :::
-
-**Python**
-
-```python
-def free_vars(t: Term) -> frozenset[str]:
-    match t:
-        case Var(name):
-            return frozenset({name})
-        case App(fn, arg):
-            return free_vars(fn) | free_vars(arg)
-        case Abs(param, body):
-            return free_vars(body) - {param}
-        case _:
-            assert_never(t)
-
-sample2 = lam("x", app(x, lam("y", app(y, z)), x))
-print(free_vars(sample2))           # frozenset({'z'})
-```
-
-**Lean 4**
-
-```lean
-def Term.freeVars : Term → List String
-  | var name => [name]
-  | app fn arg => fn.freeVars ++ arg.freeVars
-  | abs param body => body.freeVars.filter (· != param)
-
-def sample2 := lam ["x"] (apps "x" [lam ["y"] (app "y" "z"), "x"])
-#eval sample2.freeVars              -- ["z"]
-```
-
-(In Lean 4, `(· != param)` is short for `fun name => name != param`. Here we use a `frozenset`, and in Lean 4 a list in which a name may stand twice. In your homework the sets will be [your own](../algebraic-data-types/05-lean-2-the-set-as-a-tree.qmd).)
 
 And if the same name is bound twice? Then an occurrence belongs to the *nearest* λ with its name that stands around it. Programmers call this *shadowing*, and both of our languages have the same rule.
 
@@ -686,64 +531,36 @@ The pictures give us a method for paper.
 *Modelled on Nederpelt and Geuvers, Examples 1.5.3, p. 11.*
 :::
 
-A program can do the same as we do with the arrows. It walks through both terms at once, and keeps a list of the pairs of binders that it has passed.
+How do our two languages compare two functions?
 
 **Python**
 
 ```python
-type Pairs = tuple[tuple[str, str], ...]
-
-def same(s: Term, t: Term, pairs: Pairs = ()) -> bool:
-    """Is s ≡ t? The pairs are the binders around us, the nearest first."""
-    match s, t:
-        case Var(a), Var(b):
-            for left, right in pairs:
-                if a == left or b == right:         # the nearest λ that binds one
-                    return a == left and b == right     # must bind the other too
-            return a == b                           # both are free
-        case App(f1, a1), App(f2, a2):
-            return same(f1, f2, pairs) and same(a1, a2, pairs)
-        case Abs(left, body1), Abs(right, body2):
-            return same(body1, body2, ((left, right), *pairs))
-        case _:
-            return False
-
-term = lam("x", app(x, lam("y", app(x, z))))
-print(same(term, lam("y", app(y, lam("x", app(y, z))))))        # True
-print(same(term, lam("x", app(x, lam("x", app(x, z))))))        # False
+print((lambda x: x) == (lambda y: y))       # False
 ```
+
+Python does not look inside. It only asks whether the two are one and the same object in its memory.
 
 **Lean 4**
 
 ```lean
-def Term.same (s t : Term) (pairs : List (String × String) := []) : Bool :=
-  match s, t with
-  | var a, var b =>
-      match pairs.find? fun (left, right) => a == left || b == right with
-      | some (left, right) => a == left && b == right
-      | none => a == b
-  | app f1 a1, app f2 a2 => same f1 f2 pairs && same a1 a2 pairs
-  | abs left body1, abs right body2 => same body1 body2 ((left, right) :: pairs)
-  | _, _ => false
-
-def term := lam ["x"] (app "x" (lam ["y"] (app "x" "z")))
-#eval term.same (lam ["y"] (app "y" (lam ["x"] (app "y" "z"))))           -- true
-#eval term.same (lam ["x"] (app "x" (lam ["x"] (app "x" "z"))))           -- false
+example : (fun (x : Nat) => x) = (fun y => y) := rfl
+example : (fun (x y : Nat) => x) = (fun x y => y) := rfl    -- compilation error
 ```
 
-(`find?` returns the first element for which the answer is yes, or `none`.)
+Lean does look inside. `rfl` says that the two sides are the same and that nothing has to be proved. Lean accepts the first line, in which only a name is different, and refuses the second. (In fact Lean is more generous than our sign $\equiv$. Before it compares, it also calculates.)
 
 ::: {.callout-warning title="Check yourself" icon=false}
 1. Which occurrences of $x$ in $(\lambda x.\, x)x$ are bound?
 2. Is $\lambda x.\, xy$ a closed term?
 3. $x$ does not occur in $y$ at all. What is $\mathrm{FV}(\lambda x.\, y)$, and does the third line of the definition still make sense?
-4. Is $\lambda xy.\, x \equiv \lambda yx.\, y$? And is $\lambda xy.\, x \equiv \lambda xy.\, y$?
+4. Is $\lambda xyz.\, y \equiv \lambda yxz.\, x$? And is $\lambda xyz.\, y \equiv \lambda xyz.\, z$?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 1. Only the second one, the body of the abstraction. The first is the binding occurrence, and the last is free.
 2. No, $y$ is free.
 3. $\{y\} - \{x\} = \{y\}$. To remove something that is not there changes nothing.
-4. The first two are the same: both return the first of two arguments. The other two are not: one returns the first argument, and the other returns the second.
+4. The first two are the same: both return the second of three arguments. The other two are not: one returns the second argument, and the other returns the third.
 :::
 :::
 
@@ -857,82 +674,19 @@ To calculate $M[x := N]$:
 *(a) and (b) are from Nederpelt and Geuvers, Examples 1.6.4, pp. 12 and 13.*
 :::
 
-### The program {#substitution-program}
-
-[Required]{.label .required}
-
-"These identifications are done in our mind and not on paper," write Barendregt and Barendsen about the renaming of bound variables (p. 11). This is fine for people. But a program has no mind in which it could do it, and it cannot make an agreement with its input. It has to do the renaming itself.
-
-So we need fresh names. Our program makes them as the definition of $V$ does, by adding a prime: if $y$ is taken, it tries $y'$, then $y''$, and so on.
-
-**Python**
-
-```python
-def fresh(name: str, taken: frozenset[str]) -> str:
-    return fresh(name + "'", taken) if name in taken else name
-
-def subst(t: Term, x: str, n: Term) -> Term:
-    """t[x := n]"""
-    match t:
-        case Var(name):
-            return n if name == x else t
-        case App(fn, arg):
-            return App(subst(fn, x, n), subst(arg, x, n))
-        case Abs(param, body):
-            if x not in free_vars(t):           # nothing to replace
-                return t
-            if param in free_vars(n):           # capture! rename first
-                new = fresh(param, free_vars(n) | free_vars(body))
-                return Abs(new, subst(subst(body, param, Var(new)), x, n))
-            return Abs(param, subst(body, x, n))
-        case _:
-            assert_never(t)
-
-xy, yz = app(x, y), app(y, z)
-print(show(subst(lam("y", app(y, x)), "x", xy)))        # λy'. y' (x y)
-print(show(subst(lam("x", app(y, x)), "x", xy)))        # λx. y x
-print(show(subst(lam("y z", app(x, y, z)), "x", yz)))   # λy' z'. y z y' z'
-```
-
-These are the four lines of the definition, but the last one has three parts. If $x$ is not free in the term, nothing changes. If the λ would capture a variable, it gets a new name first. This name must be free neither in `n` nor in the body, because otherwise the new λ would capture something too. And if there is no danger, we simply go on in the body. (For terms on which the variable convention need not hold, substitution was defined in this way by Curry. You find his definition in Barendregt's large book, Definition C.1, p. 578.)
-
-If we copy this program to Lean 4, Lean asks a question that Python did not ask: why does it come to an end? In the case with the renaming, the program calls itself on the *renamed* body, and that is not a part of the term that was given. Of course the renamed body is not larger than the old one, and this can be proved. But there is a nicer way. We do not rename first and substitute afterwards. We do both in one walk.
+"These identifications are done in our mind and not on paper," write Barendregt and Barendsen about the renaming of bound variables (p. 11). This is fine for people. But a program has no mind in which it could do it. It has to do the renaming itself. Lean 4 can be caught in the act. Its command `#reduce` calculates with functions as we do on paper. Let us give it the term $\lambda y.\, (\lambda x.\, \lambda y.\, x)y$, in which $y$ has to go under a $\lambda y$.
 
 **Lean 4**
 
 ```lean
-def freshWithin : Nat → String → List String → String
-  | 0, name, _ => name
-  | tries + 1, name, taken =>
-      if taken.contains name then freshWithin tries (name ++ "'") taken else name
-
-def fresh (name : String) (taken : List String) : String :=
-  freshWithin taken.length name taken
-
-def Term.replace (new : String → Term) : Term → Term
-  | var name => new name
-  | app fn arg => app (fn.replace new) (arg.replace new)
-  | abs param body =>
-      let others := body.freeVars.filter (· != param)
-      let param' := fresh param (others.flatMap fun name => (new name).freeVars)
-      abs param' (body.replace fun name =>
-        if name = param then var param' else new name)
-
-def Term.subst (t : Term) (x : String) (n : Term) : Term :=
-  t.replace fun name => if name = x then n else var name
-
-def xy := app "x" "y"
-def yz := app "y" "z"
-#eval (lam ["y"] (app "y" "x")).subst "x" xy                -- λy'. y' (x y)
-#eval (lam ["x"] (app "y" "x")).subst "x" xy                -- λx. y x
-#eval (lam ["y", "z"] (apps "x" ["y", "z"])).subst "x" yz   -- λy' z'. y z y' z'
+#reduce fun (y : Nat) => (fun (x : Nat) => fun (y : Nat) => x) y    -- fun y y_1 => y
 ```
 
-The main idea is in `replace`. It does not get one variable and one term. It gets a *function* `new`, which says for **every** name what shall stand in its place. For $[x := N]$ this is $N$ for the name $x$, and for every other name the name itself. When the walk comes to a λ, only one answer of this function changes: the bound variable now goes to its new name. And the new name is chosen so that it is free in nothing that will be put into the body. If the old name makes no trouble, `fresh` returns the old one. Every call goes to a real part of the term, and Lean accepts the definition without a word.
+The inner variable has got a new name, `y_1`, and the $y$ from outside is still the $y$ from outside.
 
-Let us follow it once, for $(\lambda y.\, yx)[x := xy]$. At the beginning `new` sends `x` to $xy$, and every other name to itself. Now we come to the $\lambda y$. In its body, apart from $y$, only `x` is free, and `new` will put $xy$ there. In $xy$ the name `y` is free. So `y` is taken, and the binder becomes `y'`. In the body, `new` sends `y` to `y'` and `x` to $xy$, as before. The result is $\lambda y'.\, y'(xy)$.
+> **Not possible in Python:** to look at this. Python calculates only when a function is called. And if we print the function that it returns, we see the word `function` and an address in the memory, but not the body.
 
-(And `fresh` itself? It is a [search with a limit](../algebraic-data-types/04-lean-1-functions-and-pattern-matching.qmd#termination). If $n$ names are taken, then among the $n + 1$ names $y, y', y'', \ldots$ at least one is not. So $n$ tries are enough.)
+(Curry wrote the renaming into the definition of substitution itself. You find his version in Barendregt's large book, Definition C.1, p. 578.)
 
 ### A law that notices the mistake {#free-variables-law}
 
@@ -961,7 +715,7 @@ $$\begin{aligned}
 
 In the second step we have used that $y$ is not in $\mathrm{FV}(N)$. Without this condition the $y$ would be taken out of $\mathrm{FV}(N)$ too, and this is exactly the capture. If $x$ is not free in $M$, it is not free in $M_1$, and nothing changes. $\square$
 
-The lemma is a law "for every $M$, $x$ and $N$", and so it is a [property](../algebraic-data-types/03-property-based-testing.qmd#concept) that a machine can test. I gave Hypothesis a substitution that does not rename. The smallest mistake that it found was $(\lambda x.\, y)[y := x]$, for which the wrong program returns $\lambda x.\, x$. The function that always returns $y$ has become the function that returns its argument. Keep this law in mind for your homework.
+The lemma is a law "for every $M$, $x$ and $N$", and so it is a [property](../algebraic-data-types/03-property-based-testing.qmd#concept) that a machine can test. I gave Hypothesis a substitution that does not rename. The smallest mistake that it found was $(\lambda x.\, y)[y := x]$, for which the wrong program returns $\lambda x.\, x$. The function that always returns $y$ has become the function that returns its argument. Keep this law in mind for the Capstone Project.
 
 ::: {.callout-caution title="Try it" icon=false}
 In the first tab you carry out a substitution: rename a binder where it is necessary, and then replace the free occurrences. In the second tab somebody else has done the work. Find the mistake, or say that there is none.
@@ -1200,20 +954,29 @@ $\mathsf{I}$ returns its argument. $\mathsf{K}$ returns the first of two argumen
 **Python**
 
 ```python
-I = lam("x", x)
-K = lam("x y", x)
-K_STAR = lam("x y", y)
-S = lam("x y z", app(x, z, app(y, z)))
+I = lambda x: x
+K = lambda x: lambda y: x
+K_STAR = lambda x: lambda y: y
+S = lambda x: lambda y: lambda z: x(z)(y(z))
+
+print(K(1)(2), K_STAR(1)(2))        # 1 2
+print(S(K)(K)(5), I(5))             # 5 5
 ```
 
 **Lean 4**
 
 ```lean
-def I := lam ["x"] "x"
-def K := lam ["x", "y"] "x"
-def KStar := lam ["x", "y"] "y"
-def S := lam ["x", "y", "z"] (apps "x" ["z", app "y" "z"])
+def I {α : Type} : α → α := fun x => x
+def K {α β : Type} : α → β → α := fun x => fun y => x
+def KStar {α β : Type} : α → β → β := fun x => fun y => y
+def S {α β γ : Type} : (α → β → γ) → (α → β) → α → γ :=
+  fun x => fun y => fun z => x z (y z)
+
+#eval (K 1 2, KStar 1 2)                    -- (1, 2)
+#eval (S K (K : Nat → Nat → Nat) 5, I 5)    -- (5, 5)
 ```
+
+(In Lean 4 every function has a type, and for the second `K` in the last line we have to say which one we mean.) $\mathsf{S}\mathsf{K}\mathsf{K}$ gives back its argument, just as $\mathsf{I}$ does, at least if the argument is $5$. Are the two equal as terms? A test cannot tell us, but we can prove it.
 
 ::: {.callout-tip title="Worked example: two small theorems" icon=false}
 **Problem.** Show that (a) $\mathsf{K}\mathsf{I} = \mathsf{K}_*$ and (b) $\mathsf{S}\mathsf{K}\mathsf{K} = \mathsf{I}$.
@@ -1244,42 +1007,6 @@ With such equations one can also solve puzzles. Is there a term $G$ such that $G
 3. The step under the λ, from $\lambda z.\, \mathsf{K}z(\mathsf{K}z)$ to $\lambda z.\, z$. The axiom $(\beta)$ speaks about an abstraction that is *applied* to something, and our function is still waiting for its argument. Without $(\xi)$ we could not use the equation $\mathsf{K}z(\mathsf{K}z) = z$, in which $z$ is free, under the $\lambda z$.
 :::
 :::
-
-### The theory in Lean 4 {#theory-in-lean}
-
-[Optional]{.label .optional}
-
-In Lean 4 we can write down the definition of the theory as it stands. Each axiom and each rule is one constructor.
-
-```lean
-inductive Provable : Term → Term → Prop where
-  | beta (x : String) (M N : Term) : Provable (app (abs x M) N) (M.subst x N)
-  | refl (M : Term) : Provable M M
-  | symm {M N : Term} : Provable M N → Provable N M
-  | trans {M N L : Term} : Provable M N → Provable N L → Provable M L
-  | right {M M' Z : Term} : Provable M M' → Provable (app M Z) (app M' Z)
-  | left {M M' Z : Term} : Provable M M' → Provable (app Z M) (app Z M')
-  | xi (x : String) {M M' : Term} : Provable M M' → Provable (abs x M) (abs x M')
-  | rename {M N : Term} : M.same N → Provable M N
-```
-
-Read `Provable M N` as $\boldsymbol{\lambda} \vdash M = N$. There is one constructor too many, `rename`. On paper we have *agreed* that terms with other bound names are the same. For Lean they are different data, and so the agreement becomes a rule. (Barendregt and Barendsen mention this other way too, in Remark 2.8 on p. 11. They call the additional axiom $(\alpha)$.)
-
-A value of the type `Provable M N` is a proof. Here is the proof with four lines from above:
-
-```lean
-example : Provable
-    (lam ["x"] (apps "x" [app (lam ["y"] (app "y" "y")) "x", "x"]))
-    (lam ["x"] (apps "x" [app "x" "x", "x"])) :=
-  .xi "x" (.right (.left (.beta "y" (app "y" "y") "x")))
-
-example : Provable (app K I) KStar :=
-  .trans (.beta "x" (lam ["y"] "x") I) (.rename (by decide))
-```
-
-Read the first one from inside out: $(\beta)$, then something on the left, then something on the right, then $(\xi)$. It is our table again. A proof has become a tree. (To count its nodes in Lean, or to search through such trees, we should have to write `Type` in the place of `Prop`.) We shall need this idea at the end of the track.
-
-> **Not possible in Python:** a type whose values are the proofs of an equation. We could store a proof as data, but we should have to check it ourselves.
 
 ## The rule as a step {#reduction}
 
@@ -1389,26 +1116,9 @@ flowchart TD
 
 *Source: Barendregt and Barendsen, Examples 4.3 and 4.4, p. 24.*
 
-As a term, that is, as data, $\Omega$ is as good as any other.
+Can we write $\Omega$ as a function of the languages that we know? In Python we can, and then we get what we deserve. Python works for a moment, and gives up.
 
 **Python**
-
-```python
-omega = lam("x", app(x, x))
-Omega = app(omega, omega)
-print(show(Omega))                  # (λx. x x) (λx. x x)
-```
-
-**Lean 4**
-
-```lean
-def omega := lam ["x"] (app "x" "x")
-def Omega := app omega omega
-
-#eval Omega                         -- (λx. x x) (λx. x x)
-```
-
-But can we write it as a *function of the language itself*? In Python we can, and then we get what we deserve. Python works for a moment, and gives up.
 
 ```python
 apply_to_itself = lambda f: f(f)
@@ -1419,7 +1129,9 @@ except RecursionError as error:
     print(error)                    # maximum recursion depth exceeded
 ```
 
-Lean 4 does not even let us write the function:
+Lean 4 does not even let us write the function.
+
+**Lean 4**
 
 ```lean
 def applyToItself := fun f => f f   -- compilation error: f is not a function
@@ -1457,59 +1169,6 @@ If $M$ is a β-normal form and $M \twoheadrightarrow_\beta N$, then $N \equiv M$
 
 But a term that reduces only to itself need not be a normal form. $\Omega$ reduces only to $\Omega$, and it is not a normal form at all. It *is* a redex.
 
-The program for one step is the definition once more. `reducts` returns the list of *all* terms to which a term reduces in one step: the contractum, if the term itself is a redex, and then the steps in the function, and the steps in the argument.
-
-**Python**
-
-```python
-def reducts(t: Term) -> list[Term]:
-    """All terms N with t →β N."""
-    match t:
-        case Var(_):
-            return []
-        case Abs(param, body):
-            return [Abs(param, new) for new in reducts(body)]
-        case App(fn, arg):
-            here = [subst(fn.body, fn.param, arg)] if isinstance(fn, Abs) else []
-            in_fn = [App(new, arg) for new in reducts(fn)]
-            in_arg = [App(fn, new) for new in reducts(arg)]
-            return here + in_fn + in_arg
-        case _:
-            assert_never(t)
-
-def is_normal(t: Term) -> bool:
-    return reducts(t) == []
-
-two_redexes = app(lam("x", app(lam("y", app(y, x)), z)), w)
-print(show(two_redexes))                        # (λx. (λy. y x) z) w
-print([show(t) for t in reducts(two_redexes)])
-# ['(λy. y w) z', '(λx. z x) w']
-print(reducts(Omega) == [Omega])                # True
-print(is_normal(Omega), is_normal(S))           # False True
-```
-
-**Lean 4**
-
-```lean
-def Term.reducts : Term → List Term
-  | var _ => []
-  | abs param body => body.reducts.map (abs param)
-  | app fn arg =>
-      let here := match fn with
-        | abs param body => [body.subst param arg]
-        | _ => []
-      here ++ fn.reducts.map (app · arg) ++ arg.reducts.map (app fn ·)
-
-def Term.isNormal (t : Term) : Bool := t.reducts.isEmpty
-
-def twoRedexes := app (lam ["x"] (app (lam ["y"] (app "y" "x")) "z")) "w"
-
-#eval twoRedexes                                    -- (λx. (λy. y x) z) w
-#eval twoRedexes.reducts                            -- [(λy. y w) z, (λx. z x) w]
-#eval Omega.reducts == [Omega]                      -- true
-#eval (Omega.isNormal, S.isNormal)                  -- (false, true)
-```
-
 ::: {.callout-tip title="Worked example: two redexes" icon=false}
 **Problem.** Find all redexes of $(\lambda x.\, (\lambda y.\, yx)z)w$, and reduce the term to a normal form in two ways.
 
@@ -1533,7 +1192,7 @@ $zw$ contains no redex: $z$ is a variable, and not an abstraction. So it is a no
 :::
 
 ::: {.callout-caution title="Try it" icon=false}
-Reduce eight terms to their normal forms. Click on the λ of a redex and then on its argument. After that, the game asks you for every single step of the substitution. You may choose any redex. (Like our program, the game renames a binder only if it is necessary. So its result may differ from yours in the names of bound variables.)
+Reduce eight terms to their normal forms. Click on the λ of a redex and then on its argument. After that, the game asks you for every single step of the substitution. You may choose any redex. (The game renames a binder only if it is necessary. So its result may differ from yours in the names of bound variables.)
 
 ```{=html}
 <div class="lambda-game" data-game="beta">This exercise needs JavaScript. The same terms are in the list below.</div>
@@ -1786,143 +1445,11 @@ Reduce each of the four terms with both strategies.
 :::
 :::
 
-### The interpreter {#interpreter}
+### What the order costs {#what-the-order-costs}
 
 [Required]{.label .required}
 
-Now we can finish our program. For each strategy we write a function that does one step, and returns `None` if there is no redex. Compare the two. They ask the same questions in a different order. `outermost` looks first whether the term itself is a redex. `innermost` asks this last.
-
-**Python**
-
-```python
-def outermost(t: Term) -> Term | None:
-    match t:
-        case App(Abs(param, body), arg):        # first: the redex itself
-            return subst(body, param, arg)
-        case App(fn, arg):
-            if (new := outermost(fn)) is not None:
-                return App(new, arg)
-            if (new := outermost(arg)) is not None:
-                return App(fn, new)
-        case Abs(param, body):
-            if (new := outermost(body)) is not None:
-                return Abs(param, new)
-    return None
-
-def innermost(t: Term) -> Term | None:
-    match t:
-        case App(fn, arg):
-            if (new := innermost(fn)) is not None:
-                return App(new, arg)
-            if (new := innermost(arg)) is not None:
-                return App(fn, new)
-            if isinstance(fn, Abs):             # last: the redex itself
-                return subst(fn.body, fn.param, arg)
-        case Abs(param, body):
-            if (new := innermost(body)) is not None:
-                return Abs(param, new)
-    return None
-```
-
-**Lean 4**
-
-```lean
-def Term.outermost : Term → Option Term
-  | var _ => none
-  | abs param body => body.outermost.map (abs param)
-  | app (abs param body) arg => some (body.subst param arg)   -- first: the redex itself
-  | app fn arg => fn.outermost.map (app · arg) <|> arg.outermost.map (app fn ·)
-
-def Term.innermost : Term → Option Term
-  | var _ => none
-  | abs param body => body.innermost.map (abs param)
-  | app fn arg =>
-      fn.innermost.map (app · arg) <|> arg.innermost.map (app fn ·) <|>
-        match fn with                                         -- last: the redex itself
-        | abs param body => some (body.subst param arg)
-        | _ => none
-```
-
-(In Lean 4, read `a <|> b` as "`a`, and if this is `none`, then `b`". In Python, `(new := outermost(fn))` calculates `outermost(fn)` and gives the result the name `new`. This sign has nothing to do with our $[x := N]$.)
-
-To *normalize* a term, we repeat the step until there is no redex left. But we have seen terms for which this never happens. So we do not promise too much. We set a limit, and the honest answer has two forms: here is the normal form, or: the steps were not enough.
-
-**Python**
-
-```python
-@dataclass(frozen=True)
-class Normal:
-    term: Term
-    steps: int
-
-@dataclass(frozen=True)
-class OutOfSteps:
-    last: Term
-
-type Result = Normal | OutOfSteps
-type Strategy = Callable[[Term], Term | None]
-
-def normalize(t: Term, max_steps: int, step: Strategy = outermost) -> Result:
-    steps = 0
-    while (new := step(t)) is not None:
-        if steps == max_steps:
-            return OutOfSteps(t)
-        t, steps = new, steps + 1
-    return Normal(t, steps)
-
-def report(result: Result) -> str:
-    match result:
-        case Normal(term, steps):
-            return f"{show(term)} in {steps} steps"
-        case OutOfSteps():
-            return "not finished"
-
-def both_ways(t: Term) -> str:
-    outer, inner = normalize(t, 1000), normalize(t, 1000, innermost)
-    return f"{report(outer)} | {report(inner)}"
-
-II = app(I, I)
-
-print(both_ways(app(S, K, K, x)))   # x in 5 steps | x in 5 steps
-print(both_ways(app(K, I, II)))     # λx. x in 2 steps | λx. x in 3 steps
-print(both_ways(app(omega, II)))    # λx. x in 4 steps | λx. x in 3 steps
-print(both_ways(app(K, I, Omega)))  # λx. x in 2 steps | not finished
-```
-
-**Lean 4**
-
-```lean
-inductive Result where
-  | normal (term : Term) (steps : Nat)
-  | outOfSteps (last : Term)
-
-def normalize (t : Term) (maxSteps : Nat) (step : Term → Option Term := outermost)
-    (steps : Nat := 0) : Result :=
-  match step t, maxSteps with
-  | none, _ => .normal t steps              -- no redex: this is the normal form
-  | some _, 0 => .outOfSteps t
-  | some new, left + 1 => normalize new left step (steps + 1)
-
-def Result.report : Result → String
-  | normal term steps => s!"{term.toText} in {steps} steps"
-  | outOfSteps _ => "not finished"
-
-def bothWays (t : Term) : String :=
-  let outer := normalize t 1000
-  let inner := normalize t 1000 innermost
-  s!"{outer.report} | {inner.report}"
-
-def II := app I I
-
-#eval bothWays (apps S [K, K, "x"])     -- "x in 5 steps | x in 5 steps"
-#eval bothWays (apps K [I, II])         -- "λx. x in 2 steps | λx. x in 3 steps"
-#eval bothWays (app omega II)           -- "λx. x in 4 steps | λx. x in 3 steps"
-#eval bothWays (apps K [I, Omega])      -- "λx. x in 2 steps | not finished"
-```
-
-(What is a `while` loop in Python is a recursion in Lean 4. With every step `maxSteps` becomes smaller by one, and `steps` becomes larger by one.)
-
-Here are the four terms once more, with the number of steps.
+Here are four terms, and the number of steps that each of the two strategies needs to reach the normal form.
 
 | Term | Leftmost-outermost | Leftmost-innermost |
 |---|---|---|
@@ -1933,7 +1460,7 @@ Here are the four terms once more, with the number of steps.
 
 Neither of the two is always faster. In the second line the inner strategy calculates an argument that nobody needs. In the third line the outer strategy copies an argument before it is calculated, and then it has to do the same work twice. But the last line is of another kind. There it is not a question of time.
 
-Could it also happen the other way round, that leftmost-outermost runs for ever, and another way would end? No. **If a term has a normal form, leftmost-outermost reduction finds it.** This is the *normalization theorem*, and we shall come back to it in lecture 4. So normal order is the safe choice, and our `normalize` uses it if we do not ask for anything else.
+Could it also happen the other way round, that leftmost-outermost runs for ever, and another way would end? No. **If a term has a normal form, leftmost-outermost reduction finds it.** This is the *normalization theorem*, and we shall come back to it in lecture 4. So normal order is the safe choice.
 
 ::: {.callout-note title="And our two languages themselves?" icon=false}
 When Python calls a function, it calculates the argument first. So it behaves much like the inner strategy, and it pays the same price.
@@ -1952,7 +1479,7 @@ except RecursionError:
     print("Python has given up")    # Python has given up
 ```
 
-The function `ignore` does not need its argument, but it never gets the chance to say so. Yet Python is not exactly leftmost-innermost. It never looks into the body of a function that has not been called. Our `innermost` does: it also reduces under a λ.
+The function `ignore` does not need its argument, but it never gets the chance to say so. Yet Python is not exactly leftmost-innermost. It never looks into the body of a function that has not been called. Leftmost-innermost reduction does: it also works under a λ.
 
 In Lean 4 we do not get so far. The function `ignore` is no problem, but Lean does not accept `forever`.
 
@@ -1968,33 +1495,22 @@ def ignore (argument : Nat) : String := "done"
 A function that Lean 4 accepts comes to an end, unless we have written `partial` in front of it. So there the order of the steps can cost us time, but not the result.
 :::
 
-### Why there must be a limit {#the-limit}
+### Why a program needs a limit {#the-limit}
 
 [Required]{.label .required}
 
-Can we get rid of the limit? Let us ask Lean 4, and write `normalize` without it.
+Suppose that a program does this work for us. It contracts one redex after the other, until there is none left. What does it do with $\Omega$? It never stops, and it does not tell us so. We sit in front of it, and we do not know whether the result will come in a minute or never.
 
-```lean
-def normalForm (t : Term) : Term :=     -- compilation error: fail to show termination
-  match t.outermost with
-  | none => t
-  | some new => normalForm new
-```
+So such a program must not promise too much. We give it a limit, and then its honest answer has two forms: here is the normal form, or: the steps were not enough.
 
-The last line of the message is
-
-```text
-⊢ sizeOf new < sizeOf t
-```
-
-Lean would be content if the term became smaller with every step. But a β-step can make a term larger, as in $(\lambda x.\, xxx)(\lambda x.\, xxx)$, or leave it as it is, as in $\Omega$. And here Lean is right to refuse. The recursion really does not end for every term, and so *no* proof could ever convince it. (With `partial` it would accept the definition. Then it believes us, and proves nothing.)
+Can we get rid of the limit? Lean 4 would ask us for a reason why the calculation comes to an end. A good reason would be that the term becomes smaller with every step. But a β-step can make a term larger, as in $(\lambda x.\, xxx)(\lambda x.\, xxx)$, or leave it as it is, as in $\Omega$. And there cannot be a better reason. For some terms the calculation really does not end, and so *no* proof could ever convince Lean.
 
 One might try to be clever. Before we start, we could ask another program whether the term has a normal form, and start only if the answer is yes. There is no such program. Church showed this in 1936, and it was one of the first questions of which anybody could prove that no method answers it (Barendregt 1984, p. 145). In lecture 4 we shall prove it too.
 
 ::: {.callout-warning title="Check yourself" icon=false}
 1. With which of the two strategies do you reach $y$ from $(\lambda x.\, y)((\lambda x.\, xx)(\lambda x.\, xx))$?
 2. Reduce $\lambda a.\, (\lambda b.\, (\lambda c.\, c)bb)d((\lambda e.\, \mathsf{I})a)$ to its normal form with the leftmost-outermost strategy, and underline the redex in every line. Which redex would the leftmost-innermost strategy contract first?
-3. Write a property for Hypothesis, and one for Plausible: if `normalize` returns a normal form, there is no redex in it. You need a generator for terms.
+3. A friend has written an interpreter without a limit. It always uses the leftmost-outermost strategy. It has been working on a term for an hour. What do you know about this term?
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 1. With leftmost-outermost, in one step: the whole term is the leftmost redex, and its argument is thrown away. Leftmost-innermost contracts the redex in the argument, which is $\Omega$, for ever.
@@ -2008,55 +1524,7 @@ One might try to be clever. Before we start, we could ask another program whethe
    \end{aligned}$$
 
    The leftmost-innermost strategy looks only at the two redexes that contain no other redex. Of these, $(\lambda c.\, c)b$ stands further to the left. (The term is the example in Barendregt's large book, p. 180.)
-3. The generator follows the [shape of the type](../algebraic-data-types/03-property-based-testing.qmd#generators). We take only three names, so that the same name is often bound twice, because this is where mistakes hide.
-
-**Python**
-
-```python
-from hypothesis import given, reject
-from hypothesis import strategies as st
-
-names = st.sampled_from(["x", "y", "z"])
-terms: st.SearchStrategy[Term] = st.recursive(
-    st.builds(Var, names),
-    lambda t: st.one_of(st.builds(App, t, t), st.builds(Abs, names, t)),
-)
-
-@given(terms)
-def test_no_redex_is_left(t: Term) -> None:
-    match normalize(t, 100):
-        case Normal(term, _):
-            assert is_normal(term)
-        case OutOfSteps():
-            reject()                # this case says nothing, take another one
-```
-
-**Lean 4**
-
-```lean
-def randomName : Plausible.Gen String :=
-  Plausible.Gen.elements ["x", "y", "z"] (by decide)
-
-def randomTerm : Nat → Plausible.Gen Term
-  | 0 => return var (← randomName)
-  | n + 1 => Plausible.Gen.oneOf #[
-      do return var (← randomName),
-      do return app (← randomTerm n) (← randomTerm n),
-      do return abs (← randomName) (← randomTerm n)] (by simp)
-
-instance : Plausible.Shrinkable Term where
-
-instance : Plausible.Arbitrary Term where
-  arbitrary := randomTerm 5
-
-def Result.noRedexIsLeft : Result → Bool
-  | normal term _ => term.isNormal
-  | outOfSteps _ => true            -- this case says nothing
-
-example : ∀ t : Term, (normalize t 100).noRedexIsLeft = true := by plausible
-```
-
-The Lean 4 file has to begin with `import Plausible`, and [Lean 1](../algebraic-data-types/04-lean-1-functions-and-pattern-matching.qmd#setup) tells how to add this library. `elements` chooses one of the names, and `oneOf` chooses one of the three ways to make a term. Nobody can choose from nothing, so both want a proof that there is something to choose from: `by decide` and `by simp`. The number $5$ says how deep a term may be.
+3. Almost nothing. If the term has a normal form, the program will find it, but nobody knows when. If it has none, the program will run for ever. After an hour both cases look the same.
 :::
 :::
 
@@ -2064,7 +1532,7 @@ The Lean 4 file has to begin with `import Plausible`, and [Lean 1](../algebraic-
 
 [Required]{.label .required}
 
-Three symbols, and one rule. To make them exact, we needed more than one would expect. The rule says *replace*, and to replace correctly we had to know which names are free, when two terms are the same, and how a λ can capture a stranger. Then we read the rule in two ways. As an equation it gives the theory λ. As a step it gives reduction, and this is what our interpreter does. Both describe the same equality.
+Three symbols, and one rule. To make them exact, we needed more than one would expect. The rule says *replace*, and to replace correctly we had to know which names are free, when two terms are the same, and how a λ can capture a stranger. Then we read the rule in two ways. As an equation it gives the theory λ. As a step it gives reduction, and this is something that a program can do. Both describe the same equality.
 
 Here are the signs, side by side. Many mistakes in this subject are made because two of them are confused.
 
@@ -2081,7 +1549,7 @@ Three times we have used something that we have not proved. Lecture 4 comes back
 
 - The **Church–Rosser theorem**: two people who reduce the same term can always meet again. So a term has at most one normal form, and the order of the steps cannot change the result. We shall prove it.
 - The **normalization theorem**: if there is a normal form, leftmost-outermost reduction finds it. We shall put it to work, and say where its proof can be read.
-- The limit in `normalize`: no program can decide, for every term, whether it has a normal form. We shall prove this too.
+- The limit: no program can decide, for every term, whether it has a normal form. We shall prove this too.
 
 But first there is something else to do. We have a language in which one can build functions and apply them, and nothing more. We have thrown away the numbers, and `True` and `False`, and the pairs. In the next lecture we make them again, out of nothing.
 
@@ -2093,4 +1561,4 @@ The definitions and the theorems:
 - R. Nederpelt and H. Geuvers, *Type Theory and Formal Proof: An Introduction*, Cambridge University Press, 2014, chapter 1: the two construction principles and the evaluation rule (p. 2), the definition of terms with the dot, and the grammar (Definition 1.3.2, pp. 5 and 6), subterms (Definition 1.3.5, p. 6), the "temporary name" (p. 9), the examples for α-equivalence (1.5.3, p. 11), the wrong substitution (1.6.4, pp. 12 and 13), the substitution lemma reached by repairs (p. 13), the term with two redexes (1.8.2, p. 17), the calculation "in the wrong direction" (p. 19), and the term $\Delta\Delta$ (1.9.3, p. 20).
 - H. P. Barendregt, *The Lambda Calculus: Its Syntax and Semantics*, revised edition, North-Holland, 1984: the leftmost redex and the example for it (Definition 8.4.7, p. 180), the leftmost strategy (Definition 13.2.1, p. 326), Church's result of 1936 about normal forms (p. 145), and from Appendix C the confusion of variables (p. 577), Curry's definition of substitution (C.1, p. 578) and de Bruijn's nameless terms (pp. 579 to 581).
 
-Some statements rest on running the code and not on a page that says so: the messages of Python, mypy and Lean 4, the numbers of steps, and the smallest mistake that Hypothesis found. The code was run with Python 3.13, mypy 2.3.1, Hypothesis 6.179, Lean 4.37.1 and Plausible for Lean 4.37.
+Some statements rest on running the code and not on a page that says so: the messages of Python, mypy and Lean 4, the numbers of steps, and the smallest mistake that Hypothesis found. The code was run with Python 3.13, mypy 2.3.1, Hypothesis 6.179 and Lean 4.37.1.
