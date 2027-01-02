@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>The Table of All Programs – Functional Programming</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../tracks/computability/01-algorithms-decidable-enumerable.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-ebf6eb003069627826a343437370d14f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0c6d39123a740e659c4e5b0c22e263b8.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-ebf6eb003069627826a343437370d14f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acf63c666e2687ddb1e54ea632a73a13.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-cfb5547d9065ca72d8aa15d2adaca87c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acf63c666e2687ddb1e54ea632a73a13.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<!-- Added to every page of a pull-request preview (see _quarto-preview.yml). Never part of the course site. -->
+<meta name="robots" content="noindex, nofollow">
+<style>
+  .preview-note {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    z-index: 2000;
+    max-width: 100%;
+    padding: 0.35rem 0.75rem;
+    font: 0.8rem/1.35 system-ui, sans-serif;
+    color: #1f1300;
+    background: #ffcf5c;
+    border-top-right-radius: 0.4rem;
+    box-shadow: 0 0 0.4rem rgba(0, 0, 0, 0.3);
+  }
+  .preview-note a { color: #1f1300; text-decoration: underline; }
+  @media print { .preview-note { display: none; } }
+</style>
+<script>
+  // The note is built here, in the page, so the preview needs no other change to the site.
+  // The name of the branch and the address of the course site are read from the address of the page:
+  // .../<repository>/branch/<name>/...
+  document.addEventListener("DOMContentLoaded", function () {
+    var parts = window.location.pathname.split("/branch/");
+    var name = parts.length > 1 ? parts[1].split("/")[0] : "";
+    var note = document.createElement("div");
+    note.className = "preview-note";
+    note.setAttribute("role", "note");
+    note.appendChild(document.createTextNode("Draft preview" + (name ? " of the branch " + name : "") + ". Not the course site"));
+    if (parts.length > 1) {
+      note.appendChild(document.createTextNode(": "));
+      var link = document.createElement("a");
+      link.href = parts[0] + "/";
+      link.textContent = "open the course site";
+      note.appendChild(link);
+    }
+    note.appendChild(document.createTextNode("."));
+    document.body.appendChild(note);
+  });
+</script>
+<meta name="quarto:status" content="draft">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Draft</div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Functional Programming</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../../syllabus.html" aria-current="page"> 
+<span class="menu-text">Syllabus</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../opening/01-historical-overview.html"> 
+<span class="menu-text">Proofs and computations</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../opening/02-rice-theorem-informally.html"> 
+<span class="menu-text">Rice’s theorem</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../opening/03-programming-paradigms.html"> 
+<span class="menu-text">Programming paradigms</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-tracks" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Tracks</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-tracks">    
+        <li>
+    <a class="dropdown-item" href="../../tracks/algebraic-data-types/index.html">
+ <span class="dropdown-text">Algebraic data types</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../tracks/computability/index.html">
+ <span class="dropdown-text">Computability</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../tracks/algebraic-data-types/index.html">Tracks</a></li><li class="breadcrumb-item"><a href="../../tracks/computability/index.html">Computability</a></li><li class="breadcrumb-item"><a href="../../tracks/computability/02-universal-function-halting.html">The Table of All Programs</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Course</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../syllabus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Syllabus</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Opening lectures</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../opening/01-historical-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Proofs and computations: a short history</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../opening/02-rice-theorem-informally.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rice’s theorem, informally</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../opening/03-programming-paradigms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A repertory of paradigms</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Tracks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../tracks/algebraic-data-types/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Algebraic data types</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false" aria-label="Toggle section: Algebraic data types">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/01-types-and-other-animals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Types and Other Animals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/02-the-algebra-of-algebraic-data-types.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Algebra of Algebraic Data Types</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/03-property-based-testing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Property-Based Testing: the Concept</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/04-lean-1-functions-and-pattern-matching.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lean 1: Functions and Pattern Matching; a Calendar</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/05-lean-2-the-set-as-a-tree.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lean 2: Recursive Data; Numerals and the Set as a Tree</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/06-lean-3-higher-order-functions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lean 3: Higher-Order Functions; map, filter, flatMap, fold</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../tracks/computability/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Computability</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Computability">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/computability/01-algorithms-decidable-enumerable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A Yes You Can Wait For</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/computability/02-universal-function-halting.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">The Table of All Programs</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#an-hour" id="toc-an-hour" class="nav-link active" data-scroll-target="#an-hour">Opening, alternative A: an hour of waiting</a></li>
+  <li><a href="#fortune-teller" id="toc-fortune-teller" class="nav-link" data-scroll-target="#fortune-teller">Opening, alternative B: the fortune teller</a></li>
+  <li><a href="#the-table" id="toc-the-table" class="nav-link" data-scroll-target="#the-table">The table</a></li>
+  <li><a href="#programs-are-numbers" id="toc-programs-are-numbers" class="nav-link" data-scroll-target="#programs-are-numbers">Programs are numbers</a></li>
+  <li><a href="#universal" id="toc-universal" class="nav-link" data-scroll-target="#universal">One program for the whole table</a></li>
+  <li><a href="#total-languages" id="toc-total-languages" class="nav-link" data-scroll-target="#total-languages">A language in which every program halts?</a>
+  <ul class="collapse">
+  <li><a href="#price-of-totality" id="toc-price-of-totality" class="nav-link" data-scroll-target="#price-of-totality">What this means for a language</a></li>
+  </ul></li>
+  <li><a href="#why-u-survives" id="toc-why-u-survives" class="nav-link" data-scroll-target="#why-u-survives">Why the interpreter survives</a></li>
+  <li><a href="#k" id="toc-k" class="nav-link" data-scroll-target="#k">A set that we can name</a>
+  <ul class="collapse">
+  <li><a href="#k-complement" id="toc-k-complement" class="nav-link" data-scroll-target="#k-complement">The complement</a></li>
+  </ul></li>
+  <li><a href="#halting" id="toc-halting" class="nav-link" data-scroll-target="#halting">The halting problem</a>
+  <ul class="collapse">
+  <li><a href="#what-undecidable-means" id="toc-what-undecidable-means" class="nav-link" data-scroll-target="#what-undecidable-means">What the theorem says, and what it does not say</a></li>
+  </ul></li>
+  <li><a href="#trouble" id="toc-trouble" class="nav-link" data-scroll-target="#trouble">The same theorem, as you first heard it</a>
+  <ul class="collapse">
+  <li><a href="#diagonals" id="toc-diagonals" class="nav-link" data-scroll-target="#diagonals">One argument, several tables</a></li>
+  </ul></li>
+  <li><a href="#interpreters-and-clocks" id="toc-interpreters-and-clocks" class="nav-link" data-scroll-target="#interpreters-and-clocks">Interpreters and clocks</a></li>
+  <li><a href="#busy-beaver" id="toc-busy-beaver" class="nav-link" data-scroll-target="#busy-beaver">The busy beaver</a></li>
+  <li><a href="#closing" id="toc-closing" class="nav-link" data-scroll-target="#closing">The table once more</a></li>
+  <li><a href="#sources-and-references" id="toc-sources-and-references" class="nav-link" data-scroll-target="#sources-and-references">Sources and references</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../tracks/algebraic-data-types/index.html">Tracks</a></li><li class="breadcrumb-item"><a href="../../tracks/computability/index.html">Computability</a></li><li class="breadcrumb-item"><a href="../../tracks/computability/02-universal-function-halting.html">The Table of All Programs</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">The Table of All Programs</h1>
+<p class="subtitle lead">Computability, lecture 2: the universal function, the diagonal argument, the halting problem</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><span class="label required">Required</span> · about 80 minutes · Recording: <span class="tbd">[TBD: link to the recording]</span></p>
+<p><strong>Skills trained:</strong> <a href="../../tracks/computability/index.html#skill-halting">the universal function, the set <span class="math inline">\(K\)</span> and the halting problem</a>, <a href="../../tracks/computability/index.html#skill-classify">classifying a set</a>.</p>
+<section id="an-hour" class="level2">
+<h2 class="anchored" data-anchor-id="an-hour">Opening, alternative A: an hour of waiting</h2>
+<p><span class="label required">Required</span> · <span class="tbd">[TBD: two alternative openings, A and B. The lecturer chooses one, and the other is removed]</span></p>
+<p>You start a program and wait. After a minute there is no result. You get yourself a coffee. After an hour there is still no result, and now you have to decide something. Perhaps the program is only slow, and the result would come in the next second. Or perhaps there is a mistake in a loop, and it will never come. If you stop the program now, you may lose an hour of work. If you go on waiting, you may lose the whole day.</p>
+<p>Every programmer knows this situation, and every programmer has wished for a tool that helps. There are three things that we should like to ask it.</p>
+<ul>
+<li>What will this program return?</li>
+<li>Will it return anything at all?</li>
+<li>Will it <em>always</em> return something, whatever input I give it?</li>
+</ul>
+<p>The first question is asked whenever we start a program. The second one is asked after an hour. The third one is asked by everybody who has to deliver a program on which others rely.</p>
+<p>In this lecture we do not ask these questions about one program, but about all programs at once. This sounds like a much harder task. In fact it makes things easier, because all programs together have a clear shape, and we can draw it.</p>
+</section>
+<section id="fortune-teller" class="level2">
+<h2 class="anchored" data-anchor-id="fortune-teller">Opening, alternative B: the fortune teller</h2>
+<p><span class="label required">Required</span> · <span class="tbd">[TBD: the alternative to opening A]</span></p>
+<p>A fortune teller comes to town and claims to know the future. Ask anything about it, and you get the right answer.</p>
+<p>One day a trickster comes in. “I have a question that can be answered with yes or no,” says the trickster. “But let us first agree on the price. If your answer is yes, I shall pay you <span class="math inline">\(137\)</span> dollars. If your answer is no, I shall pay you <span class="math inline">\(42\)</span>.” The fortune teller thinks for a moment and finds nothing wrong with this. “Good,” says the trickster. “Here is my question. <em>Am I going to pay you <span class="math inline">\(42\)</span> dollars?</em>”</p>
+<p>Try it. If the fortune teller says yes, the trickster pays <span class="math inline">\(137\)</span>, and the answer was wrong. If the fortune teller says no, the trickster pays <span class="math inline">\(42\)</span>, and the answer was wrong again.</p>
+<p>The story is from a course at Stanford University. Notice how little the trickster needs. There is no doubt about the fortune teller’s talent in general. Perhaps every other question would be answered correctly. The trickster has only made sure that one particular piece of the future <em>depends on the answer</em>, and turns out the other way.</p>
+<p>Now replace the fortune teller by a program that claims to know the future of all other programs: whether they will come to an end. We should very much like to have it. And replace the trickster by a program too. At the end of this lecture we shall know exactly why there can be no such fortune teller. But a story is not a proof. For the proof we need a place where all programs and all their results stand together.</p>
+</section>
+<section id="the-table" class="level2">
+<h2 class="anchored" data-anchor-id="the-table">The table</h2>
+<p><span class="label required">Required</span></p>
+<p>Let us draw a very large table. It has a row for every program and a column for every natural number. In the cell where the row of a program meets the column of a number <span class="math inline">\(x\)</span>, we write what the program returns on the input <span class="math inline">\(x\)</span>. If it returns nothing, because it runs for ever or because it fails, we write a dash.</p>
+<p>Of course we can draw only a small part of it. Here are the rows of four programs that we know from the <a href="../../tracks/computability/01-algorithms-decidable-enumerable.html#model">last lecture</a>. In the full table they are far apart.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(0\)</span></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th>…</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>successor</code></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td>…</td>
+</tr>
+<tr class="even">
+<td><code>odd_only</code></td>
+<td>–</td>
+<td><span class="math inline">\(1\)</span></td>
+<td>–</td>
+<td><span class="math inline">\(3\)</span></td>
+<td>–</td>
+<td>…</td>
+</tr>
+<tr class="odd">
+<td><code>nowhere</code></td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>…</td>
+</tr>
+<tr class="even">
+<td><code>share</code></td>
+<td>–</td>
+<td><span class="math inline">\(12\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td>…</td>
+</tr>
+</tbody>
+</table>
+<p>Every computable function from <span class="math inline">\(\mathbb{N}\)</span> to <span class="math inline">\(\mathbb{N}\)</span> is one of the rows. And each cell holds a number or a dash, whether we know it or not.</p>
+<p>There are three questions that we can ask about this table.</p>
+<ol type="1">
+<li><strong>The cell.</strong> What is the number in this cell?</li>
+<li><strong>The dash.</strong> Is there a number in this cell, or a dash?</li>
+<li><strong>The row.</strong> Is there a dash anywhere in this row?</li>
+</ol>
+<p>The last lecture ended with <a href="../../tracks/computability/01-algorithms-decidable-enumerable.html#next">two questions</a> of its own. We had proved that some sets have no decision procedure. But we could not name one, apart from Hilbert’s equations, for which we only reported the result. And we had not proved that the second clerk, who has only a printer, is really weaker than the first, who has a decision procedure. In other words: is there a set that is enumerable and not decidable?</p>
+<p>Today one set answers both, and it can be read off the table. We go there in three steps. First we give the rows their numbers, and find a single program that can tell us the number in any cell, if there is one. Then we walk down the diagonal of the table and change every value. And then we look at what follows from this small change.</p>
+<p>As before, we write <span class="math inline">\(f : \mathbb{N} \to \mathbb{N}\)</span> for a partial function, and say so if it is total. A program <em>halts</em> on an input only if it returns a natural number there.</p>
+</section>
+<section id="programs-are-numbers" class="level2">
+<h2 class="anchored" data-anchor-id="programs-are-numbers">Programs are numbers</h2>
+<p><span class="label required">Required</span></p>
+<p>The rows of a table need numbers. By fact P1 of the last lecture every program is a finite text, and all texts can be put into one list. Let us do this carefully once.</p>
+<p>We use <span class="math inline">\(96\)</span> symbols: the new line and the <span class="math inline">\(95\)</span> symbols of an ordinary keyboard. Now we read a text as a number, in the same way as we read a string of digits. In the decimal system a digit is worth ten times as much as the same digit one place further to the right. Here the factor is <span class="math inline">\(96\)</span>, and our “digits” go from <span class="math inline">\(1\)</span> to <span class="math inline">\(96\)</span>. Because there is no digit zero, nothing is counted twice: every text has exactly one number, and every natural number belongs to exactly one text. The empty text has the number <span class="math inline">\(0\)</span>. A new line followed by a space has the digits <span class="math inline">\(1\)</span> and <span class="math inline">\(2\)</span>, and so its number is <span class="math inline">\(1 \cdot 96 + 2 = 98\)</span>.</p>
+<p>From now on a <em>text</em> is a text in these <span class="math inline">\(96\)</span> symbols. We lose no function by this. Other symbols in a Python program can be avoided. A tab, for example, can be replaced by spaces.</p>
+<p><strong>Python</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>ALPHABET <span class="op">=</span> <span class="st">"</span><span class="ch">\n</span><span class="st">"</span> <span class="op">+</span> <span class="st">""</span>.join(<span class="bu">chr</span>(c) <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">32</span>, <span class="dv">127</span>))      <span class="co"># 96 symbols</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> encode(text):</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> symbol <span class="kw">in</span> text:</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        n <span class="op">=</span> n <span class="op">*</span> <span class="dv">96</span> <span class="op">+</span> ALPHABET.index(symbol) <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> decode(n):</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    symbols <span class="op">=</span> []</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> n <span class="op">&gt;</span> <span class="dv">0</span>:</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        n, digit <span class="op">=</span> <span class="bu">divmod</span>(n <span class="op">-</span> <span class="dv">1</span>, <span class="dv">96</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        symbols.append(ALPHABET[digit])</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">""</span>.join(<span class="bu">reversed</span>(symbols))</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co"># as in lecture 1, but without the empty line at the beginning</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>successor <span class="op">=</span> <span class="st">"def f(x):</span><span class="ch">\n</span><span class="st">    return x + 1</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(encode(successor))</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># 244772450930711431605048317472709149087046666044821281</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(decode(encode(successor)) <span class="op">==</span> successor)                  <span class="co"># True</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([decode(n) <span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">6</span>)])                           <span class="co"># ['', '\n', ' ', '!', '"', '#']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Lean 4</strong></p>
+<pre class="lean"><code>def alphabet : List Char := '\n' :: (List.range 95).map fun i =&gt; Char.ofNat (i + 32)
+
+def encode (text : String) : Nat :=
+  text.toList.foldl (fun n symbol =&gt; n * 96 + alphabet.idxOf symbol + 1) 0
+
+def decode (n : Nat) : String :=
+  String.ofList (go n n [])
+where
+  go : Nat → Nat → List Char → List Char
+    | 0, _, symbols =&gt; symbols
+    | _ + 1, 0, symbols =&gt; symbols
+    | steps + 1, n, symbols =&gt;
+      go steps ((n - 1) / 96) (alphabet.getD ((n - 1) % 96) ' ' :: symbols)
+
+def successor : String := "def f(x):\n    return x + 1\n"
+
+#eval encode successor
+-- 244772450930711431605048317472709149087046666044821281
+#eval (List.range 300).all fun n =&gt; encode (decode n) == n      -- true</code></pre>
+<p>(The function <code>go</code> in Lean 4 has one argument more than Python needs. It counts the steps that are left, so that Lean can see that the search for digits ends. We begin with <span class="math inline">\(n\)</span> steps, and this is always enough.)</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition 2.1: the numbering of programs
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(p_n\)</span> be the text with the number <span class="math inline">\(n\)</span>. So <span class="math inline">\(p_0, p_1, p_2, \ldots\)</span> is a list of all programs, and a program can go from <span class="math inline">\(n\)</span> to <span class="math inline">\(p_n\)</span> and back.</p>
+<p>We write <span class="math inline">\(\varphi_n : \mathbb{N} \to \mathbb{N}\)</span> for the partial function that the program <span class="math inline">\(p_n\)</span> computes. If <span class="math inline">\(f = \varphi_n\)</span>, then the number <span class="math inline">\(n\)</span> is called an <strong>index</strong> of the function <span class="math inline">\(f\)</span>.</p>
+<p><em>Source: Enderton, pp.&nbsp;7 and 8. The book writes <span class="math inline">\([\![n]\!]\)</span> for our <span class="math inline">\(\varphi_n\)</span>. The word “index” is on p.&nbsp;65.</em></p>
+</div>
+</div>
+<p>(The letter <span class="math inline">\(\varphi\)</span> is the Greek “phi”.) So <span class="math inline">\(\varphi_n(x)\)</span> is the number in row <span class="math inline">\(n\)</span> and column <span class="math inline">\(x\)</span> of our table, and <span class="math inline">\(\varphi_n(x)\uparrow\)</span> means that there is a dash.</p>
+<p>Look at the first texts of the list: the empty text, a new line, a space, an exclamation mark. None of them defines a function <code>f</code>. They fail on every input, and so they all compute <span class="math inline">\(\omega\)</span>, the function that is nowhere defined. The table begins with a great many rows that consist of dashes only. Our <code>successor</code> comes much later, in a row whose number has <span class="math inline">\(54\)</span> digits.</p>
+<p>This looks wasteful, but it is very convenient. <em>Every</em> number is the number of a program, and <em>every</em> program computes a partial function. We never have to say “if <span class="math inline">\(n\)</span> is the number of a proper program”.</p>
+<p>One more thing will be useful. A function can have many indices.</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Worked example
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Problem.</strong> Show that every computable partial function <span class="math inline">\(f : \mathbb{N} \to \mathbb{N}\)</span> has infinitely many indices.</p>
+<p><strong>Solution.</strong> Some program computes <span class="math inline">\(f\)</span>. We add a line with a comment at the end, for example <code># 1</code>. The text is different, so its number is different, but the program does the same as before. We can also add <code># 2</code>, or <code># 3</code>, and so on. Each of these programs computes <span class="math inline">\(f\)</span>, and each has a number of its own. All these numbers are indices of <span class="math inline">\(f\)</span>.</p>
+</div>
+</div>
+<p>So there are many equal rows in the table. Each row belongs to one program and shows the function that this program computes. The same function may stand in many rows.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Check yourself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>How many indices has <span class="math inline">\(\omega\)</span>?</li>
+<li>Two programs have different numbers. Can we conclude that they compute different functions?</li>
+</ol>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Infinitely many. The program <code>nowhere</code> computes <span class="math inline">\(\omega\)</span>, and we can add comments to it. All the texts that are not valid Python compute <span class="math inline">\(\omega\)</span> as well.</li>
+<li>No.&nbsp;This is what the worked example shows. Different numbers only mean different texts.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="universal" class="level2">
+<h2 class="anchored" data-anchor-id="universal">One program for the whole table</h2>
+<p><span class="label required">Required</span></p>
+<p>Now to the first question, the one about the cell. Somebody points at the cell in row <span class="math inline">\(n\)</span> and column <span class="math inline">\(x\)</span>. Can a program tell us which number is in it?</p>
+<p>This is easy to answer, because we do it every day. We take the number <span class="math inline">\(n\)</span>, find the text <span class="math inline">\(p_n\)</span>, and run it on <span class="math inline">\(x\)</span>. Enderton describes the procedure in one sentence: “Given <span class="math inline">\(w\)</span> and <span class="math inline">\(x\)</span>, decode <span class="math inline">\(w\)</span> to see what it says to do with <span class="math inline">\(x\)</span>, and then do it” (p.&nbsp;7). Here <span class="math inline">\(w\)</span> is our <span class="math inline">\(n\)</span>.</p>
+<p>The important word is <em>program</em>. We do not need a new program for every row. One single program does the work of all of them.</p>
+<p>In the next definition we need a sign. If <span class="math inline">\(U : \mathbb{N} \times \mathbb{N} \to \mathbb{N}\)</span> is a function of two arguments and we keep the first one fixed at <span class="math inline">\(n\)</span>, what remains is a function of <span class="math inline">\(x\)</span> alone. We write it as <span class="math inline">\(x \mapsto U(n, x)\)</span>. In a table, it is one row.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition 2.2: universal function
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(F\)</span> be a set of partial functions from <span class="math inline">\(\mathbb{N}\)</span> to <span class="math inline">\(\mathbb{N}\)</span>. A partial function <span class="math inline">\(U : \mathbb{N} \times \mathbb{N} \to \mathbb{N}\)</span> is <strong>universal</strong> for <span class="math inline">\(F\)</span> if</p>
+<ul>
+<li>for every <span class="math inline">\(n\)</span> the function <span class="math inline">\(x \mapsto U(n, x)\)</span> is in <span class="math inline">\(F\)</span>, and</li>
+<li>every function in <span class="math inline">\(F\)</span> is the function <span class="math inline">\(x \mapsto U(n, x)\)</span> for some <span class="math inline">\(n\)</span>.</li>
+</ul>
+<p><em>Source: Enderton, p.&nbsp;7, where the word is used for the set of all computable partial functions. The definition for any set <span class="math inline">\(F\)</span> is added in this course.</em></p>
+</div>
+</div>
+<p>Read <span class="math inline">\(U\)</span> as a table: <span class="math inline">\(U(n, x)\)</span> is the entry in row <span class="math inline">\(n\)</span> and column <span class="math inline">\(x\)</span>. Then the definition says that the rows of the table are exactly the functions in <span class="math inline">\(F\)</span>. None is missing, and nothing else is there. (Repetitions are allowed.)</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Theorem 2.3: the universal function
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The partial function <span class="math inline">\(U : \mathbb{N} \times \mathbb{N} \to \mathbb{N}\)</span> with</p>
+<p><span class="math display">\[U(n, x) = \varphi_n(x)\]</span></p>
+<p>is computable, and it is universal for the set of all computable partial functions from <span class="math inline">\(\mathbb{N}\)</span> to <span class="math inline">\(\mathbb{N}\)</span>.</p>
+<p><em>Source: Enderton, p.&nbsp;7 informally, and p.&nbsp;65, where it is called the enumeration theorem.</em></p>
+</div>
+</div>
+<p><strong>Proof.</strong> <span class="math inline">\(U\)</span> is computable: from the code <span class="math inline">\(\mathrm{pair}(n, x)\)</span> we find <span class="math inline">\(n\)</span>, <span class="math inline">\(x\)</span> and the text <span class="math inline">\(p_n\)</span>, and by fact P2 of the last lecture there is a program, the interpreter, that takes the text <span class="math inline">\(p_n\)</span> and the input <span class="math inline">\(x\)</span> and does what <span class="math inline">\(p_n\)</span> does on <span class="math inline">\(x\)</span>. If <span class="math inline">\(p_n\)</span> does not halt on <span class="math inline">\(x\)</span>, then neither does this program, and this is right, because <span class="math inline">\(U(n, x)\)</span> is undefined.</p>
+<p><span class="math inline">\(U\)</span> is universal: for every <span class="math inline">\(n\)</span> the row <span class="math inline">\(x \mapsto U(n, x)\)</span> is the function <span class="math inline">\(\varphi_n\)</span>, and it is computable, because the program <span class="math inline">\(p_n\)</span> computes it. In the other direction, let <span class="math inline">\(f : \mathbb{N} \to \mathbb{N}\)</span> be a computable partial function. Some program computes it. This program is a text, so it is <span class="math inline">\(p_n\)</span> for some <span class="math inline">\(n\)</span>. Then <span class="math inline">\(f = \varphi_n\)</span>, and this is a row of <span class="math inline">\(U\)</span>. <span class="math inline">\(\square\)</span></p>
+<p><strong>Python</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run(p, x):                      <span class="co"># the interpreter, as in lecture 1</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    names <span class="op">=</span> {}</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">exec</span>(p, names)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    value <span class="op">=</span> names[<span class="st">"f"</span>](x)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">type</span>(value) <span class="kw">is</span> <span class="kw">not</span> <span class="bu">int</span> <span class="kw">or</span> value <span class="op">&lt;</span> <span class="dv">0</span>:</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"the result is not a natural number"</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> value</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> U(n, x):</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> run(decode(n), x)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>factorial <span class="op">=</span> <span class="st">"def f(x):</span><span class="ch">\n</span><span class="st">    return 1 if x == 0 else x * f(x - 1)</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(U(encode(successor), <span class="dv">41</span>))     <span class="co"># 42</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(U(encode(factorial), <span class="dv">10</span>))     <span class="co"># 3628800</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Three lines are enough, because Python brings its own interpreter with it. The word <code>exec</code> does the work.</p>
+<p><strong>Lean 4</strong></p>
+<pre class="lean"><code>def universal (p : String) (x : Nat) : Nat := exec p x      -- compilation error</code></pre>
+<blockquote class="blockquote">
+<p><strong>Not possible in Lean 4.</strong> Lean answers that it does not know the name <code>exec</code>. This alone proves nothing. Perhaps the function only has another name? But there is no <em>ordinary</em> Lean function of the type <code>String → Nat → Nat</code> that runs the text of every ordinary Lean function. (The machinery inside Lean can run a text, of course, and the command <code>#eval</code> uses it. But this machinery makes no promise that it halts.) This is not an omission. In the next section we shall see the reason.</p>
+</blockquote>
+<p>The idea is older than any computer that could make use of it. You have met it in the historical overview, in the section <a href="../../opening/01-historical-overview.html#what-a-computation-is">What a computation is</a>, as Turing’s universal machine of 1936. Today we call it an interpreter, or an operating system, or simply a computer: one machine that does whatever the program tells it to do. For this it is necessary that a program can be <em>data</em>. Enderton has a short formula for it: “One person’s program is another person’s data” (p.&nbsp;6).</p>
+<p>So the question about the cell has a good answer. If there is a number in the cell, one program finds it. If there is a dash, the program runs for ever or fails. We have a yes that we can wait for, once again.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Check yourself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Is the function <span class="math inline">\(U\)</span> total?</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>No.&nbsp;If <span class="math inline">\(n\)</span> is an index of <span class="math inline">\(\omega\)</span>, then <span class="math inline">\(U(n, x)\)</span> is undefined for every <span class="math inline">\(x\)</span>.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Check yourself: a table without holes
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(R : \mathbb{N} \times \mathbb{N} \to \mathbb{N}\)</span> be the following function. To find <span class="math inline">\(R(m, x)\)</span>, read <span class="math inline">\(m\)</span> as the code of a pair, <span class="math inline">\(m = \mathrm{pair}(n, s)\)</span>. If <span class="math inline">\(p_n\)</span> halts on <span class="math inline">\(x\)</span> within <span class="math inline">\(s\)</span> steps, then <span class="math inline">\(R(m, x)\)</span> is its result. Otherwise <span class="math inline">\(R(m, x) = 0\)</span>. Is <span class="math inline">\(R\)</span> computable? Is it total? Is it universal for the set of all computable partial functions?</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>It is computable and total, because the clock always answers. It is not universal for this set. Every row of <span class="math inline">\(R\)</span> is a total function, and so <span class="math inline">\(\omega\)</span>, which is computable, is not a row.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p><strong>What is still unpleasant.</strong> The dashes. The interpreter leaves us without an answer whenever it meets one. Could we not get rid of them?</p>
+</section>
+<section id="total-languages" class="level2">
+<h2 class="anchored" data-anchor-id="total-languages">A language in which every program halts?</h2>
+<p><span class="label required">Required</span></p>
+<p>Endless loops look like an accident. No programmer wants one. Perhaps our languages are only badly made, and a better one would allow us to write all the useful programs and none that runs for ever. In such a language the question about the row would have a simple answer: there is no dash in any row.</p>
+<p>Such languages do exist. Take a small part of Python: numbers, variables, addition and multiplication, <code>if</code>, and <code>for</code> loops over a <code>range</code> that is fixed before the loop starts. There is no <code>while</code>, no recursion, no other function from the library, and nothing that can fail. Then every program returns a number on every input. Enderton describes a small language of this kind, the <em>loop programs</em>, and says that such a program “always halts, no matter what” (pp.&nbsp;21 and 22). Can we still write everything that we want to write?</p>
+<p>Let us be modest and ask only for total functions. We want a table without dashes, whose rows are exactly the <em>total</em> computable functions, and a program that fills in its cells. (A language of the kind that we look for, together with its interpreter, would give us such a table: row <span class="math inline">\(n\)</span> belongs to its program number <span class="math inline">\(n\)</span>.)</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Theorem 2.4: no table for the total functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>There is no computable partial function <span class="math inline">\(V : \mathbb{N} \times \mathbb{N} \to \mathbb{N}\)</span> that is universal for the set of all total computable functions from <span class="math inline">\(\mathbb{N}\)</span> to <span class="math inline">\(\mathbb{N}\)</span>.</p>
+<p><em>Source: Enderton, p.&nbsp;88, in another form: for every enumerable set of indices of total functions there is a total computable function that has no index in this set. The idea of the proof is the same.</em></p>
+</div>
+</div>
+<p><strong>Proof.</strong> Suppose that there is such a function <span class="math inline">\(V\)</span>. All its rows are total, so <span class="math inline">\(V\)</span> is defined everywhere. Now we go down the diagonal and change every value. Let <span class="math inline">\(e : \mathbb{N} \to \mathbb{N}\)</span> be the function</p>
+<p><span class="math display">\[e(n) = V(n, n) + 1.\]</span></p>
+<p>It is total, because <span class="math inline">\(V\)</span> is. It is computable: calculate <span class="math inline">\(V(n, n)\)</span> and add one. So <span class="math inline">\(e\)</span> is a total computable function, and therefore it must be one of the rows of <span class="math inline">\(V\)</span>. Let it be row number <span class="math inline">\(k\)</span>. This means that <span class="math inline">\(e(x) = V(k, x)\)</span> for all <span class="math inline">\(x\)</span>. We look at the place <span class="math inline">\(x = k\)</span>:</p>
+<p><span class="math display">\[V(k, k) = e(k) = V(k, k) + 1.\]</span></p>
+<p>No natural number is equal to itself plus one. So there is no such <span class="math inline">\(V\)</span>. <span class="math inline">\(\square\)</span></p>
+<p>You have seen this argument before. In the last lecture we took a list of sets and built a set that was not in the list. There we replaced <em>yes</em> by <em>no</em> on the diagonal. Here we have numbers, and we add one.</p>
+<p><strong>Python</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> [</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"def f(x):</span><span class="ch">\n</span><span class="st">    return 0</span><span class="ch">\n</span><span class="st">"</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"def f(x):</span><span class="ch">\n</span><span class="st">    return x</span><span class="ch">\n</span><span class="st">"</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"def f(x):</span><span class="ch">\n</span><span class="st">    return x * x</span><span class="ch">\n</span><span class="st">"</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"def f(x):</span><span class="ch">\n</span><span class="st">    return 2 ** x</span><span class="ch">\n</span><span class="st">"</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"def f(x):</span><span class="ch">\n</span><span class="st">    return 10</span><span class="ch">\n</span><span class="st">"</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> V(n, x):                        <span class="co"># a small table of total functions</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> run(rows[n], x)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> e(n):</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> V(n, n) <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>):</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>([V(n, x) <span class="cf">for</span> x <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>)])</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([e(n) <span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>)])</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="co"># [0, 0, 0, 0, 0]</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="co"># [0, 1, 2, 3, 4]</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="co"># [0, 1, 4, 9, 16]</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="co"># [1, 2, 4, 8, 16]</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="co"># [10, 10, 10, 10, 10]</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="co"># [1, 2, 5, 9, 11]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Go down the diagonal: <span class="math inline">\(0, 1, 4, 8, 10\)</span>. The last line has <span class="math inline">\(1, 2, 5, 9, 11\)</span>. It differs from the first row at the first place, from the second row at the second place, and so on. If somebody adds it to the table as a new row, we play the same game with the larger table.</p>
+<p><strong>Lean 4</strong></p>
+<pre class="lean"><code>theorem no_total_universal (V : Nat → Nat → Nat) : ∃ e : Nat → Nat, ∀ k, e ≠ V k := by
+  refine ⟨fun n =&gt; V n n + 1, ?_⟩
+  intro k h                                      -- suppose that e is row k
+  have h' : V k k + 1 = V k k := congrFun h k    -- then look at place k
+  omega                                          -- no number is equal to itself plus one</code></pre>
+<p>As with Cantor’s theorem, it is enough to read the first line. For every table <code>V</code> there is a function <code>e</code> that differs from every row. Lean has checked this for all tables at once.</p>
+<section id="price-of-totality" class="level3">
+<h3 class="anchored" data-anchor-id="price-of-totality">What this means for a language</h3>
+<p><span class="label required">Required</span></p>
+<p>Imagine a programming language with three properties. Every program in it halts on every input. A program can find the text of program number <span class="math inline">\(n\)</span> of this language, for every <span class="math inline">\(n\)</span>. And we have an interpreter for the language, written in Python. Let <span class="math inline">\(I : \mathbb{N} \times \mathbb{N} \to \mathbb{N}\)</span> be the function whose value <span class="math inline">\(I(n, x)\)</span> is what program number <span class="math inline">\(n\)</span> of this language returns on <span class="math inline">\(x\)</span>. Then <span class="math inline">\(I\)</span> is total and computable. By the proof above, the function <span class="math inline">\(e : \mathbb{N} \to \mathbb{N}\)</span> with <span class="math inline">\(e(n) = I(n, n) + 1\)</span> is total and computable too, and no program of our language computes it.</p>
+<p>So <strong>every language of this kind misses some total function that a Python program can compute</strong>. It does not matter how the language is made. If somebody extends it by the missing function, the new language misses another one.</p>
+<p>Enderton tells it as a story from a programming course. The students keep handing in programs that do not always halt. The annoyed teacher gives them a set of rules. A program can check whether the rules are followed, and every program that follows them is total. The price is that “there may be some total functions that can be programmed only by breaking the rules” (p.&nbsp;89).</p>
+<p>There is a second consequence. Which function did we miss? It was made from the interpreter <span class="math inline">\(I\)</span> by a very small step: put <span class="math inline">\(n\)</span> in both places, and add one. If the language can do such small steps, then it is <span class="math inline">\(I\)</span> itself that cannot be written in it. <strong>A language in which every program halts, and in which one can use a number twice and add one, cannot contain its own interpreter.</strong></p>
+<p>And this explains the “Not possible in Lean 4” from above. An ordinary definition in Lean 4 always halts. If Lean had an ordinary function that runs every such definition, given as a text, then Lean could also define <span class="math inline">\(e\)</span>, and we should have a contradiction. The missing interpreter is the price for the promise that all these functions halt. Most of the time it is a good bargain: you will write many programs in Lean 4 before you miss anything.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Check yourself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A friend has an idea. “Let us take the table of <em>all</em> programs and simply cross out the rows with a dash. What is left is a table of all total computable functions. You have just proved that this table does not exist!” What do you answer?</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The table exists. Its rows are well defined, whether we know them or not. The theorem says only that no <em>program</em> can fill it in. We may conclude that no program can go through the list of all programs and cross out exactly the rows with a dash. If there were one, we could find the <span class="math inline">\(n\)</span>-th remaining row and run it, and this would give us the function <span class="math inline">\(V\)</span> that cannot exist.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="why-u-survives" class="level2">
+<h2 class="anchored" data-anchor-id="why-u-survives">Why the interpreter survives</h2>
+<p><span class="label required">Required</span></p>
+<p>Something should worry us now. We have shown that a table of all total functions cannot be filled in by a program. But for the table of <em>all</em> computable functions we have such a program, the interpreter <span class="math inline">\(U\)</span>. Why does the diagonal not destroy it as well?</p>
+<p>Let us try. Let <span class="math inline">\(d : \mathbb{N} \to \mathbb{N}\)</span> be the partial function</p>
+<p><span class="math display">\[d(n) = U(n, n) + 1 .\]</span></p>
+<p>If <span class="math inline">\(U(n, n)\)</span> is undefined, then <span class="math inline">\(d(n)\)</span> is undefined too: a dash plus one is a dash. This function is computable: we run the interpreter on <span class="math inline">\((n, n)\)</span> and add one to the result. So it is a row of the table, say row number <span class="math inline">\(k\)</span>, and <span class="math inline">\(d(k) = U(k, k)\)</span>. On the other hand, <span class="math inline">\(d(k) = U(k, k) + 1\)</span>. “This looks like bad news”, writes Enderton at this point, “we almost have proved that <span class="math inline">\(1 = 0\)</span>” (p.&nbsp;80).</p>
+<p>But remember what equality means for partial functions. Either both sides are defined and equal, or both sides are undefined. The first is impossible, so it must be the second. There is a dash at the place <span class="math inline">\((k, k)\)</span>, and there is no contradiction. The interpreter survives, because there is a dash in the table exactly at the place that the argument uses.</p>
+<p>So the dashes are not an accident. The table needs them. And we can say even more: they cannot be repaired afterwards. To say this exactly, we need one more word.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition: extension
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(f : \mathbb{N} \to \mathbb{N}\)</span> and <span class="math inline">\(g : \mathbb{N} \to \mathbb{N}\)</span> be partial functions. We say that <span class="math inline">\(g\)</span> <strong>extends</strong> <span class="math inline">\(f\)</span> if for every <span class="math inline">\(x\)</span> in the domain of <span class="math inline">\(f\)</span> the value <span class="math inline">\(g(x)\)</span> is defined and <span class="math inline">\(g(x) = f(x)\)</span>.</p>
+<p>For functions of two arguments we use the word in the same way.</p>
+<p><em>Source: Enderton, p.&nbsp;80.</em></p>
+</div>
+</div>
+<p>An extension keeps all the values, and it may fill in some of the dashes.</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Worked example
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Problem.</strong> Let <span class="math inline">\(f : \mathbb{N} \to \mathbb{N}\)</span> be the partial function with <span class="math inline">\(f(x) = x / 2\)</span> for even <span class="math inline">\(x\)</span> that is undefined for odd <span class="math inline">\(x\)</span>. Find a total computable function that extends <span class="math inline">\(f\)</span>.</p>
+<p><strong>Solution.</strong> Let <span class="math inline">\(g : \mathbb{N} \to \mathbb{N}\)</span> be the total function whose value <span class="math inline">\(g(x)\)</span> is the whole part of <span class="math inline">\(x / 2\)</span>. The program <code>return x // 2</code> computes it. For even <span class="math inline">\(x\)</span> we have <span class="math inline">\(g(x) = f(x)\)</span>. For odd <span class="math inline">\(x\)</span> it does not matter what the value is. There are many other solutions, for example the one that returns <span class="math inline">\(0\)</span> for all odd <span class="math inline">\(x\)</span>.</p>
+</div>
+</div>
+<p>Here it was easy to fill in the dashes. It is not always so.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Theorem 2.5: a function that cannot be completed
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The computable partial function <span class="math inline">\(d : \mathbb{N} \to \mathbb{N}\)</span> with <span class="math inline">\(d(n) = U(n, n) + 1\)</span> has no extension that is total and computable.</p>
+<p><em>Source: Enderton, p.&nbsp;80.</em></p>
+</div>
+</div>
+<p><strong>Proof.</strong> Suppose that <span class="math inline">\(g : \mathbb{N} \to \mathbb{N}\)</span> is total, computable, and extends <span class="math inline">\(d\)</span>. Because <span class="math inline">\(g\)</span> is computable, it is a row of the table: <span class="math inline">\(g = \varphi_k\)</span> for some <span class="math inline">\(k\)</span>. Because <span class="math inline">\(g\)</span> is total, <span class="math inline">\(g(k)\)</span> is defined. So <span class="math inline">\(U(k, k) = \varphi_k(k) = g(k)\)</span> is defined, and hence <span class="math inline">\(d(k)\)</span> is defined, with <span class="math inline">\(d(k) = U(k, k) + 1 = g(k) + 1\)</span>. But <span class="math inline">\(g\)</span> extends <span class="math inline">\(d\)</span>, and so <span class="math inline">\(g(k) = d(k) = g(k) + 1\)</span>. This is impossible. <span class="math inline">\(\square\)</span></p>
+<p>Any single dash can be filled in by hand. We can even fill in a thousand of them: we write the values into the program. But no program can fill in <em>all</em> the dashes on the diagonal and leave the numbers as they are.</p>
+<p><strong>Python</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> d(n):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> U(n, n) <span class="op">+</span> <span class="dv">1</span>              <span class="co"># runs for ever, or fails, where U does</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>candidates <span class="op">=</span> {</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"always 0"</span>: <span class="st">"def f(x):</span><span class="ch">\n</span><span class="st">    return 0</span><span class="ch">\n</span><span class="st">"</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"always 7"</span>: <span class="st">"def f(x):</span><span class="ch">\n</span><span class="st">    return 7</span><span class="ch">\n</span><span class="st">"</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"the length"</span>: <span class="st">"def f(x):</span><span class="ch">\n</span><span class="st">    return len(str(x))</span><span class="ch">\n</span><span class="st">"</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, g <span class="kw">in</span> candidates.items():</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> encode(g)                   <span class="co"># the row of g</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(name, <span class="st">"| g(k) ="</span>, run(g, k), <span class="st">"| d(k) ="</span>, d(k))</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="co"># always 0 | g(k) = 0 | d(k) = 1</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co"># always 7 | g(k) = 7 | d(k) = 8</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="co"># the length | g(k) = 66 | d(k) = 67</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Each candidate is a total function that somebody offers us as an extension of <code>d</code>. We need not look inside. We look at the place <span class="math inline">\(k\)</span>, the candidate’s own number, and there it is wrong by one.</p>
+<p><strong>Lean 4</strong></p>
+<pre class="lean"><code>def diagonal (U : Nat → Nat → Option Nat) (n : Nat) : Option Nat := (U n n).map (· + 1)
+
+theorem no_total_extension (U : Nat → Nat → Option Nat) (g : Nat → Nat)
+    (extends_d : ∀ n v, diagonal U n = some v → g n = v) :
+    ∀ k, (fun x =&gt; some (g x)) ≠ U k := by
+  intro k h                                      -- suppose that g is row k
+  have hk : some (g k) = U k k := congrFun h k   -- so U k k is defined
+  have hd : diagonal U k = some (g k + 1) := by simp [diagonal, ← hk]
+  have : g k = g k + 1 := extends_d k (g k + 1) hd
+  omega</code></pre>
+<p>Here a partial function is a function into <code>Option Nat</code>, and <code>none</code> is the dash. Read the statement like this: let <code>U</code> be any table with holes, and let <code>g</code> be a function without holes that agrees with the changed diagonal wherever this has a value. Then <code>g</code> is not a row of <code>U</code>. The word “computable” does not occur in the theorem. It comes in when we choose the table: if <code>U</code> is the table of all programs, then “not a row” means “not computable”.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Check yourself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Where does the proof of Theorem 2.5 use that <span class="math inline">\(g\)</span> is total?</li>
+<li>Which partial functions extend <span class="math inline">\(\omega\)</span>? Has <span class="math inline">\(\omega\)</span> a total computable extension?</li>
+</ol>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>In the step “<span class="math inline">\(g(k)\)</span> is defined”. Without it, <span class="math inline">\(U(k, k)\)</span> could be a dash, and nothing would follow. The function <span class="math inline">\(d\)</span> extends itself, for example, and it is computable. It is just not total.</li>
+<li>All of them, because there is no value that would have to be kept. The constant function <span class="math inline">\(0\)</span> is a total computable extension of <span class="math inline">\(\omega\)</span>. So <em>some</em> partial functions can be completed. The theorem names one that cannot.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="k" class="level2">
+<h2 class="anchored" data-anchor-id="k">A set that we can name</h2>
+<p><span class="label required">Required</span></p>
+<p>We can now answer the two questions from the last lecture. The key is the question about the dash: is there a number in this cell? We ask it only for the cells on the diagonal.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition: the set K
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span class="math display">\[K = \{n \mid \varphi_n(n)\downarrow\}\]</span></p>
+<p>So <span class="math inline">\(n\)</span> is in <span class="math inline">\(K\)</span> if the program <span class="math inline">\(p_n\)</span> halts on its own number <span class="math inline">\(n\)</span>. Here <span class="math inline">\(n\)</span> is used twice. It says which program we run, and it is the input as well.</p>
+<p><em>Source: Enderton, pp.&nbsp;9 and 80.</em></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Worked example
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Problem.</strong> Take the programs <code>successor</code>, <code>nowhere</code> and <code>odd_only</code> from our table. Which of their numbers are in <span class="math inline">\(K\)</span>?</p>
+<p><strong>Solution.</strong> The number of <code>successor</code> is in <span class="math inline">\(K\)</span>, because <code>successor</code> halts on every input, and so also on its own number. The number of <code>nowhere</code> is not in <span class="math inline">\(K\)</span>, because <code>nowhere</code> halts on no input. The program <code>odd_only</code> halts exactly on the odd inputs. So its number is in <span class="math inline">\(K\)</span> if and only if this number is odd.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Theorem 2.6: K is enumerable and not decidable
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The set <span class="math inline">\(K\)</span> is enumerable, and it is not decidable.</p>
+<p><em>Source: Enderton, pp.&nbsp;81 and 82 for the first part, and p.&nbsp;80 for the second; both informally on pp.&nbsp;9 and 10.</em></p>
+</div>
+</div>
+<p><strong>Proof.</strong> <em>Enumerable.</em> We need a program that halts exactly on the members of <span class="math inline">\(K\)</span>. Given <span class="math inline">\(n\)</span>, it calculates <span class="math inline">\(U(n, n)\)</span> with the interpreter. This halts exactly if <span class="math inline">\(\varphi_n(n)\)</span> is defined.</p>
+<p><em>Not decidable.</em> Suppose that there is a decision procedure for <span class="math inline">\(K\)</span>. Then we can complete the function <span class="math inline">\(d\)</span> from Theorem 2.5. Let <span class="math inline">\(g : \mathbb{N} \to \mathbb{N}\)</span> be the function</p>
+<p><span class="math display">\[g(n) = \begin{cases} d(n) &amp; \text{if } n \in K,\\ 0 &amp; \text{if } n \notin K.\end{cases}\]</span></p>
+<p>It is total: if <span class="math inline">\(n \in K\)</span>, then <span class="math inline">\(U(n, n)\)</span> is defined, and so <span class="math inline">\(d(n)\)</span> is. It is computable: first we use the decision procedure for <span class="math inline">\(K\)</span>. If the answer is yes, we calculate <span class="math inline">\(d(n)\)</span>, and we know that this will come to an end. If the answer is no, we return <span class="math inline">\(0\)</span>. And <span class="math inline">\(g\)</span> extends <span class="math inline">\(d\)</span>, because <span class="math inline">\(d(n)\)</span> is defined only for <span class="math inline">\(n \in K\)</span>. So <span class="math inline">\(g\)</span> is a total computable extension of <span class="math inline">\(d\)</span>. By Theorem 2.5 there is no such function. So there is no decision procedure for <span class="math inline">\(K\)</span>. <span class="math inline">\(\square\)</span></p>
+<p>Here it is, a set without a decision procedure, and we can say in one line what it is: the numbers of all programs that halt on their own number. It is also the example that we were looking for in the office with the two clerks. For <span class="math inline">\(K\)</span> the second clerk has a printer, and the first clerk has nothing. <strong>A list is less than a decision procedure.</strong></p>
+<p>Let us search for members of <span class="math inline">\(K\)</span> among a few programs. We need the clock from the last lecture.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The clock run_for and the pairs, from lecture 1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> count</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isqrt</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> OutOfSteps(<span class="pp">BaseException</span>):</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Our own signal that the budget is used up."""</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run_for(p, x, s):</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Run the program p on x for at most s steps."""</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    steps <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> count_lines(frame, event, arg):</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>        <span class="kw">nonlocal</span> steps</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> frame.f_code.co_filename <span class="op">!=</span> <span class="st">"&lt;string&gt;"</span>:   <span class="co"># not a line of p</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> event <span class="op">==</span> <span class="st">"line"</span>:</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>            steps <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> steps <span class="op">&gt;</span> s:</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>                <span class="cf">raise</span> OutOfSteps</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> count_lines</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    before <span class="op">=</span> sys.gettrace()</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    sys.settrace(count_lines)</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (<span class="st">"halted"</span>, run(p, x))</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> OutOfSteps:</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (<span class="st">"running"</span>,)</span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> (<span class="pp">Exception</span>, <span class="pp">SystemExit</span>):</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (<span class="st">"failed"</span>,)</span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">finally</span>:</span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>        sys.settrace(before)</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pair(x, y):</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (x <span class="op">+</span> y) <span class="op">*</span> (x <span class="op">+</span> y <span class="op">+</span> <span class="dv">1</span>) <span class="op">//</span> <span class="dv">2</span> <span class="op">+</span> y</span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> unpair(n):</span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> (isqrt(<span class="dv">8</span> <span class="op">*</span> n <span class="op">+</span> <span class="dv">1</span>) <span class="op">-</span> <span class="dv">1</span>) <span class="op">//</span> <span class="dv">2</span></span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> n <span class="op">-</span> d <span class="op">*</span> (d <span class="op">+</span> <span class="dv">1</span>) <span class="op">//</span> <span class="dv">2</span></span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> d <span class="op">-</span> y, y</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p><strong>Python</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>programs <span class="op">=</span> {</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"slow"</span>: <span class="st">"def f(x):</span><span class="ch">\n</span><span class="st">    for i in range(30):</span><span class="ch">\n</span><span class="st">        pass</span><span class="ch">\n</span><span class="st">    return 1</span><span class="ch">\n</span><span class="st">"</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"loop"</span>: <span class="st">"def f(x):</span><span class="ch">\n</span><span class="st">    while True:</span><span class="ch">\n</span><span class="st">        pass</span><span class="ch">\n</span><span class="st">"</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"successor"</span>: successor,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"loop_if_even"</span>: <span class="st">"def f(x):</span><span class="ch">\n</span><span class="st">    while x % 2 == 0:</span><span class="ch">\n</span><span class="st">        pass</span><span class="ch">\n</span><span class="st">    return 1</span><span class="ch">\n</span><span class="st">"</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"loop_if_odd"</span>: <span class="st">"def f(x):</span><span class="ch">\n</span><span class="st">    while x % 2 == 1:</span><span class="ch">\n</span><span class="st">        pass</span><span class="ch">\n</span><span class="st">    return 1</span><span class="ch">\n</span><span class="st">"</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"garbage"</span>: <span class="st">"Hello!"</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> members_of_k(candidates, stages):</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Dovetailing: in stage s every candidate gets s steps on its own number."""</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    found <span class="op">=</span> []</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> s <span class="kw">in</span> <span class="bu">range</span>(stages):</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> name, p <span class="kw">in</span> candidates.items():</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> name <span class="kw">not</span> <span class="kw">in</span> found <span class="kw">and</span> run_for(p, encode(p), s)[<span class="dv">0</span>] <span class="op">==</span> <span class="st">"halted"</span>:</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>                found.append(name)</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> found</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(members_of_k(programs, <span class="dv">100</span>))      <span class="co"># ['successor', 'loop_if_even', 'slow']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>After a hundred stages three programs have been found. What about the other three? We know the answer, because we can <em>read</em> these short programs. <code>loop</code> never halts. <code>garbage</code> is not valid Python, so it fails. And <code>loop_if_odd</code> runs for ever if its own number is odd. This is the case: its text ends with a new line, which is the digit <span class="math inline">\(1\)</span>, and everything before it contributes a multiple of <span class="math inline">\(96\)</span>. But our search does not know this. It has only found nothing yet.</p>
+<blockquote class="blockquote">
+<p><strong>Not shown in Lean 4.</strong> We should first have to write a clock for program texts. This is possible but long, as we said in the last lecture. The core of the matter can be said and proved, though, and we shall do it <a href="#trouble">below</a>.</p>
+</blockquote>
+<section id="k-complement" class="level3">
+<h3 class="anchored" data-anchor-id="k-complement">The complement</h3>
+<p><span class="label required">Required</span></p>
+<p>In the last lecture we had a list of the operations that lead from enumerable sets to enumerable sets, and the complement was missing from it. Now we know why.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Corollary 2.7: a set without a printer
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The complement <span class="math inline">\(\bar K = \{n \mid \varphi_n(n)\uparrow\}\)</span> is not enumerable. So the complement of an enumerable set need not be enumerable.</p>
+<p><em>Source: Enderton, p.&nbsp;10 informally, and p.&nbsp;84.</em></p>
+</div>
+</div>
+<p><strong>Proof.</strong> <span class="math inline">\(K\)</span> is enumerable. If <span class="math inline">\(\bar K\)</span> were enumerable too, then <span class="math inline">\(K\)</span> would be decidable by the <a href="../../tracks/computability/01-algorithms-decidable-enumerable.html#post">complementation theorem</a>. But it is not. <span class="math inline">\(\square\)</span></p>
+<p>So no printer prints exactly the numbers of the programs that do <em>not</em> halt on their own number. If a program halts, we shall see it one day. If it never halts, there is no moment at which we learn this, and no clever printer can change it for all programs.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Check yourself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In the last lecture somebody claimed: if <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> are enumerable, then so is <span class="math inline">\(A \setminus B\)</span>, the set of all members of <span class="math inline">\(A\)</span> that are not in <span class="math inline">\(B\)</span>. Show that this is false.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Take <span class="math inline">\(A = \mathbb{N}\)</span> and <span class="math inline">\(B = K\)</span>. Both are enumerable. But <span class="math inline">\(A \setminus B = \bar K\)</span> is not.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="halting" class="level2">
+<h2 class="anchored" data-anchor-id="halting">The halting problem</h2>
+<p><span class="label required">Required</span></p>
+<p>You may find the set <span class="math inline">\(K\)</span> a little artificial. Who gives a program its own number as input? But the question behind it is the one that every programmer asks: <em>does this program halt on this input?</em> Here it is as a set.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition: the halting set H
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span class="math display">\[H = \{\mathrm{pair}(n, x) \mid \varphi_n(x)\downarrow\}\]</span></p>
+<p>So the code of the pair <span class="math inline">\((n, x)\)</span> is in <span class="math inline">\(H\)</span> if the program <span class="math inline">\(p_n\)</span> halts on the input <span class="math inline">\(x\)</span>.</p>
+<p><em>Source: Enderton, pp.&nbsp;8 and 80, where <span class="math inline">\(H\)</span> is a relation between two numbers.</em></p>
+</div>
+</div>
+<p>In our table, <span class="math inline">\(H\)</span> stands for all the cells with a number. The set <span class="math inline">\(K\)</span> tells us which cells on the diagonal are among them. To decide <span class="math inline">\(H\)</span> is to answer the question about the dash for every cell.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Theorem 2.8: the halting problem
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The set <span class="math inline">\(H\)</span> is enumerable, and it is not decidable. There is no program that takes any <span class="math inline">\(n\)</span> and <span class="math inline">\(x\)</span>, always halts, and answers whether the program <span class="math inline">\(p_n\)</span> halts on the input <span class="math inline">\(x\)</span>.</p>
+<p><em>Source: Enderton, p.&nbsp;85 for the first part, pp.&nbsp;80 and 81 for the second; both informally on pp.&nbsp;8 and 9.</em></p>
+</div>
+</div>
+<p><strong>Proof.</strong> <em>Enumerable.</em> The program that takes <span class="math inline">\(\mathrm{pair}(n, x)\)</span> and calculates <span class="math inline">\(U(n, x)\)</span> halts exactly on the members of <span class="math inline">\(H\)</span>.</p>
+<p><em>Not decidable.</em> Suppose that there is a decision procedure for <span class="math inline">\(H\)</span>. Then we have one for <span class="math inline">\(K\)</span> as well. To find out whether <span class="math inline">\(n \in K\)</span>, we ask the decision procedure for <span class="math inline">\(H\)</span> about <span class="math inline">\(\mathrm{pair}(n, n)\)</span>, because</p>
+<p><span class="math display">\[n \in K \iff \varphi_n(n)\downarrow \iff \mathrm{pair}(n, n) \in H .\]</span></p>
+<p>But there is no decision procedure for <span class="math inline">\(K\)</span>, by Theorem 2.6. <span class="math inline">\(\square\)</span></p>
+<p>Look at the form of the second half. We did not go down a diagonal again. We said: <em>whoever can answer the questions about <span class="math inline">\(H\)</span> can also answer the questions about <span class="math inline">\(K\)</span></em>. And <span class="math inline">\(K\)</span> has no decision procedure, so <span class="math inline">\(H\)</span> has none either. This way of arguing is called a <strong>reduction</strong>, and it is the subject of the next lecture. With it one undecidable set gives us a whole gallery of others.</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Worked example
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Problem.</strong> Let <span class="math inline">\(Z\)</span> be the set of all <span class="math inline">\(\mathrm{pair}(n, x)\)</span> with <span class="math inline">\(\varphi_n(x) = 0\)</span>. Show that <span class="math inline">\(Z\)</span> is enumerable.</p>
+<p><strong>Solution.</strong> We describe a program that halts exactly on the members of <span class="math inline">\(Z\)</span>. Given <span class="math inline">\(\mathrm{pair}(n, x)\)</span>, it calculates <span class="math inline">\(U(n, x)\)</span>. If this ends with the result <span class="math inline">\(0\)</span>, it returns <span class="math inline">\(1\)</span>. If it ends with another result, it goes into an endless loop. And if <span class="math inline">\(U(n, x)\)</span> is undefined, our program does not halt either, which is right.</p>
+</div>
+</div>
+<section id="what-undecidable-means" class="level3">
+<h3 class="anchored" data-anchor-id="what-undecidable-means">What the theorem says, and what it does not say</h3>
+<p><span class="label required">Required</span></p>
+<p>The theorem is often quoted in a form that is stronger than what we have proved. Three remarks may help.</p>
+<p><strong>It is about one procedure for all programs.</strong> For a particular program we may know the answer very well. We know that <code>successor</code> halts on every input, and that <code>nowhere</code> halts on none. There are tools that find endless loops in a great many programs, and they are useful. The theorem says only that no tool finds the right answer for <em>every</em> program and <em>every</em> input. Whatever tool you have, there are a program and an input for which it is wrong or silent.</p>
+<p><strong>It is not about a lack of time or of cleverness.</strong> We allowed the decision procedure as much memory and as much time as it needs, and the proof did not ask how it works.</p>
+<p><strong>A single question is never undecidable.</strong> Take the question whether <span class="math inline">\(p_{17}\)</span> halts on <span class="math inline">\(5\)</span>. The answer is yes or no. So one of the programs <code>return 1</code> and <code>return 0</code> answers it correctly, just as in the <a href="../../tracks/computability/01-algorithms-decidable-enumerable.html#without-knowing-how">last lecture</a> with Goldbach’s conjecture. Only a <em>set</em>, with its infinitely many questions, can be undecidable.</p>
+<p>And with a clock, the problem disappears altogether. The set of all <span class="math inline">\(\mathrm{pair}(\mathrm{pair}(n, x), s)\)</span> for which <span class="math inline">\(p_n\)</span> halts on <span class="math inline">\(x\)</span> <em>within <span class="math inline">\(s\)</span> steps</em> is decidable. The clock is a decision procedure for it. The halting problem is hard only because it sets no limit on the number of steps.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Check yourself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Which of these sets are decidable? Which are enumerable?</p>
+<ol type="1">
+<li><span class="math inline">\(\{n \mid p_n \text{ halts on } n \text{ within } 1000 \text{ steps}\}\)</span></li>
+<li><span class="math inline">\(\{n \mid \text{the text } p_n \text{ contains the word } \texttt{while}\}\)</span></li>
+<li><span class="math inline">\(\bar H\)</span>, the set of all <span class="math inline">\(\mathrm{pair}(n, x)\)</span> with <span class="math inline">\(\varphi_n(x)\uparrow\)</span></li>
+</ol>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-29-contents" aria-controls="callout-29" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-29" class="callout-29-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Decidable, by the clock, and therefore enumerable.</li>
+<li>Decidable: we find the text and search in it. So it is enumerable as well.</li>
+<li>Not enumerable, and therefore not decidable. <span class="math inline">\(H\)</span> is enumerable. If <span class="math inline">\(\bar H\)</span> were enumerable too, <span class="math inline">\(H\)</span> would be decidable by the complementation theorem.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="trouble" class="level2">
+<h2 class="anchored" data-anchor-id="trouble">The same theorem, as you first heard it</h2>
+<p><span class="label required">Required</span></p>
+<p>In the <a href="../../opening/01-historical-overview.html#what-a-computation-is">historical overview</a> you heard another argument. Somebody offers us a function <code>halts</code>. We write a program <code>trouble</code>, which asks <code>halts</code> what its input would do with itself, and then does the opposite. Finally we give <code>trouble</code> to itself. It was told informally then. We now have everything that we need to make a proof of it.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Theorem 2.9: no printer for the complement of K, proved directly
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>No program halts exactly on the members of <span class="math inline">\(\bar K\)</span>. So <span class="math inline">\(\bar K\)</span> is not enumerable, and <span class="math inline">\(K\)</span> is not decidable.</p>
+<p><em>Source: Enderton, pp.&nbsp;8 to 10. The function <span class="math inline">\(f\)</span> there has the same domain as the function that our program <span class="math inline">\(t\)</span> would compute. The book starts from a decision procedure for <span class="math inline">\(H\)</span>, and not for <span class="math inline">\(K\)</span>.</em></p>
+</div>
+</div>
+<p><strong>Proof.</strong> Suppose that a program <span class="math inline">\(t\)</span> halts exactly on the members of <span class="math inline">\(\bar K\)</span>. This program is a text, and so it has a number <span class="math inline">\(m\)</span>, that is, <span class="math inline">\(t = p_m\)</span>. Does <span class="math inline">\(t\)</span> halt on its own number <span class="math inline">\(m\)</span>?</p>
+<ul>
+<li>If it does, then <span class="math inline">\(\varphi_m(m)\)</span> is defined, so <span class="math inline">\(m \in K\)</span>. But <span class="math inline">\(t\)</span> halts only on members of <span class="math inline">\(\bar K\)</span>. So it does not halt on <span class="math inline">\(m\)</span>.</li>
+<li>If it does not, then <span class="math inline">\(\varphi_m(m)\)</span> is undefined, so <span class="math inline">\(m \in \bar K\)</span>. But <span class="math inline">\(t\)</span> halts on all members of <span class="math inline">\(\bar K\)</span>. So it halts on <span class="math inline">\(m\)</span>.</li>
+</ul>
+<p>Both are impossible, and so there is no such program. Hence <span class="math inline">\(\bar K\)</span> is not enumerable, by the definition of “enumerable”.</p>
+<p>And if there were a decision procedure for <span class="math inline">\(K\)</span>, we could write the program <span class="math inline">\(t\)</span> at once: on the input <span class="math inline">\(n\)</span>, ask it whether <span class="math inline">\(n \in K\)</span>. If the answer is yes, go into an endless loop. If the answer is no, return <span class="math inline">\(0\)</span>. This program halts exactly on the members of <span class="math inline">\(\bar K\)</span>. <span class="math inline">\(\square\)</span></p>
+<p>The program in the second part is <code>trouble</code> again, with two small changes. Its input is the number of a program, and not the program itself. And at the end it returns <span class="math inline">\(0\)</span>, because for us a program halts only if it returns a number. In the overview, <code>trouble</code> was given to itself, and this may have looked like a conjuring trick. Here the question is whether one particular number, <span class="math inline">\(m\)</span>, belongs to one particular set.</p>
+<p>Why do we look at the program’s own number? Many people find this step arbitrary. It becomes natural if we think backwards. We describe a behaviour, and we want that <em>no</em> program behaves in this way. So the behaviour must differ from that of every program <span class="math inline">\(p_m\)</span> in at least one place. Which place shall we take for <span class="math inline">\(p_m\)</span>? If each program gets a place of its own, the demands cannot get in each other’s way. And there is a very simple choice: for program number <span class="math inline">\(m\)</span> we take the place <span class="math inline">\(m\)</span>. So at the place <span class="math inline">\(m\)</span> our behaviour is the opposite of what <span class="math inline">\(p_m\)</span> does on <span class="math inline">\(m\)</span>. This is the whole secret of the diagonal.</p>
+<p><strong>Python</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>trouble <span class="op">=</span> <span class="st">"""</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="st">def f(n):</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="st">    if decide_k(n) == 1:</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="st">        while True:</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="st">            pass</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="st">    return 0</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>candidates <span class="op">=</span> {</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"always yes"</span>: <span class="st">"def decide_k(n):</span><span class="ch">\n</span><span class="st">    return 1</span><span class="ch">\n</span><span class="st">"</span>,</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"always no"</span>: <span class="st">"def decide_k(n):</span><span class="ch">\n</span><span class="st">    return 0</span><span class="ch">\n</span><span class="st">"</span>,</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"yes for odd numbers"</span>: <span class="st">"def decide_k(n):</span><span class="ch">\n</span><span class="st">    return n % 2</span><span class="ch">\n</span><span class="st">"</span>,</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, candidate <span class="kw">in</span> candidates.items():</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> candidate <span class="op">+</span> trouble         <span class="co"># the candidate is a part of the program</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> encode(t)                   <span class="co"># its number</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    claim <span class="op">=</span> run(candidate <span class="op">+</span> <span class="st">"f = decide_k</span><span class="ch">\n</span><span class="st">"</span>, m)  <span class="co"># run calls f, so decide_k gets this name</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(name, <span class="st">"| says about m:"</span>, claim, <span class="st">"| what t does on m:"</span>, run_for(t, m, <span class="dv">1000</span>))</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="co"># always yes | says about m: 1 | what t does on m: ('running',)</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="co"># always no | says about m: 0 | what t does on m: ('halted', 0)</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="co"># yes for odd numbers | says about m: 1 | what t does on m: ('running',)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>These three candidates for a decision procedure are silly, of course. But the argument does not care. For every candidate that anybody will ever offer us, <code>t</code> is a program about which the candidate is wrong, or gives no answer. In the lines with <code>running</code> we have seen only a thousand steps. That the program never halts, we know from its text: if <code>decide_k</code> says <span class="math inline">\(1\)</span>, the next line is an endless loop.</p>
+<p><strong>Lean 4</strong></p>
+<pre class="lean"><code>theorem no_trouble (halts : Nat → Nat → Prop) :
+    ¬ ∃ m, ∀ n, halts m n ↔ ¬ halts n n := by
+  intro ⟨m, h⟩                      -- suppose that program m is such a program
+  exact iff_not_self (h m)          -- look at n = m: "halts m m ↔ ¬ halts m m"</code></pre>
+<p>Read <code>halts m n</code> as “program number <span class="math inline">\(m\)</span> halts on <span class="math inline">\(n\)</span>”. The theorem says: there is no <span class="math inline">\(m\)</span> such that program <span class="math inline">\(m\)</span> halts exactly on those <span class="math inline">\(n\)</span> that do not halt on themselves. The proof has one idea, and it stands in the last line.</p>
+<section id="diagonals" class="level3">
+<h3 class="anchored" data-anchor-id="diagonals">One argument, several tables</h3>
+<p><span class="label required">Required</span></p>
+<p>We have now used the same argument four times.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>The table</th>
+<th>On the diagonal we …</th>
+<th>The result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cantor, lecture 1</td>
+<td>row <span class="math inline">\(n\)</span> is the set <span class="math inline">\(A_n\)</span></td>
+<td>replace <em>yes</em> by <em>no</em></td>
+<td>a set that is not in the list</td>
+</tr>
+<tr class="even">
+<td>Theorem 2.4</td>
+<td>row <span class="math inline">\(n\)</span> is a total function</td>
+<td>add <span class="math inline">\(1\)</span></td>
+<td>a total computable function that is not in the table</td>
+</tr>
+<tr class="odd">
+<td>Theorem 2.5</td>
+<td>row <span class="math inline">\(n\)</span> is <span class="math inline">\(\varphi_n\)</span>, with dashes</td>
+<td>add <span class="math inline">\(1\)</span> where there is a number</td>
+<td>a computable function that no total computable function extends</td>
+</tr>
+<tr class="even">
+<td>Theorem 2.9</td>
+<td>row <span class="math inline">\(n\)</span> says on which inputs <span class="math inline">\(p_n\)</span> halts</td>
+<td>halt where <span class="math inline">\(p_n\)</span> does not halt, and loop where it halts</td>
+<td>a program that cannot exist</td>
+</tr>
+</tbody>
+</table>
+<p>In each case we build something that differs from row <span class="math inline">\(n\)</span> at the place <span class="math inline">\(n\)</span>. (In Theorem 2.5 this holds only where the row has a number at this place, and so a program for <span class="math inline">\(d\)</span> can exist.) What we conclude depends on what we assumed. Cantor’s list was given, and so the new set is outside of it. In Theorem 2.9 the table contains <em>all</em> programs, nothing can be outside of it, and so it is the new program that does not exist.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Check yourself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Consider a language in which every program halts on every input, as <a href="#total-languages">above</a>. Is the halting problem for the programs <em>of this language</em> decidable? Could the program <span class="math inline">\(t\)</span> be written in this language?</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-32-contents" aria-controls="callout-32" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-32" class="callout-32-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The halting problem for these programs is trivial. The answer is always yes. The program <span class="math inline">\(t\)</span> cannot be written in the language, because it needs an endless loop. This does not contradict our theorem, which speaks about the list of <em>all</em> programs. The price that such a language pays is a different one: if it can do the small steps from above, it does not contain its own interpreter.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="interpreters-and-clocks" class="level2">
+<h2 class="anchored" data-anchor-id="interpreters-and-clocks">Interpreters and clocks</h2>
+<p><span class="label required">Required</span></p>
+<p>One hope is left. We know that the interpreter <span class="math inline">\(U\)</span> does not always answer. Perhaps we can have a friendlier one. Wherever <span class="math inline">\(U\)</span> has a value, it returns this value. And wherever <span class="math inline">\(U\)</span> has none, it returns something else, for example <span class="math inline">\(0\)</span>, instead of keeping us waiting.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Corollary 2.10: no interpreter that always answers
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The universal function <span class="math inline">\(U : \mathbb{N} \times \mathbb{N} \to \mathbb{N}\)</span> has no extension that is total and computable.</p>
+<p><em>Source: added in this course. It follows from the theorem in Enderton, p.&nbsp;80.</em></p>
+</div>
+</div>
+<p><strong>Proof.</strong> Suppose that <span class="math inline">\(W : \mathbb{N} \times \mathbb{N} \to \mathbb{N}\)</span> is total, computable, and extends <span class="math inline">\(U\)</span>. Then the function <span class="math inline">\(g : \mathbb{N} \to \mathbb{N}\)</span> with <span class="math inline">\(g(n) = W(n, n) + 1\)</span> is total and computable. Wherever <span class="math inline">\(U(n, n)\)</span> is defined, <span class="math inline">\(W(n, n)\)</span> has the same value, and so <span class="math inline">\(g(n) = d(n)\)</span>. So <span class="math inline">\(g\)</span> is a total computable extension of <span class="math inline">\(d\)</span>, which contradicts Theorem 2.5. <span class="math inline">\(\square\)</span></p>
+<p>What do people do in practice? They change the question. Instead of asking “what does this program return?” they ask “what does it return <em>within a given number of steps</em>?”. This second question always has an answer, and a program can find it. It is our clock.</p>
+<p>Every tool that runs other people’s programs makes this choice in one form or another. A web server gives up a request after a fixed time. A site that checks solutions of programming tasks stops your program after a fixed time as well. The interpreter for the λ-calculus that you will write in the track <a href="#tbd-track-untyped-lambda-calculus" class="tbd-link">Untyped λ-calculus</a> <span class="tbd">[TBD: link to the track]</span> has a limit on the number of steps. In each case we give up something: when the time is over, we do not know whether the program would have answered a moment later.</p>
+<p>In Lean 4 we can see both sides of the choice in a small example. We cannot write an interpreter for all of Lean. But we can write one for a tiny language with numbers, addition, and an expression <code>loop</code> that never finishes.</p>
+<pre class="lean"><code>inductive Expr where
+  | num (n : Nat)
+  | add (a b : Expr)
+  | loop
+
+def value : Expr → Nat              -- compilation error
+  | .num n =&gt; n
+  | .add a b =&gt; value a + value b
+  | .loop =&gt; value .loop</code></pre>
+<p>Lean rejects the last line, and for a good reason: <code>value .loop</code> calls itself without end. With a number of steps as a second argument the interpreter is accepted. (This block replaces the first one.)</p>
+<pre class="lean"><code>inductive Expr where
+  | num (n : Nat)
+  | add (a b : Expr)
+  | loop
+
+def valueWithin : Expr → Nat → Option Nat
+  | _, 0 =&gt; none                    -- no steps left: "not yet"
+  | .num n, _ + 1 =&gt; some n
+  | .add a b, s + 1 =&gt; do
+    let x ← valueWithin a s
+    let y ← valueWithin b s
+    return x + y
+  | .loop, s + 1 =&gt; valueWithin .loop s
+
+def five : Expr := .add (.num 2) (.num 3)
+
+#eval (List.range 4).map (valueWithin five)          -- [none, none, some 5, some 5]
+#eval [10, 1000].map (valueWithin .loop)             -- [none, none]</code></pre>
+<p>The lines after <code>do</code> mean: calculate both parts, and if one of them is <code>none</code>, then the whole result is <code>none</code>. Here <code>s</code> limits how deep the calls may go, which is a clock too.</p>
+<p>About this interpreter Lean can even prove something: with <em>any</em> number of steps, <code>loop</code> gives no answer. It is enough to read the first line.</p>
+<pre class="lean"><code>theorem loop_never_halts (s : Nat) : valueWithin .loop s = none := by
+  induction s with
+  | zero =&gt; rfl
+  | succ s ih =&gt; simpa [valueWithin] using ih</code></pre>
+<p>This is worth a second look. The clock could never tell us that <code>loop</code> runs for ever, however long we wait. The proof does. It does not wait. It looks at the text of the program and gives a <em>reason</em>. For one program, or for a whole family of programs, there may well be such a reason, and to find it is the work of a mathematician or of a programmer. What we know since today is that no program can decide this question for all programs.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Check yourself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(W : \mathbb{N} \times \mathbb{N} \to \mathbb{N}\)</span> be the total function whose value <span class="math inline">\(W(n, x)\)</span> is the result of <span class="math inline">\(p_n\)</span> on <span class="math inline">\(x\)</span> if <span class="math inline">\(p_n\)</span> halts on <span class="math inline">\(x\)</span> within <span class="math inline">\(1000\)</span> steps, and <span class="math inline">\(0\)</span> otherwise. It is computable. Why does this not contradict Corollary 2.10?</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-35-contents" aria-controls="callout-35" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-35" class="callout-35-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Because <span class="math inline">\(W\)</span> does not extend <span class="math inline">\(U\)</span>. There are programs that halt after more than <span class="math inline">\(1000\)</span> steps with a result that is not <span class="math inline">\(0\)</span>. For them <span class="math inline">\(U\)</span> has a value, and <span class="math inline">\(W\)</span> has another one.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="busy-beaver" class="level2">
+<h2 class="anchored" data-anchor-id="busy-beaver">The busy beaver</h2>
+<p><span class="label optional">Optional</span></p>
+<p>Here is one more attempt to escape. If a program halts at all, it halts after some number of steps. Perhaps there is a limit: a number <span class="math inline">\(S(n)\)</span> such that a program with a number up to <span class="math inline">\(n\)</span>, on an input up to <span class="math inline">\(n\)</span>, will never halt if it has not halted after <span class="math inline">\(S(n)\)</span> steps. If we knew this limit, we could simply run the program for that many steps and look.</p>
+<p>The limit exists. Let us define it. For a program <span class="math inline">\(p_m\)</span> that halts on <span class="math inline">\(x\)</span>, its <em>running time</em> is the smallest <span class="math inline">\(s\)</span> for which the clock reports that it has halted. Let <span class="math inline">\(S : \mathbb{N} \to \mathbb{N}\)</span> be the function whose value <span class="math inline">\(S(n)\)</span> is the largest running time of a program <span class="math inline">\(p_m\)</span> on an input <span class="math inline">\(x\)</span>, where <span class="math inline">\(m \le n\)</span>, <span class="math inline">\(x \le n\)</span>, and <span class="math inline">\(p_m\)</span> halts on <span class="math inline">\(x\)</span>. These are finitely many runs, so there is a largest one. (If none of them halts, let <span class="math inline">\(S(n) = 0\)</span>.) A function of this kind, for Turing machines, is known as the <em>busy beaver</em>.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Proposition 2.11: a limit that nobody can compute
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The function <span class="math inline">\(S : \mathbb{N} \to \mathbb{N}\)</span> is total, and it is not computable.</p>
+<p><em>Source: added in this course. For a similar function, the largest number of ones that a Turing machine with <span class="math inline">\(n\)</span> states can write before it halts, the result is Rado’s theorem of 1962: Enderton, pp.&nbsp;16 and 17.</em></p>
+</div>
+</div>
+<p><strong>Proof.</strong> <span class="math inline">\(S\)</span> is total, as we have just seen. Suppose that it is computable. Then we have a decision procedure for <span class="math inline">\(H\)</span>. Given <span class="math inline">\(\mathrm{pair}(m, x)\)</span>, let <span class="math inline">\(n\)</span> be the larger of <span class="math inline">\(m\)</span> and <span class="math inline">\(x\)</span>. Calculate <span class="math inline">\(S(n)\)</span>, and let the clock run <span class="math inline">\(p_m\)</span> on <span class="math inline">\(x\)</span> for <span class="math inline">\(S(n)\)</span> steps. If <span class="math inline">\(p_m\)</span> halts on <span class="math inline">\(x\)</span> at all, its running time is at most <span class="math inline">\(S(n)\)</span>, and the clock reports it. If the clock reports nothing, then <span class="math inline">\(p_m\)</span> does not halt on <span class="math inline">\(x\)</span>. This always gives the right answer. But there is no decision procedure for <span class="math inline">\(H\)</span>. <span class="math inline">\(\square\)</span></p>
+<p>So for every <span class="math inline">\(n\)</span> there is a perfectly definite number <span class="math inline">\(S(n)\)</span>, and no program can find all these numbers. The story of the first few values of such functions is told in <a href="../../opening/02-rice-theorem-informally.html#how-small-can-the-trouble-be">Rice’s theorem, informally</a>.</p>
+</section>
+<section id="closing" class="level2">
+<h2 class="anchored" data-anchor-id="closing">The table once more</h2>
+<p><span class="label required">Required</span></p>
+<p>We return to the table of all programs, and to our three questions about it. The clock has added one more.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>The question</th>
+<th>Who can answer it?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The cell: what is the number in it?</td>
+<td>The interpreter, <em>if</em> there is a number. Otherwise it gives no answer</td>
+</tr>
+<tr class="even">
+<td>What is in this cell after <span class="math inline">\(s\)</span> steps?</td>
+<td>The clock, always</td>
+</tr>
+<tr class="odd">
+<td>The dash: is there a number in this cell?</td>
+<td>No program, for all cells (Theorem 2.8)</td>
+</tr>
+<tr class="even">
+<td>The row: is there a dash anywhere in it?</td>
+<td>No program, for all rows (the friend’s idea <a href="#price-of-totality">above</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>And here are the sets that we can now put in their places.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>Decidable</th>
+<th>Enumerable</th>
+<th>Co-enumerable</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>the even numbers, the primes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(K\)</span>, <span class="math inline">\(H\)</span></td>
+<td>no</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\bar K\)</span>, <span class="math inline">\(\bar H\)</span></td>
+<td>no</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p>One combination is missing from this table: a row with <em>no</em> in all three columns. Is there a set that is neither enumerable nor co-enumerable, a set for which we can wait neither for a yes nor for a no? The question about the row will turn out to be of this kind.</p>
+<p>It would be a mistake to believe that these are the only questions without an answer, or that they are only about halting. Ask whether a program ever returns <span class="math inline">\(0\)</span>. Ask whether it sorts a list correctly, or whether two programs do the same. In the next lecture we shall see that a very large class of questions about what programs do has no decision procedure, and that one short proof covers them all. All that we need is a program that writes programs.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Check yourself: the whole lecture
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>True or false?</p>
+<ol type="1">
+<li>Every enumerable set is decidable.</li>
+<li>Every decidable set is enumerable.</li>
+<li>For every partial function that is computable there is a total computable function that extends it.</li>
+<li>There is a program that takes the number of any program and an input, and returns the result, if there is one, and otherwise does not halt.</li>
+<li>For the program with the number <span class="math inline">\(1000\)</span> and the input <span class="math inline">\(0\)</span>, no program can say whether it halts.</li>
+</ol>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-38-contents" aria-controls="callout-38" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-38" class="callout-38-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>False. <span class="math inline">\(K\)</span> is enumerable and not decidable (2.6).</li>
+<li>True. We have seen this in lecture 1.</li>
+<li>False. The function <span class="math inline">\(d(n) = U(n, n) + 1\)</span> has no such extension (2.5).</li>
+<li>True. This is the interpreter (2.3).</li>
+<li>False. It is one single question. Either <code>return 1</code> or <code>return 0</code> answers it. (In this case we can even say which: the text with the number <span class="math inline">\(1000\)</span> has only two symbols, and it does not define a function <code>f</code>. So it fails.)</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sources-and-references" class="level2">
+<h2 class="anchored" data-anchor-id="sources-and-references">Sources and references</h2>
+<ul>
+<li>H. B. Enderton, <em>Computability Theory: An Introduction to Recursion Theory</em>, Academic Press, 2011. This is the main source of the lecture. Section 1.1 (pp.&nbsp;6 to 10) has the universal function, the table of all programs, the halting problem and the set <span class="math inline">\(K\)</span>, all without a machine. The proofs that we follow are on pp.&nbsp;65 and 66 (the enumeration theorem and the diagonal function), pp.&nbsp;80 to 82 (Theorems 2.5, 2.6 and 2.8), p.&nbsp;84 (Corollary 2.7), p.&nbsp;85 (the first part of Theorem 2.8) and p.&nbsp;88 (Theorem 2.4). The loop programs are on pp.&nbsp;21 and 22, the teacher with the rules is on p.&nbsp;89, and Rado’s theorem is on pp.&nbsp;16 and 17.</li>
+<li>Stanford University, CS103, <a href="https://web.stanford.edu/class/archive/cs/cs103/cs103.1268/lectures/13/Lecture%20Slides%2013%20-%20Decidability%20and%20The%20Halting%20Problem.pdf">Decidability and the Halting Problem</a>, lecture slides: the fortune teller and the trickster (slides 17 to 21).</li>
+</ul>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script>
+// Keep diagram text readable: never shrink a diagram below 65% of its natural size.
+// A diagram wider than the page then scrolls sideways inside its own box.
+(function () {
+  function fit() {
+    document.querySelectorAll('.cell-output-display svg[id^="mermaid"]').forEach(function (svg) {
+      var box = svg.viewBox && svg.viewBox.baseVal;
+      if (box && box.width) {
+        svg.style.minWidth = Math.round(box.width * 0.65) + 'px';
+      }
+    });
+  }
+  var tries = 0;
+  var timer = setInterval(function () {
+    fit();
+    if (++tries > 20) clearInterval(timer);
+  }, 300);
+  window.addEventListener('load', fit);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../../tracks/computability/01-algorithms-decidable-enumerable.html" class="pagination-link" aria-label="A Yes You Can Wait For">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">A Yes You Can Wait For</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Igor Wolkov<br>Kyiv School of Economics · Computer Science Department · 2026/2027</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
