@@ -1,0 +1,1156 @@
+---
+title: "A repertory of paradigms"
+subtitle: "Opening lecture 3"
+---
+
+[Home reading]{.label .optional} · about 80 minutes of reading
+
+You read this lecture at home. It has [no class hour](../syllabus.qmd#lecture-plan) and no exam, and nothing in it is on the list of [topics of the opening lectures](../syllabus.qmd#topics-of-the-opening-lectures). What it gives you is a vocabulary. The tracks use words such as *imperative*, *declarative*, *pure* and *first-class function*, and here is the place where they are explained together.
+
+## A perfectly good word {#a-perfectly-good-word}
+
+Somebody gives a talk about the future of a company, and on the third slide stands the word *paradigm*. Usually the paradigm is shifting. Everybody nods. If you asked the people in the room what a paradigm is, you would get many answers, and most of them would mean no more than "something big".
+
+The word was not always so large. The man who made it famous was a historian of science, Thomas Kuhn, and in a late interview he looked back at what had become of it:
+
+> Paradigm was a perfectly good word, until I messed it up.
+>
+> Thomas Kuhn, quoted by John Forrester, 2007
+
+Kuhn's book came out in 1962. Sixteen years later Robert Floyd gave a lecture with the title "The Paradigms of Programming", and cited Kuhn in it. Since then programmers have had paradigms too. So the word has two lives, one in the history of science and one in programming. We shall follow both, and see what programming has borrowed.
+
+## What we are going to do {#plan}
+
+First we ask what a paradigm is in science, where the word became famous. Then I ask *you* what a programming paradigm is, and we compare your answer with the answers of people who have thought about it for a long time. Then we draw a map, and walk through its regions one by one: imperative, object-oriented, logic and functional programming.
+
+To keep our bearings we ask the same three questions in every region.
+
+1. What are the **values**? What does a program of this kind work on?
+2. What are the **operations**? What can it do with them?
+3. Which **laws** may I rely on, when I think about the program without running it?
+
+You will see that the third question decides most. And one small program travels with us through all regions, so that you can compare them. It computes the factorial, $n! = 1 \cdot 2 \cdot \ldots \cdot n$, where $0! = 1$.
+
+After this lecture you can:
+
+- say what Kuhn meant by a paradigm, in two senses, and what programming took over from this meaning;
+- draw the map of imperative, procedural, object-oriented, declarative, logic and functional programming, name two things that are missing on it, and say where the four slogans stop being true;
+- explain how imperative programs mirror the computer, and what the von Neumann bottleneck is;
+- say what a theory is, in the sense of this lecture, and why changing a value has no place in it;
+- define functional programming in the narrow and in the broad sense, first-class functions, pure functions and referential transparency, with a counterexample;
+- name what functional programming gives and what it costs.
+
+You are not expected to write C, Prolog or Haskell. Where a program in one of these languages appears, it is there to be read, and it is marked. The programs in Python and Lean 4 you can run.
+
+## Kuhn's paradigm {#kuhn}
+
+### A table to follow
+
+Before 1962 you would have met the word *paradigm* mostly in a grammar. *Amo, amas, amat*: I love, you love, she loves. Everybody who learns Latin learns this table by heart, because hundreds of other verbs go the same way. Such a table is called a paradigm. It is one example, worked out completely, and you follow it in all the other cases. The Greek word *paradeigma*, from which ours comes, means just this: a pattern, an example.
+
+You have learned programming in the same way. Nobody understands recursion from its definition. You saw the factorial, and then the sum of a list, and one day you looked at a new problem and thought: this is like that one.
+
+Thomas Kuhn, who was trained as a physicist, noticed that scientists learn like this too. Students of physics do not first learn a law and then apply it. They solve the problems at the end of the chapter, the inclined plane, the pendulum, and through these examples they find out what the law means. After that they see new problems as similar to the old ones. In the preface of his book *The Structure of Scientific Revolutions* Kuhn says what he takes paradigms to be:
+
+> \[…\] universally recognized scientific achievements that for a time provide model problems and solutions to a community of practitioners.
+>
+> Thomas Kuhn, *The Structure of Scientific Revolutions*, p. viii
+
+Every part of this sentence does some work. A paradigm is an *achievement*: something that somebody has done, and not a doctrine. It provides *model problems and solutions*: it shows what a good question looks like, and what counts as an answer. It belongs to a *community*. And it does so *for a time*.
+
+### Puzzles and revolutions
+
+What does a scientist do on an ordinary day? Most people would say: search for new theories, and test the old ones. Kuhn says: solve puzzles. He calls this **normal science**. Somebody who works on a crossword does not doubt that there is a solution, and does not doubt the rules either. If the word does not fit, the fault lies with the solver, not with the crossword. In the same way a scientist who works inside a paradigm expects that the problem has a solution and that the known methods will reach it.
+
+Sometimes a puzzle does not come out. Kuhn calls this an **anomaly**. One anomaly does not bring down a paradigm. It is put aside or explained away, and the work goes on. But anomalies can pile up, and some of them can hit a place on which everything else rests. Then people lose confidence in the paradigm itself, and there is a **crisis**. It may end with a **scientific revolution**. Kuhn's word for this has a precise meaning. Revolutions are
+
+> \[…\] those non-cumulative developmental episodes in which an older paradigm is replaced in whole or in part by an incompatible new one.
+>
+> Thomas Kuhn, *The Structure of Scientific Revolutions*, chapter IX
+
+*Non-cumulative* is the important word. In normal science, knowledge is added to knowledge. In a revolution something is replaced, and what was a good question before may not even be a question afterwards.
+
+### When the Earth became a planet
+
+Here is an example. For Ptolemy, in the second century, the Earth stood still in the middle of the world. Among the lights in the sky most keep their places relative to each other, and a few wander. The wanderers were called planets. In this sense the Earth is no planet, and it would be absurd to call it one: it is the place from which we watch the planets wander.
+
+In 1543 Copernicus published a book in which the Earth goes round the Sun. Now a planet is a body that circles the Sun, and so the Earth *is* a planet. The sky did not change. Nobody had discovered a new light in it. But the word *planet* now meant something else, and with it changed what one could ask. "How fast does the Earth move?" had been a silly question, and became a good one.
+
+If you have ever changed a definition in a large program, and then watched everything that depended on it break, you know how this feels from inside. It also did not happen in a day. The new paradigm took over in the seventeenth century, about seventy years after the book. And we should not think that the followers of Ptolemy were fools. Kuhn had studied them closely, and he found that they were doing good and reasonable science, inside their paradigm.
+
+One more observation of Kuhn's will be useful to us. After a revolution the textbooks are rewritten. They are made to train people in the new paradigm, and so they tell the past as a straight road that leads to the present. Keep this in mind when somebody tells you the history of programming as a march from the bad old ways to the good new one. It may be a textbook story of this kind. That holds for functional programmers too.
+
+### Two senses of one word
+
+Did you notice that we have used the word in two ways? At first a paradigm was *one solved problem* that you follow, like the table of a verb. A little later it was *everything* that the followers of Ptolemy shared. Kuhn's readers noticed. Margaret Masterman, who ran a language laboratory in Cambridge, counted twenty-one different uses of the word in the book, and Kuhn admitted later that "they are there".
+
+In a postscript to the second edition, of 1970, he separated two senses and gave each of them a name.
+
+::: {.callout-note title="Definition: a paradigm in Kuhn's two senses" icon=false}
+**The broad sense: a disciplinary matrix.** Everything that the members of a scientific community share: "the entire constellation of beliefs, values, techniques, and so on". It includes the laws that they use without discussion, their picture of what the world is made of, and their idea of what a good explanation is.
+
+**The narrow sense: an exemplar.** One element of this constellation: a concrete problem with its solution, which serves as a model for solving others.
+:::
+
+In everyday words, the broad sense is "this is how we do things here", and the narrow sense is "do it like this one". The narrow sense is closer to the grammar book. It was also the one that Kuhn cared about most. He called it the "most novel and least understood aspect" of his book (p. 187).
+
+### The career of a word
+
+It was the broad sense that made the career. After 1962 one met the word in other sciences too, then in business, and then in everyday talk. In an interview of the early 1990s Kuhn told the journalist John Horgan that it had become "hopelessly overused" and was "out of control".
+
+::: {.callout-warning title="Check yourself" icon=false}
+"The move to cloud computing was a paradigm shift." Is it one in Kuhn's sense?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Hardly. After a revolution in Kuhn's sense, old and new do not fit together: some questions are no longer questions, and some solved problems are no longer solved. The cloud changed where the computers stand and who pays for them. A server is still a server, a request is still a request, and whoever could write a good program before can write one now. It was a large change of tools *inside* one way of seeing things.
+
+Let us be gentle with the speaker, though. We are about to use the word in a loose sense ourselves.
+:::
+:::
+
+## What do *you* mean by a programming paradigm? {#what-do-you-mean}
+
+We leave the history of science now and come to programming. Before we start, let us settle one discussion. On the website of Bjarne Stroustrup, who designed C++, there is a list of sentences that people like to quote, with a note on each of them: did I really say this? One of them is:
+
+> There are only two kinds of languages: the ones people complain about and the ones nobody uses.
+>
+> Bjarne Stroustrup
+
+The note says "Yes", and adds that the thought is probably not original.
+
+So if people complain about a language, this tells us first of all that they use it. You have surely heard others discuss which language is the best one, and perhaps you have joined in. We shall not do it here, and we shall not ask which *paradigm* is the best one either. Every one of them has its friends and its critics, and we shall hear both. It is more useful to ask what a paradigm makes easy, and what it makes hard.
+
+Now take a sheet of paper and finish this sentence: *"A programming paradigm is …"* One line is enough. Write down what you really think, not what you suppose I want to hear. And please do write it. We shall need the paper again at the end.
+
+Most people write one of three things: a *style*, a *family of languages*, or a *way of thinking*. Let us see who is in your company.
+
+### Floyd asks for a collection
+
+In 1978 Robert Floyd received the Turing Award, the highest distinction in computer science. Whoever receives it gives a lecture. Floyd's speaks openly about where its word comes from: it mentions Kuhn's book, and says that some of Kuhn's observations "seem appropriate to our field".
+
+What are Floyd's paradigms? If you expect a list with imperative, functional and object-oriented programming, you will be surprised. The last two do not occur in the lecture at all. Floyd's first example is structured programming, that is, to divide a problem into smaller problems until they are easy, and then to build the program upwards. Then come divide and conquer, dynamic programming, the state machine, and even such small things as giving new values to several variables at the same time. All of them are *methods that can be used again*. So Floyd is close to Kuhn's narrow sense. You study one good example of divide and conquer, and after that you recognise other problems of the same kind.
+
+And Floyd wants programmers to collect them:
+
+> If the advancement of the general art of programming requires the continuing invention and elaboration of paradigms, advancement of the art of the individual programmer requires that he expand his repertory of paradigms.
+>
+> Robert W. Floyd, *The Paradigms of Programming*, 1979
+
+A *repertory* is the list of pieces that a musician or a theatre can perform at any time. A pianist who learns Chopin does not throw away Bach. This thought gives our lecture its title. Floyd also has a wish for teachers: they should find out which paradigms they use, and "teach them explicitly", because these will still be useful to the students "when Fortran has replaced Latin and Sanskrit as the archetypal dead language".
+
+Floyd has one more idea that we shall use. What has a *language* to do with a paradigm? When a language makes a paradigm convenient, Floyd says that the language **supports** it. When the paradigm is feasible in the language, but not convenient, the language **weakly supports** it. This is a good way out of many quarrels. "Is Python a functional language?" is a question for a long evening. "Does Python support functional programming, or does it support it only weakly?" can be answered by writing ten lines and looking at them.
+
+### A small collection of definitions
+
+In 1994 Diomidis Spinellis finished a doctoral thesis about programming in several paradigms at once, and began it, as one should, by collecting what others had said. The first three sentences are quoted from there. What is a programming paradigm?
+
+> \[It is\] a style of programming expressing the programmer's intent.
+>
+> Daniel Bobrow, *If Prolog is the Answer, What is the Question?*, 1984
+
+> \[It is a\] way of thinking about computer systems.
+>
+> Pamela Zave, *A Compositional Approach to Multiparadigm Programming*, 1989
+
+> \[It is an\] approach to solving programming problems.
+>
+> Linda Wieser Friedman, *Comparative Programming Languages*, 1991
+
+Peter Wegner is in the collection too, but not with a quotation. In our words, Wegner says in 1990 that a paradigm is a rule that sorts languages into classes, by conditions that one can test. Spinellis's own definition opens the thesis:
+
+> The word paradigm, is used in computer science to talk about a family of notations, that share a common way for describing program implementations.
+>
+> Diomidis Spinellis, *Programming Paradigms as Object Classes*, 1994
+
+And here is one from a textbook:
+
+> A programming paradigm is a way of conceptualizing what it means to perform computation, and how tasks that are to be carried out on a computer should be structured and organized.
+>
+> Timothy Budd, *Multiparadigm Programming in Leda*, 1995
+
+Do you find your own sentence? Bobrow says *style*, Spinellis says *family of notations*, Zave and Budd say *way of thinking*. They do not contradict each other, but they look at different things: at the program, at the language, and at the person who writes it.
+
+None of them tells us how to find out whether two paradigms are really different. For this we need something harder. It came in 2009, from Peter Van Roy.
+
+::: {.callout-note title="Definition: programming paradigm" icon=false}
+A **programming paradigm** is "an approach to programming a computer based on a mathematical theory or a coherent set of principles".
+
+Peter Van Roy, *Programming Paradigms for Dummies: What Every Programmer Should Know*, 2009, p. 10
+:::
+
+Do not let the title mislead you. It is a serious text. For Van Roy a paradigm is made of *concepts*, such as "a function is a value" or "there are cells whose content can change". Take a small set of concepts that fit together, and you have a paradigm. Add one concept, and you have another. A language offers one paradigm or several. This definition does two things for us. It speaks about a *theory*, and this is the thread of our lecture: **a paradigm is a theory in which you compute.** What a theory is, we shall say exactly [later](#what-is-a-theory). For now think of our three questions: some values, some operations, and some laws. And the definition turns the question "which paradigm is the best?" into a better one: which concepts does this problem need? "It is certainly not true that there is one 'best' paradigm", Van Roy writes on the same page. Each of them is the best for a certain kind of problem.
+
+### A loan word
+
+So what did programming take from Kuhn, and what did it leave behind?
+
+Floyd's small paradigms are close to the *exemplar*. Today's large ones, such as functional programming, are closer to the *disciplinary matrix*. They have a community, with its own books and conferences. They have shared values, for example "avoid changing things". And they have their model examples: a functional programmer has seen `map` and `fold`, an object-oriented programmer has seen shapes that draw themselves.
+
+But one part of Kuhn's story is missing. There a new paradigm *replaces* the old one, because the two cannot live together, and those who stay with the old one are no longer heard. Floyd remarks that computing has "no mechanism" for this, and suspects that such people "mainly become managers of software development". In programming nothing was replaced. Imperative programs were written in the 1950s and are written today. Functional programming is almost as old, and has not driven them out. The paradigms live next to each other, often in the same language, and sometimes in the same ten lines. Nobody has to be converted.
+
+::: {.callout-important title="A loan word"}
+*Programming paradigm* is a loan word. It has kept "a pattern to follow" and "a coherent way of working". It has left behind the crisis, the revolution and the replacement. You do not convert to a paradigm. You learn several, and you choose.
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+Look at the sentence on your paper. Which of the definitions above is nearest to it? And what would these definitions say about Python: is Python *one* paradigm?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+It depends on what the definition looks at.
+
+If a paradigm is a *family of notations*, then a language belongs to a family, and Python has one place, next to languages that look like it.
+
+If a paradigm is a *style* or a *way of thinking*, then it belongs to a program or to a person. The same Python can be used for programs in several paradigms, and in this lecture we do so.
+
+If a paradigm is a *method*, as for Floyd, then the question is which methods Python supports, and which only weakly.
+:::
+:::
+
+## The map, and four slogans {#map}
+
+### What and how {#what-and-how}
+
+Here is the map that you find in most textbooks.
+
+```{mermaid}
+flowchart TD
+    all["Programming"] --> imp["Imperative"]
+    all --> dec["Declarative"]
+    imp --> proc["Procedural"]
+    imp --> oop["Object-oriented *"]
+    dec --> log["Logic"]
+    dec --> fun["Functional"]
+```
+
+The first division is the important one. An **imperative** program gives orders: do this, then do that. (*Imperare* is Latin for "to command", and the imperative is also the form of the verb in "Stop!") A **declarative** program describes the result that we want. John Lloyd put it like this in 1994: declarative programming means "stating what is to be computed, but not necessarily how it is to be computed". Below this division there are two regions on each side. The star at object-oriented programming is a warning. We shall come to it.
+
+*What* against *how*: this is easy to remember, and it is a good first idea. But is it clear? Take the line `map(f, xs)`, which applies the function `f` to every element of `xs`. For somebody who writes in C this line says *what*. There is no counter, no loop and no cell for the next result. Now ask somebody who works with databases. There one writes `SELECT price * 2 FROM goods`, and gets the doubled prices of all goods, in no particular order. For this person `map` says *how*: go through a list, one element after the other, from the beginning to the end. Both are right.
+
+Peter Landin saw this at the very beginning. In 1966 Landin described the difference between telling a machine what to do, step by step, and "merely indicating what outcome you want". The next sentence is:
+
+> Put that way, the distinction will not stand up to close investigation.
+>
+> Peter Landin, *The Next 700 Programming Languages*, 1966
+
+So *what* and *how* are words like *left* and *right*. They are useful, as long as we say where we stand. If you want a question that does not depend on this, ask: **how much can I understand about this piece of a program without knowing when it runs, and what ran before it?** In a strongly imperative program it is very little. In a strongly declarative one it is almost everything.
+
+### What the map leaves out {#what-is-missing}
+
+The map has four regions. Van Roy has drawn a map with twenty-seven boxes, and eight of these have two names. It is not a tree but a net: an arrow from one box to another means "add this concept". Here are some of the things that are there, and not on ours.
+
+| Way of programming | The idea | Examples | On Van Roy's map? |
+|---|---|---|---|
+| Message passing | independent processes that share nothing and send each other messages | Erlang | yes |
+| Shared state | several threads work at the same time and change the same memory | threads in Java | yes |
+| Dataflow | a step is done as soon as its inputs are there | pipes between programs | yes |
+| Constraints | we state the conditions, and a solver looks for values that satisfy them | timetables | yes |
+| Relational | a query describes a table that is made from other tables | SQL | yes, together with logic programming |
+| Functional reactive | a value that changes in time is treated as *one* value | animations | yes |
+| Event loop | the program waits until something happens, and reacts | windows and buttons | yes |
+| Arrays | operations work on whole tables of numbers at once | APL, NumPy | no. Floyd speaks of a *school* of APL programming |
+
+Notice how many of them are about things that happen *at the same time*. Our map with four regions says nothing about time. This is its largest gap.
+
+And where do we put a language? Most languages of today do not fit into one region. Python has loops, classes and `lambda`. Scala was made in order to join objects and functions. Lean 4, a functional language, has a special notation in which programs look imperative. People call such languages *multi-paradigm*. (Van Roy uses the word more strictly. A multi-paradigm language lets you work in each of its paradigms "without interference from other paradigms", and it is not enough that somebody has written a library for it. Seen like this, Java, JavaScript, C#, Ruby and Python are "all virtually identical": object-oriented, with small differences.) So from now on, when we put something on the map, it will be a program, or a part of a program, and not a whole language.
+
+### Four slogans {#slogans}
+
+For each region I have a slogan. Slogans are short, and so none of them is quite true. I shall tell you where each one comes from and where it stops.
+
+**Imperative programming = data + algorithms.** In 1976 Niklaus Wirth published a textbook with the title *Algorithms + Data Structures = Programs*. It is perhaps the best title that a programming book has ever had. But it says *programs*, and not *imperative programs*. A functional program has data and algorithms as well. What is special in the imperative world is that the two stand on opposite sides. The data lie there, and the algorithm comes and changes them.
+
+**Functional programming = functions + functions.** This one is mine. On the one side there are functions as operations, as everywhere. On the other side there are functions as *data*: they are put into variables, handed to other functions and returned by them. In the λ-calculus this goes to the extreme. There is nothing but functions, and [even the numbers are made of them](01-historical-overview.qmd#what-a-computation-is). And the plus sign means something too. It is the operation that takes two functions and makes one of them, and we shall meet it under the name *composition*.
+
+**Logic programming = facts + rules.** You may see this attributed to Robert Kowalski, but it is not what Kowalski wrote. Kowalski's equation, the title of a paper of 1979, is "Algorithm = Logic + Control". Facts and rules are the usual names for the two things of which the *logic* part is made. We shall look at the difference, because the word *control* hides a good deal.
+
+**Object-oriented programming = objects + messages?** The question mark belongs to the slogan. It expresses a view of Alan Kay, who led the group that made the language Smalltalk in the 1970s. In 2003 somebody asked Kay by e-mail what object-oriented programming is, and received this answer:
+
+> OOP to me means only messaging, local retention and protection and hiding of state-process, and extreme late-binding of all things.
+>
+> Alan Kay, e-mail to Stefan Ram, 23 July 2003
+
+In plain words: objects send each other messages. Each object keeps its state to itself and protects it. And which piece of code answers a message is decided as late as possible, when the program runs. This last point is called *late binding*.
+
+Classes and inheritance are not in this sentence. If you have learned object-oriented programming in Java, C++ or Python, you have probably learned these two first. At a conference in 1997 Kay said it with less patience: "I made up the term object-oriented, and I can tell you I did not have C++ in mind." So does the slogan describe object-oriented programming as it is, or as it was meant to be? This is what the question mark asks.
+
+::: {.callout-warning title="Check yourself" icon=false}
+Where on the map would you put (a) an SQL query, (b) the formulas in a spreadsheet, (c) a shell script, (d) a program in Lean 4? Which of them refuse to sit in one box?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+(a) A query with `SELECT` is declarative. It describes a table and does not say how to find it. It is nearest to logic programming, because it speaks about relations. But SQL also has `UPDATE` and `DELETE`, and these are orders.
+
+(b) Functional. A cell contains an expression, and its value depends only on other cells. (There are a few exceptions, such as `NOW()`.) No formula says "now put $7$ into B2". Many people who have never heard of functional programming do it every day.
+
+(c) Imperative: a list of commands, one after the other, that change files. But in `sort names.txt | uniq | wc -l` the programs are connected like functions, and the output of one is the input of the next. On Van Roy's map this is dataflow.
+
+(d) Functional. But there is also the notation in which programs look imperative.
+
+None of them sits quite still, except perhaps the formulas. This is normal. The boxes are for ideas, not for languages.
+:::
+:::
+
+## Imperative programming: The theory of the machine {#imperative}
+
+### Orders
+
+This is the region where nearly everybody begins, and so it may not look like a region at all. It looks like programming.
+
+::: {.callout-note title="Definition: imperative programming" icon=false}
+An **imperative program** is a sequence of commands that change a *state*. Its tools are
+
+- variables whose value can change;
+- assignments, which change them;
+- control structures, which decide what is done next: `if`, loops, `break`, `return`.
+:::
+
+Here is our small program. In C it looks like this.
+
+**C** (to read)
+
+```c
+unsigned long factorial(unsigned long n) {
+    unsigned long result = 1;
+    for (unsigned long i = 2; i <= n; i++) {
+        result = result * i;
+    }
+    return result;
+}
+```
+
+**Python (imperative)**
+
+```python
+def factorial(n):
+    result = 1
+    i = 2
+    while i <= n:
+        result = result * i
+        i = i + 1
+    return result
+
+print(factorial(5))                 # 120
+```
+
+Look at the line `result = result * i`. If you show it to somebody who knows mathematics and no programming, you will see a raised eyebrow. As an equation it is wrong, unless `result` is $0$ or `i` is $1$. But it is not an equation. It is an order: take what is in `result` *now*, multiply it by what is in `i` *now*, and put the outcome back into `result`. The name on the left and the name on the right are the same, and they stand for two different numbers, because there is a *before* and an *after*.
+
+(When a program is divided into procedures, or functions, which call each other, one speaks of **procedural** programming. This is the box on our map. The tools stay the same.)
+
+### The mirror {#mirror}
+
+Why do we program like this? Is it the natural way to think about the factorial? In the mathematics book it says $n! = n \cdot (n-1)!$, and no variable changes there. The reason is the machine.
+
+The historical overview told of [the design of 1945](01-historical-overview.qmd#what-a-computation-is) that is connected with the name of John von Neumann. There is a processor, which calculates. There is a memory, a long row of numbered cells, in which both the data and the program are kept. The processor fetches a word from a cell, does something with it, puts a word back, and goes on to the next instruction, or jumps to another one. Now put this machine next to our program. Martin Odersky, who designed the language Scala, begins a well-known course on functional programming with this comparison:
+
+| In the program | In the machine |
+|---|---|
+| a variable | a memory cell |
+| using the value of a variable | a *load* instruction: fetch the word from the cell |
+| an assignment | a *store* instruction: put the word into the cell |
+| `if`, loops, `break`, `return` | *jumps* |
+
+::: {.callout-tip title="Worked example: one line in the mirror" icon=false}
+**Problem.** What does the machine do for the line `result = result * i`? How many words of data travel between the memory and the processor while the C program computes $5!$ ?
+
+**Solution.** We can simply ask a compiler. The compiler Clang, told to translate for an ARM processor and not to optimise, makes four instructions of this line. (Only the addresses have been replaced by names, and the remarks added. `x8` and `x9` are places inside the processor, called *registers*.)
+
+```
+ldr  x8, [result]      load:   fetch the word from the cell of result
+ldr  x9, [i]           load:   fetch the word from the cell of i
+mul  x8, x8, x9        multiply, inside the processor
+str  x8, [result]      store:  put the word into the cell of result
+```
+
+Two variables are used on the right side, so there are two loads. There is one assignment, so there is one store.
+
+For $5!$ the loop goes round four times, with $i = 2, 3, 4, 5$. This line alone moves $4 \cdot 3 = 12$ words, for four multiplications. The test `i <= n` loads two more words in every round, and `i = i + 1` loads one and stores one. This makes seven words in each round, for one useful multiplication. Four rounds make $28$. With the start, the last test and the result it is $34$. The instructions themselves come from the memory too, and we have not even counted them.
+
+(If we allow Clang to optimise, it keeps the variables in the registers, and the loop moves no data at all. The mirror shows what the language was made for, and not what every compiler does.)
+:::
+
+So an imperative language is the machine, seen through a pair of glasses that give names to the cells. This helps to explain its success. You write something, and you have a good idea of what the computer will do.
+
+Behind each paradigm stands a theory, and behind this one it is the [Turing machine](01-historical-overview.qmd#what-a-computation-is): a strip of squares that can be written on, a head that reads and writes, a state, and a table that says what comes next. The squares have no names and no numbers. From one square the head can only go to the next one. Peter Wegner, in a paper of 1986, calls the Turing machine the basis of the "state transition paradigm". You can study it in the [Turing machines](#tbd-track-turing-machines){.tbd-link} [\[TBD: link to the track\]]{.tbd} track.
+
+### The bottleneck {#bottleneck}
+
+In 1977 the Turing Award went to John Backus, above all for Fortran, the first imperative language that was widely used. Backus used the lecture to criticise languages like Fortran. Its title is a question: "Can Programming Be Liberated from the von Neumann Style?"
+
+Backus looks at the machine and points at the connection between the processor and the memory. Through this tube everything has to go, one word at a time. Backus proposes to call it the *von Neumann bottleneck*. If you have counted the words in the worked example, you know what is meant. Then Backus goes on:
+
+> Not only is this tube a literal bottleneck for the data traffic of a problem, but, more importantly, it is an intellectual bottleneck that has kept us tied to word-at-a-time thinking instead of encouraging us to think in terms of the larger conceptual units of the task at hand.
+>
+> John Backus, *Can Programming Be Liberated from the von Neumann Style?*, 1978
+
+The machine also limits how we think. Because the machine moves one word at a time, the language has an assignment that moves one word at a time, and so we *think* about one word at a time. We do not say "the product of the numbers from $2$ to $n$". We say: put $1$ here, put $2$ there, compare, multiply, add one, go back.
+
+### Something is taken away {#taken-away}
+
+There is an older example of how a paradigm changes the way we think, and it teaches something. Early programs were full of `goto`, the order to jump to any other line. In 1966 Corrado Böhm and Giuseppe Jacopini showed that it is not needed. Every flow diagram can be rebuilt from three patterns, sequence, choice and repetition, if we may add some variables that remember a yes or a no. Two years later Edsger Dijkstra published a famous letter against `goto`. The reason given there is about *us*. Our minds are good at things that stand still, and poor at processes that develop in time. So we should keep the distance small between the program, which is spread out in the text, and the process, which is spread out in time.
+
+Structured programming took a tool away, and programs became easier to understand, because there were fewer things that could happen. Now look at the definition of imperative programming again. What else could be taken away? Keep this question. We shall answer it in the [last region](#functional).
+
+**Three answers.** The *values* of imperative programming are states: the contents of all cells at one moment. The *operations* are assignments, tests and jumps. And the *laws*? There are not many that are simple. Not even `x == x` is safe, as Christopher Strachey remarked in lectures of 1967. The machine reads `x` twice, and if another part of the program changes it in between, the answer is *false*.
+
+::: {.callout-warning title="Check yourself" icon=false}
+1. A Turing machine also has cells, can read them, can write into them, and can jump (it changes its state). Which line of the table above is only partly true for a Turing machine?
+2. Engineers build a connection between the processor and the memory that is a hundred times faster. Is the von Neumann bottleneck gone?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. The first one. The strip has cells, but the machine cannot say "fetch the word from the cell of `result`". It has to walk there, one square at a time. Variables need cells with numbers, so that one can ask for a cell by its number. This is what a memory with addresses adds to the strip.
+2. The first half of it, the "literal bottleneck", gets wider. The second half does not change at all. The program is still a description of single words that are carried back and forth, and whoever reads it still has to follow them. Backus called the second half the more important one.
+:::
+:::
+
+## Object-oriented programming: A mix {#object-oriented}
+
+### Four things with one name {#four-things}
+
+Now to the star on the map. Ask four people who ought to know what object-oriented programming is, and you get four answers.
+
+**Norway, in the 1960s.** Ole-Johan Dahl and Kristen Nygaard wanted to simulate complicated systems on a computer. For this they made a language called Simula. In December 1966, they tell us, they were thinking about a toll booth on a bridge, with a queue of cars, some of which were trucks and some buses. A truck and a bus have much in common, and something that is different. Out of this came the idea that one description can extend another. Today we call the descriptions *classes* and the extension *inheritance*. One of the main lessons that they drew from their work was that data and the operations on them belong together.
+
+**California, in the 1970s.** Alan Kay had studied biology, and thought of objects as cells, or as small computers in a network, that can only send each other messages. Nobody reaches into another cell. A whole system can be built of such things, and each of them is again like a whole computer. This is Smalltalk, and this is the meaning of the sentence on messaging that we have read.
+
+**Massachusetts, in 1973.** Carl Hewitt and two colleagues described *actors*. In their model there is only one kind of behaviour: sending messages to actors. A number is an actor, a function is an actor, and they all work at the same time. It was meant for artificial intelligence. Erlang, which came later and from another side, works in a similar way.
+
+**And the abstract data types.** In the same years people wanted to define types by what one can do with them, and to hide how they are made inside. Textbooks often say that objects are a way to do this. William Cook disagreed, in an essay of 2009: "Objects and abstract data types are not the same thing, and neither one is a variation of the other." The operations of an abstract data type know how its values are made inside. An object knows this only about itself. It knows all other objects only by what they answer, and so objects that are made quite differently inside can work together.
+
+| | What matters | What is *not* necessary |
+|---|---|---|
+| Simula | data and operations together; classes that extend other classes | messages |
+| Smalltalk, as Kay explains it | messages; protected objects; everything is decided as late as possible | classes, inheritance |
+| Actors | messages between things that work at the same time | classes |
+| Abstract data types | a type is known by its operations, the inside is hidden | changing anything |
+
+This is why I do not count object-oriented programming as a region like the others. I see a **mix**. This is an opinion, and it is not only mine. Wegner, in the paper of 1986, describes three paradigms of computing. One is state transition, which we have just seen. The second is communication, where modules send messages. The third is classification, where things are sorted into kinds. Then comes this sentence:
+
+> Object-oriented programming strikes a balance among state transition, communication, and classification paradigms.
+>
+> Peter Wegner, *Classification in Object-Oriented Systems*, 1986
+
+Odersky, in the lecture that I have mentioned, lists three main paradigms, imperative, functional and logic programming, and then says that object-oriented programming is *orthogonal* to them: it lies across, and can be combined with each. And on Van Roy's map there is a box that bears two names, "sequential object-oriented programming" and "stateful functional programming". If you take functional programming and add one concept, a cell whose content can change, you are there.
+
+### What do the critics say? {#critics}
+
+There is no lack of hard words about object-oriented programming, and they are often quoted without their reasons. Let us look at the reasons.
+
+**Joe Armstrong**, who was one of the creators of Erlang, was asked in an interview about programs that can be used again. The problem with object-oriented languages, said Armstrong, is all the "implicit environment that they carry around with them":
+
+> You wanted a banana but what you got was a gorilla holding the banana and the entire jungle.
+>
+> Joe Armstrong, in Peter Seibel, *Coders at Work*, 2009
+
+You want to use one object. But it holds a reference to another one, and this one to a third. The opposite, for Armstrong, is a pure function: everything that it needs comes in through its arguments.
+
+**Bartosz Milewski** writes about C++, Haskell and category theory. In a recorded lecture Milewski says that objects hide "exactly the wrong thing, which makes them not composable". (*Composable* means: if the parts are correct, we can put them together, and the whole is correct too.) Which thing? Two things: that they *change* something inside, and that they *share* it with others. The written version is careful:
+
+> Data hiding, the basic premise of object orientation, when combined with sharing and mutation, becomes a recipe for data races.
+>
+> Bartosz Milewski, *Category Theory for Programmers*, preface
+
+(*Mutation* means that a value is changed in its place. A *data race* happens when two threads use the same cell at the same time and at least one of them changes it. The result then depends on who was faster.) The little words are important here: hiding *when combined with* sharing *and* mutation. Hiding alone is harmless. Functions hide things as well.
+
+Others have given a verdict without many reasons. Edsger Dijkstra wrote in 1999 that object-oriented programming does not meet "my standards of elegance". (You will also meet a much ruder sentence under Dijkstra's name, which has something to do with California. I have found no source for it, and so it is not here.) And Robert Harper reported in 2011 that at Carnegie Mellon University it had been "eliminated from the introductory curriculum", and moved to a later course.
+
+**Alan Kay** is among the critics as well. In the history of Smalltalk, written in 1993, we read that "much of what is called 'object-oriented programming' today is simply old style programming with fancier constructs". Too many programs, Kay says, are full of operations that are really assignments in disguise.
+
+Now the other side. Cook's examples in the essay of 2009 are objects that never change. Objects can be defined "in either a pure functional or imperative style", and purely functional objects, Cook writes, are "quite common, although not as common as they could be". So nothing in the idea of an object requires a changing state. And Van Roy says what objects are best for: problems with a large number of related data abstractions, organised in a hierarchy. Windows, buttons and menus are like this, and so were the trucks and buses on the bridge.
+
+### The same small program {#oop-program}
+
+Let us see with our own eyes what the quarrel is about. Here is an object that keeps a product. We can send it one message: multiply yourself by $n$.
+
+**Python (classes)**
+
+```python
+class Product:
+    def __init__(self):
+        self.value = 1
+
+    def multiply_by(self, n):
+        self.value = self.value * n
+
+def factorial(n, product):
+    for i in range(2, n + 1):
+        product.multiply_by(i)
+    return product.value
+
+print(factorial(3, Product()))      # 6
+print(factorial(4, Product()))      # 24
+```
+
+This is correct, and even pretty. But it is our imperative program in new clothes. The cell `result` is still there. It now lives inside an object and is called `self.value`.
+
+Now somebody thinks: why make a new `Product` every time? One is enough.
+
+```python
+shared = Product()
+
+print(factorial(3, shared))         # 6
+print(factorial(4, shared))         # 144
+```
+
+The factorial of $4$ is not $144$. What has happened? The object still had the $6$ inside, and $6 \cdot 24 = 144$. But try to say *who* made the mistake. The class `Product` does what it says. The function `factorial` has passed its tests. To share an object is a normal thing to do. The trouble is a condition that is written nowhere: `factorial` expects a product that still has the value $1$. Our tests could not show this, because they always brought a fresh object. And the first call has silently destroyed the condition for the second one. So parts that look correct were put together, and the whole is wrong. This is what *not composable* means. And no thread was needed for it, only what Milewski names: something changes, it is shared, and it is hidden. Nothing in the text of `factorial(4, shared)` warns us.
+
+Which of these ingredients do we take out? Let us keep the class, the object and the message, and take out the change. An object shall never change. If it is asked to multiply itself, it answers with a *new* object.
+
+**Python (classes, nothing changes)**
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)             # frozen: the fields cannot be changed
+class Product:
+    value: int = 1
+
+    def multiply_by(self, n):
+        return Product(self.value * n)
+
+def factorial(n, product):
+    for i in range(2, n + 1):
+        product = product.multiply_by(i)
+    return product.value
+
+shared = Product()
+
+print(factorial(3, shared))         # 6
+print(factorial(4, shared))         # 24
+```
+
+Now sharing is harmless. `factorial` still expects a product with the value $1$. But `shared` is such a product, and no call can change this. (Inside the function there is still a name, `product`, that gets new values. But it is the function's own name, and nobody outside can see it. We shall come back to this.)
+
+::: {.callout-important title="What was the problem?"}
+Object-oriented programming is a mix. Objects and messages do no harm. What makes the parts hard to put together is a state that changes, that is shared, and that is hidden. The functional answer is to take the change away.
+:::
+
+**Three answers, or rather three times three.** Look for the *values*, and you find objects. But are they cells with a changing content, small computers, or members of a class? Look for the *operations*: assignment, sending a message, or inheriting? For the *laws* there is no single theory to ask, because each ingredient brought its own. This is the best reason that I know for the word *mix*.
+
+::: {.callout-warning title="Check yourself" icon=false}
+1. Kay names three ingredients: messaging, protecting and hiding the state, and deciding as late as possible. Which of them are left in our second class `Product`?
+2. In Lean 4 one can define a type `Product` with the field `value`, and a function `Product.multiplyBy` for it. Then one may write `p.multiplyBy 3`, as in Python. But Lean 4 finds out already when it compiles the program which function is meant. Is this object-oriented programming?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. Messaging is there in a modest form: we write `product.multiply_by(i)`, and the object answers. Late decisions are there too, for Python looks for the method `multiply_by` only when the line is executed, and another class with such a method would do as well. The hiding of a state has lost its meaning, since there is no changing state to hide.
+2. It looks like it. The data and the operations stand together, and the notation with the dot is the same. But nothing is decided late. It is only another way to write `Product.multiplyBy p 3`. This is a plain data type with a function, and not one of Kay's objects.
+:::
+:::
+
+## Logic programming: The theory of relations {#logic}
+
+### Facts and rules
+
+We cross over to the declarative side. The first region there is small, and for most people it is the strangest. In *logic programming* we give no orders, and we define no functions. We say what is *true*.
+
+**Prolog** (to read)
+
+```prolog
+father(zeus, ares).
+father(ares, harmonia).
+
+grandfather(X, Z) :- father(X, Y), father(Y, Z).
+```
+
+The first two lines are **facts**: Zeus is the father of Ares, and Ares is the father of Harmonia. (The family is from Kowalski's paper.) The last line is a **rule**. Read the sign `:-` as *if* and the comma as *and*: $X$ is the grandfather of $Z$ *if* $X$ is the father of some $Y$ *and* this $Y$ is the father of $Z$. Names with a capital letter are variables. That is the whole program. To use it, we ask a question.
+
+```prolog
+?- grandfather(zeus, W).
+W = harmonia.
+
+?- grandfather(X, harmonia).
+X = zeus.
+```
+
+Look at the second question. We have written one rule, and we can ask it in both directions. Whose grandfather is Zeus? Who is the grandfather of Harmonia? A function has an input and an output. A *relation* only holds or does not hold, and every place in it can be the unknown one.
+
+How does the machine find the answer? It searches for a *proof*. It takes the question as a statement that has to be proved, looks for a rule whose left side fits, and then has to prove what stands on the right side. If it gets stuck, it goes back and tries another way. That such a search can be done with one single rule of inference was shown by Alan Robinson in 1965. The rule is called *resolution*, and Robinson describes it as made for machines and not for people. The language came a few years later from Marseille, where Alain Colmerauer, Philippe Roussel and their colleagues did not want to make a programming language at all. They wanted to talk with a computer in French. The name Prolog stands for *programmation en logique*.
+
+### The same small program {#prolog-program}
+
+Here is the factorial as a relation between two numbers. Read `factorial(N, F)` as "the factorial of $N$ is $F$".
+
+**Prolog** (to read)
+
+```prolog
+factorial(0, 1).
+factorial(N, F) :-
+    N > 0,
+    M is N - 1,
+    factorial(M, G),
+    F is N * G.
+```
+
+One fact, and one rule. The factorial of $0$ is $1$. And the factorial of $N$ is $F$ if $N$ is positive, $M$ is $N - 1$, the factorial of $M$ is $G$, and $F$ is $N \cdot G$. (The word `is` means: calculate what stands on the right.) This is the definition from the mathematics book. So let us ask, in both directions.
+
+```prolog
+?- factorial(5, F).
+F = 120.
+
+?- factorial(N, 120).
+ERROR: Arguments are not sufficiently instantiated
+```
+
+Forwards it works. Backwards it does not, and the reason is instructive. To check `N > 0`, or to calculate `M is N - 1`, Prolog needs a number in the place of $N$, and there is none yet. Comparing and calculating go in one direction only. So the program *looks* like a pure description, but there is a good deal of *how* in it.
+
+This is what Kowalski's equation is about. Let us read it with the factorial, as Kowalski does in the paper.
+
+::: {.callout-important title="Algorithm = Logic + Control"}
+The **logic** says what is true: the factorial of $0$ is $1$, and the factorial of $x + 1$ is the factorial of $x$, multiplied by $x + 1$.
+
+The **control** says how this knowledge is used. Used from below, from $0$ upwards, it "behaves like iteration": this is our loop. Used from above, from $n$ downwards, it "behaves like recursive evaluation".
+
+One logic and two controls give two algorithms with the same result.
+:::
+
+The dream of logic programming is that the programmer writes only the logic and the machine finds the control. In practice the programmer has to help. In Prolog the order of the lines matters, and the order of the conditions too.
+
+There is no track on logic programming in this course. But you will meet it in two places. In Lean 4 a statement is a type, and a proof is a program of this type. This is another way to join logic and programs, and the historical overview has [told its story](01-historical-overview.qmd#a-type-is-a-statement). You will study it in the [Typed λ-calculus](#tbd-track-typed-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} track. And when Lean 4 looks for a missing piece of a program by itself, it searches through facts and rules. The textbook *Theorem Proving in Lean 4* calls this "a Prolog-like search". It belongs to the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track.
+
+**Three answers.** The *values* are things and the relations between them. The *operation* is to ask, that is, to look for a proof. The *laws* are those of logic: whatever the program answers follows from the facts and the rules.
+
+::: {.callout-warning title="Check yourself" icon=false}
+Is the question `factorial(3, F)` a *what* or a *how*? And what does the programmer have to supply, according to Kowalski's equation, besides the truth?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+The question is a *what*: which $F$ is the factorial of $3$? It does not say how to find it. The rule behind it is less pure. `M is N - 1` is an order to calculate, and it has to stand before `factorial(M, G)`. In the other order the search would start with an unknown $M$.
+
+Besides the logic an algorithm needs the control: from which end to begin, in which order to try the rules. In Prolog the machine has a fixed strategy, and the programmer controls it by the order in which the rules and conditions are written.
+:::
+:::
+
+## Theories: Where change has no place {#theories}
+
+Before we enter the last region, we stop and think about what we have seen. The argument of this section is not mine. It is from the first lecture of Martin Odersky's course "Functional Programming Principles in Scala". I retell it in my own words and with our own examples.
+
+### What is a theory? {#what-is-a-theory}
+
+Imperative programming has a problem that Backus described: we think in single words. We should like to think in larger things: polynomials, texts, sets, pictures. What does it need to think in polynomials? It is not enough to have a class with this name. We must know what one can *do* with them, and what one can *rely on*. Mathematicians have a word for such a package.
+
+::: {.callout-note title="Definition: a theory, in the sense of this lecture" icon=false}
+A **theory** consists of
+
+- one or more types of values;
+- operations on these values;
+- laws that say how the values and the operations are related.
+:::
+
+These are our three questions, of course. I have asked them in every region because of this definition.
+
+Take the simplest polynomials, those of the form $a \cdot x + b$. The *values* are such polynomials. One *operation* is the sum of two of them. And it obeys a *law*:
+
+$$
+\begin{aligned}
+&(a \cdot x + b) + (c \cdot x + d) \\
+&\quad = (a + c) \cdot x + (b + d)
+\end{aligned}
+$$
+
+The law tells us everything about the sum. Whoever knows it can calculate, and does not need to know how polynomials are kept in a memory.
+
+There is something that the theory does *not* have. There is no operation that changes the coefficient $a$ and leaves the polynomial the same. The sentence does not even make sense. If I take $2x + 3$ and put $7$ in the place of $2$, I have $7x + 3$. This is another polynomial. The old one has not become it. The old one is where it always was, just as the number $2$ does not become $7$ when I write a $7$.
+
+::: {.callout-important title="Theories do not change their values"}
+In a theory new values are made from old ones. No value is ever changed.
+:::
+
+(Is the Turing machine an exception? It writes on its strip, after all. No. In the theory its values are whole snapshots, the strip together with the state and the place of the head. Each step makes a new snapshot from the old one. But whoever programs the machine sees single cells, and these change.)
+
+And in a program?
+
+**Python (imperative)**
+
+```python
+class Polynomial:
+    def __init__(self, coefficients):
+        self.coefficients = coefficients
+
+p = Polynomial([2, 3])              # 2x + 3
+q = p                               # q is the same polynomial
+
+p.coefficients[0] = 42
+
+print(q.coefficients)               # [42, 3]
+```
+
+We have said that $q$ is $2x + 3$. Nobody has touched $q$ after that. Now it is $42x + 3$. No theory of polynomials can explain this, because in mathematics it cannot happen. What we have called `Polynomial` is a box, and at the moment there is a certain polynomial in it.
+
+The second example is texts. Programmers join them with an operation that is written `+` in Python and `++` in Lean 4. It has a law: it is *associative*, that is, the brackets do not matter.
+
+$$(a \mathbin{+\!\!+} b) \mathbin{+\!\!+} c \;=\; a \mathbin{+\!\!+} (b \mathbin{+\!\!+} c)$$
+
+Again the theory has no operation that changes the third letter of a text and leaves it the same text. And here many languages have got it right. In Java a string cannot be changed, and in Python it cannot either:
+
+```python
+word = "paradigm"
+word[0] = "P"                       # TypeError: 'str' object does not support item assignment
+```
+
+You make a new text from the old one, and hardly anybody finds this inconvenient. With strings we all have been functional programmers for years.
+
+### Programs that follow a theory {#following-a-theory}
+
+Can we write polynomials that deserve their name? We have to do two things: to make values that do not change, and to make sure that the law holds. Our formula becomes the definition of a function `add`. But does this function deserve the name *sum*? For every number $x$ its value must be the sum of the two values. This is the law that we have to check. In this course you will see two ways to do it.
+
+**Python (functional): the law is tested**
+
+```python
+from dataclasses import dataclass
+from hypothesis import given, strategies as st
+
+@dataclass(frozen=True)
+class Linear:                       # the polynomial a * x + b
+    a: int
+    b: int
+
+def value(p, x):
+    return p.a * x + p.b
+
+def add(p, q):
+    return Linear(p.a + q.a, p.b + q.b)
+
+numbers = st.integers()
+polynomials = st.builds(Linear, numbers, numbers)
+
+@given(polynomials, polynomials, numbers)
+def test_law_of_the_sum(p, q, x):
+    assert value(add(p, q), x) == value(p, x) + value(q, x)
+```
+
+The last line is the law. Hypothesis tries it with a hundred random polynomials and numbers. This is [property-based testing](../tracks/algebraic-data-types/03-property-based-testing.qmd), which you know from the previous lecture. Now you see where good properties come from: they are the laws of a theory.
+
+**Lean 4: the law is proved**
+
+```lean
+structure Linear where              -- the polynomial a * x + b
+  a : Int
+  b : Int
+
+def Linear.value (p : Linear) (x : Int) : Int :=
+  p.a * x + p.b
+
+def Linear.add (p q : Linear) : Linear :=
+  { a := p.a + q.a, b := p.b + q.b }
+
+theorem law_of_the_sum (p q : Linear) (x : Int) :
+    (p.add q).value x = p.value x + q.value x := by
+  simp only [Linear.add, Linear.value, Int.add_mul]
+  omega
+```
+
+You need not understand the last two lines. They are the proof, and Lean 4 checks it. Look at the whole. There is a type of values, there are two operations, and there is a law. In Lean 4 all three parts of the theory stand in the text of the program.
+
+In the track on algebraic data types you will find out [what an algebra is](../tracks/algebraic-data-types/02-the-algebra-of-algebraic-data-types.qmd#what-is-an-algebra), and that [types themselves obey laws](../tracks/algebraic-data-types/02-the-algebra-of-algebraic-data-types.qmd#laws) that you know from school.
+
+### Two remarks on honesty {#limits-of-theories}
+
+First, remember John Lloyd, who told us what declarative programming is. The same paper has a second sentence, which goes deeper: "a program is a theory (in some suitable logic), and computation is deduction from the theory". Lloyd means both regions on the right side of our map, and says so. A functional program is a collection of equations, and to run it means to calculate with them. So the two are neighbours for a good reason.
+
+Second, I have said that change has no place in a theory. This is true of theories with simple equations, such as the two above. It is *not* true that nobody can reason about programs that change things. There are logics made for this purpose. Two of the people who created them are Tony Hoare and our Robert Floyd. But these logics have to speak about the state before and after every step. We can no longer simply calculate as at school, where a part of a formula may always be replaced by something equal. That is the price of the assignment.
+
+### Three conclusions
+
+Suppose that we want programs that follow theories. Then three things follow.
+
+- Put the weight on operations, and write them as functions.
+- Avoid changing values. Make new ones.
+- Since there will be a great many functions, have strong tools for building them, passing them around and putting them together.
+
+There is a way of programming that is made of these three points.
+
+::: {.callout-warning title="Check yourself" icon=false}
+Sets have a theory too. Name one law about the union $A \cup B$. Then name an operation of Python's `set` that the law cannot speak about.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Laws: $A \cup B = B \cup A$; $(A \cup B) \cup C = A \cup (B \cup C)$; $A \cup A = A$; $A \cup \varnothing = A$.
+
+In Python `a | b` makes a new set, and the laws speak about it. But `a.add(5)` and `a.clear()` change the set `a` itself. In the theory there is no such thing. $A \cup \{5\}$ is *another* set, and $A$ stays what it is. (Python also has the type `frozenset`, in which the changing operations are missing.)
+:::
+:::
+
+## Functional programming {#functional}
+
+### Narrow and broad {#two-senses}
+
+The last region is functional programming. Odersky distinguishes two senses of the term, and we follow.
+
+::: {.callout-note title="Definition: functional programming in two senses" icon=false}
+**In the narrow sense** functional programming is programming *without* variables that change, without assignments, without loops and without the other imperative control structures.
+
+**In the broad sense** functional programming is programming *with functions as the main building material*. Functions are values: they are made, passed on and put together like other values.
+:::
+
+The narrow sense answers the question that we left open in the section on [imperative programming](#taken-away). What else can be taken away, after the `goto`? The assignment. Paul Hudak, in a large survey of 1989, says that the analogy between programming without `goto` and programming without assignment "runs deep". In both cases people first asked how one could live without it. And in both cases it turned out that the prohibition was a help.
+
+But would you move to a country if all you heard about it were what is forbidden there? John Hughes, in a paper with the title "Why Functional Programming Matters", makes fun of this kind of advertising. To say that there is no assignment, no side effect and no flow of control says a lot about what functional programming is not, "but not much about what it is". (A *side effect* is anything that a function does besides returning its result.) Hughes finds that this makes the functional programmer sound like "a medieval monk, denying himself the pleasures of life in the hope that it will make him virtuous".
+
+So we need both senses. The narrow one tells us what we give up. The broad one tells us what for.
+
+### Is this functional enough? {#functional-enough}
+
+Here are two factorials. Which one is functional?
+
+**Python, first version**
+
+```python
+from functools import reduce
+
+def factorial(n):
+    print(f"Computing the factorial of {n}")
+    return reduce(lambda x, y: x * y, range(1, n + 1), 1)
+```
+
+**Python, second version**
+
+```python
+def factorial(n):
+    result = 1
+    for i in range(2, n + 1):
+        result = result * i
+    return result
+```
+
+(The function `reduce` puts the numbers together, two at a time: it starts with $1$, multiplies it by the first number, the result by the second number, and so on. You will meet it in this course under the name [`fold`](../tracks/algebraic-data-types/06-lean-3-higher-order-functions.qmd#fold).)
+
+Decide before you read on.
+
+The first one *looks* functional. It has no variable that changes, no loop, a `lambda`, and a function that is handed to another function. The second one is exactly what the narrow sense forbids: an assignment in a loop.
+
+But now forget how they look, and ask what you can *do* with them. Somewhere in a large program stands `factorial(5)`. May I write `120` instead? For the second version, yes. Nobody will ever notice, whatever the rest of the program does. For the first version, no. A line on the screen would be missing. Perhaps it is only a remark. But perhaps another program reads this output, and now it breaks.
+
+So by the letter of the narrow sense the first version is functional, or nearly so, and the second is not. But the first one does something besides returning its result, and the second one does not. Its variable `result` is born when the function is called and dies when it returns. No one outside can see that it ever changed. For the rest of the program the second version is the better one.
+
+::: {.callout-important title="What counts is the contract"}
+Whether there is a loop *inside* a function is of little importance to the rest of the program. What counts is the promise that the function makes to the *outside*: the same arguments give the same result, and nothing else happens.
+:::
+
+Landin wrote it already in 1966: "functional programming has little to do with functional notation".
+
+### Pure functions {#pure-functions}
+
+The promise has a name, and you know it already from the [previous opening lecture](02-rice-theorem-informally.qmd#functions-without-secrets). I repeat it, because everything in this course rests on it.
+
+::: {.callout-note title="Definition: referential transparency and pure functions" icon=false}
+An expression is **referentially transparent** if it can be replaced by its value, anywhere in the program, without changing the behaviour of the program: neither its results nor its effects, such as printing or writing to a file.
+
+A function is **pure** if every call of it is referentially transparent.
+:::
+
+The previous lecture told how the long term came from philosophy into programming, by way of Willard Van Orman Quine and Christopher Strachey. (Quine did not invent it either. A footnote says that it is from Whitehead and Russell.) In the older form it speaks about parts: if you replace a part of an expression by another part with the same value, the value of the whole stays the same. This is how you have calculated at school all your life. If every part may be replaced by its value, then equals may be replaced by equals, and the other way round.
+
+There is a simple picture of how a pure program runs. In the book *Structure and Interpretation of Computer Programs* it is called the **substitution model**: to calculate a call, write down the body of the function, with the arguments in the place of the parameters, and go on. This is all. The authors present it in the first chapter and take it back in the third, where assignment appears, because there it "breaks down".
+
+::: {.callout-tip title="Worked example: a function that breaks a law of arithmetic" icon=false}
+**Problem.** Is the function `f` pure? Can we find out by looking only at its results?
+
+```python
+flag = True
+
+def f(n):
+    global flag
+    if flag:
+        value = 2 * n
+    else:
+        value = n
+    flag = not flag
+    return value
+
+print(f(1) + f(2))                  # 4
+print(f(2) + f(1))                  # 5
+```
+
+**Solution.** Let us first follow the program. Python calculates a sum from left to right. Each call turns the flag round.
+
+| Call | `flag` before | Result | `flag` after |
+|---|---|---|---|
+| `f(1)` | `True` | $2$ | `False` |
+| `f(2)` | `False` | $2$ | `True` |
+| `f(2)` | `True` | $4$ | `False` |
+| `f(1)` | `False` | $1$ | `True` |
+
+So the first sum is $2 + 2 = 4$ and the second one is $4 + 1 = 5$.
+
+Now forget the table, and suppose that we cannot see the text of `f`. We see only the two sums. Suppose that `f` were pure. Then we could replace `f(1)` by its value, a number $a$, and `f(2)` by its value, a number $b$. The two sums would be $a + b$ and $b + a$. These are equal, whatever $a$ and $b$ are, because addition is commutative. But $4 \neq 5$. So `f` is not pure.
+
+This is why I like the example. The law $a + b = b + a$ is as safe as a law can be, and nobody would think that a function could break it. Of course it has not been broken. It speaks about numbers, and `f(1)` is not a number. It is an *event*, which delivers one number today and another one tomorrow.
+:::
+
+Be careful with the direction. If the two sums had been equal, we would have learned nothing. This test can show that a function is *not* pure. It cannot show that it is.
+
+### First-class functions {#first-class}
+
+Now to the broad sense. In the same lectures of 1967 Strachey looked at the language ALGOL and noticed an injustice. A number may be used everywhere. It may be a part of an expression, it may be assigned to a variable, it may be an argument of a function. A procedure may be called, and it may be given to another procedure, and that is all. Procedures in ALGOL, said Strachey, are "second class citizens". They always have to appear in person.
+
+::: {.callout-note title="Definition: first-class functions" icon=false}
+In a language with **first-class functions** a function is a value like any other. It can be
+
+- defined anywhere, also inside another function, and without a name;
+- given to a function as an argument;
+- returned by a function as its result;
+- stored in a variable or in a data structure.
+:::
+
+Python and Lean 4 both have them. A function without a name is written `lambda x: x + 1` in Python and `fun x => x + 1` in Lean 4. And if functions are values, then there can be an *operation* on functions. The most important one takes two functions and makes a third: first do the one, then the other.
+
+**Python (functional)**
+
+```python
+def compose(g, f):
+    return lambda x: g(f(x))        # first f, then g
+
+double_of_next = compose(lambda x: 2 * x, lambda x: x + 1)
+
+print(double_of_next(5))            # 12
+```
+
+**Lean 4**
+
+```lean
+def compose {α β γ : Type} (g : β → γ) (f : α → β) : α → γ :=
+  fun x => g (f x)
+
+#eval compose (fun x => 2 * x) (fun x => x + 1) 5     -- 12
+```
+
+(The letters `α`, `β` and `γ` are placeholders for types. The result type of `f` has to be the argument type of `g`, otherwise the two do not fit together.)
+
+In mathematics this is written $g \circ f$, and it also obeys a law: $h \circ (g \circ f) = (h \circ g) \circ f$. Here is the plus sign of our slogan. Functional programming is functions *plus* functions, and what we get is again a function, which can be put together with the next one. If the two functions are pure, nothing is shared on the way, and a mistake like the one with the shared `Product` cannot happen.
+
+### The same small program {#functional-program}
+
+Here is the factorial for the last time, in three languages: take the numbers from $1$ to $n$ and put them together by multiplication, starting with $1$.
+
+**Python (functional)**
+
+```python
+from functools import reduce
+
+def factorial(n):
+    return reduce(lambda x, y: x * y, range(1, n + 1), 1)
+
+print(factorial(5))                 # 120
+```
+
+**Haskell** (to read)
+
+```haskell
+factorial :: Integer -> Integer
+factorial n = foldl (*) 1 [1..n]
+```
+
+**Lean 4**
+
+```lean
+def factorialFold (n : Nat) : Nat :=
+  (List.range' 1 n).foldl (fun x y => x * y) 1        -- range' 1 n is [1, 2, …, n]
+
+#eval factorialFold 5                                  -- 120
+```
+
+The signs are different, and the thought is the same. Compare it with the imperative version. There we had to follow two cells through time. Here we read: the product of the numbers from $1$ to $n$. This is one of Backus's "larger conceptual units".
+
+But there is another functional version, and it is even closer to the mathematics book.
+
+**Lean 4**
+
+```lean
+def factorial : Nat → Nat
+  | 0 => 1
+  | n + 1 => (n + 1) * factorial n
+
+#eval factorial 5                                      -- 120
+```
+
+Read it aloud. The factorial of $0$ is $1$. The factorial of $n + 1$ is $n + 1$ times the factorial of $n$. These two lines are *equations*, the same two as in the mathematics book.
+
+And Lean 4 does one thing more with it. Before it accepts the definition, it makes sure that the calculation always comes to an end. Each call works on a smaller number, and below $0$ there is nothing. A function that always gives a result is called **total**. In the previous lecture you have seen [what this strictness costs](02-rice-theorem-informally.qmd#a-fourth-way-out). In [Lean 1](../tracks/algebraic-data-types/04-lean-1-functions-and-pattern-matching.qmd#termination) you will see how to live with it.
+
+**Three answers.** The *values* are numbers, texts, lists, and functions. The *operations* are to apply a function and to put functions together. The *laws* are equations, and equals may be replaced by equals, everywhere and at any time.
+
+### What it gives {#advantages}
+
+Now we can say what we get for giving up the assignment.
+
+**We can reason about programs.** A pure program can be read as a set of equations, and we may calculate with them. This is what makes [tests](02-rice-theorem-informally.qmd#functions-without-secrets) reliable, and proofs possible. In the [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} track you will prove things about programs, and every one of these proofs uses it.
+
+**The order is free.** If no expression can disturb another, then it does not matter which one is calculated first. Two of them can even be calculated at the same time. Together with a law this becomes a method. Multiplication is associative, so we may put the brackets where we like:
+
+$$
+\begin{aligned}
+8! &= (1 \cdot 2 \cdot 3 \cdot 4) \cdot (5 \cdot 6 \cdot 7 \cdot 8) \\
+&= 24 \cdot 1680 = 40\,320
+\end{aligned}
+$$
+
+One processor calculates $24$, another one $1680$, and nobody has to wait for anybody. Try this with the loop and the cell `result`. Two orders can never end in two different results. This is a famous theorem about the λ-calculus, the Church–Rosser theorem. (One order may run for ever where another one ends. So the order can decide *whether* we get a result, but not *which* one.) You will meet it in the [Untyped λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} track.
+
+**There is new glue.** This is Hughes's answer to the question what functional programming *is*. How well we can divide a problem into parts depends on how well we can put the parts together again. So every new kind of glue allows new ways of dividing. Functional languages bring two kinds. One is functions that take functions: `fold` is a general part, and `*` and `1` turn it into a factorial, `+` and `0` into a sum. Lean 3 will show that [nearly everything is a fold](../tracks/algebraic-data-types/06-lean-3-higher-order-functions.qmd#everything). The other kind is *lazy evaluation*: nothing is calculated before somebody needs it. Haskell works like this everywhere. Python and Lean 4 do so only where we ask for it.
+
+**Even infinite data.** With lazy evaluation one can write down a list that never ends, and use the beginning of it.
+
+**Haskell** (to read)
+
+```haskell
+factorials :: [Integer]
+factorials = scanl (*) 1 [1..]      -- 0!, 1!, 2!, and so on without end
+
+-- take 6 factorials  gives  [1,1,2,6,24,120]
+```
+
+(`scanl` is a fold that keeps all the results on the way.) The list `[1..]` contains all the positive whole numbers. One part of the program says what the factorials are, all of them. Another part says how many we want. In the loop these two things are mixed together.
+
+### What it costs {#disadvantages}
+
+**The world.** A program that only calculates is of no use. Somebody must read a file, ask a question, show a picture. All of these are effects, and a pure function has none. So effects have to be treated in some other way. You have seen the way of Lean 4 in the previous lecture: [honest types](02-rice-theorem-informally.qmd#honest-types). A function that prints has a type with the word `IO` in it. This is a good solution, but it has to be learned, and it is not the easiest part of the course.
+
+**The machine.** Remember the mirror. The computer on your desk was built for the *other* paradigm, and functional programs are guests there. Where an imperative program changes one cell, a functional one makes a new value, and it has to be put somewhere, and the old one has to be cleared away. Compilers are clever, and often it costs little. But it does not cost nothing, and for some programs it is too much.
+
+**The beginning.** If you have programmed imperatively for two years, you have got habits. Floyd observed that the rules of a language can be learned within a few hours, while its paradigms take much longer, "both to learn and to unlearn". In the first weeks with Lean 4 you will look for the loop. This passes.
+
+::: {.callout-warning title="Check yourself" icon=false}
+1. Is Python's `sorted` a pure function? Is `xs.sort()`?
+2. In the track on the untyped λ-calculus we shall write a small interpreter. It calculates by replacing a part of an expression by something that is equal to it, again and again, until there is nothing left to do. Often there are several places in the expression where this can be done. Which two of the advantages does it rely on?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. `sorted(xs)` returns a new list and leaves `xs` as it was. For lists of numbers it is pure, as long as nobody changes `xs` in between. (With `key=f` it is as pure as `f`. And if its argument is not a list but an iterator, `sorted` uses it up, and this is an effect.) `xs.sort()` changes the list `xs` and returns `None`. If you replaced the call by its value, you would have `None` in this place, and a list that is not sorted. So it is not pure. It is an order.
+2. On the first two. To replace equals by equals is what we do when we reason about a pure program. And if there are several places, the interpreter has to begin with one of them. That this choice cannot lead to two different results is the freedom of order, and the Church–Rosser theorem is about it.
+:::
+:::
+
+### A joke, with an explanation {#joke}
+
+In 2014 Scott Wlaschin gave a talk on design patterns in functional programming. One of the slides compares the two worlds.
+
+| Object-oriented pattern or principle | Functional pattern or principle |
+|---|---|
+| Single Responsibility Principle | Functions |
+| Open/Closed Principle | Functions |
+| Dependency Inversion Principle | Functions, also |
+| Interface Segregation Principle | Functions |
+| Factory pattern | Yes, functions |
+| Strategy pattern | Oh my, functions again! |
+| Decorator pattern | Functions |
+| Visitor pattern | Functions |
+
+Below it stands: "Seriously, FP patterns are different".
+
+There is some truth in it. The Strategy pattern needs an interface and a class for each strategy, because in the older languages one could not hand over a function. Where functions are first-class, a strategy is an argument.
+
+But the slide was passed around without the talk, and both camps took it seriously. One reader called it a case of "FP bigotry". Wlaschin wrote that humour does not work out of context, and changed the talk, to make it clearer that the joke was about *functional programmers* in their ivory tower. So please laugh in the right direction. An answer that fits every question does not explain much.
+
+### A short history {#history}
+
+You may think that all this is new, because your favourite language got `lambda` only recently. Here is the list. Each language is given with the year of its first design, implementation or public release.
+
+| Year | Language | |
+|---|---|---|
+| 1958 | Lisp | John McCarthy begins the implementation. The paper follows in 1960, and takes its notation for functions from Church |
+| 1966 | ISWIM | Peter Landin's family of languages, described on paper |
+| 1973 | ML | Robin Milner's group in Edinburgh makes it as the language of a proof system |
+| 1975 | Scheme | a small and clean Lisp |
+| 1977 | FP | John Backus's own proposal, in the lecture on the bottleneck |
+| 1983 | Standard ML | the first proposal. The formal definition of the whole language appears in 1990 |
+| 1986 | Erlang | made at Ericsson, for telephone exchanges |
+| 1990 | Haskell | the first report has the date of 1 April. It was not a joke |
+| 1996 | OCaml | |
+| 1999 | XSLT | a functional language for transforming documents, from the makers of the web standards |
+| 2002 | F# | |
+| 2003 | Scala | |
+| 2007 | Clojure | |
+| 2013 | Lean | |
+
+Lisp is almost as old as Fortran. So this is not a story of an old paradigm and a new one that replaces it. Both have been there from the beginning, next to each other, and they have learned from each other ever since.
+
+## The repertory {#repertory}
+
+Take out your sheet of paper. What did you write? Would you write the same now? If you want to change your sentence, do it, but do not throw the old one away. In programming, as we have seen, nothing has to be replaced.
+
+Here are the regions once more, with our three questions. In the last column is the theory on which each of them rests.
+
+| | Values | Operations | Laws | Theory |
+|---|---|---|---|---|
+| Imperative | states of a memory | assignment, test, jump | few simple ones. Before and after have to be kept apart | the Turing machine, and the computer of 1945 |
+| Logic | things and relations | asking, that is, searching for a proof | the laws of logic | logic with facts and rules |
+| Functional | data and functions | applying and composing | equations. Equals may be replaced by equals | the λ-calculus |
+| Object-oriented | objects | assignment, message, inheritance | depends on what is mixed | no single one: simulation, messages, classes |
+
+No region can calculate more than the others, unless a language gives something up on purpose, as Lean 4 does when it insists that every function comes to an end. The historical overview told why: [all the models of computation reach the same functions](01-historical-overview.qmd#one-and-the-same-notion). What differs is what is easy to say, and above all what is easy to *know* about a program without running it.
+
+This is why the course is about the third row. The other rows are not wrong. But here the laws are the simplest, and we want to do something with laws: test them, have them checked by a type checker, and prove them. The tracks follow from this. [Computability](../tracks/computability/index.qmd), [Turing machines](#tbd-track-turing-machines){.tbd-link} [\[TBD: link to the track\]]{.tbd}, [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd} and the [Untyped λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} are about the theories in the last column: what can be calculated at all, and with how little. [Algebraic data types](../tracks/algebraic-data-types/index.qmd) and the [Typed λ-calculus](#tbd-track-typed-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} say more exactly what the *values* are. And in [Lean](#tbd-track-lean){.tbd-link} [\[TBD: link to the track\]]{.tbd} the laws become part of the program.
+
+The course is called "Yet Another Way of Thinking about Programming". Now you can hear what the title says. *Another* way, and not the only one. Kuhn's scientists live in one paradigm at a time. We may have several.
+
+Floyd told the audience of 1978 how to do it, and the advice is as good as new. After you have solved a difficult problem, solve it again from scratch, and keep only the insight of the first solution. Do it again, until the solution is as clear and direct as you can hope for. Then look for the general rule that would have led you there at once. Now you have a new piece in your repertory.
+
+You have seen the factorial in several versions. Take one of your own programs, a small one with a loop, and write the second version.
+
+## Sources and references
+
+Every source below was opened for this lecture on 2 January 2027, unless it is marked otherwise. The list follows the order of the text.
+
+Kuhn and the word *paradigm*:
+
+- T. S. Kuhn, *The Structure of Scientific Revolutions*, 2nd edition, University of Chicago Press, 1970: the preface (p. viii), chapter IX and the Postscript. The preface and chapter IX were read in copies for teaching. The Postscript was read as quoted by [P. I. Mitchell](https://www.dbu.edu/mitchell/modern-resources/kuhnpostscript.html) and by Bird and Forrester (below).
+- A. Bird, [Thomas Kuhn](https://plato.stanford.edu/entries/thomas-kuhn/), Stanford Encyclopedia of Philosophy: normal science, anomalies, crisis, the two senses, the followers of Ptolemy.
+- K. B. Wray, [The Structure of Scientific Revolutions](https://www.rep.routledge.com/dms/Kuhn.pdf), a guide of the Routledge Encyclopedia of Philosophy: the word *planet* before and after Copernicus, and the textbooks that are rewritten.
+- J. Forrester, [On Kuhn's Case: Psychoanalysis and the Paradigm](https://www.hps.cam.ac.uk/files/forrester-on-kuhns-case.pdf), *Critical Inquiry* 33, 2007: Kuhn's interview, with "a perfectly good word" (p. 806) and the story of Margaret Masterman (p. 796).
+- J. Horgan, [Reluctant Revolutionary](https://cseweb.ucsd.edu/~goguen/courses/275f00/horgan.html), *Scientific American*, May 1991, and [What Thomas Kuhn Really Thought about Scientific "Truth"](https://www.scientificamerican.com/blog/cross-check/what-thomas-kuhn-really-thought-about-scientific-truth/), 2012: the Latin verb, and "hopelessly overused".
+- *The American Heritage Dictionary of the English Language*, [paradigm](https://ahdictionary.com/word/search.html?q=paradigm): the origin of the word.
+
+Programming paradigms:
+
+- B. Stroustrup, [Quotes](https://www.stroustrup.com/quotes.html): the two kinds of languages.
+- R. W. Floyd, [The Paradigms of Programming](https://redirect.cs.umbc.edu/courses/undergraduate/331/fall17/park/resources/papers/floydParadigmsOfProgramming.pdf), *Communications of the ACM* 22(8), 1979, pages 455–460. Read in the reprint in *Resonance*, May 2005.
+- D. D. Spinellis, [Programming Paradigms as Object Classes](https://www2.dmst.aueb.gr/dds/pubs/thesis/PhD/html/thesis.pdf), PhD thesis, University of London, 1994: pages 1 and 4. The definitions of Bobrow, Friedman and Zave are quoted from there, and Wegner's is given in the sense in which it is reported there. Their own papers were not opened.
+- T. A. Budd, *Multiparadigm Programming in Leda*, Addison-Wesley, 1995: chapter 1, read in [the author's file](https://web.engr.oregonstate.edu/~budd/Books/leda/info/).
+- P. Van Roy, [Programming Paradigms for Dummies: What Every Programmer Should Know](https://www.info.ucl.ac.be/~pvr/VanRoyChapter.pdf), 2009: the definition (p. 10), languages and paradigms (p. 12), the map (p. 13).
+- J. W. Lloyd, [Practical Advantages of Declarative Programming](https://www.programmazionelogica.it/wp-content/uploads/2015/12/GP1994-I-000-031.pdf), 1994: section 1.
+- P. J. Landin, [The Next 700 Programming Languages](https://www.cs.cmu.edu/~crary/819-f09/Landin66.pdf), *Communications of the ACM* 9(3), 1966: section 9 and the discussion.
+- N. Wirth, *Algorithms + Data Structures = Programs*, Prentice-Hall, 1976: the title. Only the preface was read, in a later edition.
+
+Imperative programming:
+
+- M. Odersky, [Functional Programming Principles in Scala](https://www.epfl.ch/labs/lamp/wp-content/uploads/2019/01/week1-1-no-annot.pdf), slides of lecture 1.1, "Programming Paradigms": the comparison of imperative programs with the computer. The argument of the section on theories and the two senses of functional programming follow this lecture too.
+- J. Backus, [Can Programming Be Liberated from the von Neumann Style?](https://www.cs.cmu.edu/~crary/819-f09/Backus78.pdf), *Communications of the ACM* 21(8), 1978: pages 613 to 616.
+- C. Böhm and G. Jacopini, [Flow Diagrams, Turing Machines and Languages with Only Two Formation Rules](http://www.cs.unibo.it/~martini/PP/bohm-jac.pdf), *Communications of the ACM* 9(5), 1966.
+- E. W. Dijkstra, [A Case against the GO TO Statement](https://www.cs.utexas.edu/~EWD/transcriptions/EWD02xx/EWD215.html), EWD215, printed in *Communications of the ACM* in 1968.
+
+Object-oriented programming:
+
+- A. Kay, [e-mail to Stefan Ram](https://web.archive.org/web/2020/http://www.purl.org/stefan_ram/pub/doc_kay_oop_en), 23 July 2003; [The Computer Revolution Hasn't Happened Yet](https://www.youtube.com/watch?v=oKg1hTOQXoY), talk at OOPSLA 1997, at 10:33, read in the captions; [The Early History of Smalltalk](http://worrydream.com/EarlyHistoryOfSmalltalk/), 1993.
+- K. Nygaard and O.-J. Dahl, [The Development of the SIMULA Languages](https://hannemyr.com/cache/knojd_acm78.pdf), 1978: the toll booth, and the two lessons.
+- C. Hewitt, P. Bishop and R. Steiger, [A Universal Modular ACTOR Formalism for Artificial Intelligence](https://www.ijcai.org/Proceedings/73/Papers/027B.pdf), 1973: the first page.
+- P. Wegner, [Classification in Object-Oriented Systems](https://www.utm.mx/~caff/poo/p173-wegner.pdf), 1986: pages 174 and 175.
+- W. R. Cook, [On Understanding Data Abstraction, Revisited](https://www.cs.utexas.edu/~wcook/Drafts/2009/essay.pdf), 2009: sections 1 and 4.4.
+- J. Armstrong in P. Seibel, *Coders at Work*, Apress, 2009. Read in [the extract by J. D. Cook](https://www.johndcook.com/blog/2011/07/19/you-wanted-banana/).
+- B. Milewski, *Category Theory for Programmers*, [preface](https://bartoszmilewski.com/2014/10/28/category-theory-for-programmers-the-preface/), 2014; [Category Theory 1.1](https://www.youtube.com/watch?v=I8LbkfSSR58), lecture, 2016, from 10:11, read in the captions.
+- E. W. Dijkstra, [Computing Science: Achievements and Challenges](https://www.cs.utexas.edu/~EWD/transcriptions/EWD12xx/EWD1284.html), EWD1284, 1999.
+- R. Harper, [Teaching FP to Freshmen](https://existentialtype.wordpress.com/2011/03/15/teaching-fp-to-freshmen/), 2011.
+
+Logic programming:
+
+- R. Kowalski, [Algorithm = Logic + Control](https://www.doc.ic.ac.uk/~rak/papers/algorithm%20=%20logic%20+%20control.pdf), *Communications of the ACM* 22(7), 1979: pages 424 to 426.
+- J. A. Robinson, [A Machine-Oriented Logic Based on the Resolution Principle](https://web.stanford.edu/class/linguist289/robinson65.pdf), *Journal of the ACM* 12(1), 1965: the introduction.
+- A. Colmerauer and P. Roussel, [The Birth of Prolog](http://alain.colmerauer.free.fr/alcol/ArchivesPublications/PrologHistory/19november92.pdf), 1992: the abstract and the introduction.
+- J. Avigad and others, [Theorem Proving in Lean 4](https://lean-lang.org/theorem_proving_in_lean4/Type-Classes/), chapter "Type Classes".
+
+Theories and functional programming:
+
+- P. Hudak, [Conception, Evolution, and Application of Functional Programming Languages](https://cse.sc.edu/~mgv/csce330f11/haskell/p359-hudak.pdf), *ACM Computing Surveys* 21(3), 1989: note 4 on logics for imperative programs, and the section on myths.
+- J. Hughes, [Why Functional Programming Matters](https://www.cse.chalmers.se/~rjmh/Papers/whyfp.pdf), 1990: sections 1 and 2, in the author's version.
+- C. Strachey, [Fundamental Concepts in Programming Languages](https://www.cs.cmu.edu/~crary/819-f09/Strachey67.pdf), lectures of 1967, printed in 2000: sections 3.2.1, 3.3.1 and 3.5.1.
+- W. V. O. Quine, *Word and Object*, MIT Press, 1960: section 30 and its footnote.
+- H. Abelson and G. J. Sussman, *Structure and Interpretation of Computer Programs*, 2nd edition, MIT Press, 1996: sections [1.1.5](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/6515/sicp.zip/full-text/book/book-Z-H-10.html) and [3.1.3](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/6515/sicp.zip/full-text/book/book-Z-H-20.html).
+- M. Odersky, L. Spoon and B. Venners, [Programming in Scala](https://www.artima.com/pins1ed/a-scalable-language.html), chapter 1: functions as first-class values.
+- S. Wlaschin, [Functional Programming Patterns](https://www.slideshare.net/ScottWlaschin/fp-patterns-buildstufflt), BuildStuff 2014, slide 13, and [what happened to the slide](https://fsharpforfunandprofit.com/fppatterns/).
+
+The years in the short history:
+
+- J. McCarthy, [Recursive Functions of Symbolic Expressions and Their Computation by Machine](http://www-formal.stanford.edu/jmc/recursive.pdf), 1960, and [History of Lisp](http://jmc.stanford.edu/articles/lisp/lisp.pdf).
+- D. MacQueen, R. Harper and J. Reppy, [The History of Standard ML](https://smlfamily.github.io/history/SML-history.pdf), 2020.
+- [Revised⁵ Report on the Algorithmic Language Scheme](https://conservatory.scheme.org/schemers/Documents/Standards/R5RS/HTML/r5rs-Z-H-3.html), "Background".
+- J. Armstrong, [A History of Erlang](https://lfe.github.io/papers/%5B2007%5D%20Armstrong%20-%20HOPL%20III%20A%20History%20of%20Erlang.pdf), 2007.
+- P. Hudak, J. Hughes, S. Peyton Jones and P. Wadler, [A History of Haskell](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/07/history.pdf), 2007.
+- [About OCaml](https://ocaml.org/about); W3C, [XSL Transformations 1.0](https://www.w3.org/TR/1999/REC-xslt-19991116), 1999.
+- D. Syme, [The Early History of F#](https://fsharp.org/history/hopl-final/hopl-fsharp.pdf), 2020; B. Venners and F. Sommers, [The Origins of Scala](https://www.artima.com/articles/the-origins-of-scala), 2009.
+- R. Hickey, [A History of Clojure](https://doi.org/10.1145/3386321), 2020; Lean FRO, [About](https://lean-lang.org/fro/about/).
+
+Some things are this course's own and come from no source: the slogan "functions + functions", the comparison of *what* and *how* with *left* and *right*, the three questions asked of every paradigm, the program `Product` and its two versions, and the two factorials that are compared. The function `f` with the flag is an old classroom example. We know it in Pascal from [lecture slides of Columbia University](http://www1.cs.columbia.edu/~sedwards/classes/2003/w4115/functional.9up.pdf) of 2003, and do not know who wrote it first. The programs in Python and Lean 4 were run with Python 3.13, Hypothesis 6 and Lean 4.37.1. The C program was compiled with Clang, the Prolog programs were run with SWI-Prolog 10.1, and the Haskell programs with GHC 9.14 in the [Haskell Playground](https://play.haskell.org).

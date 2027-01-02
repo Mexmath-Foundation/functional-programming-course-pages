@@ -21,10 +21,15 @@ website:
     left:
       - href: syllabus.qmd
         text: Syllabus
-      - href: opening/01-historical-overview.qmd
-        text: "Proofs and computations"
-      - href: opening/02-rice-theorem-informally.qmd
-        text: "Rice's theorem"
+      - text: "Opening"
+        menu:
+          # Add a line here for every new opening lecture.
+          - href: opening/01-historical-overview.qmd
+            text: "Proofs and computations: a short history"
+          - href: opening/02-rice-theorem-informally.qmd
+            text: "Rice's theorem, informally"
+          - href: opening/03-programming-paradigms.qmd
+            text: "A repertory of paradigms"
       - text: "Tracks"
         menu:
           # Add a line here for every new track.
@@ -47,6 +52,8 @@ website:
             text: "Proofs and computations: a short history"
           - href: opening/02-rice-theorem-informally.qmd
             text: "Rice's theorem, informally"
+          - href: opening/03-programming-paradigms.qmd
+            text: "A repertory of paradigms"
       # Every folder in tracks/ appears in the menu by itself, with its lectures (see CONTRIBUTING.md, section 2).
       - auto: tracks
   page-footer:
