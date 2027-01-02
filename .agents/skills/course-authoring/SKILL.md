@@ -34,7 +34,7 @@ Produce course pages that follow `CONTRIBUTING.md` exactly, on a branch that a p
 
 1. Copy `_templates/track/01-lecture.qmd` to `tracks/<track>/NN-<short-name>.qmd`.
 2. Fill in the top: label, estimated time, recording (a TBD mark until it exists), the skills trained, as links to the anchors on the track page.
-3. For each subtopic of the outline write the block: motivation, definition, worked example, try it (only if a widget exists), check yourself.
+3. For each subtopic of the outline write the block: motivation, definition, worked example, try it (only if a widget exists), check yourself — with a `*Source: ...*` line at the end of every definition/statement, worked example, and check-yourself box naming the exact section, definition, theorem, or exercise.
 4. Give each subtopic its label. It must agree with the label of the skill it trains.
 5. Solve every worked example and every "check yourself" question yourself and verify the result. For code, run it. For a reduction or a proof, check each step.
 6. Add the lecture to the "Lectures" list of the track page.

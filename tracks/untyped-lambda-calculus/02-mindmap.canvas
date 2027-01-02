@@ -1,0 +1,185 @@
+{
+  "nodes": [
+    {
+      "id": "n-logic",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 215,
+      "height": 54,
+      "color": "5",
+      "href": "#church-booleans-and-conditionals",
+      "text": "### Logic & conditionals"
+    },
+    {
+      "id": "n-bool",
+      "type": "text",
+      "x": 0,
+      "y": 120,
+      "width": 215,
+      "height": 56,
+      "color": "3",
+      "href": "#church-booleans-and-conditionals",
+      "text": "### Church booleans"
+    },
+    {
+      "id": "n-pairs",
+      "type": "text",
+      "x": 0,
+      "y": 270,
+      "width": 215,
+      "height": 56,
+      "color": "5",
+      "href": "#ordered-pairs",
+      "text": "### Ordered pairs"
+    },
+    {
+      "id": "n-proj",
+      "type": "text",
+      "x": 0,
+      "y": 390,
+      "width": 215,
+      "height": 54,
+      "color": "5",
+      "href": "#ordered-pairs",
+      "text": "### Projections"
+    },
+    {
+      "id": "n-church",
+      "type": "text",
+      "x": 340,
+      "y": 120,
+      "width": 245,
+      "height": 56,
+      "color": "6",
+      "href": "#church-numerals",
+      "text": "### Church numerals ($c_n$)"
+    },
+    {
+      "id": "n-bar",
+      "type": "text",
+      "x": 340,
+      "y": 270,
+      "width": 245,
+      "height": 56,
+      "color": "6",
+      "href": "#predecessor-and-barendregt-numerals",
+      "text": "### Barendregt numerals"
+    },
+    {
+      "id": "n-succ",
+      "type": "text",
+      "x": 705,
+      "y": 0,
+      "width": 235,
+      "height": 54,
+      "color": "4",
+      "href": "#church-numerals",
+      "text": "### Successor & zero-test"
+    },
+    {
+      "id": "n-arith",
+      "type": "text",
+      "x": 705,
+      "y": 120,
+      "width": 235,
+      "height": 56,
+      "color": "4",
+      "href": "#arithmetic-on-church-numerals",
+      "text": "### Arithmetic"
+    },
+    {
+      "id": "n-pred",
+      "type": "text",
+      "x": 705,
+      "y": 270,
+      "width": 235,
+      "height": 56,
+      "color": "4",
+      "href": "#predecessor-and-barendregt-numerals",
+      "text": "### Church predecessor"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-bool-logic",
+      "fromNode": "n-bool",
+      "fromSide": "top",
+      "toNode": "n-logic",
+      "toSide": "bottom",
+      "color": "5",
+      "label": "branching"
+    },
+    {
+      "id": "e-bool-pairs",
+      "fromNode": "n-bool",
+      "fromSide": "bottom",
+      "toNode": "n-pairs",
+      "toSide": "top",
+      "color": "5",
+      "label": "selects"
+    },
+    {
+      "id": "e-pairs-proj",
+      "fromNode": "n-pairs",
+      "fromSide": "bottom",
+      "toNode": "n-proj",
+      "toSide": "top",
+      "color": "5",
+      "label": "unpacks"
+    },
+    {
+      "id": "e-pairs-bar",
+      "fromNode": "n-pairs",
+      "fromSide": "right",
+      "toNode": "n-bar",
+      "toSide": "left",
+      "color": "5",
+      "label": "nested pairs"
+    },
+    {
+      "id": "e-church-bar",
+      "fromNode": "n-church",
+      "fromSide": "bottom",
+      "toNode": "n-bar",
+      "toSide": "top",
+      "color": "6",
+      "label": "replaced by"
+    },
+    {
+      "id": "e-church-succ",
+      "fromNode": "n-church",
+      "fromSide": "right",
+      "toNode": "n-succ",
+      "toSide": "left",
+      "color": "4",
+      "label": "basic ops"
+    },
+    {
+      "id": "e-church-arith",
+      "fromNode": "n-church",
+      "fromSide": "right",
+      "toNode": "n-arith",
+      "toSide": "left",
+      "color": "4",
+      "label": "iteration"
+    },
+    {
+      "id": "e-arith-pred",
+      "fromNode": "n-arith",
+      "fromSide": "bottom",
+      "toNode": "n-pred",
+      "toSide": "top",
+      "color": "4",
+      "label": "inverse"
+    },
+    {
+      "id": "e-pred-bar",
+      "fromNode": "n-pred",
+      "fromSide": "left",
+      "toNode": "n-bar",
+      "toSide": "right",
+      "label": "faster pred"
+    }
+  ]
+}

@@ -1,0 +1,478 @@
+---
+title: "Programming"
+subtitle: "Untyped λ-calculus, lecture 2"
+---
+
+[Required]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+
+**Skills trained:** [\[TBD: links to skills on the track page\]]{.tbd}
+
+In [Terms and reduction](01-terms-and-reduction.qmd) we built a language containing only variables, abstraction, and application. Here we show that this tiny language needs no built-in data types: booleans, conditionals, pairs, natural numbers, and arithmetic can all be represented purely as λ-terms.
+
+## Church booleans and conditionals
+
+[Required]{.label .required}
+
+A boolean has only one job in a program: choosing between two branches in an `if ... then ... else ...` expression. In the λ-calculus, we represent each truth value directly as the function that makes that choice.
+
+::: {.callout-note title="Definition: Church booleans and logical combinators" icon=false}
+Define the **booleans** using the combinators $K$ and $K_*$ from lecture 1:
+
+$$\begin{aligned}
+\mathrm{true} &\equiv K \equiv \lambda x y.\, x, \\
+\mathrm{false} &\equiv K_* \equiv \lambda x y.\, y.
+\end{aligned}$$
+
+Given a boolean $B$ and two terms $P, Q$, the **conditional** expression "if $B$ then $P$ else $Q$" is simply the application
+
+$$B P Q.$$
+
+Indeed, $\mathrm{true}\, P\, Q \twoheadrightarrow_\beta P$ and $\mathrm{false}\, P\, Q \twoheadrightarrow_\beta Q$. Using this conditional, we define the standard boolean connectives:
+
+$$\begin{aligned}
+\mathrm{not} &\equiv \lambda b.\, b\,\mathrm{false}\,\mathrm{true}, \\
+\mathrm{and} &\equiv \lambda p q.\, p q\,\mathrm{false}, \\
+\mathrm{or} &\equiv \lambda p q.\, p\,\mathrm{true}\,q.
+\end{aligned}$$
+
+*Source: Barendregt & Barendsen, Def. 3.1 (logical connectives follow directly from the conditional).*
+:::
+
+Notice how $\mathrm{and}$ works: if $p$ is $\mathrm{true}$, it returns $q$; if $p$ is $\mathrm{false}$, it ignores $q$ and returns $\mathrm{false}$. Similarly, $\mathrm{or}$ returns $\mathrm{true}$ when $p$ is $\mathrm{true}$ and returns $q$ when $p$ is $\mathrm{false}$.
+
+::: {.callout-tip title="Worked example: and true false and and true true" icon=false}
+Click each highlighted definition (purple dashed) to expand it, or each $\beta$-redex (blue) to contract it.
+
+```{=html}
+<div class="beta-stepper">
+  <script type="application/json" class="bs-data">
+  {
+    "tabs": [
+      {
+        "label": "1. and true false",
+        "steps": [
+          { "pre": "", "btn": "and", "rest": "", "post": " true false", "kind": "expand", "title": "Expand and ≡ λp q. p q false" },
+          { "pre": "(", "btn": "λp", "rest": " q. p q false) true", "post": " false", "op": "≡", "note": "expand and", "title": "Substitute p := true" },
+          { "pre": "(", "btn": "λq", "rest": ". true q false) false", "post": "", "op": "→β", "note": "substitute p := true", "title": "Substitute q := false" },
+          { "pre": "", "btn": "true", "rest": "", "post": " false false", "op": "→β", "note": "substitute q := false", "kind": "expand", "title": "Expand true ≡ λx y. x" },
+          { "pre": "(", "btn": "λx", "rest": " y. x) false", "post": " false", "op": "≡", "note": "expand true", "title": "Substitute x := false" },
+          { "pre": "(", "btn": "λy", "rest": ". false) false", "post": "", "op": "→β", "note": "substitute x := false", "title": "Substitute y := false (discarded)" }
+        ],
+        "done": { "expr": "false", "op": "→β", "note": "substitute y := false", "msg": "Done! and true false ↠β false in 4 β-steps." }
+      },
+      {
+        "label": "2. and true true",
+        "steps": [
+          { "pre": "", "btn": "and", "rest": "", "post": " true true", "kind": "expand", "title": "Expand and ≡ λp q. p q false" },
+          { "pre": "(", "btn": "λp", "rest": " q. p q false) true", "post": " true", "op": "≡", "note": "expand and", "title": "Substitute p := true" },
+          { "pre": "(", "btn": "λq", "rest": ". true q false) true", "post": "", "op": "→β", "note": "substitute p := true", "title": "Substitute q := true" },
+          { "pre": "", "btn": "true", "rest": "", "post": " true false", "op": "→β", "note": "substitute q := true", "kind": "expand", "title": "Expand true ≡ λx y. x" },
+          { "pre": "(", "btn": "λx", "rest": " y. x) true", "post": " false", "op": "≡", "note": "expand true", "title": "Substitute x := true" },
+          { "pre": "(", "btn": "λy", "rest": ". true) false", "post": "", "op": "→β", "note": "substitute x := true", "title": "Substitute y := false (discarded)" }
+        ],
+        "done": { "expr": "true", "op": "→β", "note": "substitute y := false", "msg": "Done! and true true ↠β true in 4 β-steps." }
+      }
+    ]
+  }
+  </script>
+</div>
+```
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 3.1).*
+:::
+
+## Ordered pairs
+
+[Required]{.label .required}
+
+Once we can choose between two values using $\mathrm{true}$ and $\mathrm{false}$, we can package two terms into a single value—an ordered pair—by storing them inside a function that waits for a boolean selector. Pairs will be essential both for stepping backward on numerals and for solving mutually recursive equations.
+
+::: {.callout-note title="Definition: ordered pairs and projections" icon=false}
+For any $M, N \in \Lambda$, their **ordered pair** is the term
+
+$$[M, N] \equiv \lambda z.\, z M N.$$
+
+Equivalently, $\mathrm{pair} \equiv \lambda x y z.\, z x y$ builds a pair from two arguments: $\mathrm{pair}\, M\, N \twoheadrightarrow_\beta [M, N]$.
+
+The **first and second projections** are:
+
+$$\begin{aligned}
+\mathrm{fst} &\equiv \lambda p.\, p\,\mathrm{true}, \\
+\mathrm{snd} &\equiv \lambda p.\, p\,\mathrm{false}.
+\end{aligned}$$
+
+They satisfy $\mathrm{fst}\,[M, N] \twoheadrightarrow_\beta M$ and $\mathrm{snd}\,[M, N] \twoheadrightarrow_\beta N$.
+
+*Source: Barendregt & Barendsen, Def. 3.2.*
+:::
+
+::: {.callout-tip title="Worked example: fst (swap [a, b])" icon=false}
+Define $\mathrm{swap} \equiv \lambda p.\, [\mathrm{snd}\, p,\, \mathrm{fst}\, p]$. Step through the reduction of $\mathrm{fst}\,(\mathrm{swap}\,[a, b])$ to $b$.
+
+```{=html}
+<div class="beta-stepper">
+  <script type="application/json" class="bs-data">
+  {
+    "tabs": [
+      {
+        "label": "fst (swap [a, b])",
+        "steps": [
+          { "pre": "fst (", "btn": "swap", "rest": " [a, b])", "post": "", "title": "Substitute p := [a, b] in swap" },
+          { "pre": "", "btn": "fst", "rest": " [snd [a, b], fst [a, b]]", "post": "", "op": "→β", "note": "substitute p := [a, b]", "title": "Apply fst ≡ λp. p true" },
+          { "pre": "", "btn": "[snd [a, b], fst [a, b]]", "rest": "", "post": " true", "op": "→β", "note": "apply fst", "kind": "expand", "title": "Expand pair notation [M, N] ≡ λz. z M N" },
+          { "pre": "(", "btn": "λz", "rest": ". z (snd [a, b]) (fst [a, b])) true", "post": "", "op": "≡", "note": "expand pair", "title": "Substitute z := true" },
+          { "pre": "", "btn": "true", "rest": " (snd [a, b]) (fst [a, b])", "post": "", "op": "→β", "note": "substitute z := true", "title": "Apply true ≡ λx y. x" },
+          { "pre": "(", "btn": "λy", "rest": ". snd [a, b]) (fst [a, b])", "post": "", "op": "→β", "note": "substitute x := snd [a, b]", "title": "Discard second argument" },
+          { "pre": "", "btn": "snd", "rest": " [a, b]", "post": "", "op": "→β", "note": "substitute y := fst [a, b]", "title": "Apply snd ≡ λp. p false" },
+          { "pre": "", "btn": "[a, b]", "rest": "", "post": " false", "op": "→β", "note": "apply snd", "kind": "expand", "title": "Expand pair notation [a, b] ≡ λz. z a b" },
+          { "pre": "(", "btn": "λz", "rest": ". z a b) false", "post": "", "op": "≡", "note": "expand pair", "title": "Substitute z := false" },
+          { "pre": "", "btn": "false", "rest": " a b", "post": "", "op": "→β", "note": "substitute z := false", "title": "Apply false ≡ λx y. y" },
+          { "pre": "(", "btn": "λy", "rest": ". y) b", "post": "", "op": "→β", "note": "substitute x := a", "title": "Substitute y := b" }
+        ],
+        "done": { "expr": "b", "op": "→β", "note": "substitute y := b", "msg": "Done! fst (swap [a, b]) ↠β b." }
+      }
+    ]
+  }
+  </script>
+</div>
+```
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 3.2).*
+:::
+
+## Church numerals
+
+[Required]{.label .required}
+
+How do you represent a natural number $n$ when you only have functions? Alonzo Church's answer is to represent $n$ by the higher-order action "apply a function $f$ to a starting value $x$ exactly $n$ times".
+
+::: {.callout-note title="Definition: Church numerals, successor, and zero-test" icon=false}
+For any $F, M \in \Lambda$ and $n \in \mathbb{N}$, define **iterated application** $F^n(M)$ inductively:
+
+$$\begin{aligned}
+F^0(M) &\equiv M, \\
+F^{n+1}(M) &\equiv F(F^n(M)).
+\end{aligned}$$
+
+The **$n$-th Church numeral** $c_n$ is the combinator
+
+$$c_n \equiv \lambda f x.\, f^n(x).$$
+
+For example:
+
+$$\begin{aligned}
+c_0 &\equiv \lambda f x.\, x, \\
+c_1 &\equiv \lambda f x.\, f x, \\
+c_2 &\equiv \lambda f x.\, f (f x), \\
+c_3 &\equiv \lambda f x.\, f (f (f x)).
+\end{aligned}$$
+
+Define the **successor** and **zero-test** combinators on Church numerals:
+
+$$\begin{aligned}
+S^+_c &\equiv \lambda n f x.\, f (n f x), \\
+\mathrm{Zero}_c &\equiv \lambda n.\, n (K\,\mathrm{false})\,\mathrm{true}.
+\end{aligned}$$
+
+*Source: Barendregt & Barendsen, Def. 2.14 and Thm. 3.14.*
+:::
+
+Look at $\mathrm{Zero}_c c_n$: it passes the constant function $K\,\mathrm{false}$ (which ignores its input and returns $\mathrm{false}$) and the starting value $\mathrm{true}$. If $f$ is applied zero times, $\mathrm{true}$ comes back; if $f$ is applied at least once, the outermost application of $K\,\mathrm{false}$ throws away the rest and returns $\mathrm{false}$.
+
+::: {.callout-tip title="Worked example: S⁺c c₂ ↠β c₃" icon=false}
+Step through $S^+_c c_2 \twoheadrightarrow_\beta c_3$ (renaming the bound variables of $c_2$ to $g, y$ to avoid clashing with $f, x$).
+
+```{=html}
+<div class="beta-stepper">
+  <script type="application/json" class="bs-data">
+  {
+    "tabs": [
+      {
+        "label": "S⁺c c₂",
+        "steps": [
+          { "pre": "", "btn": "S⁺c", "rest": "", "post": " c₂", "kind": "expand", "title": "Expand S⁺c ≡ λn f x. f (n f x)" },
+          { "pre": "(", "btn": "λn", "rest": " f x. f (n f x)) c₂", "post": "", "op": "≡", "note": "expand S⁺c", "title": "Substitute n := c₂" },
+          { "pre": "λf x. f (", "btn": "c₂", "rest": "", "post": " f x)", "op": "→β", "note": "substitute n := c₂", "kind": "expand", "title": "Expand c₂ ≡ λg y. g (g y)" },
+          { "pre": "λf x. f ((", "btn": "λg", "rest": " y. g (g y)) f", "post": " x)", "op": "≡", "note": "expand c₂ (α-renamed)", "title": "Substitute g := f" },
+          { "pre": "λf x. f ((", "btn": "λy", "rest": ". f (f y)) x", "post": ")", "op": "→β", "note": "substitute g := f", "title": "Substitute y := x" }
+        ],
+        "done": { "expr": "λf x. f (f (f x))", "op": "→β", "note": "substitute y := x", "msg": "Done! λf x. f (f (f x)) ≡ c₃ in 3 β-steps." }
+      }
+    ]
+  }
+  </script>
+</div>
+```
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.14 and Thm. 3.14).*
+:::
+
+## Arithmetic on Church numerals
+
+[Required]{.label .required}
+
+Because $c_n$ already means "iterate a function $n$ times", addition, multiplication, and exponentiation fall out directly without writing a single loop or recursive call.
+
+::: {.callout-note title="Definition: addition, multiplication, and exponentiation" icon=false}
+Define on Church numerals:
+
+$$\begin{aligned}
+A_+ &\equiv \lambda m n f x.\, m f (n f x), \\
+A_* &\equiv \lambda m n f.\, m (n f), \\
+A_{\mathrm{exp}} &\equiv \lambda m n.\, n m.
+\end{aligned}$$
+
+For all $m, n \in \mathbb{N}$:
+
+- $A_+ c_m c_n =_\beta c_{m+n}$ (apply $f$ first $n$ times to $x$, then $m$ more times);
+- $A_* c_m c_n =_\beta c_{m \cdot n}$ (apply the "$n$-fold application of $f$" operation $m$ times);
+- $A_{\mathrm{exp}} c_m c_n =_\beta c_{m^n}$ for every $n > 0$.
+
+For the edge case $n = 0$, $A_{\mathrm{exp}} c_m c_0 \twoheadrightarrow_\beta c_0 c_m \equiv (\lambda f x.\, x)\, c_m \to_\beta \lambda x.\, x \equiv I$. As bare terms $I \not\equiv c_1 \equiv \lambda f x.\, f x$, though for any arguments $g$ and $a$, both $I g a$ and $c_1 g a$ reduce to $g a$.
+
+*Source: Barendregt & Barendsen, Prop. 2.15 and Lem. 2.16.*
+:::
+
+::: {.callout-tip title="Worked example: A₊ c₁ c₂ ↠β c₃" icon=false}
+Step through the reduction of $A_+ c_1 c_2$ to $c_3$.
+
+```{=html}
+<div class="beta-stepper">
+  <script type="application/json" class="bs-data">
+  {
+    "tabs": [
+      {
+        "label": "A₊ c₁ c₂",
+        "steps": [
+          { "pre": "", "btn": "A₊", "rest": "", "post": " c₁ c₂", "kind": "expand", "title": "Expand A₊ ≡ λm n f x. m f (n f x)" },
+          { "pre": "(", "btn": "λm", "rest": " n f x. m f (n f x)) c₁", "post": " c₂", "op": "≡", "note": "expand A₊", "title": "Substitute m := c₁" },
+          { "pre": "(", "btn": "λn", "rest": " f x. c₁ f (n f x)) c₂", "post": "", "op": "→β", "note": "substitute m := c₁", "title": "Substitute n := c₂" },
+          { "pre": "λf x. c₁ f (", "btn": "c₂", "rest": "", "post": " f x)", "op": "→β", "note": "substitute n := c₂", "kind": "expand", "title": "Expand c₂ ≡ λg y. g (g y)" },
+          { "pre": "λf x. c₁ f ((", "btn": "λg", "rest": " y. g (g y)) f", "post": " x)", "op": "≡", "note": "expand c₂ (α-renamed)", "title": "Substitute g := f" },
+          { "pre": "λf x. c₁ f ((", "btn": "λy", "rest": ". f (f y)) x", "post": ")", "op": "→β", "note": "substitute g := f", "title": "Substitute y := x" },
+          { "pre": "λf x. ", "btn": "c₁", "rest": "", "post": " f (f (f x))", "op": "→β", "note": "substitute y := x", "kind": "expand", "title": "Expand c₁ ≡ λh z. h z" },
+          { "pre": "λf x. (", "btn": "λh", "rest": " z. h z) f", "post": " (f (f x))", "op": "≡", "note": "expand c₁ (α-renamed)", "title": "Substitute h := f" },
+          { "pre": "λf x. (", "btn": "λz", "rest": ". f z) (f (f x))", "post": "", "op": "→β", "note": "substitute h := f", "title": "Substitute z := f (f x)" }
+        ],
+        "done": { "expr": "λf x. f (f (f x))", "op": "→β", "note": "substitute z := f (f x)", "msg": "Done! λf x. f (f (f x)) ≡ c₃ in 6 β-steps." }
+      }
+    ]
+  }
+  </script>
+</div>
+```
+
+*Source: Course notes (applying Barendregt & Barendsen, Prop. 2.15(i) and Exercise 2.4).*
+:::
+
+## Predecessor and Barendregt numerals
+
+[Required]{.label .required}
+
+Addition and multiplication are effortless on Church numerals, but subtraction by $1$ (the predecessor function) is trickier: given $c_n$, which iterates a function $n$ times, how do we iterate only $n - 1$ times? One clean solution uses ordered pairs as a sliding window. An even simpler alternative—due to Barendregt—encodes each natural number directly as a nested pair, making predecessor and zero-test one-step projections.
+
+::: {.callout-note title="Definition: predecessor on Church numerals and Barendregt numerals" icon=false}
+**Predecessor on Church numerals.** Define the stepping combinator $\Phi$ and predecessor $P^-_c$:
+
+$$\begin{aligned}
+\Phi &\equiv \lambda p.\, [\mathrm{snd}\, p,\, S^+_c(\mathrm{snd}\, p)], \\
+P^-_c &\equiv \lambda n.\, \mathrm{fst}\,(n\,\Phi\,[c_0, c_0]).
+\end{aligned}$$
+
+Starting from $[c_0, c_0]$, applying $\Phi$ repeatedly produces $[c_0, c_1]$, then $[c_1, c_2]$, and after $n \ge 1$ steps produces $[c_{n-1}, c_n]$. Taking $\mathrm{fst}$ extracts $c_{n-1}$ (and for $n = 0$, it returns $c_0$).
+
+**Barendregt numerals.** For each $n \in \mathbb{N}$, define $\ulcorner n \urcorner$ inductively:
+
+$$\begin{aligned}
+\ulcorner 0 \urcorner &\equiv I, \\
+\ulcorner n + 1 \urcorner &\equiv [\mathrm{false},\, \ulcorner n \urcorner].
+\end{aligned}$$
+
+The corresponding **successor**, **predecessor**, and **zero-test** combinators are:
+
+$$\begin{aligned}
+S^+ &\equiv \lambda x.\, [\mathrm{false},\, x], \\
+P^- &\equiv \lambda x.\, x\,\mathrm{false}, \\
+\mathrm{Zero} &\equiv \lambda x.\, x\,\mathrm{true}.
+\end{aligned}$$
+
+They satisfy $S^+ \ulcorner n \urcorner \twoheadrightarrow_\beta \ulcorner n + 1 \urcorner$, $P^- \ulcorner n + 1 \urcorner \twoheadrightarrow_\beta \ulcorner n \urcorner$, $\mathrm{Zero}\,\ulcorner 0 \urcorner \twoheadrightarrow_\beta \mathrm{true}$, and $\mathrm{Zero}\,\ulcorner n + 1 \urcorner \twoheadrightarrow_\beta \mathrm{false}$.
+
+*Source: Barendregt & Barendsen, Def. 3.3 and Lem. 3.4 (Barendregt numerals); the pair-stepping predecessor uses pairs from Def. 3.2 and Church numerals from Def. 2.14.*
+:::
+
+::: {.callout-tip title="Worked example: Barendregt numerals" icon=false}
+Recall $\ulcorner 0 \urcorner \equiv I$ and $\ulcorner 2 \urcorner \equiv [\mathrm{false}, \ulcorner 1 \urcorner]$. Switch tabs to step through $P^-\,\ulcorner 2 \urcorner$, $\mathrm{Zero}\,\ulcorner 2 \urcorner$, and $\mathrm{Zero}\,\ulcorner 0 \urcorner$.
+
+```{=html}
+<div class="beta-stepper">
+  <script type="application/json" class="bs-data">
+  {
+    "tabs": [
+      {
+        "label": "1. P⁻ ⌜2⌝",
+        "steps": [
+          { "pre": "", "btn": "P⁻", "rest": "", "post": " ⌜2⌝", "kind": "expand", "title": "Expand P⁻ ≡ λx. x false and ⌜2⌝ ≡ [false, ⌜1⌝]" },
+          { "pre": "(", "btn": "λx", "rest": ". x false) [false, ⌜1⌝]", "post": "", "op": "≡", "note": "expand P⁻ and ⌜2⌝", "title": "Substitute x := [false, ⌜1⌝]" },
+          { "pre": "", "btn": "[false, ⌜1⌝]", "rest": " false", "post": "", "op": "→β", "note": "substitute x := [false, ⌜1⌝]", "title": "Apply pair to false" },
+          { "pre": "", "btn": "false", "rest": " false ⌜1⌝", "post": "", "op": "→β", "note": "apply pair", "title": "Apply false ≡ λx y. y" },
+          { "pre": "(", "btn": "λy", "rest": ". y) ⌜1⌝", "post": "", "op": "→β", "note": "substitute x := false", "title": "Substitute y := ⌜1⌝" }
+        ],
+        "done": { "expr": "⌜1⌝", "op": "→β", "note": "substitute y := ⌜1⌝", "msg": "Done! P⁻ ⌜2⌝ ↠β ⌜1⌝." }
+      },
+      {
+        "label": "2. Zero ⌜2⌝",
+        "steps": [
+          { "pre": "", "btn": "Zero", "rest": "", "post": " ⌜2⌝", "kind": "expand", "title": "Expand Zero ≡ λx. x true and ⌜2⌝ ≡ [false, ⌜1⌝]" },
+          { "pre": "(", "btn": "λx", "rest": ". x true) [false, ⌜1⌝]", "post": "", "op": "≡", "note": "expand Zero and ⌜2⌝", "title": "Substitute x := [false, ⌜1⌝]" },
+          { "pre": "", "btn": "[false, ⌜1⌝]", "rest": " true", "post": "", "op": "→β", "note": "substitute x := [false, ⌜1⌝]", "title": "Apply pair to true" },
+          { "pre": "", "btn": "true", "rest": " false ⌜1⌝", "post": "", "op": "→β", "note": "apply pair", "title": "Apply true ≡ λx y. x" },
+          { "pre": "(", "btn": "λy", "rest": ". false) ⌜1⌝", "post": "", "op": "→β", "note": "substitute x := false", "title": "Discard second argument" }
+        ],
+        "done": { "expr": "false", "op": "→β", "note": "substitute y := ⌜1⌝", "msg": "Done! Zero ⌜2⌝ ↠β false." }
+      },
+      {
+        "label": "3. Zero ⌜0⌝",
+        "steps": [
+          { "pre": "", "btn": "Zero", "rest": "", "post": " ⌜0⌝", "kind": "expand", "title": "Expand Zero ≡ λx. x true and ⌜0⌝ ≡ I" },
+          { "pre": "(", "btn": "λx", "rest": ". x true) I", "post": "", "op": "≡", "note": "expand Zero and ⌜0⌝", "title": "Substitute x := I" },
+          { "pre": "", "btn": "I", "rest": " true", "post": "", "op": "→β", "note": "substitute x := I", "title": "Apply I ≡ λx. x" }
+        ],
+        "done": { "expr": "true", "op": "→β", "note": "apply I", "msg": "Done! Zero ⌜0⌝ ↠β true." }
+      }
+    ]
+  }
+  </script>
+</div>
+```
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 3.3 and Lem. 3.4).*
+:::
+
+We now have booleans, pairs, and numerals in the untyped λ-calculus. What we are still missing is a way for a term to call itself recursively—without giving it a name. That is the subject of [Recursion and definability](03-recursion-and-definability.qmd).
+
+## Check yourself
+
+::: {.callout-warning title="Check yourself 1" icon=false}
+1. Reduce $\mathrm{not}\,\mathrm{false}$ to $\mathrm{true}$ step by step.
+2. Define exclusive or as $\mathrm{xor} \equiv \lambda p q.\, p\,(\mathrm{not}\,q)\,q$ and verify that $\mathrm{xor}\,\mathrm{true}\,\mathrm{true} \twoheadrightarrow_\beta \mathrm{false}$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $$\mathrm{not}\,\mathrm{false} \equiv (\lambda b.\, b\,\mathrm{false}\,\mathrm{true})\,\mathrm{false} \to_\beta \mathrm{false}\,\mathrm{false}\,\mathrm{true} \equiv (\lambda x y.\, y)\,\mathrm{false}\,\mathrm{true} \to_\beta (\lambda y.\, y)\,\mathrm{true} \to_\beta \mathrm{true}.$$
+2. $$\begin{aligned}
+   \mathrm{xor}\,\mathrm{true}\,\mathrm{true}
+   &\equiv (\lambda p q.\, p\,(\mathrm{not}\,q)\,q)\,\mathrm{true}\,\mathrm{true} \\
+   &\to_\beta (\lambda q.\, \mathrm{true}\,(\mathrm{not}\,q)\,q)\,\mathrm{true} \\
+   &\to_\beta \mathrm{true}\,(\mathrm{not}\,\mathrm{true})\,\mathrm{true} \\
+   &\to_\beta (\lambda y.\, \mathrm{not}\,\mathrm{true})\,\mathrm{true} \\
+   &\to_\beta \mathrm{not}\,\mathrm{true} \\
+   &\to_\beta \mathrm{true}\,\mathrm{false}\,\mathrm{true} \\
+   &\to_\beta (\lambda y.\, \mathrm{false})\,\mathrm{true} \\
+   &\to_\beta \mathrm{false}.
+   \end{aligned}$$
+:::
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 3.1).*
+:::
+
+::: {.callout-warning title="Check yourself 2" icon=false}
+Pairs can be nested to build tuples or lists. Reduce $\mathrm{fst}\,(\mathrm{snd}\,[a, [b, c]])$ step by step.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+First apply $\mathrm{snd}$ to the outer pair $[a, [b, c]]$:
+$$\mathrm{snd}\,[a, [b, c]] \to_\beta [a, [b, c]]\,\mathrm{false} \to_\beta \mathrm{false}\, a\, [b, c] \to_\beta (\lambda y.\, y)\,[b, c] \to_\beta [b, c].$$
+
+Now apply $\mathrm{fst}$ to the result:
+$$\mathrm{fst}\,[b, c] \to_\beta [b, c]\,\mathrm{true} \to_\beta \mathrm{true}\, b\, c \to_\beta (\lambda y.\, b)\, c \to_\beta b.$$
+
+Thus $\mathrm{fst}\,(\mathrm{snd}\,[a, [b, c]]) \twoheadrightarrow_\beta b$.
+:::
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 3.2).*
+:::
+
+::: {.callout-warning title="Check yourself 3" icon=false}
+Verify that $\mathrm{Zero}_c c_0 \twoheadrightarrow_\beta \mathrm{true}$ and $\mathrm{Zero}_c c_2 \twoheadrightarrow_\beta \mathrm{false}$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. For $c_0 \equiv \lambda f x.\, x$:
+   $$\begin{aligned}
+   \mathrm{Zero}_c c_0
+   &\to_\beta c_0 (K\,\mathrm{false})\,\mathrm{true} \\
+   &\equiv (\lambda f x.\, x)\,(K\,\mathrm{false})\,\mathrm{true} \\
+   &\to_\beta (\lambda x.\, x)\,\mathrm{true} \\
+   &\to_\beta \mathrm{true}.
+   \end{aligned}$$
+
+2. For $c_2 \equiv \lambda f x.\, f(f x)$, note that $K\,\mathrm{false} \equiv (\lambda u v.\, u)\,\mathrm{false} \to_\beta \lambda v.\, \mathrm{false}$:
+   $$\begin{aligned}
+   \mathrm{Zero}_c c_2
+   &\to_\beta c_2 (K\,\mathrm{false})\,\mathrm{true} \\
+   &\equiv (\lambda f x.\, f(f x))\,(K\,\mathrm{false})\,\mathrm{true} \\
+   &\to_\beta (\lambda x.\, (K\,\mathrm{false})\,((K\,\mathrm{false})\, x))\,\mathrm{true} \\
+   &\to_\beta (K\,\mathrm{false})\,((K\,\mathrm{false})\,\mathrm{true}) \\
+   &\to_\beta (\lambda v.\, \mathrm{false})\,((K\,\mathrm{false})\,\mathrm{true}) \\
+   &\to_\beta \mathrm{false}.
+   \end{aligned}$$
+:::
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.14 and Thm. 3.14).*
+:::
+
+::: {.callout-warning title="Check yourself 4" icon=false}
+Reduce $A_* c_2 c_2$ step by step to $c_4$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+$$\begin{aligned}
+A_* c_2 c_2
+&\equiv (\lambda m n f.\, m (n f))\, c_2\, c_2 \\
+&\to_\beta (\lambda n f.\, c_2 (n f))\, c_2 \\
+&\to_\beta \lambda f.\, c_2 (c_2 f) \\
+&\equiv \lambda f.\, (\lambda g x.\, g(g x))\,(c_2 f) \\
+&\to_\beta \lambda f x.\, (c_2 f)\,((c_2 f)\, x).
+\end{aligned}$$
+
+Since $c_2 f \equiv (\lambda h y.\, h(h y))\, f \to_\beta \lambda y.\, f(f y)$, reducing the inner application gives $(c_2 f)\, x \to_\beta f(f x)$ and reducing the outer application gives:
+
+$$\begin{aligned}
+\lambda f x.\, (c_2 f)\,((c_2 f)\, x)
+&\twoheadrightarrow_\beta \lambda f x.\, (\lambda y.\, f(f y))\,(f(f x)) \\
+&\to_\beta \lambda f x.\, f(f(f(f x))) \\
+&\equiv c_4.
+\end{aligned}$$
+:::
+
+*Source: Course notes (applying Barendregt & Barendsen, Prop. 2.15(ii) and Exercise 2.4).*
+:::
+
+::: {.callout-warning title="Check yourself 5" icon=false}
+Trace the pair-stepping predecessor $P^-_c c_2$ starting from $[c_0, c_0]$ to confirm that it reduces to $c_1$.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+By definition, $P^-_c c_2 \to_\beta \mathrm{fst}\,(c_2\,\Phi\,[c_0, c_0]) \twoheadrightarrow_\beta \mathrm{fst}\,(\Phi\,(\Phi\,[c_0, c_0]))$.
+
+1. First application of $\Phi$:
+   $$\Phi\,[c_0, c_0] \to_\beta [\mathrm{snd}\,[c_0, c_0],\, S^+_c(\mathrm{snd}\,[c_0, c_0])] \twoheadrightarrow_\beta [c_0,\, S^+_c c_0] \twoheadrightarrow_\beta [c_0, c_1].$$
+
+2. Second application of $\Phi$:
+   $$\Phi\,[c_0, c_1] \to_\beta [\mathrm{snd}\,[c_0, c_1],\, S^+_c(\mathrm{snd}\,[c_0, c_1])] \twoheadrightarrow_\beta [c_1,\, S^+_c c_1] \twoheadrightarrow_\beta [c_1, c_2].$$
+
+3. Project the first component:
+   $$\mathrm{fst}\,[c_1, c_2] \twoheadrightarrow_\beta c_1.$$
+
+(Note that for $n = 0$, $P^-_c c_0 \twoheadrightarrow_\beta \mathrm{fst}\,[c_0, c_0] \twoheadrightarrow_\beta c_0$.)
+:::
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.14 and Def. 3.2).*
+:::
+
+## Mindmap
+
+```{=html}
+<div class="canvas-view" data-src="02-mindmap.canvas" role="region" aria-label="Interactive mindmap of Lecture 2"></div>
+```
+
+## Sources and references
+
+- Barendregt & Barendsen, *Introduction to Lambda Calculus*, sections 2.14–2.16, 3.1–3.4, and 3.14 (see [track references](index.qmd#sources-and-references)).
+- Nederpelt & Geuvers, *Type Theory and Formal Proof: An Introduction*, section 1.10 (see [track references](index.qmd#sources-and-references)).

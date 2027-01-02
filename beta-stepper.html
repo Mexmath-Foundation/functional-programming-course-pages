@@ -1,0 +1,397 @@
+<style>
+  .beta-stepper {
+    --bs-step-bg: var(--bs-tertiary-bg, #f6f8fa);
+    --bs-step-border: var(--bs-border-color, #d0d7de);
+    --bs-step-text: var(--bs-body-color, #1f2328);
+    --bs-step-accent: var(--bs-primary, #0d6efd);
+    --bs-step-accent-bg: rgba(13, 110, 253, 0.14);
+    --bs-step-exp: #6f42c1;
+    --bs-step-exp-bg: rgba(111, 66, 193, 0.12);
+    --bs-step-ok: var(--bs-success, #198754);
+    --bs-step-ok-bg: rgba(25, 135, 84, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding-top: 0.45rem;
+    color: var(--bs-step-text);
+  }
+  [data-bs-theme="dark"] .beta-stepper {
+    --bs-step-accent-bg: rgba(110, 168, 254, 0.2);
+    --bs-step-exp: #c29ffa;
+    --bs-step-exp-bg: rgba(194, 159, 250, 0.18);
+    --bs-step-ok-bg: rgba(25, 135, 84, 0.24);
+  }
+  .beta-stepper .bs-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .beta-stepper .bs-tab {
+    border: 1px solid var(--bs-step-border);
+    background: transparent;
+    color: var(--bs-step-text);
+    padding: 0.35rem 0.8rem;
+    border-radius: 0.375rem;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .beta-stepper .bs-tab.bs-active {
+    background: var(--bs-step-accent);
+    border-color: var(--bs-step-accent);
+    color: #fff;
+  }
+  .beta-stepper .bs-steps-count {
+    margin-left: auto;
+    font-size: 0.84rem;
+    opacity: 0.8;
+    white-space: nowrap;
+  }
+  .beta-stepper .bs-expr-box {
+    background: var(--bs-step-bg);
+    border: 1px solid var(--bs-step-border);
+    border-radius: 0.5rem;
+    padding: 0.85rem 1.05rem;
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 1.08rem;
+    line-height: 1.85;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .beta-stepper .bs-redex-span {
+    border-radius: 0.3rem;
+    padding: 0.04rem 0.08rem;
+    transition: background-color 0.12s, box-shadow 0.12s;
+  }
+  .beta-stepper .bs-redex-span.bs-hover {
+    background: var(--bs-step-accent-bg);
+    box-shadow: inset 0 0 0 1px var(--bs-step-accent);
+  }
+  .beta-stepper .bs-redex-span.bs-kind-expand.bs-hover {
+    background: var(--bs-step-exp-bg);
+    box-shadow: inset 0 0 0 1px var(--bs-step-exp);
+  }
+  .beta-stepper .bs-redex-btn {
+    display: inline-flex;
+    align-items: baseline;
+    padding: 0.02rem 0.32rem;
+    margin: 0 0.04rem;
+    border-radius: 0.3rem;
+    border: 1.5px solid var(--bs-step-accent);
+    background: var(--bs-step-accent-bg);
+    color: var(--bs-step-accent);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .beta-stepper .bs-redex-btn:hover {
+    background: var(--bs-step-accent);
+    color: #fff;
+  }
+  .beta-stepper .bs-kind-expand .bs-redex-btn {
+    border-style: dashed;
+    border-color: var(--bs-step-exp);
+    background: var(--bs-step-exp-bg);
+    color: var(--bs-step-exp);
+  }
+  .beta-stepper .bs-kind-expand .bs-redex-btn:hover {
+    background: var(--bs-step-exp);
+    color: #fff;
+  }
+  .beta-stepper .bs-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .beta-stepper .bs-feedback {
+    font-size: 0.9rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.375rem;
+    display: none;
+  }
+  .beta-stepper .bs-feedback.bs-ok {
+    display: block;
+    border: 1px solid var(--bs-step-ok);
+    background: var(--bs-step-ok-bg);
+    color: var(--bs-step-ok);
+  }
+  .beta-stepper .bs-trace-wrap {
+    border: 1px solid var(--bs-step-border);
+    border-radius: 0.5rem;
+    padding: 0.55rem 0.8rem;
+    background: var(--bs-step-bg);
+  }
+  .beta-stepper .bs-trace-title {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.72;
+    margin-bottom: 0.3rem;
+  }
+  .beta-stepper .bs-trace {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.93rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .beta-stepper .bs-trace li {
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .beta-stepper .bs-op {
+    display: inline-block;
+    min-width: 1.8em;
+    opacity: 0.7;
+  }
+  .beta-stepper .bs-trace-note {
+    font-family: var(--bs-body-font-family, system-ui, sans-serif);
+    font-size: 0.82rem;
+    opacity: 0.72;
+    margin-left: 0.55rem;
+  }
+</style>
+
+<script>
+(function () {
+  function mountStepper(root, config) {
+    var tabs = Array.isArray(config.tabs) ? config.tabs : [];
+    if (tabs.length === 0) return;
+
+    var tabBar = document.createElement('div');
+    tabBar.className = 'bs-tabs';
+
+    var tabButtons = [];
+    if (tabs.length > 1) {
+      tabs.forEach(function (t, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bs-tab';
+        b.setAttribute('role', 'tab');
+        b.textContent = t.label;
+        b.addEventListener('click', function () { loadTab(i); });
+        tabButtons.push(b);
+        tabBar.appendChild(b);
+      });
+    }
+
+    var countEl = document.createElement('span');
+    countEl.className = 'bs-steps-count';
+    tabBar.appendChild(countEl);
+    root.appendChild(tabBar);
+
+    var exprBox = document.createElement('div');
+    exprBox.className = 'bs-expr-box';
+    exprBox.setAttribute('aria-label', 'Interactive reduction step');
+    root.appendChild(exprBox);
+
+    var actions = document.createElement('div');
+    actions.className = 'bs-actions';
+    var btnStep = document.createElement('button');
+    btnStep.type = 'button';
+    btnStep.className = 'btn btn-sm btn-primary';
+    btnStep.textContent = 'Step';
+    btnStep.title = 'Advance one step (Enter)';
+    var btnAll = document.createElement('button');
+    btnAll.type = 'button';
+    btnAll.className = 'btn btn-sm btn-outline-secondary';
+    btnAll.textContent = 'Run all';
+    var btnUndo = document.createElement('button');
+    btnUndo.type = 'button';
+    btnUndo.className = 'btn btn-sm btn-outline-secondary';
+    btnUndo.textContent = 'Undo';
+    var btnReset = document.createElement('button');
+    btnReset.type = 'button';
+    btnReset.className = 'btn btn-sm btn-outline-secondary';
+    btnReset.textContent = 'Reset';
+    actions.appendChild(btnStep);
+    actions.appendChild(btnAll);
+    actions.appendChild(btnUndo);
+    actions.appendChild(btnReset);
+    root.appendChild(actions);
+
+    var feedback = document.createElement('div');
+    feedback.className = 'bs-feedback';
+    feedback.setAttribute('aria-live', 'polite');
+    root.appendChild(feedback);
+
+    var traceWrap = document.createElement('div');
+    traceWrap.className = 'bs-trace-wrap';
+    var traceTitle = document.createElement('div');
+    traceTitle.className = 'bs-trace-title';
+    traceTitle.textContent = 'Reduction trace';
+    var traceList = document.createElement('ol');
+    traceList.className = 'bs-trace';
+    traceWrap.appendChild(traceTitle);
+    traceWrap.appendChild(traceList);
+    root.appendChild(traceWrap);
+
+    var tabIdx = 0;
+    var stepIdx = 0;
+
+    function stepText(step) {
+      return (step.pre || '') + (step.btn || '') + (step.rest || '') + (step.post || '');
+    }
+
+    function countBetaSteps(tab, upTo) {
+      var n = 0;
+      for (var i = 1; i <= upTo; i++) {
+        var entry = i < tab.steps.length ? tab.steps[i] : tab.done;
+        if (entry && (entry.op === '→β' || entry.op === '↠β')) n++;
+      }
+      return n;
+    }
+
+    function render() {
+      var tab = tabs[tabIdx];
+      var totalBeta = countBetaSteps(tab, tab.steps.length);
+      var doneBeta = countBetaSteps(tab, stepIdx);
+      var isDone = stepIdx >= tab.steps.length;
+
+      tabButtons.forEach(function (b, i) {
+        var active = i === tabIdx;
+        b.classList.toggle('bs-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      countEl.textContent = 'Steps: ' + doneBeta + ' / ' + totalBeta;
+      btnStep.disabled = isDone;
+      btnAll.disabled = isDone;
+      btnUndo.disabled = stepIdx === 0;
+
+      exprBox.innerHTML = '';
+      if (isDone) {
+        exprBox.textContent = tab.done.expr;
+        btnStep.textContent = 'Done';
+        feedback.className = 'bs-feedback bs-ok';
+        feedback.textContent = tab.done.msg || ('Done! Reduced to ' + tab.done.expr + '.');
+      } else {
+        var st = tab.steps[stepIdx];
+        var nextEntry = stepIdx + 1 < tab.steps.length ? tab.steps[stepIdx + 1] : tab.done;
+        var isExpand = st.kind === 'expand' || (nextEntry && nextEntry.op === '≡');
+        btnStep.textContent = isExpand ? 'Expand' : 'Contract redex';
+        feedback.className = 'bs-feedback';
+        feedback.textContent = '';
+
+        if (st.pre) exprBox.appendChild(document.createTextNode(st.pre));
+        var span = document.createElement('span');
+        span.className = 'bs-redex-span' + (isExpand ? ' bs-kind-expand' : '');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bs-redex-btn';
+        btn.textContent = st.btn;
+        btn.title = st.title || (isExpand ? 'Click to expand definition' : 'Click to contract β-redex');
+        btn.addEventListener('mouseenter', function () { span.classList.add('bs-hover'); });
+        btn.addEventListener('mouseleave', function () { span.classList.remove('bs-hover'); });
+        btn.addEventListener('focus', function () { span.classList.add('bs-hover'); });
+        btn.addEventListener('blur', function () { span.classList.remove('bs-hover'); });
+        btn.addEventListener('click', function () {
+          advance();
+          if (stepIdx < tab.steps.length) btnStep.focus({ preventScroll: true });
+        });
+        span.appendChild(btn);
+        if (st.rest) span.appendChild(document.createTextNode(st.rest));
+        exprBox.appendChild(span);
+        if (st.post) exprBox.appendChild(document.createTextNode(st.post));
+      }
+
+      if (stepIdx === 0) {
+        traceWrap.hidden = true;
+        traceList.innerHTML = '';
+      } else {
+        traceWrap.hidden = false;
+        traceList.innerHTML = '';
+        for (var i = 0; i <= stepIdx; i++) {
+          var li = document.createElement('li');
+          var entry = i < tab.steps.length ? tab.steps[i] : tab.done;
+          var txt = i < tab.steps.length ? stepText(entry) : entry.expr;
+          if (i > 0) {
+            var op = document.createElement('span');
+            op.className = 'bs-op';
+            op.textContent = entry.op || '→β';
+            li.appendChild(op);
+          }
+          li.appendChild(document.createTextNode(txt));
+          if (i > 0 && entry.note) {
+            var note = document.createElement('span');
+            note.className = 'bs-trace-note';
+            note.textContent = '(' + entry.note + ')';
+            li.appendChild(note);
+          }
+          traceList.appendChild(li);
+        }
+      }
+    }
+
+    function advance() {
+      var tab = tabs[tabIdx];
+      if (stepIdx < tab.steps.length) {
+        stepIdx++;
+        render();
+      }
+    }
+
+    function loadTab(i) {
+      tabIdx = i;
+      stepIdx = 0;
+      render();
+    }
+
+    btnStep.addEventListener('click', advance);
+    btnAll.addEventListener('click', function () {
+      stepIdx = tabs[tabIdx].steps.length;
+      render();
+    });
+    btnUndo.addEventListener('click', function () {
+      if (stepIdx > 0) { stepIdx--; render(); }
+    });
+    btnReset.addEventListener('click', function () {
+      stepIdx = 0;
+      render();
+    });
+
+    root.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'button' && e.target !== btnStep && !e.target.classList.contains('bs-redex-btn')) return;
+        if (stepIdx < tabs[tabIdx].steps.length) {
+          e.preventDefault();
+          advance();
+          btnStep.focus({ preventScroll: true });
+        }
+      }
+    });
+
+    loadTab(0);
+  }
+
+  function init() {
+    document.querySelectorAll('.beta-stepper').forEach(function (el) {
+      var dataEl = el.querySelector('script.bs-data');
+      if (!dataEl) return;
+      try {
+        var config = JSON.parse(dataEl.textContent);
+        dataEl.remove();
+        mountStepper(el, config);
+      } catch (err) {
+        el.textContent = 'Could not load interactive example: ' + err.message;
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>

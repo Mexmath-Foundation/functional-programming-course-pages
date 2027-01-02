@@ -20,12 +20,16 @@ subtitle: "Name of the track, lecture 1"
 
 ::: {.callout-note title="Definition: name of the notion" icon=false}
 The definition or the statement.
+
+*Source: Author, Def. X.Y.*
 :::
 
 ::: {.callout-tip title="Worked example" icon=false}
 **Problem.** The problem.
 
 **Solution.** The full solution, step by step.
+
+*Source: Author, Ex. X.Y (or Course notes, applying Author, Def. X.Y).*
 :::
 
 <!-- "Try it" stays only if a widget exists for this subtopic. -->
@@ -40,6 +44,8 @@ The question.
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 The answer, with the reasoning.
 :::
+
+*Source: Author, Ex. X.Y (or Course notes, applying Author, Def. X.Y).*
 :::
 
 ## Title of the second subtopic

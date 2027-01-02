@@ -1,0 +1,4421 @@
+---
+title: "Terms and reduction"
+subtitle: "Untyped λ-calculus, lecture 1"
+---
+
+[Required]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+
+**Skills trained:** [\[TBD: links to skills on the track page\]]{.tbd}
+
+In this lecture we define the syntax of the untyped λ-calculus and the rules for evaluating terms. Every later result in the track—programming with pure functions, recursion, and confluence—builds directly on these definitions.
+
+## What is a calculus?
+
+[Required]{.label .required}
+
+Recall that in logic and computer science—as introduced in [Proofs and computations: a short history](../../opening/01-historical-overview.qmd#let-us-calculate)—a **calculus** does not mean derivatives and integrals: it is a formal system made of a symbolic language together with a fixed set of mechanical rules for rewriting or transforming expressions in that language.
+
+Recall that Leibniz's goal was to replace informal debate with rule-based calculation: anyone can apply the agreed rules step by step and check whether each move is legal, just as ordinary arithmetic rewrites $(7 + 4) \cdot 3$ to $11 \cdot 3$ and then to $33$.
+
+The **untyped λ-calculus** is one of the smallest calculi ever designed. Its language describes pure functions using only variables, abstraction, and application, and computation proceeds by rewriting subexpressions with one central rule ($\beta$-reduction) until no more rewrites apply. Because it is untyped, no rule restricts which expression may be applied to which—we now make the syntax exact.
+
+## λ-terms and notation conventions
+
+[Required]{.label .required}
+
+To study functions in their purest form, we strip away numbers, booleans, and built-in operators until only three ingredients remain: variables, function construction (abstraction), and applying one expression to another (application). Writing every pair of parentheses explicitly quickly becomes unreadable, so we pair the formal grammar with a few strict shorthand conventions. Because the calculus is untyped, any term may be applied to any other term, including itself.
+
+::: {.callout-note title="Definition: λ-terms" icon=false}
+Fix an infinite set of variables $V = \{x, y, z, \ldots\}$. The set $\Lambda$ of **λ-terms** is defined inductively by three rules:
+
+1. **Variable:** if $x \in V$, then $x \in \Lambda$.
+2. **Application:** if $M, N \in \Lambda$, then $(M N) \in \Lambda$.
+3. **Abstraction:** if $x \in V$ and $M \in \Lambda$, then $(\lambda x.\, M) \in \Lambda$.
+
+We write $M \equiv N$ for **syntactical identity** (the same term, up to renaming bound variables once we introduce $\alpha$-conversion below).
+
+*Source: Barendregt & Barendsen, Def. 2.1; Nederpelt & Geuvers, Def. 1.3.2 and Not. 1.3.4.*
+:::
+
+::: {.callout-note title="Definition: subterms" icon=false}
+A **subterm** of a term is defined inductively:
+
+- $\mathrm{Sub}(x) = \{x\}$;
+- $\mathrm{Sub}((M N)) = \mathrm{Sub}(M) \cup \mathrm{Sub}(N) \cup \{(M N)\}$;
+- $\mathrm{Sub}((\lambda x.\, M)) = \mathrm{Sub}(M) \cup \{(\lambda x.\, M)\}$.
+
+Here the union keeps multiple occurrences (a multiset), and the binding variable immediately after $\lambda$ does not count as a subterm.
+
+*Source: Nederpelt & Geuvers, Def. 1.3.5.*
+:::
+
+Notice that the definition of subterms is the twin of the definition of λ-terms: one builds a term upward from variables using application and abstraction, and the other takes it back apart along the exact same rules, as you can see side by side in the examples below.
+
+::::: {.grid .equal-height style="--bs-gap: 0.75rem;"}
+
+:::: {.g-col-12 .g-col-lg-6}
+::: {.callout-tip title="Worked example: building a λ-term" icon=false}
+```{mermaid}
+flowchart BT
+    r_vx["Variable"]
+    r_vy["Variable"]
+    r_vz["Variable"]
+    tx(["x"])
+    ty(["y"])
+    tz(["z"])
+    r_app2["Application"]
+    tyz(["(y z)"])
+    r_app1["Application"]
+    txyz(["(x (y z))"])
+    r_abs["Abstraction (λx)"]
+    tlabs(["(λx.(x (y z)))"])
+
+    r_vx --> tx
+    r_vy --> ty
+    r_vz --> tz
+    ty --> r_app2
+    tz --> r_app2
+    r_app2 --> tyz
+    tx --> r_app1
+    tyz --> r_app1
+    r_app1 --> txyz
+    txyz --> r_abs
+    r_abs --> tlabs
+```
+
+*Source: Adapted from Nederpelt & Geuvers, §1.3 (Fig. 1.1).*
+:::
+::::
+
+:::: {.g-col-12 .g-col-lg-6}
+::: {.callout-tip title="Worked example: decomposing a λ-term" icon=false}
+```{mermaid}
+flowchart TD
+    tlabs(["(λx.(x (y z)))"])
+    s_abs["Sub(M) ∪ {λx.M}"]
+    txyz(["(x (y z))"])
+    s_app1["Sub(M) ∪ Sub(N)
+∪ {M N}"]
+    tx(["x"])
+    s_vx["Sub(x) = {x}"]
+    tyz(["(y z)"])
+    s_app2["Sub(M) ∪ Sub(N)
+∪ {M N}"]
+    ty(["y"])
+    s_vy["Sub(y) = {y}"]
+    tz(["z"])
+    s_vz["Sub(z) = {z}"]
+
+    tlabs --> s_abs
+    s_abs --> txyz
+    txyz --> s_app1
+    s_app1 --> tx
+    s_app1 --> tyz
+    tx --> s_vx
+    tyz --> s_app2
+    s_app2 --> ty
+    s_app2 --> tz
+    ty --> s_vy
+    tz --> s_vz
+```
+
+*Source: Adapted from Nederpelt & Geuvers, §1.3 (Ex. 1.3.7 and Fig. 1.1).*
+:::
+::::
+
+:::::
+
+::: {.callout-important title="Nothing else belongs to Λ"}
+Nothing else belongs to $\Lambda$: every λ-term is built in finitely many steps from the three rules above.
+
+**Remark.** The set $\Lambda$ is **closed** under these three operations (variables, application, and abstraction)—combining existing λ-terms with application or abstraction always yields another λ-term in $\Lambda$—and $\Lambda$ is the smallest set with this property.
+:::
+
+::: {.callout-note title="Convention: omitting parentheses" icon=false}
+To omit clutter, we follow four shorthand rules:
+
+| Rule | Shorthand | Stands for |
+|---|---|---|
+| Outermost parentheses | $M N$, $\lambda x.\, M$ | $(M N)$, $(\lambda x.\, M)$ |
+| Application is left-associative | $M_1 M_2 \cdots M_n$ | $(\cdots ((M_1 M_2) M_3) \cdots M_n)$ |
+| Application binds tighter than abstraction | $\lambda x.\, M N$ | $(\lambda x.\, (M N))$ (never $((\lambda x.\, M) N)$) |
+| Iterated abstraction is right-associative (currying) | $\lambda x_1 x_2 \cdots x_n.\, M$ | $(\lambda x_1.\, (\lambda x_2.\, (\cdots (\lambda x_n.\, M) \cdots)))$ |
+
+The body of an abstraction extends as far to the right as possible.
+
+*Source: Barendregt & Barendsen, Conv. 2.3; Nederpelt & Geuvers, Not. 1.3.10.*
+:::
+
+::: {.callout-caution title="Try it" icon=false}
+```{=html}
+<div id="paren-game" class="pg-root">
+  <div class="pg-modes" role="tablist" aria-label="Game mode">
+    <button type="button" class="pg-tab pg-active" data-mode="strip" role="tab" aria-selected="true">Strip parentheses</button>
+    <button type="button" class="pg-tab" data-mode="place" role="tab" aria-selected="false">Place parentheses</button>
+    <span class="pg-progress" id="pg-progress"></span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-fullscreen" title="Toggle fullscreen">Fullscreen</button>
+  </div>
+
+  <div id="pg-strip-panel">
+    <p class="pg-hint">Click any <code>(</code> or <code>)</code> to remove or restore that matching pair, then press <strong>Check</strong>.</p>
+    <div class="pg-expr-box" id="pg-strip-expr" aria-label="Expression with clickable parentheses"></div>
+    <div class="pg-preview-row">Preview: <code id="pg-strip-preview"></code></div>
+  </div>
+
+  <div id="pg-place-panel" hidden>
+    <div class="pg-target-row">Target: <code id="pg-place-prompt"></code></div>
+    <p class="pg-hint">Click a start token and an end token to wrap them in <code>( ... )</code>. Click any <code>(</code> or <code>)</code> to remove it.</p>
+    <div class="pg-expr-box" id="pg-place-expr" aria-label="Expression with clickable tokens for placing parentheses"></div>
+    <div class="pg-preview-row">Preview: <code id="pg-place-preview"></code></div>
+  </div>
+
+  <div class="pg-actions">
+    <button type="button" class="btn btn-sm btn-primary" id="pg-check" title="Check (Enter)">Check</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-reset">Reset</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-reveal">Show answer</button>
+    <span class="pg-spacer"></span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-prev" title="Previous (←)">← Prev</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="pg-next" title="Next (→)">Next →</button>
+  </div>
+
+  <div id="pg-feedback" class="pg-feedback" aria-live="polite"></div>
+</div>
+
+<style>
+  #paren-game {
+    --pg-bg: var(--bs-tertiary-bg, #f6f8fa);
+    --pg-border: var(--bs-border-color, #d0d7de);
+    --pg-text: var(--bs-body-color, #1f2328);
+    --pg-accent: var(--bs-primary, #0d6efd);
+    --pg-ok: var(--bs-success, #198754);
+    --pg-err: var(--bs-danger, #dc3545);
+    --pg-warn: var(--bs-warning-text-emphasis, #997404);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.9rem;
+    color: var(--pg-text);
+  }
+  #paren-game .pg-modes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #paren-game .pg-tab {
+    border: 1px solid var(--pg-border);
+    background: transparent;
+    color: var(--pg-text);
+    padding: 0.45rem 0.95rem;
+    border-radius: 0.375rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  #paren-game .pg-tab.pg-active {
+    background: var(--pg-accent);
+    border-color: var(--pg-accent);
+    color: #fff;
+  }
+  #paren-game .pg-progress {
+    margin-left: auto;
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+  #paren-game .pg-hint {
+    margin: 0 0 0.4rem 0;
+    font-size: 0.9rem;
+  }
+  #paren-game .pg-expr-box {
+    background: var(--pg-bg);
+    border: 1px solid var(--pg-border);
+    border-radius: 0.5rem;
+    padding: 0.85rem 1rem;
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 1.25rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  #paren-game #pg-strip-expr,
+  #paren-game #pg-place-expr {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #paren-game .pg-target-row {
+    margin: 0 0 0.35rem 0;
+    font-size: 0.92rem;
+  }
+  #paren-game .pg-tok {
+    display: inline-block;
+    padding: 0.02rem 0.2rem;
+    margin: 0 0.06rem;
+    border-radius: 0.25rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.12s, border-color 0.12s;
+  }
+  #paren-game .pg-tok:hover {
+    border-color: var(--pg-accent);
+    background: rgba(13, 110, 253, 0.1);
+  }
+  #paren-game .pg-tok.pg-selected {
+    border-color: var(--pg-accent);
+    background: rgba(13, 110, 253, 0.22);
+  }
+  #paren-game .pg-paren {
+    display: inline-block;
+    padding: 0 0.14rem;
+    margin: 0 0.04rem;
+    border-radius: 0.25rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.12s, opacity 0.12s, border-color 0.12s;
+  }
+  #paren-game .pg-paren.pg-hover {
+    border-color: var(--pg-accent);
+    background: rgba(13, 110, 253, 0.16);
+  }
+  #paren-game .pg-paren.pg-removed {
+    opacity: 0.32;
+    text-decoration: line-through;
+  }
+  #paren-game .pg-paren.pg-cross {
+    color: var(--pg-err);
+    border-color: var(--pg-err);
+    background: rgba(220, 53, 69, 0.14);
+  }
+  #paren-game .pg-preview-row {
+    margin-top: 0.4rem;
+    font-size: 0.9rem;
+    opacity: 0.9;
+  }
+  #paren-game .pg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  #paren-game .pg-spacer {
+    flex: 1 1 auto;
+  }
+  #paren-game .pg-feedback {
+    min-height: 1.4rem;
+    font-size: 0.92rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.375rem;
+    display: none;
+  }
+  #paren-game .pg-feedback.pg-ok {
+    display: block;
+    border: 1px solid var(--pg-ok);
+    color: var(--pg-ok);
+  }
+  #paren-game .pg-feedback.pg-warn {
+    display: block;
+    border: 1px solid var(--pg-warn);
+    color: var(--pg-warn);
+  }
+  #paren-game .pg-feedback.pg-err {
+    display: block;
+    border: 1px solid var(--pg-err);
+    color: var(--pg-err);
+  }
+  #paren-game:fullscreen,
+  #paren-game.pg-fullscreen {
+    background: var(--bs-body-bg, #fff);
+    padding: 2rem clamp(1rem, 6vw, 4rem);
+    overflow-y: auto;
+    justify-content: center;
+    gap: 1rem;
+  }
+  #paren-game.pg-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+  }
+  #paren-game:fullscreen .pg-expr-box,
+  #paren-game.pg-fullscreen .pg-expr-box {
+    font-size: 1.6rem;
+    padding: 1.25rem 1.4rem;
+  }
+</style>
+
+<script>
+(function () {
+  function tokenize(input) {
+    var tokens = [];
+    var i = 0;
+    while (i < input.length) {
+      var ch = input[i];
+      if (/\s/.test(ch)) {
+        i++;
+      } else if (ch === '(' || ch === ')' || ch === '.') {
+        tokens.push({ type: ch, val: ch });
+        i++;
+      } else if (ch === 'λ' || ch === '\\') {
+        tokens.push({ type: 'lam', val: 'λ' });
+        i++;
+      } else if (/[a-zA-Z]/.test(ch)) {
+        var name = ch;
+        i++;
+        while (i < input.length && /[0-9_']/.test(input[i])) {
+          name += input[i];
+          i++;
+        }
+        tokens.push({ type: 'var', val: name });
+      } else {
+        throw new Error('Unexpected character: ' + ch);
+      }
+    }
+    return tokens;
+  }
+
+  function parseShorthand(input) {
+    var tokens = tokenize(input);
+    var pos = 0;
+    function peek() { return tokens[pos]; }
+    function next() { return tokens[pos++]; }
+
+    function parseLam() {
+      next(); // λ
+      var vars = [];
+      while (peek() && peek().type === 'var') {
+        vars.push(next().val);
+      }
+      if (vars.length === 0) throw new Error('Expected variable after λ');
+      if (!peek() || peek().type !== '.') throw new Error('Expected "." after λ variable');
+      next(); // .
+      var body = parseExpr();
+      for (var k = vars.length - 1; k >= 0; k--) {
+        body = { type: 'lam', v: vars[k], body: body };
+      }
+      return body;
+    }
+
+    function parseAtom() {
+      var t = peek();
+      if (!t) throw new Error('Unexpected end of expression');
+      if (t.type === 'var') {
+        return { type: 'var', name: next().val };
+      }
+      if (t.type === '(') {
+        next();
+        var inner = parseExpr();
+        if (!peek() || peek().type !== ')') throw new Error('Missing closing ")"');
+        next();
+        return inner;
+      }
+      if (t.type === 'lam') {
+        return parseLam();
+      }
+      throw new Error('Unexpected token: ' + t.val);
+    }
+
+    function parseExpr() {
+      var items = [];
+      while (peek() && peek().type !== ')') {
+        if (peek().type === 'lam') {
+          items.push(parseLam());
+          break;
+        }
+        items.push(parseAtom());
+      }
+      if (items.length === 0) throw new Error('Empty expression');
+      var acc = items[0];
+      for (var j = 1; j < items.length; j++) {
+        acc = { type: 'app', fn: acc, arg: items[j] };
+      }
+      return acc;
+    }
+
+    var ast = parseExpr();
+    if (pos !== tokens.length) throw new Error('Unexpected trailing input');
+    return ast;
+  }
+
+  function parseStrict(input) {
+    var tokens = tokenize(input);
+    var pos = 0;
+    function peek() { return tokens[pos]; }
+    function next() { return tokens[pos++]; }
+
+    function parseTerm() {
+      var t = peek();
+      if (!t) throw new Error('Unexpected end of expression');
+      if (t.type === 'var') {
+        return { type: 'var', name: next().val };
+      }
+      if (t.type === '(') {
+        next();
+        if (peek() && peek().type === 'lam') {
+          next();
+          if (!peek() || peek().type !== 'var') throw new Error('Expected variable after λ');
+          var v = next().val;
+          if (!peek() || peek().type !== '.') throw new Error('Expected "." after λ variable');
+          next();
+          var body = parseTerm();
+          if (!peek() || peek().type !== ')') throw new Error('Missing closing ")" for abstraction');
+          next();
+          return { type: 'lam', v: v, body: body };
+        }
+        var fn = parseTerm();
+        var arg = parseTerm();
+        if (!peek() || peek().type !== ')') throw new Error('Missing closing ")" for application');
+        next();
+        return { type: 'app', fn: fn, arg: arg };
+      }
+      throw new Error('Every application and abstraction must be wrapped in parentheses');
+    }
+
+    var ast = parseTerm();
+    if (pos !== tokens.length) throw new Error('Unexpected trailing input');
+    return ast;
+  }
+
+  function astEq(a, b) {
+    if (a.type !== b.type) return false;
+    if (a.type === 'var') return a.name === b.name;
+    if (a.type === 'lam') return a.v === b.v && astEq(a.body, b.body);
+    return astEq(a.fn, b.fn) && astEq(a.arg, b.arg);
+  }
+
+  function toFull(ast) {
+    if (ast.type === 'var') return ast.name;
+    if (ast.type === 'lam') return '(λ' + ast.v + '. ' + toFull(ast.body) + ')';
+    return '(' + toFull(ast.fn) + ' ' + toFull(ast.arg) + ')';
+  }
+
+  function analyzeStrip(expr) {
+    var stack = [];
+    var pairs = [];
+    var chars = expr.split('');
+    for (var i = 0; i < chars.length; i++) {
+      if (chars[i] === '(') {
+        stack.push(i);
+      } else if (chars[i] === ')') {
+        var open = stack.pop();
+        pairs.push({ id: pairs.length, open: open, close: i });
+      }
+    }
+    var target = parseShorthand(expr);
+
+    function buildWithMask(removedSet) {
+      var out = '';
+      for (var i = 0; i < chars.length; i++) {
+        var drop = false;
+        for (var p = 0; p < pairs.length; p++) {
+          if (removedSet.has(p) && (pairs[p].open === i || pairs[p].close === i)) {
+            drop = true;
+            break;
+          }
+        }
+        out += drop ? ' ' : chars[i];
+      }
+      return out.replace(/\s+/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim();
+    }
+
+    var bestKept = pairs.length;
+    var bestMask = new Set();
+    var total = 1 << pairs.length;
+    for (var mask = 0; mask < total; mask++) {
+      var removed = new Set();
+      for (var b = 0; b < pairs.length; b++) {
+        if ((mask & (1 << b)) !== 0) removed.add(b);
+      }
+      var kept = pairs.length - removed.size;
+      if (kept >= bestKept) continue;
+      try {
+        var candidate = parseShorthand(buildWithMask(removed));
+        if (astEq(candidate, target)) {
+          bestKept = kept;
+          bestMask = removed;
+        }
+      } catch (e) { /* invalid candidate */ }
+    }
+
+    return {
+      expr: expr,
+      chars: chars,
+      pairs: pairs,
+      target: target,
+      bestKept: bestKept,
+      bestMask: bestMask,
+      buildWithMask: buildWithMask
+    };
+  }
+
+  function astToTokensAndSpans(ast) {
+    var tokens = [];
+    var spans = [];
+    function walk(node) {
+      var start = tokens.length;
+      if (node.type === 'var') {
+        tokens.push(node.name);
+        return;
+      }
+      if (node.type === 'lam') {
+        tokens.push('λ' + node.v + '.');
+        walk(node.body);
+      } else {
+        walk(node.fn);
+        walk(node.arg);
+      }
+      var end = tokens.length - 1;
+      spans.push({ start: start, end: end });
+    }
+    walk(ast);
+    return { tokens: tokens, spans: spans };
+  }
+
+  function spansCross(a, b) {
+    return (a.start < b.start && b.start <= a.end && a.end < b.end) ||
+           (b.start < a.start && a.start <= b.end && b.end < a.end);
+  }
+
+  function crossingIds(spans) {
+    var bad = new Set();
+    for (var i = 0; i < spans.length; i++) {
+      for (var j = i + 1; j < spans.length; j++) {
+        if (spansCross(spans[i], spans[j])) {
+          bad.add(i);
+          bad.add(j);
+        }
+      }
+    }
+    return bad;
+  }
+
+  function buildPlaceString(tokens, spans) {
+    var opens = tokens.map(function () { return 0; });
+    var closes = tokens.map(function () { return 0; });
+    for (var i = 0; i < spans.length; i++) {
+      opens[spans[i].start]++;
+      closes[spans[i].end]++;
+    }
+    var parts = [];
+    for (var t = 0; t < tokens.length; t++) {
+      var pre = '';
+      for (var o = 0; o < opens[t]; o++) pre += '(';
+      var post = '';
+      for (var c = 0; c < closes[t]; c++) post += ')';
+      parts.push(pre + tokens[t] + post);
+    }
+    return parts.join(' ');
+  }
+
+  var stripPuzzles = [
+    '(λx. (x y))',
+    '((λx. x) y)',
+    '((x y) z)',
+    '(x (y z))',
+    '(λx. (λy. ((x (y z)) w)))',
+    '((λx. (x x)) (λy. (y z)))',
+    '(λf. (λg. (λx. ((f x) (g x)))))',
+    '(((λx. (λy. (x y))) (λz. z)) w)',
+    '(λf. ((λx. (f (x x))) (λy. (f (y y)))))',
+    '((λx. ((x (λy. (y x))) z)) (λu. (u (v w))))'
+  ];
+
+  var placePuzzles = [
+    'x y z',
+    'λx. x y',
+    '(λx. x) y',
+    'λx y. y x',
+    'λx y. x (y z) w',
+    '(λx. x) (y z)',
+    'λf g x. f x (g x)',
+    '(λx y. x y) (λz. z) w',
+    'λf. (λx. f (x x)) (λy. f (y y))',
+    '(λx. x (λy. y x) z) (λu. u (v w))'
+  ];
+
+  var mode = 'strip';
+  var stripIdx = 0;
+  var placeIdx = 0;
+  var removed = new Set();
+  var currentStrip = null;
+  var currentPlace = null;
+  var placedSpans = [];
+  var placeAnchor = null;
+
+  var elTabs = document.querySelectorAll('#paren-game .pg-tab');
+  var elProgress = document.getElementById('pg-progress');
+  var elStripPanel = document.getElementById('pg-strip-panel');
+  var elPlacePanel = document.getElementById('pg-place-panel');
+  var elStripExpr = document.getElementById('pg-strip-expr');
+  var elStripPreview = document.getElementById('pg-strip-preview');
+  var elPlacePrompt = document.getElementById('pg-place-prompt');
+  var elPlaceExpr = document.getElementById('pg-place-expr');
+  var elPlacePreview = document.getElementById('pg-place-preview');
+  var elFeedback = document.getElementById('pg-feedback');
+  var elReveal = document.getElementById('pg-reveal');
+
+  function setFeedback(kind, text) {
+    elFeedback.className = 'pg-feedback' + (kind ? ' pg-' + kind : '');
+    elFeedback.textContent = text || '';
+  }
+
+  function pairIdAt(idx) {
+    for (var p = 0; p < currentStrip.pairs.length; p++) {
+      if (currentStrip.pairs[p].open === idx || currentStrip.pairs[p].close === idx) {
+        return p;
+      }
+    }
+    return -1;
+  }
+
+  function highlightPair(pid, on) {
+    elStripExpr.querySelectorAll('.pg-paren[data-pid="' + pid + '"]').forEach(function (node) {
+      node.classList.toggle('pg-hover', on);
+    });
+  }
+
+  function renderStrip() {
+    currentStrip = analyzeStrip(stripPuzzles[stripIdx]);
+    elStripExpr.textContent = '';
+    for (var i = 0; i < currentStrip.chars.length; i++) {
+      var ch = currentStrip.chars[i];
+      var pid = pairIdAt(i);
+      if (pid !== -1) {
+        var span = document.createElement('span');
+        span.className = 'pg-paren' + (removed.has(pid) ? ' pg-removed' : '');
+        span.textContent = ch;
+        span.setAttribute('data-pid', String(pid));
+        span.setAttribute('role', 'button');
+        span.setAttribute('tabindex', '0');
+        span.setAttribute('aria-label', (removed.has(pid) ? 'Restore' : 'Remove') + ' parenthesis pair ' + (pid + 1));
+        (function (id) {
+          span.addEventListener('mouseenter', function () { highlightPair(id, true); });
+          span.addEventListener('mouseleave', function () { highlightPair(id, false); });
+          span.addEventListener('click', function () {
+            if (removed.has(id)) removed.delete(id);
+            else removed.add(id);
+            setFeedback('', '');
+            updateStripView();
+          });
+          span.addEventListener('keydown', function (e) {
+            if (e.key === ' ') {
+              e.preventDefault();
+              span.click();
+            }
+          });
+        })(pid);
+        elStripExpr.appendChild(span);
+      } else {
+        elStripExpr.appendChild(document.createTextNode(ch));
+      }
+    }
+    updateStripPreview();
+  }
+
+  function updateStripView() {
+    elStripExpr.querySelectorAll('.pg-paren').forEach(function (node) {
+      var id = Number(node.getAttribute('data-pid'));
+      node.classList.toggle('pg-removed', removed.has(id));
+      node.setAttribute('aria-label', (removed.has(id) ? 'Restore' : 'Remove') + ' parenthesis pair ' + (id + 1));
+    });
+    updateStripPreview();
+  }
+
+  function updateStripPreview() {
+    elStripPreview.textContent = currentStrip.buildWithMask(removed);
+  }
+
+  function highlightPlacePair(sid, on) {
+    elPlaceExpr.querySelectorAll('.pg-paren[data-sid="' + sid + '"]').forEach(function (node) {
+      node.classList.toggle('pg-hover', on);
+    });
+  }
+
+  function makePlaceParen(ch, sid, isCrossed) {
+    var span = document.createElement('span');
+    span.className = 'pg-paren' + (isCrossed ? ' pg-cross' : '');
+    span.textContent = ch;
+    span.setAttribute('data-sid', String(sid));
+    span.setAttribute('role', 'button');
+    span.setAttribute('tabindex', '0');
+    span.setAttribute('aria-label', 'Remove parenthesis pair ' + (sid + 1));
+    span.addEventListener('mouseenter', function () { highlightPlacePair(sid, true); });
+    span.addEventListener('mouseleave', function () { highlightPlacePair(sid, false); });
+    span.addEventListener('click', function () {
+      placedSpans.splice(sid, 1);
+      placeAnchor = null;
+      if (crossingIds(placedSpans).size > 0) {
+        setFeedback('err', 'Pairs cannot cross each other.');
+      } else {
+        setFeedback('', '');
+      }
+      renderPlaceExpr();
+    });
+    span.addEventListener('keydown', function (e) {
+      if (e.key === ' ') {
+        e.preventDefault();
+        span.click();
+      }
+    });
+    return span;
+  }
+
+  function renderPlaceExpr() {
+    elPlaceExpr.textContent = '';
+    var crossed = crossingIds(placedSpans);
+    var opensByTok = currentPlace.tokens.map(function () { return []; });
+    var closesByTok = currentPlace.tokens.map(function () { return []; });
+    for (var s = 0; s < placedSpans.length; s++) {
+      opensByTok[placedSpans[s].start].push({ sid: s, end: placedSpans[s].end });
+      closesByTok[placedSpans[s].end].push({ sid: s, start: placedSpans[s].start });
+    }
+    for (var t = 0; t < currentPlace.tokens.length; t++) {
+      if (t > 0) elPlaceExpr.appendChild(document.createTextNode(' '));
+      opensByTok[t].sort(function (a, b) { return b.end - a.end; });
+      closesByTok[t].sort(function (a, b) { return b.start - a.start; });
+      for (var o = 0; o < opensByTok[t].length; o++) {
+        var oSid = opensByTok[t][o].sid;
+        elPlaceExpr.appendChild(makePlaceParen('(', oSid, crossed.has(oSid)));
+      }
+      var tokSpan = document.createElement('span');
+      tokSpan.className = 'pg-tok' + (placeAnchor === t ? ' pg-selected' : '');
+      tokSpan.textContent = currentPlace.tokens[t];
+      tokSpan.setAttribute('role', 'button');
+      tokSpan.setAttribute('tabindex', '0');
+      tokSpan.setAttribute('aria-pressed', placeAnchor === t ? 'true' : 'false');
+      (function (idx) {
+        tokSpan.addEventListener('click', function () {
+          setFeedback('', '');
+          if (placeAnchor === null) {
+            placeAnchor = idx;
+            renderPlaceExpr();
+            return;
+          }
+          if (placeAnchor === idx) {
+            placeAnchor = null;
+            renderPlaceExpr();
+            return;
+          }
+          var cand = { start: Math.min(placeAnchor, idx), end: Math.max(placeAnchor, idx) };
+          for (var k = 0; k < placedSpans.length; k++) {
+            if (placedSpans[k].start === cand.start && placedSpans[k].end === cand.end) {
+              placeAnchor = null;
+              setFeedback('warn', 'Those parentheses are already placed. Click a ( or ) to remove them.');
+              renderPlaceExpr();
+              return;
+            }
+          }
+          placedSpans.push(cand);
+          placeAnchor = null;
+          if (crossingIds(placedSpans).size > 0) {
+            setFeedback('err', 'Pairs cannot cross each other.');
+          }
+          renderPlaceExpr();
+        });
+        tokSpan.addEventListener('keydown', function (e) {
+          if (e.key === ' ') {
+            e.preventDefault();
+            tokSpan.click();
+          }
+        });
+      })(t);
+      elPlaceExpr.appendChild(tokSpan);
+      for (var c = 0; c < closesByTok[t].length; c++) {
+        var cSid = closesByTok[t][c].sid;
+        elPlaceExpr.appendChild(makePlaceParen(')', cSid, crossed.has(cSid)));
+      }
+    }
+    elPlacePreview.textContent = buildPlaceString(currentPlace.tokens, placedSpans);
+  }
+
+  function renderPlace() {
+    var prompt = placePuzzles[placeIdx];
+    var target = parseShorthand(prompt);
+    var built = astToTokensAndSpans(target);
+    currentPlace = { prompt: prompt, target: target, tokens: built.tokens, targetSpans: built.spans };
+    elPlacePrompt.textContent = prompt;
+    renderPlaceExpr();
+  }
+
+  function render() {
+    elTabs.forEach(function (btn) {
+      var active = btn.getAttribute('data-mode') === mode;
+      btn.classList.toggle('pg-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    elStripPanel.hidden = mode !== 'strip';
+    elPlacePanel.hidden = mode !== 'place';
+    elReveal.textContent = mode === 'strip' ? 'Show minimal' : 'Show answer';
+    setFeedback('', '');
+    if (mode === 'strip') {
+      elProgress.textContent = (stripIdx + 1) + ' / ' + stripPuzzles.length;
+      renderStrip();
+    } else {
+      elProgress.textContent = (placeIdx + 1) + ' / ' + placePuzzles.length;
+      renderPlace();
+    }
+  }
+
+  elTabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      mode = btn.getAttribute('data-mode');
+      removed = new Set();
+      placedSpans = [];
+      placeAnchor = null;
+      render();
+    });
+  });
+
+  document.getElementById('pg-check').addEventListener('click', function () {
+    if (mode === 'strip') {
+      var candidateStr = currentStrip.buildWithMask(removed);
+      var parsed;
+      try {
+        parsed = parseShorthand(candidateStr);
+      } catch (e) {
+        setFeedback('err', 'Not a valid λ-term after removing those parentheses: ' + e.message + '.');
+        return;
+      }
+      if (!astEq(parsed, currentStrip.target)) {
+        setFeedback('err', 'Meaning changed! That parses as ' + toFull(parsed) + ' instead of ' + toFull(currentStrip.target) + '.');
+        return;
+      }
+      var kept = currentStrip.pairs.length - removed.size;
+      if (kept === currentStrip.bestKept) {
+        setFeedback('ok', 'Exact minimal form! Same λ-term with ' + kept + ' pair' + (kept === 1 ? '' : 's') + ' kept.');
+      } else {
+        setFeedback('warn', 'Meaning preserved, but you can do better!');
+      }
+    } else {
+      if (crossingIds(placedSpans).size > 0) {
+        setFeedback('err', 'Pairs cannot cross each other.');
+        return;
+      }
+      var raw = buildPlaceString(currentPlace.tokens, placedSpans);
+      try {
+        var strictAst = parseStrict(raw);
+        if (astEq(strictAst, currentPlace.target)) {
+          setFeedback('ok', 'Correct! Every application and abstraction is explicitly parenthesized.');
+        } else {
+          setFeedback('err', 'Fully parenthesized, but that is a different λ-term: ' + toFull(strictAst) + '.');
+        }
+      } catch (e) {
+        try {
+          var looseAst = parseShorthand(raw);
+          if (astEq(looseAst, currentPlace.target)) {
+            setFeedback('warn', 'Right structure, but some parentheses are still missing.');
+          } else {
+            setFeedback('err', 'Not quite — that parses as ' + toFull(looseAst) + '. Wrap every application and abstraction in parentheses.');
+          }
+        } catch (e2) {
+          setFeedback('err', 'Invalid parentheses: ' + e2.message + '.');
+        }
+      }
+    }
+  });
+
+  document.getElementById('pg-reset').addEventListener('click', function () {
+    setFeedback('', '');
+    if (mode === 'strip') {
+      removed = new Set();
+      updateStripView();
+    } else {
+      placedSpans = [];
+      placeAnchor = null;
+      renderPlaceExpr();
+    }
+  });
+
+  elReveal.addEventListener('click', function () {
+    if (mode === 'strip') {
+      removed = new Set(currentStrip.bestMask);
+      updateStripView();
+      setFeedback('ok', 'Minimal form: ' + currentStrip.buildWithMask(removed));
+    } else {
+      placedSpans = currentPlace.targetSpans.map(function (sp) { return { start: sp.start, end: sp.end }; });
+      placeAnchor = null;
+      renderPlaceExpr();
+      setFeedback('ok', 'Fully parenthesized: ' + buildPlaceString(currentPlace.tokens, placedSpans));
+    }
+  });
+
+  document.getElementById('pg-prev').addEventListener('click', function () {
+    if (mode === 'strip') {
+      stripIdx = (stripIdx - 1 + stripPuzzles.length) % stripPuzzles.length;
+      removed = new Set();
+    } else {
+      placeIdx = (placeIdx - 1 + placePuzzles.length) % placePuzzles.length;
+      placedSpans = [];
+      placeAnchor = null;
+    }
+    render();
+  });
+
+  document.getElementById('pg-next').addEventListener('click', function () {
+    if (mode === 'strip') {
+      stripIdx = (stripIdx + 1) % stripPuzzles.length;
+      removed = new Set();
+    } else {
+      placeIdx = (placeIdx + 1) % placePuzzles.length;
+      placedSpans = [];
+      placeAnchor = null;
+    }
+    render();
+  });
+
+  var elRoot = document.getElementById('paren-game');
+  var elFullscreen = document.getElementById('pg-fullscreen');
+
+  function isFullscreenActive() {
+    return document.fullscreenElement === elRoot || elRoot.classList.contains('pg-fullscreen');
+  }
+
+  function syncFullscreenButton() {
+    var active = isFullscreenActive();
+    elFullscreen.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
+    elFullscreen.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
+  elFullscreen.addEventListener('click', function () {
+    if (document.fullscreenElement === elRoot) {
+      document.exitFullscreen().catch(function () {});
+      return;
+    }
+    if (elRoot.classList.contains('pg-fullscreen')) {
+      elRoot.classList.remove('pg-fullscreen');
+      syncFullscreenButton();
+      return;
+    }
+    if (elRoot.requestFullscreen) {
+      elRoot.requestFullscreen().catch(function () {
+        elRoot.classList.add('pg-fullscreen');
+        syncFullscreenButton();
+      });
+    } else {
+      elRoot.classList.add('pg-fullscreen');
+      syncFullscreenButton();
+    }
+  });
+
+  document.addEventListener('fullscreenchange', syncFullscreenButton);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && elRoot.classList.contains('pg-fullscreen')) {
+      elRoot.classList.remove('pg-fullscreen');
+      syncFullscreenButton();
+      return;
+    }
+    if (e.key === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      var btnTag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (btnTag === 'button' && e.target.id !== 'pg-check') return;
+      if (!isFullscreenActive() && !elRoot.contains(document.activeElement)) return;
+      e.preventDefault();
+      var checkBtn = document.getElementById('pg-check');
+      if (elFeedback.classList.contains('pg-ok')) {
+        document.getElementById('pg-next').click();
+      } else {
+        checkBtn.click();
+      }
+      checkBtn.focus({ preventScroll: true });
+      return;
+    }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (!isFullscreenActive() && !elRoot.contains(document.activeElement)) return;
+    e.preventDefault();
+    document.getElementById(e.key === 'ArrowLeft' ? 'pg-prev' : 'pg-next').click();
+  });
+
+  render();
+})();
+</script>
+```
+
+*Source: Course notes (applying Barendregt & Barendsen, Conv. 2.3; Nederpelt & Geuvers, Not. 1.3.10).*
+:::
+
+## Free and bound variables
+
+[Required]{.label .required}
+
+An abstraction $\lambda x.\, M$ turns the variable $x$ into a local parameter inside $M$, much like a function parameter in Python or the integration variable in $\int_a^b f(x, y)\,dx$. Before we can safely rename parameters or substitute arguments, we must distinguish which variable occurrences are governed by a $\lambda$ and which ones refer to something outside the term.
+
+::: {.callout-note title="Definition: free variables, bound variables, and combinators" icon=false}
+In a λ-term, every occurrence of a variable is of one of three kinds:
+
+- a **binding occurrence** sits immediately after a $\lambda$ (the $x$ in $\lambda x.\, M$);
+- a **bound occurrence** lies inside the body of an enclosing $\lambda$ that binds the same variable name;
+- a **free occurrence** is not bound by any enclosing $\lambda$.
+
+Formally, the set $\mathrm{FV}(M)$ of **free variables** of $M$ is defined inductively:
+
+$$\begin{aligned}
+\mathrm{FV}(x) &= \{x\}, \\
+\mathrm{FV}(M N) &= \mathrm{FV}(M) \cup \mathrm{FV}(N), \\
+\mathrm{FV}(\lambda x.\, M) &= \mathrm{FV}(M) \setminus \{x\}.
+\end{aligned}$$
+
+A term $M$ is called **closed**, or a **combinator**, if $\mathrm{FV}(M) = \emptyset$. The set of all closed λ-terms is denoted $\Lambda^0$.
+
+*Source: Barendregt & Barendsen, Def. 2.4(i)–(ii); Nederpelt & Geuvers, Def. 1.4.1 and Def. 1.4.3.*
+:::
+
+The same variable name can occur both free and bound inside one term: $\mathrm{FV}(M)$ collects every variable with at least one free occurrence.
+
+::: {.callout-tip title="Worked example: computing FV((λx. x y)(λy. y z))" icon=false}
+```{mermaid}
+flowchart BT
+    lx(["x: {x}"])
+    ly(["y: {y}"])
+    ry(["y: {y}"])
+    rz(["z: {z}"])
+    app1["FV(x y) = {x} ∪ {y} = {x, y}"]
+    app2["FV(y z) = {y} ∪ {z} = {y, z}"]
+    lamx["FV(λx. x y) = {x, y} ∖ {x} = {y}"]
+    lamy["FV(λy. y z) = {y, z} ∖ {y} = {z}"]
+    root["FV((λx. x y)(λy. y z)) = {y} ∪ {z} = {y, z}"]
+
+    lx --> app1
+    ly --> app1
+    app1 --> lamx
+    ry --> app2
+    rz --> app2
+    app2 --> lamy
+    lamx --> root
+    lamy --> root
+```
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.4(i); Nederpelt & Geuvers, Def. 1.4.1).*
+:::
+
+::::: {.grid .equal-height style="--bs-gap: 0.75rem;"}
+
+:::: {.g-col-12 .g-col-lg-6}
+::: {.callout-tip title="Worked example: in an integral" icon=false}
+$$\int_0^1 \left(\int_0^1 (x + y + z)\,dy\right) dx$$
+
+```{mermaid}
+flowchart BT
+    vx(["x: {x}"])
+    vy(["y: {y}"])
+    vz(["z: {z}"])
+    body["FV(x + y + z) = {x, y, z}"]
+    inner["FV(∫ ... dy) = {x, y, z} ∖ {y} = {x, z}"]
+    outer["FV(∫ (∫ ... dy) dx) = {x, z} ∖ {x} = {z}"]
+
+    vx --> body
+    vy --> body
+    vz --> body
+    body --> inner
+    inner --> outer
+```
+
+*Source: Adapted from Barendregt & Barendsen, ch. 1 (p. 7).*
+:::
+::::
+
+:::: {.g-col-12 .g-col-lg-6}
+::: {.callout-tip title="Worked example: in Python" icon=false}
+```python
+bias = 10
+
+def add_bias(f):
+    def wrapped(x):
+        return f(x) + bias
+    return wrapped
+
+g = add_bias(lambda t: 2 * t)
+assert g(3) == 16
+```
+
+```{mermaid}
+flowchart BT
+    vf(["f: {f}"])
+    vx(["x: {x}"])
+    vb(["bias: {bias}"])
+    body["FV(f(x) + bias) = {f, x, bias}"]
+    inner["FV(wrapped) = {f, x, bias} ∖ {x} = {f, bias}"]
+    outer["FV(add_bias) = {f, bias} ∖ {f} = {bias}"]
+
+    vf --> body
+    vx --> body
+    vb --> body
+    body --> inner
+    inner --> outer
+```
+
+*Source: Course notes.*
+:::
+::::
+
+:::::
+
+::: {.callout-caution title="Try it" icon=false}
+```{=html}
+<div id="fv-game" class="fg-root">
+  <div class="fg-modes" role="tablist" aria-label="Language mode">
+    <button type="button" class="fg-tab fg-active" data-mode="lambda" role="tab" aria-selected="true">λ-calculus</button>
+    <button type="button" class="fg-tab" data-mode="python" role="tab" aria-selected="false">Python</button>
+    <span class="fg-progress" id="fg-progress"></span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="fg-fullscreen" title="Toggle fullscreen">Fullscreen</button>
+  </div>
+
+  <div class="fg-hint-row">
+    <p class="fg-hint">Click each variable to cycle <strong>Free</strong> / <strong>Bound</strong>, then press <strong>Check</strong>.</p>
+    <div class="fg-legend" aria-label="Legend">
+      <span class="fg-swatch fg-swatch-binder">Binder</span>
+      <span class="fg-swatch fg-swatch-free">Free</span>
+      <span class="fg-swatch fg-swatch-bound">Bound</span>
+    </div>
+  </div>
+
+  <div class="fg-expr-box" id="fg-expr" aria-label="Expression with clickable variables"></div>
+
+  <div class="fg-actions">
+    <button type="button" class="btn btn-sm btn-primary" id="fg-check" title="Check (Enter)">Check</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="fg-reset">Reset</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="fg-reveal">Show answer</button>
+    <span class="fg-spacer"></span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="fg-prev" title="Previous (←)">← Prev</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="fg-next" title="Next (→)">Next →</button>
+  </div>
+
+  <div id="fg-feedback" class="fg-feedback" aria-live="polite"></div>
+</div>
+
+<style>
+  #fv-game {
+    --fg-bg: var(--bs-tertiary-bg, #f6f8fa);
+    --fg-border: var(--bs-border-color, #d0d7de);
+    --fg-text: var(--bs-body-color, #1f2328);
+    --fg-accent: var(--bs-primary, #0d6efd);
+    --fg-ok: var(--bs-success, #198754);
+    --fg-err: var(--bs-danger, #dc3545);
+    --fg-warn: var(--bs-warning-text-emphasis, #997404);
+    --fg-free: #0a58ca;
+    --fg-free-bg: rgba(13, 110, 253, 0.14);
+    --fg-bound: #6f42c1;
+    --fg-bound-bg: rgba(111, 66, 193, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.9rem;
+    color: var(--fg-text);
+  }
+  [data-bs-theme="dark"] #fv-game {
+    --fg-free: #6ea8fe;
+    --fg-free-bg: rgba(110, 168, 254, 0.2);
+    --fg-bound: #c29ffa;
+    --fg-bound-bg: rgba(194, 159, 250, 0.22);
+  }
+  #fv-game .fg-modes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #fv-game .fg-tab {
+    border: 1px solid var(--fg-border);
+    background: transparent;
+    color: var(--fg-text);
+    padding: 0.45rem 0.95rem;
+    border-radius: 0.375rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  #fv-game .fg-tab.fg-active {
+    background: var(--fg-accent);
+    border-color: var(--fg-accent);
+    color: #fff;
+  }
+  #fv-game .fg-progress {
+    margin-left: auto;
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+  #fv-game .fg-hint-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  #fv-game .fg-hint {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+  #fv-game .fg-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+  }
+  #fv-game .fg-swatch {
+    padding: 0.12rem 0.45rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--fg-border);
+  }
+  #fv-game .fg-swatch-binder {
+    opacity: 0.7;
+    font-style: italic;
+  }
+  #fv-game .fg-swatch-free {
+    color: var(--fg-free);
+    border-color: var(--fg-free);
+    background: var(--fg-free-bg);
+  }
+  #fv-game .fg-swatch-bound {
+    color: var(--fg-bound);
+    border-color: var(--fg-bound);
+    background: var(--fg-bound-bg);
+  }
+  #fv-game .fg-expr-box {
+    background: var(--fg-bg);
+    border: 1px solid var(--fg-border);
+    border-radius: 0.5rem;
+    padding: 0.9rem 1.05rem;
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 1.12rem;
+    line-height: 1.85;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #fv-game .fg-binder {
+    opacity: 0.68;
+    font-style: italic;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+  }
+  #fv-game .fg-var {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.18rem;
+    padding: 0.04rem 0.32rem;
+    margin: 0 0.06rem;
+    border-radius: 0.3rem;
+    border: 1.5px dashed var(--fg-border);
+    background: var(--bs-body-bg, #fff);
+    cursor: pointer;
+    transition: border-color 0.12s, background-color 0.12s;
+  }
+  #fv-game .fg-var:hover {
+    border-color: var(--fg-accent);
+  }
+  #fv-game .fg-var.fg-is-free {
+    border-style: solid;
+    border-color: var(--fg-free);
+    background: var(--fg-free-bg);
+    color: var(--fg-free);
+  }
+  #fv-game .fg-var.fg-is-bound {
+    border-style: solid;
+    border-color: var(--fg-bound);
+    background: var(--fg-bound-bg);
+    color: var(--fg-bound);
+  }
+  #fv-game .fg-var.fg-wrong {
+    border-style: solid;
+    border-color: var(--fg-err);
+    box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.25);
+  }
+  #fv-game .fg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  #fv-game .fg-spacer {
+    flex: 1 1 auto;
+  }
+  #fv-game .fg-feedback {
+    min-height: 1.4rem;
+    font-size: 0.92rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.375rem;
+    display: none;
+  }
+  #fv-game .fg-feedback.fg-ok {
+    display: block;
+    border: 1px solid var(--fg-ok);
+    color: var(--fg-ok);
+  }
+  #fv-game .fg-feedback.fg-warn {
+    display: block;
+    border: 1px solid var(--fg-warn);
+    color: var(--fg-warn);
+  }
+  #fv-game .fg-feedback.fg-err {
+    display: block;
+    border: 1px solid var(--fg-err);
+    color: var(--fg-err);
+  }
+  #fv-game:fullscreen,
+  #fv-game.fg-fullscreen {
+    background: var(--bs-body-bg, #fff);
+    padding: 2rem clamp(1rem, 6vw, 4rem);
+    overflow-y: auto;
+    justify-content: center;
+    gap: 1rem;
+  }
+  #fv-game.fg-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+  }
+  #fv-game:fullscreen .fg-expr-box,
+  #fv-game.fg-fullscreen .fg-expr-box {
+    font-size: 1.4rem;
+    padding: 1.25rem 1.4rem;
+  }
+</style>
+
+<script>
+(function () {
+  function t(s) { return { k: 'text', s: s }; }
+  function b(s) { return { k: 'binder', s: s }; }
+  function F(s) { return { k: 'var', s: s, ans: 'free' }; }
+  function B(s) { return { k: 'var', s: s, ans: 'bound' }; }
+
+  var puzzles = {
+    lambda: [
+      [t('λ'), b('x'), t('. '), B('x'), t(' '), F('y')],
+      [t('λ'), b('x'), t(' '), b('y'), t('. '), B('y'), t(' '), B('x')],
+      [t('(λ'), b('x'), t('. '), B('x'), t(' '), F('y'), t(') '), F('x')],
+      [t('λ'), b('x'), t('. '), B('x'), t(' (λ'), b('y'), t('. '), B('y'), t(' '), F('z'), t(')')],
+      [t('(λ'), b('x'), t('. '), B('x'), t(' '), F('y'), t(')(λ'), b('y'), t('. '), B('y'), t(' '), F('z'), t(')')],
+      [t('λ'), b('x'), t('. '), B('x'), t(' (λ'), b('x'), t('. '), B('x'), t(' '), F('y'), t(')')],
+      [t('λ'), b('f'), t('. (λ'), b('x'), t('. '), B('f'), t(' ('), B('x'), t(' '), B('x'), t(')) (λ'), b('y'), t('. '), B('f'), t(' ('), B('y'), t(' '), B('y'), t('))')],
+      [t('(λ'), b('x'), t('. '), B('x'), t(' (λ'), b('y'), t('. '), B('y'), t(' '), B('x'), t(') '), F('z'), t(') (λ'), b('u'), t('. '), B('u'), t(' ('), F('v'), t(' '), F('w'), t('))')]
+    ],
+    python: [
+      [t('lambda '), b('x'), t(': '), B('x'), t(' + '), F('y')],
+      [t('lambda '), b('x'), t(': lambda '), b('y'), t(': '), B('x'), t(' * '), B('y'), t(' + '), F('z')],
+      [t('def scale('), b('k'), t('):\n    return lambda '), b('x'), t(': '), B('k'), t(' * '), B('x'), t(' + '), F('offset')],
+      [t('def add_bias('), b('f'), t('):\n    def '), b('wrapped'), t('('), b('x'), t('):\n        return '), B('f'), t('('), B('x'), t(') + '), F('bias'), t('\n    return '), B('wrapped')],
+      [t('def shadow('), b('x'), t('):\n    '), b('g'), t(' = lambda '), b('x'), t(': '), B('x'), t(' + '), F('y'), t('\n    return '), B('x'), t(' + '), B('g'), t('('), F('z'), t(')')],
+      [t('def make_filter('), b('limit'), t('):\n    return ['), B('n'), t(' for '), b('n'), t(' in '), F('data'), t(' if '), B('n'), t(' > '), B('limit'), t(']')]
+    ]
+  };
+
+  function expectedFV(segs) {
+    var seen = [];
+    for (var i = 0; i < segs.length; i++) {
+      if (segs[i].k === 'var' && segs[i].ans === 'free' && seen.indexOf(segs[i].s) === -1) {
+        seen.push(segs[i].s);
+      }
+    }
+    return seen;
+  }
+
+  var mode = 'lambda';
+  var idx = { lambda: 0, python: 0 };
+  var marks = {};
+  var wrongSet = new Set();
+
+  var elRoot = document.getElementById('fv-game');
+  var elTabs = document.querySelectorAll('#fv-game .fg-tab');
+  var elProgress = document.getElementById('fg-progress');
+  var elExpr = document.getElementById('fg-expr');
+  var elFeedback = document.getElementById('fg-feedback');
+  var elFullscreen = document.getElementById('fg-fullscreen');
+
+  function setFeedback(kind, text) {
+    elFeedback.className = 'fg-feedback' + (kind ? ' fg-' + kind : '');
+    elFeedback.textContent = text || '';
+  }
+
+  function currentSegs() {
+    return puzzles[mode][idx[mode]];
+  }
+
+  function formatFV(fv) {
+    if (fv.length === 0) {
+      return mode === 'lambda' ? 'FV = ∅ (closed / combinator!)' : 'FV = ∅ (no free variables)';
+    }
+    return 'FV = { ' + fv.join(', ') + ' }';
+  }
+
+  function renderExpr() {
+    var segs = currentSegs();
+    elExpr.textContent = '';
+    for (var i = 0; i < segs.length; i++) {
+      var seg = segs[i];
+      if (seg.k === 'text') {
+        elExpr.appendChild(document.createTextNode(seg.s));
+      } else if (seg.k === 'binder') {
+        var bSpan = document.createElement('span');
+        bSpan.className = 'fg-binder';
+        bSpan.textContent = seg.s;
+        bSpan.title = 'Binding occurrence';
+        elExpr.appendChild(bSpan);
+      } else {
+        var vSpan = document.createElement('span');
+        var val = marks[i] || null;
+        var cls = 'fg-var';
+        if (val === 'free') cls += ' fg-is-free';
+        else if (val === 'bound') cls += ' fg-is-bound';
+        if (wrongSet.has(i)) cls += ' fg-wrong';
+        vSpan.className = cls;
+        vSpan.setAttribute('role', 'button');
+        vSpan.setAttribute('tabindex', '0');
+        vSpan.setAttribute('aria-label', 'Variable ' + seg.s + ', marked ' + (val || 'unmarked'));
+        vSpan.appendChild(document.createTextNode(seg.s));
+        (function (pos) {
+          vSpan.addEventListener('click', function () {
+            var cur = marks[pos] || null;
+            if (cur === null) marks[pos] = 'free';
+            else if (cur === 'free') marks[pos] = 'bound';
+            else delete marks[pos];
+            wrongSet.delete(pos);
+            setFeedback('', '');
+            renderExpr();
+          });
+          vSpan.addEventListener('keydown', function (e) {
+            if (e.key === ' ') {
+              e.preventDefault();
+              vSpan.click();
+            }
+          });
+        })(i);
+        elExpr.appendChild(vSpan);
+      }
+    }
+  }
+
+  function render() {
+    elTabs.forEach(function (btn) {
+      var active = btn.getAttribute('data-mode') === mode;
+      btn.classList.toggle('fg-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    elProgress.textContent = (idx[mode] + 1) + ' / ' + puzzles[mode].length;
+    setFeedback('', '');
+    renderExpr();
+  }
+
+  elTabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      mode = btn.getAttribute('data-mode');
+      marks = {};
+      wrongSet = new Set();
+      render();
+    });
+  });
+
+  document.getElementById('fg-check').addEventListener('click', function () {
+    var segs = currentSegs();
+    var unmarked = 0;
+    var bad = new Set();
+    for (var i = 0; i < segs.length; i++) {
+      if (segs[i].k !== 'var') continue;
+      if (!marks[i]) unmarked++;
+      else if (marks[i] !== segs[i].ans) bad.add(i);
+    }
+    if (unmarked > 0) {
+      wrongSet = new Set();
+      setFeedback('warn', 'Mark every variable occurrence as Free or Bound first (' + unmarked + ' left).');
+      renderExpr();
+      return;
+    }
+    if (bad.size > 0) {
+      wrongSet = bad;
+      setFeedback('err', 'Not quite — ' + bad.size + ' occurrence' + (bad.size === 1 ? ' is' : 's are') + ' misclassified (highlighted in red).');
+      renderExpr();
+      return;
+    }
+    wrongSet = new Set();
+    setFeedback('ok', 'Correct! ' + formatFV(expectedFV(segs)));
+    renderExpr();
+  });
+
+  document.getElementById('fg-reset').addEventListener('click', function () {
+    marks = {};
+    wrongSet = new Set();
+    setFeedback('', '');
+    renderExpr();
+  });
+
+  document.getElementById('fg-reveal').addEventListener('click', function () {
+    var segs = currentSegs();
+    marks = {};
+    wrongSet = new Set();
+    for (var i = 0; i < segs.length; i++) {
+      if (segs[i].k === 'var') marks[i] = segs[i].ans;
+    }
+    setFeedback('ok', 'Answer: ' + formatFV(expectedFV(segs)));
+    renderExpr();
+  });
+
+  document.getElementById('fg-prev').addEventListener('click', function () {
+    var len = puzzles[mode].length;
+    idx[mode] = (idx[mode] - 1 + len) % len;
+    marks = {};
+    wrongSet = new Set();
+    render();
+  });
+
+  document.getElementById('fg-next').addEventListener('click', function () {
+    var len = puzzles[mode].length;
+    idx[mode] = (idx[mode] + 1) % len;
+    marks = {};
+    wrongSet = new Set();
+    render();
+  });
+
+  function isFullscreenActive() {
+    return document.fullscreenElement === elRoot || elRoot.classList.contains('fg-fullscreen');
+  }
+
+  function syncFullscreenButton() {
+    var active = isFullscreenActive();
+    elFullscreen.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
+    elFullscreen.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
+  elFullscreen.addEventListener('click', function () {
+    if (document.fullscreenElement === elRoot) {
+      document.exitFullscreen().catch(function () {});
+      return;
+    }
+    if (elRoot.classList.contains('fg-fullscreen')) {
+      elRoot.classList.remove('fg-fullscreen');
+      syncFullscreenButton();
+      return;
+    }
+    if (elRoot.requestFullscreen) {
+      elRoot.requestFullscreen().catch(function () {
+        elRoot.classList.add('fg-fullscreen');
+        syncFullscreenButton();
+      });
+    } else {
+      elRoot.classList.add('fg-fullscreen');
+      syncFullscreenButton();
+    }
+  });
+
+  document.addEventListener('fullscreenchange', syncFullscreenButton);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && elRoot.classList.contains('fg-fullscreen')) {
+      elRoot.classList.remove('fg-fullscreen');
+      syncFullscreenButton();
+      return;
+    }
+    if (e.key === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      var btnTag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (btnTag === 'button' && e.target.id !== 'fg-check') return;
+      if (!isFullscreenActive() && !elRoot.contains(document.activeElement)) return;
+      e.preventDefault();
+      var checkBtn = document.getElementById('fg-check');
+      if (elFeedback.classList.contains('fg-ok')) {
+        document.getElementById('fg-next').click();
+      } else {
+        checkBtn.click();
+      }
+      checkBtn.focus({ preventScroll: true });
+      return;
+    }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (!isFullscreenActive() && !elRoot.contains(document.activeElement)) return;
+    e.preventDefault();
+    document.getElementById(e.key === 'ArrowLeft' ? 'fg-prev' : 'fg-next').click();
+  });
+
+  render();
+})();
+</script>
+```
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.4; Nederpelt & Geuvers, Def. 1.4.1).*
+:::
+
+## α-conversion and the Barendregt convention
+
+[Required]{.label .required}
+
+The function $\lambda x.\, x$ and the function $\lambda u.\, u$ do exactly the same thing: both return their input unchanged. The name chosen for a bound parameter should not change the meaning of a term, provided renaming does not accidentally change which $\lambda$ binds which variable.
+
+::: {.callout-note title="Definition: α-conversion and the Barendregt convention" icon=false}
+Write $M_{x \to y}$ for the result of replacing every free occurrence of $x$ in $M$ with $y$.
+
+The relation of **$\alpha$-conversion** (or **$\alpha$-equivalence**), written $=_\alpha$, is the smallest relation satisfying:
+
+1. **Renaming:**
+   $$\lambda x.\, M =_\alpha \lambda y.\, M_{x \to y}, \qquad \text{provided that } \underbrace{y \notin \mathrm{FV}(M) \text{ and } y \text{ is not a binding variable in } M}_{\text{prevents variable capture}}.$$
+   *This is what makes $\alpha$-equivalence special — the essence of it.*
+2. **Compatibility:** if $M =_\alpha N$, then
+   $$\underbrace{M L =_\alpha N L}_{\text{left appl}}, \qquad \underbrace{L M =_\alpha L N}_{\text{right appl}}, \qquad \text{and} \qquad \underbrace{\lambda z.\, M =_\alpha \lambda z.\, N}_{\text{abstraction}} \;\text{for every variable } z.$$
+   *This rule allows reducing the question "are two terms equivalent?" to "are their subterms equivalent?" Note: the abstraction rule holds for any variable $z$, whether $z$ occurs free or as a binding variable in $M$ and $N$.*
+3. **Equivalence:** $=_\alpha$ satisfies
+   $$\underbrace{M =_\alpha M}_{\text{reflexivity}}, \qquad \underbrace{M =_\alpha N \Rightarrow N =_\alpha M}_{\text{symmetry}}, \qquad \text{and} \qquad \underbrace{L =_\alpha M,\; M =_\alpha N \Rightarrow L =_\alpha N}_{\text{transitivity}}.$$
+   *This rule makes our construction an actual equivalence relation. Without it, for example, $x \neq_\alpha x$, which is… not what we expect.*
+
+**Barendregt variable convention.** In any term (or finite collection of terms in a proof or calculation), we rename bound variables so that all binding variables are distinct from one another and distinct from all free variables.
+
+Under this convention, no inner $\lambda x$ can appear inside $M$, so the renaming rule simplifies to:
+$$\lambda x.\, M =_\alpha \lambda y.\, M_{x \to y}.$$
+
+*Source: Barendregt & Barendsen, Conv. 2.3(ii), Conv. 2.6, and Rem. 2.8; Nederpelt & Geuvers, Def. 1.5.1–1.5.2, Conv. 1.7.2, and Conv. 1.7.4.*
+:::
+
+::: {.callout-tip title="Worked example: α-equivalence" icon=false}
+**$\alpha$-equivalent:**
+
+- $\lambda x.\, \lambda y.\, x z =_\alpha \lambda u.\, \lambda y.\, u z$ — valid renaming ($u$ is neither free nor binding).
+- $\lambda x y.\, x z y =_\alpha \lambda u v.\, u z v$ — valid: both bound variables $x, y$ are renamed to fresh $u, v$.
+- $(\lambda x.\, x (\lambda y.\, x y)) z =_\alpha (\lambda u.\, u (\lambda v.\, u v)) z$ — valid: bound variables are renamed inside a subterm while the free $z$ stays unchanged.
+
+**Not $\alpha$-equivalent:**
+
+- $\lambda x.\, \lambda y.\, x z \neq_\alpha \lambda z.\, \lambda y.\, z z$ — captures the free variable $z$.
+- $\lambda x.\, \lambda y.\, x z \neq_\alpha \lambda y.\, \lambda y.\, y z$ — the inner $\lambda y$ captures the renamed $x$.
+- $(\lambda x.\, x y) z \neq_\alpha (\lambda u.\, u y) v$ — free variables ($z \to v$) cannot be renamed by $\alpha$-conversion.
+- $\lambda x y.\, x \neq_\alpha \lambda x y.\, y$ — different binding structure (returns the first argument vs. the second).
+
+*Source: Adapted from Nederpelt & Geuvers, §1.5 and Ex. 1.5.3.*
+:::
+
+::::: {.grid .equal-height style="--bs-gap: 0.75rem;"}
+
+:::: {.g-col-12 .g-col-lg-6}
+::: {.callout-tip title="Worked example: not in Barendregt convention" icon=false}
+<p class="var-term">(λ<span class="var-chip var-binder">x</span><span class="var-chip var-binder">y</span>. x <span class="var-chip var-free">z</span>)(λ<span class="var-chip var-binder">x</span><span class="var-chip var-binder">z</span>. z)</p>
+
+`x` is bound twice, and `z` is both free and binding.
+
+*Source: Adapted from Nederpelt & Geuvers, Conv. 1.7.4.*
+:::
+::::
+
+:::: {.g-col-12 .g-col-lg-6}
+::: {.callout-tip title="Worked example: in Barendregt convention" icon=false}
+<p class="var-term">(λ<span class="var-chip var-binder">x</span><span class="var-chip var-binder">y</span>. x <span class="var-chip var-free">z</span>)(λ<span class="var-chip var-binder">u</span><span class="var-chip var-binder">v</span>. v)</p>
+
+All binding variables (`x`, `y`, `u`, `v`) are distinct and disjoint from free `z`.
+
+*Source: Adapted from Nederpelt & Geuvers, Conv. 1.7.4.*
+:::
+::::
+
+:::::
+
+## Capture-avoiding substitution
+
+[Required]{.label .required}
+
+Evaluating a function call $(\lambda x.\, M) N$ means replacing every free occurrence of the parameter $x$ in $M$ with the argument $N$. Doing that naively with plain text replacement can break the term by letting a $\lambda$ inside $M$ capture a free variable of $N$. Capture-avoiding substitution fixes this using $\alpha$-renaming whenever needed.
+
+::: {.callout-note title="Definition: capture-avoiding substitution" icon=false}
+For $M, N \in \Lambda$ and $x \in V$, the **substitution** $M[x := N]$ ("$M$ with $N$ substituted for every free occurrence of $x$") is defined inductively on $M$:
+
+1. **Variable:**
+   $$\underbrace{x[x := N] \equiv N}_{\text{matching variable}}, \qquad \underbrace{y[x := N] \equiv y \;\; (y \not\equiv x)}_{\text{different variable}}.$$
+2. **Application:**
+   $$(P Q)[x := N] \equiv (P[x := N])(Q[x := N]).$$
+3. **Abstraction:**
+   $$(\lambda y.\, P)[x := N] \equiv \lambda z.\, (P_{y \to z}[x := N]), \qquad \text{where } \underbrace{\lambda z.\, P_{y \to z} =_\alpha \lambda y.\, P,\; z \not\equiv x,\; z \notin \mathrm{FV}(N)}_{\text{prevents variable capture}}.$$
+
+**Under the Barendregt variable convention**, every binding variable $y$ is already distinct from $x$ and from every variable in $\mathrm{FV}(N)$, so the abstraction rule simplifies to:
+$$(\lambda y.\, P)[x := N] \equiv \lambda y.\, (P[x := N]).$$
+
+*Source: Barendregt & Barendsen, Def. 2.4(iii); Nederpelt & Geuvers, Def. 1.6.1 and Lem. 1.6.5.*
+:::
+
+::: {.callout-note title="Remark: sequential substitutions are order-sensitive" icon=false}
+The notation $M[x := N][y := L]$ means $(M[x := N])[y := L]$: first substitute $N$ for $x$, then substitute $L$ for $y$ in the result. Swapping the order can give a different term.
+:::
+
+::: {.callout-tip title="Worked example: order of substitutions" icon=false}
+Swapping two sequential substitutions on $x$ produces different results:
+$$x[x := y][y := x] \equiv y[y := x] \equiv x, \qquad\text{whereas}\qquad x[y := x][x := y] \equiv x[x := y] \equiv y.$$
+
+*Source: Course notes (applying the definition of substitution).*
+:::
+
+::: {.callout-caution title="Try it" icon=false}
+```{=html}
+<div id="sub-game" class="sg-root">
+  <div class="sg-modes" role="tablist" aria-label="Game mode">
+    <button type="button" class="sg-tab sg-active" data-mode="sub" role="tab" aria-selected="true">Substitute</button>
+    <button type="button" class="sg-tab" data-mode="bug" role="tab" aria-selected="false">Spot the bug</button>
+    <span class="sg-progress" id="sg-progress"></span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="sg-fullscreen" title="Toggle fullscreen">Fullscreen</button>
+  </div>
+
+  <div class="sg-problem-row">
+    <span class="sg-problem-label">Problem:</span>
+    <code id="sg-prompt" class="sg-prompt"></code>
+    <span class="sg-fv-badge" id="sg-fv"></span>
+  </div>
+
+  <div id="sg-sub-panel">
+    <div class="sg-hint-row">
+      <p class="sg-hint">Click a <strong>binder</strong> (<code>λy</code>) to α-rename it to a fresh variable. Click each <strong>free</strong> occurrence of <code id="sg-target-x">x</code> to replace it.</p>
+      <div class="sg-legend" aria-label="Legend">
+        <span class="sg-swatch sg-swatch-binder">Binder</span>
+        <span class="sg-swatch sg-swatch-renamed">Renamed</span>
+        <span class="sg-swatch sg-swatch-sub">Replaced</span>
+      </div>
+    </div>
+    <div class="sg-expr-box" id="sg-sub-expr" aria-label="Term with clickable binders and target variables"></div>
+    <div class="sg-preview-row">Preview: <code id="sg-sub-preview"></code></div>
+  </div>
+
+  <div id="sg-bug-panel" hidden>
+    <p class="sg-hint">Click the token causing the bug in the proposed result, or press <strong>No bug — result is valid</strong>.</p>
+    <div class="sg-expr-box" id="sg-bug-expr" aria-label="Proposed substitution result with clickable tokens"></div>
+    <div class="sg-valid-row">
+      <button type="button" class="btn btn-sm btn-outline-success" id="sg-bug-valid" aria-pressed="false">No bug — result is valid</button>
+    </div>
+  </div>
+
+  <div class="sg-actions">
+    <button type="button" class="btn btn-sm btn-primary" id="sg-check" title="Check (Enter)">Check</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="sg-reset">Reset</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="sg-reveal">Show answer</button>
+    <span class="sg-spacer"></span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="sg-prev" title="Previous (←)">← Prev</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="sg-next" title="Next (→)">Next →</button>
+  </div>
+
+  <div id="sg-feedback" class="sg-feedback" aria-live="polite"></div>
+</div>
+
+<style>
+  #sub-game {
+    --sg-bg: var(--bs-tertiary-bg, #f6f8fa);
+    --sg-border: var(--bs-border-color, #d0d7de);
+    --sg-text: var(--bs-body-color, #1f2328);
+    --sg-accent: var(--bs-primary, #0d6efd);
+    --sg-ok: var(--bs-success, #198754);
+    --sg-err: var(--bs-danger, #dc3545);
+    --sg-warn: var(--bs-warning-text-emphasis, #997404);
+    --sg-renamed: #6f42c1;
+    --sg-renamed-bg: rgba(111, 66, 193, 0.16);
+    --sg-sub: #0a58ca;
+    --sg-sub-bg: rgba(13, 110, 253, 0.14);
+    --sg-pick: #b45309;
+    --sg-pick-bg: rgba(245, 158, 11, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.9rem;
+    color: var(--sg-text);
+  }
+  [data-bs-theme="dark"] #sub-game {
+    --sg-renamed: #c29ffa;
+    --sg-renamed-bg: rgba(194, 159, 250, 0.22);
+    --sg-sub: #6ea8fe;
+    --sg-sub-bg: rgba(110, 168, 254, 0.2);
+    --sg-pick: #fbbf24;
+    --sg-pick-bg: rgba(251, 191, 36, 0.2);
+  }
+  #sub-game .sg-modes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #sub-game .sg-tab {
+    border: 1px solid var(--sg-border);
+    background: transparent;
+    color: var(--sg-text);
+    padding: 0.45rem 0.95rem;
+    border-radius: 0.375rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  #sub-game .sg-tab.sg-active {
+    background: var(--sg-accent);
+    border-color: var(--sg-accent);
+    color: #fff;
+  }
+  #sub-game .sg-progress {
+    margin-left: auto;
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+  #sub-game .sg-problem-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+  }
+  #sub-game .sg-problem-label {
+    font-weight: 600;
+  }
+  #sub-game .sg-prompt {
+    font-size: 1.05rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 0.3rem;
+    background: var(--sg-bg);
+    border: 1px solid var(--sg-border);
+  }
+  #sub-game .sg-fv-badge {
+    font-size: 0.82rem;
+    padding: 0.12rem 0.45rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--sg-border);
+    background: var(--sg-bg);
+    opacity: 0.88;
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+  }
+  #sub-game .sg-hint-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+  }
+  #sub-game .sg-hint {
+    margin: 0 0 0.4rem 0;
+    font-size: 0.9rem;
+  }
+  #sub-game .sg-hint-row .sg-hint {
+    margin-bottom: 0;
+  }
+  #sub-game .sg-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+  }
+  #sub-game .sg-swatch {
+    padding: 0.12rem 0.45rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--sg-border);
+  }
+  #sub-game .sg-swatch-binder {
+    font-style: italic;
+    opacity: 0.85;
+  }
+  #sub-game .sg-swatch-renamed {
+    color: var(--sg-renamed);
+    border-color: var(--sg-renamed);
+    background: var(--sg-renamed-bg);
+  }
+  #sub-game .sg-swatch-sub {
+    color: var(--sg-sub);
+    border-color: var(--sg-sub);
+    background: var(--sg-sub-bg);
+  }
+  #sub-game .sg-expr-box {
+    background: var(--sg-bg);
+    border: 1px solid var(--sg-border);
+    border-radius: 0.5rem;
+    padding: 0.9rem 1.05rem;
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 1.12rem;
+    line-height: 1.85;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #sub-game .sg-tok {
+    display: inline-flex;
+    align-items: baseline;
+    padding: 0.04rem 0.32rem;
+    margin: 0 0.06rem;
+    border-radius: 0.3rem;
+    border: 1.5px dashed var(--sg-border);
+    background: var(--bs-body-bg, #fff);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    transition: border-color 0.12s, background-color 0.12s;
+  }
+  #sub-game .sg-tok:hover {
+    border-color: var(--sg-accent);
+  }
+  #sub-game .sg-binder {
+    font-style: italic;
+  }
+  #sub-game .sg-binder.sg-is-renamed {
+    border-style: solid;
+    border-color: var(--sg-renamed);
+    background: var(--sg-renamed-bg);
+    color: var(--sg-renamed);
+  }
+  #sub-game .sg-var-renamed {
+    color: var(--sg-renamed);
+    font-weight: 600;
+  }
+  #sub-game .sg-target.sg-is-sub {
+    border-style: solid;
+    border-color: var(--sg-sub);
+    background: var(--sg-sub-bg);
+    color: var(--sg-sub);
+  }
+  #sub-game .sg-bug-tok.sg-is-picked {
+    border-style: solid;
+    border-color: var(--sg-pick);
+    background: var(--sg-pick-bg);
+    color: var(--sg-pick);
+  }
+  #sub-game .sg-wrong {
+    border-style: solid !important;
+    border-color: var(--sg-err) !important;
+    box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.25);
+  }
+  #sub-game .sg-bug-tok.sg-is-answer {
+    border-style: solid;
+    border-color: var(--sg-ok);
+    box-shadow: 0 0 0 2px rgba(25, 135, 84, 0.28);
+  }
+  #sub-game .sg-preview-row {
+    margin-top: 0.5rem;
+    font-size: 0.92rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  #sub-game .sg-preview-row code {
+    font-size: 1rem;
+    padding: 0.12rem 0.45rem;
+    border-radius: 0.3rem;
+    background: var(--sg-bg);
+    border: 1px solid var(--sg-border);
+  }
+  #sub-game .sg-valid-row {
+    margin-top: 0.55rem;
+  }
+  #sub-game #sg-bug-valid.sg-selected {
+    background: var(--sg-ok);
+    border-color: var(--sg-ok);
+    color: #fff;
+  }
+  #sub-game #sg-bug-valid.sg-wrong-btn {
+    border-color: var(--sg-err);
+    color: var(--sg-err);
+    box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.22);
+  }
+  #sub-game .sg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  #sub-game .sg-spacer {
+    flex: 1 1 auto;
+  }
+  #sub-game .sg-feedback {
+    min-height: 1.4rem;
+    font-size: 0.92rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.375rem;
+    display: none;
+  }
+  #sub-game .sg-feedback.sg-ok {
+    display: block;
+    border: 1px solid var(--sg-ok);
+    color: var(--sg-ok);
+  }
+  #sub-game .sg-feedback.sg-warn {
+    display: block;
+    border: 1px solid var(--sg-warn);
+    color: var(--sg-warn);
+  }
+  #sub-game .sg-feedback.sg-err {
+    display: block;
+    border: 1px solid var(--sg-err);
+    color: var(--sg-err);
+  }
+  #sub-game:fullscreen,
+  #sub-game.sg-fullscreen {
+    background: var(--bs-body-bg, #fff);
+    padding: 2rem clamp(1rem, 6vw, 4rem);
+    overflow-y: auto;
+    justify-content: center;
+    gap: 1rem;
+  }
+  #sub-game.sg-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+  }
+  #sub-game:fullscreen .sg-expr-box,
+  #sub-game.sg-fullscreen .sg-expr-box {
+    font-size: 1.4rem;
+    padding: 1.25rem 1.4rem;
+  }
+</style>
+
+<script>
+(function () {
+  var FRESH_POOL = ['u', 'v', 'w', 't', 's', 'r', 'p', 'q', 'a', 'b', 'c'];
+
+  function V(name, binderId, occId) {
+    return { t: 'var', name: name, binderId: binderId == null ? null : binderId, occId: occId };
+  }
+  function A(fn, arg) { return { t: 'app', fn: fn, arg: arg }; }
+  function L(name, binderId, body) { return { t: 'lam', name: name, binderId: binderId, body: body }; }
+
+  function collectUsed(node, set) {
+    if (node.t === 'var') set.add(node.name);
+    else if (node.t === 'app') { collectUsed(node.fn, set); collectUsed(node.arg, set); }
+    else { set.add(node.name); collectUsed(node.body, set); }
+  }
+
+  function makeSubPuzzle(prompt, x, repl, fv, ast) {
+    var used = new Set([x]);
+    fv.forEach(function (v) { used.add(v); });
+    collectUsed(ast, used);
+    var freshMap = {};
+    var poolIdx = 0;
+    (function assign(node) {
+      if (node.t === 'lam') {
+        while (poolIdx < FRESH_POOL.length && used.has(FRESH_POOL[poolIdx])) poolIdx++;
+        var f = poolIdx < FRESH_POOL.length ? FRESH_POOL[poolIdx++] : 'v' + poolIdx++;
+        freshMap[node.binderId] = f;
+        assign(node.body);
+      } else if (node.t === 'app') {
+        assign(node.fn);
+        assign(node.arg);
+      }
+    })(ast);
+    return {
+      prompt: prompt,
+      x: x,
+      repl: repl,
+      replCompound: repl.indexOf(' ') >= 0,
+      fv: fv,
+      ast: ast,
+      freshMap: freshMap
+    };
+  }
+
+  var subPuzzles = [
+    makeSubPuzzle(
+      '(x y)[x := z]', 'x', 'z', ['z'],
+      A(V('x', null, 0), V('y', null, 1))
+    ),
+    makeSubPuzzle(
+      '(λy. x y)[x := z]', 'x', 'z', ['z'],
+      L('y', 'b0', A(V('x', null, 0), V('y', 'b0', 1)))
+    ),
+    makeSubPuzzle(
+      '((λx. x) x)[x := z]', 'x', 'z', ['z'],
+      A(L('x', 'b0', V('x', 'b0', 0)), V('x', null, 1))
+    ),
+    makeSubPuzzle(
+      '(λy. x y)[x := y z]', 'x', 'y z', ['y', 'z'],
+      L('y', 'b0', A(V('x', null, 0), V('y', 'b0', 1)))
+    ),
+    makeSubPuzzle(
+      '(λy. x (λx. x y))[x := y]', 'x', 'y', ['y'],
+      L('y', 'b0', A(V('x', null, 0), L('x', 'b1', A(V('x', 'b1', 1), V('y', 'b0', 2)))))
+    ),
+    makeSubPuzzle(
+      '(λy. λz. x y z)[x := y z]', 'x', 'y z', ['y', 'z'],
+      L('y', 'b0', L('z', 'b1', A(A(V('x', null, 0), V('y', 'b0', 1)), V('z', 'b1', 2))))
+    ),
+    makeSubPuzzle(
+      '(λy. y (λx. x))[x := y]', 'x', 'y', ['y'],
+      L('y', 'b0', A(V('y', 'b0', 0), L('x', 'b1', V('x', 'b1', 1))))
+    ),
+    makeSubPuzzle(
+      '(λy. (λz. x y) z)[x := z w]', 'x', 'z w', ['z', 'w'],
+      L('y', 'b0', A(L('z', 'b1', A(V('x', null, 0), V('y', 'b0', 1))), V('z', null, 2)))
+    )
+  ];
+
+  function tok(s, click) { return { s: s, click: !!click }; }
+
+  var bugPuzzles = [
+    {
+      prompt: '(λy. x y)[x := y z]',
+      fv: ['y', 'z'],
+      tokens: [tok('λy', true), tok('. ('), tok('y', true), tok(' '), tok('z', true), tok(') '), tok('y', true)],
+      valid: false,
+      bugIdx: [0, 2],
+      correct: 'λw. (y z) w',
+      explain: 'The binder λy captures the free y from y z. Rename λy to a fresh variable first.'
+    },
+    {
+      prompt: '(λy. x y)[x := z w]',
+      fv: ['z', 'w'],
+      tokens: [tok('λy', true), tok('. ('), tok('z', true), tok(' '), tok('w', true), tok(') '), tok('y', true)],
+      valid: true,
+      bugIdx: [],
+      correct: 'λy. (z w) y',
+      explain: 'y is not in FV(z w) = {z, w}, so pushing the substitution under λy causes no capture.'
+    },
+    {
+      prompt: '((λx. x) x)[x := y]',
+      fv: ['y'],
+      tokens: [tok('('), tok('λx', true), tok('. '), tok('y', true), tok(') '), tok('y', true)],
+      valid: false,
+      bugIdx: [1, 3],
+      correct: '(λx. x) y',
+      explain: 'The inner x is bound by λx, so it must not be replaced by y. Only the outer free x becomes y.'
+    },
+    {
+      prompt: '(λy. x y)[x := y z]',
+      fv: ['y', 'z'],
+      tokens: [tok('λw', true), tok('. ('), tok('y', true), tok(' '), tok('z', true), tok(') '), tok('w', true)],
+      valid: true,
+      bugIdx: [],
+      correct: 'λw. (y z) w',
+      explain: 'λy was safely α-renamed to λw (disjoint from FV(y z)), and the free x was replaced with y z.'
+    },
+    {
+      prompt: '(λy. λz. x y z)[x := y z]',
+      fv: ['y', 'z'],
+      tokens: [tok('λu', true), tok('. '), tok('λz', true), tok('. ('), tok('y', true), tok(' '), tok('z', true), tok(') '), tok('u', true), tok(' '), tok('z', true)],
+      valid: false,
+      bugIdx: [2, 6],
+      correct: 'λu. λv. (y z) u v',
+      explain: 'λy was renamed to λu, but the inner λz was left alone and captures the free z from y z.'
+    },
+    {
+      prompt: '(λx. x y)[x := z]',
+      fv: ['z'],
+      tokens: [tok('λx', true), tok('. '), tok('z', true), tok(' '), tok('y', true)],
+      valid: false,
+      bugIdx: [0, 2],
+      correct: 'λx. x y',
+      explain: 'x is bound by λx, so λx. x y has no free occurrence of x and must stay unchanged.'
+    },
+    {
+      prompt: '(x (λy. x y))[x := z]',
+      fv: ['z'],
+      tokens: [tok('z', true), tok(' ('), tok('λy', true), tok('. '), tok('x', true), tok(' '), tok('y', true), tok(')')],
+      valid: false,
+      bugIdx: [4],
+      correct: 'z (λy. z y)',
+      explain: 'The x inside λy. x y is still free (only y is bound by λy), so it should have been replaced by z.'
+    },
+    {
+      prompt: '(λy. y (λx. x))[x := y]',
+      fv: ['y'],
+      tokens: [tok('λy', true), tok('. '), tok('y', true), tok(' ('), tok('λx', true), tok('. '), tok('x', true), tok(')')],
+      valid: true,
+      bugIdx: [],
+      correct: 'λy. y (λx. x)',
+      explain: 'There are no free occurrences of x, so λy does not need renaming and the term stays unchanged.'
+    }
+  ];
+
+  var elRoot = document.getElementById('sub-game');
+  var elSubPanel = document.getElementById('sg-sub-panel');
+  var elBugPanel = document.getElementById('sg-bug-panel');
+  var elPrompt = document.getElementById('sg-prompt');
+  var elFv = document.getElementById('sg-fv');
+  var elTargetX = document.getElementById('sg-target-x');
+  var elSubExpr = document.getElementById('sg-sub-expr');
+  var elSubPreview = document.getElementById('sg-sub-preview');
+  var elBugExpr = document.getElementById('sg-bug-expr');
+  var elBugValid = document.getElementById('sg-bug-valid');
+  var elFeedback = document.getElementById('sg-feedback');
+  var elProgress = document.getElementById('sg-progress');
+  var elFullscreen = document.getElementById('sg-fullscreen');
+
+  var mode = 'sub';
+  var idx = { sub: 0, bug: 0 };
+
+  var subState = { renamed: new Set(), subbed: new Set(), wrongBinders: new Set(), wrongOccs: new Set() };
+  var bugState = { picked: null, pickedValid: false, checkedWrong: false, revealSet: new Set(), revealValid: false };
+
+  function clearFeedback() {
+    elFeedback.className = 'sg-feedback';
+    elFeedback.textContent = '';
+  }
+
+  function showFeedback(kind, msg) {
+    elFeedback.className = 'sg-feedback sg-' + kind;
+    elFeedback.textContent = msg;
+  }
+
+  function resetSubState() {
+    subState = { renamed: new Set(), subbed: new Set(), wrongBinders: new Set(), wrongOccs: new Set() };
+  }
+
+  function resetBugState() {
+    bugState = { picked: null, pickedValid: false, checkedWrong: false, revealSet: new Set(), revealValid: false };
+  }
+
+  function effBinderName(p, binderId) {
+    if (subState.renamed.has(binderId)) return p.freshMap[binderId];
+    return findBinderName(p.ast, binderId);
+  }
+
+  function findBinderName(node, binderId) {
+    if (node.t === 'lam') {
+      if (node.binderId === binderId) return node.name;
+      return findBinderName(node.body, binderId);
+    }
+    if (node.t === 'app') {
+      return findBinderName(node.fn, binderId) || findBinderName(node.arg, binderId);
+    }
+    return null;
+  }
+
+  function formatPreview(p, node, inApp, isRightArg) {
+    if (node.t === 'var') {
+      if (node.name === p.x && subState.subbed.has(node.occId)) {
+        return (p.replCompound && inApp) ? '(' + p.repl + ')' : p.repl;
+      }
+      if (node.binderId !== null && subState.renamed.has(node.binderId)) {
+        return p.freshMap[node.binderId];
+      }
+      return node.name;
+    }
+    if (node.t === 'app') {
+      var left = formatPreview(p, node.fn, true, false);
+      var right = formatPreview(p, node.arg, true, true);
+      var str = left + ' ' + right;
+      return isRightArg ? '(' + str + ')' : str;
+    }
+    var bname = subState.renamed.has(node.binderId) ? p.freshMap[node.binderId] : node.name;
+    var body = formatPreview(p, node.body, false, false);
+    var lamStr = 'λ' + bname + '. ' + body;
+    return inApp ? '(' + lamStr + ')' : lamStr;
+  }
+
+  function renderSubNode(p, node, parent, inApp, isRightArg) {
+    function appendText(s) {
+      parent.appendChild(document.createTextNode(s));
+    }
+    if (node.t === 'var') {
+      var isRenamed = node.binderId !== null && subState.renamed.has(node.binderId);
+      var display = isRenamed ? p.freshMap[node.binderId] : node.name;
+      if (node.name === p.x) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sg-tok sg-target';
+        if (subState.subbed.has(node.occId)) btn.classList.add('sg-is-sub');
+        if (subState.wrongOccs.has(node.occId)) btn.classList.add('sg-wrong');
+        if (isRenamed) btn.classList.add('sg-var-renamed');
+        btn.textContent = display;
+        btn.setAttribute('aria-pressed', subState.subbed.has(node.occId) ? 'true' : 'false');
+        btn.title = node.binderId === null ? 'Toggle substitution for this occurrence' : 'Toggle substitution for this occurrence';
+        btn.addEventListener('click', function () {
+          subState.wrongOccs.delete(node.occId);
+          if (subState.subbed.has(node.occId)) subState.subbed.delete(node.occId);
+          else subState.subbed.add(node.occId);
+          clearFeedback();
+          render();
+        });
+        parent.appendChild(btn);
+      } else {
+        var span = document.createElement('span');
+        span.textContent = display;
+        if (isRenamed) span.className = 'sg-var-renamed';
+        parent.appendChild(span);
+      }
+      return;
+    }
+    if (node.t === 'app') {
+      if (isRightArg) appendText('(');
+      renderSubNode(p, node.fn, parent, true, false);
+      appendText(' ');
+      renderSubNode(p, node.arg, parent, true, true);
+      if (isRightArg) appendText(')');
+      return;
+    }
+    if (inApp) appendText('(');
+    var bRenamed = subState.renamed.has(node.binderId);
+    var bName = bRenamed ? p.freshMap[node.binderId] : node.name;
+    var bBtn = document.createElement('button');
+    bBtn.type = 'button';
+    bBtn.className = 'sg-tok sg-binder';
+    if (bRenamed) bBtn.classList.add('sg-is-renamed');
+    if (subState.wrongBinders.has(node.binderId)) bBtn.classList.add('sg-wrong');
+    bBtn.textContent = 'λ' + bName;
+    bBtn.title = bRenamed ? 'Click to restore λ' + node.name : 'Click to α-rename to λ' + p.freshMap[node.binderId];
+    bBtn.setAttribute('aria-pressed', bRenamed ? 'true' : 'false');
+    bBtn.addEventListener('click', function () {
+      subState.wrongBinders.delete(node.binderId);
+      if (subState.renamed.has(node.binderId)) subState.renamed.delete(node.binderId);
+      else subState.renamed.add(node.binderId);
+      clearFeedback();
+      render();
+    });
+    parent.appendChild(bBtn);
+    appendText('. ');
+    renderSubNode(p, node.body, parent, false, false);
+    if (inApp) appendText(')');
+  }
+
+  function analyzeSub(p) {
+    var missedFree = [];
+    var wrongBound = [];
+    var captures = [];
+    var seenCap = new Set();
+
+    (function walk(node, scope) {
+      if (node.t === 'var') {
+        if (node.name === p.x) {
+          var isFree = node.binderId === null;
+          var selected = subState.subbed.has(node.occId);
+          if (isFree && !selected) missedFree.push(node.occId);
+          if (!isFree && selected) wrongBound.push(node.occId);
+          if (isFree) {
+            scope.forEach(function (b) {
+              var ename = subState.renamed.has(b.binderId) ? p.freshMap[b.binderId] : b.name;
+              if (p.fv.indexOf(ename) >= 0 && !seenCap.has(b.binderId)) {
+                seenCap.add(b.binderId);
+                captures.push({ binderId: b.binderId, name: ename });
+              }
+            });
+          }
+        }
+        return;
+      }
+      if (node.t === 'app') {
+        walk(node.fn, scope);
+        walk(node.arg, scope);
+        return;
+      }
+      walk(node.body, scope.concat([{ binderId: node.binderId, name: node.name }]));
+    })(p.ast, []);
+
+    return { missedFree: missedFree, wrongBound: wrongBound, captures: captures };
+  }
+
+  function renderSub() {
+    var p = subPuzzles[idx.sub];
+    elPrompt.textContent = p.prompt;
+    elFv.textContent = 'FV(' + p.repl + ') = {' + p.fv.join(', ') + '}';
+    elTargetX.textContent = p.x;
+    elSubExpr.innerHTML = '';
+    renderSubNode(p, p.ast, elSubExpr, false, false);
+    elSubPreview.textContent = formatPreview(p, p.ast, false, false);
+    elProgress.textContent = (idx.sub + 1) + ' / ' + subPuzzles.length;
+  }
+
+  function renderBug() {
+    var p = bugPuzzles[idx.bug];
+    elPrompt.textContent = p.prompt;
+    elFv.textContent = 'FV = {' + p.fv.join(', ') + '}';
+    elBugExpr.innerHTML = '';
+    p.tokens.forEach(function (tk, i) {
+      if (!tk.click) {
+        elBugExpr.appendChild(document.createTextNode(tk.s));
+        return;
+      }
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sg-tok sg-bug-tok';
+      if (bugState.picked === i) btn.classList.add('sg-is-picked');
+      if (bugState.checkedWrong && bugState.picked === i) btn.classList.add('sg-wrong');
+      if (bugState.revealSet.has(i)) btn.classList.add('sg-is-answer');
+      btn.textContent = tk.s;
+      btn.setAttribute('aria-pressed', bugState.picked === i ? 'true' : 'false');
+      btn.addEventListener('click', function () {
+        bugState.checkedWrong = false;
+        bugState.revealSet.clear();
+        bugState.revealValid = false;
+        if (bugState.picked === i) bugState.picked = null;
+        else {
+          bugState.picked = i;
+          bugState.pickedValid = false;
+        }
+        clearFeedback();
+        render();
+      });
+      elBugExpr.appendChild(btn);
+    });
+    elBugValid.classList.toggle('sg-selected', bugState.pickedValid || bugState.revealValid);
+    elBugValid.classList.toggle('sg-wrong-btn', bugState.checkedWrong && bugState.pickedValid);
+    elBugValid.setAttribute('aria-pressed', (bugState.pickedValid || bugState.revealValid) ? 'true' : 'false');
+    elProgress.textContent = (idx.bug + 1) + ' / ' + bugPuzzles.length;
+  }
+
+  function render() {
+    elSubPanel.hidden = mode !== 'sub';
+    elBugPanel.hidden = mode !== 'bug';
+    if (mode === 'sub') renderSub();
+    else renderBug();
+  }
+
+  elBugValid.addEventListener('click', function () {
+    bugState.checkedWrong = false;
+    bugState.revealSet.clear();
+    bugState.revealValid = false;
+    bugState.pickedValid = !bugState.pickedValid;
+    if (bugState.pickedValid) bugState.picked = null;
+    clearFeedback();
+    render();
+  });
+
+  elRoot.querySelectorAll('.sg-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      mode = btn.dataset.mode;
+      elRoot.querySelectorAll('.sg-tab').forEach(function (b) {
+        var active = b === btn;
+        b.classList.toggle('sg-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      clearFeedback();
+      render();
+    });
+  });
+
+  document.getElementById('sg-check').addEventListener('click', function () {
+    if (mode === 'sub') {
+      var p = subPuzzles[idx.sub];
+      var res = analyzeSub(p);
+      subState.wrongBinders = new Set(res.captures.map(function (c) { return c.binderId; }));
+      subState.wrongOccs = new Set(res.missedFree.concat(res.wrongBound));
+      render();
+      if (res.captures.length === 0 && res.missedFree.length === 0 && res.wrongBound.length === 0) {
+        showFeedback('ok', 'Correct! Result: ' + formatPreview(p, p.ast, false, false));
+        return;
+      }
+      var parts = [];
+      if (res.captures.length > 0) {
+        var names = res.captures.map(function (c) { return 'λ' + c.name; }).join(', ');
+        parts.push('Variable capture by ' + names + ' — rename ' + (res.captures.length > 1 ? 'them' : 'it') + ' first.');
+      }
+      if (res.wrongBound.length > 0) {
+        parts.push(res.wrongBound.length + ' bound occurrence' + (res.wrongBound.length > 1 ? 's' : '') + ' of ' + p.x + ' should not be replaced.');
+      }
+      if (res.missedFree.length > 0) {
+        parts.push(res.missedFree.length + ' free occurrence' + (res.missedFree.length > 1 ? 's' : '') + ' of ' + p.x + ' still need' + (res.missedFree.length > 1 ? '' : 's') + ' to be replaced.');
+      }
+      showFeedback('err', parts.join(' '));
+    } else {
+      var bp = bugPuzzles[idx.bug];
+      bugState.revealSet.clear();
+      bugState.revealValid = false;
+      if (!bugState.pickedValid && bugState.picked === null) {
+        showFeedback('warn', 'Pick a suspicious token or press "No bug — result is valid" first.');
+        return;
+      }
+      if (bp.valid) {
+        if (bugState.pickedValid) {
+          bugState.checkedWrong = false;
+          render();
+          showFeedback('ok', 'Correct! ' + bp.explain);
+        } else {
+          bugState.checkedWrong = true;
+          render();
+          showFeedback('err', 'That token is fine — the proposed result is actually valid.');
+        }
+      } else {
+        if (bugState.picked !== null && bp.bugIdx.indexOf(bugState.picked) >= 0) {
+          bugState.checkedWrong = false;
+          render();
+          showFeedback('ok', 'Good catch! ' + bp.explain + ' Correct result: ' + bp.correct);
+        } else if (bugState.pickedValid) {
+          bugState.checkedWrong = true;
+          render();
+          showFeedback('err', 'Not quite — there is a bug in the proposed result. Look for capture, replaced bound variables, or missed free occurrences.');
+        } else {
+          bugState.checkedWrong = true;
+          render();
+          showFeedback('err', 'That token is not the source of the bug. Try clicking another one.');
+        }
+      }
+    }
+  });
+
+  document.getElementById('sg-reset').addEventListener('click', function () {
+    if (mode === 'sub') resetSubState();
+    else resetBugState();
+    clearFeedback();
+    render();
+  });
+
+  document.getElementById('sg-reveal').addEventListener('click', function () {
+    if (mode === 'sub') {
+      var p = subPuzzles[idx.sub];
+      resetSubState();
+      (function solve(node, scope) {
+        if (node.t === 'var') {
+          if (node.name === p.x && node.binderId === null) {
+            subState.subbed.add(node.occId);
+            scope.forEach(function (b) {
+              if (p.fv.indexOf(b.name) >= 0) subState.renamed.add(b.binderId);
+            });
+          }
+          return;
+        }
+        if (node.t === 'app') {
+          solve(node.fn, scope);
+          solve(node.arg, scope);
+          return;
+        }
+        solve(node.body, scope.concat([{ binderId: node.binderId, name: node.name }]));
+      })(p.ast, []);
+      render();
+      showFeedback('warn', 'Answer shown: ' + formatPreview(p, p.ast, false, false));
+    } else {
+      var bp = bugPuzzles[idx.bug];
+      resetBugState();
+      if (bp.valid) {
+        bugState.revealValid = true;
+        render();
+        showFeedback('warn', 'Answer shown: Valid. ' + bp.explain);
+      } else {
+        bugState.revealSet = new Set(bp.bugIdx);
+        render();
+        showFeedback('warn', 'Answer shown: ' + bp.explain + ' Correct result: ' + bp.correct);
+      }
+    }
+  });
+
+  function step(delta) {
+    var list = mode === 'sub' ? subPuzzles : bugPuzzles;
+    idx[mode] = (idx[mode] + delta + list.length) % list.length;
+    if (mode === 'sub') resetSubState();
+    else resetBugState();
+    clearFeedback();
+    render();
+  }
+
+  document.getElementById('sg-prev').addEventListener('click', function () { step(-1); });
+  document.getElementById('sg-next').addEventListener('click', function () { step(1); });
+
+  function isFullscreenActive() {
+    return document.fullscreenElement === elRoot || elRoot.classList.contains('sg-fullscreen');
+  }
+
+  function syncFullscreenButton() {
+    var active = isFullscreenActive();
+    elFullscreen.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
+    elFullscreen.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
+  elFullscreen.addEventListener('click', function () {
+    if (document.fullscreenElement === elRoot) {
+      document.exitFullscreen().catch(function () {});
+      return;
+    }
+    if (elRoot.classList.contains('sg-fullscreen')) {
+      elRoot.classList.remove('sg-fullscreen');
+      syncFullscreenButton();
+      return;
+    }
+    if (elRoot.requestFullscreen) {
+      elRoot.requestFullscreen().catch(function () {
+        elRoot.classList.add('sg-fullscreen');
+        syncFullscreenButton();
+      });
+    } else {
+      elRoot.classList.add('sg-fullscreen');
+      syncFullscreenButton();
+    }
+  });
+
+  document.addEventListener('fullscreenchange', syncFullscreenButton);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && elRoot.classList.contains('sg-fullscreen')) {
+      elRoot.classList.remove('sg-fullscreen');
+      syncFullscreenButton();
+      return;
+    }
+    if (e.key === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      var btnTag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      var isSubControl = e.target && (e.target.id === 'sg-check' || e.target.id === 'sg-bug-valid' || e.target.classList.contains('sg-tok'));
+      if (btnTag === 'button' && !isSubControl) return;
+      if (!isFullscreenActive() && !elRoot.contains(document.activeElement)) return;
+      e.preventDefault();
+      var checkBtn = document.getElementById('sg-check');
+      if (elFeedback.classList.contains('sg-ok')) {
+        document.getElementById('sg-next').click();
+      } else {
+        checkBtn.click();
+      }
+      checkBtn.focus({ preventScroll: true });
+      return;
+    }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (!isFullscreenActive() && !elRoot.contains(document.activeElement)) return;
+    e.preventDefault();
+    document.getElementById(e.key === 'ArrowLeft' ? 'sg-prev' : 'sg-next').click();
+  });
+
+  render();
+})();
+</script>
+```
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.4(iii); Nederpelt & Geuvers, Def. 1.6.1 and Ex. 1.6.4).*
+:::
+
+## β-reduction and β-conversion
+
+[Required]{.label .required}
+
+With capture-avoiding substitution in place, we can formalize computation itself. Applying an abstraction $\lambda x.\, M$ to an argument $N$ simplifies to $M[x := N]$. Because that rule has a clear direction—from a function application to its result—we study it first as a directed **reduction** relation, and then as a symmetric **conversion** (equality) relation.
+
+::: {.callout-note title="Definition: β-reduction and β-conversion" icon=false}
+A term of the form $(\lambda x.\, M) N$ is called a **$\beta$-redex** (reducible expression), and $M[x := N]$ is called its **contractum**.
+
+1. **One-step $\beta$-reduction** ($\to_\beta$) is the smallest relation on $\Lambda$ satisfying:
+   - **Basis:**
+     $$\underbrace{(\lambda x.\, M) N}_{\beta\text{-redex}} \;\to_\beta\; \underbrace{M[x := N]}_{\text{contractum}}.$$
+   - **Compatibility:** if $M \to_\beta N$, then
+     $$\underbrace{M L \to_\beta N L}_{\text{left appl}}, \qquad \underbrace{L M \to_\beta L N}_{\text{right appl}}, \qquad \text{and} \qquad \underbrace{\lambda z.\, M \to_\beta \lambda z.\, N}_{\text{abstraction}} \;\text{for every variable } z.$$
+
+2. **Multi-step $\beta$-reduction** ($\twoheadrightarrow_\beta$) is the reflexive-transitive closure of $\to_\beta$ — the smallest relation satisfying:
+   $$\underbrace{M \to_\beta N \Rightarrow M \twoheadrightarrow_\beta N}_{\text{one step}}, \qquad \underbrace{M \twoheadrightarrow_\beta M}_{\text{reflexivity}}, \qquad \text{and} \qquad \underbrace{L \twoheadrightarrow_\beta M,\; M \twoheadrightarrow_\beta N \Rightarrow L \twoheadrightarrow_\beta N}_{\text{transitivity}}.$$
+   *Equivalently, $M \twoheadrightarrow_\beta N$ iff $M \equiv M_0 \to_\beta M_1 \to_\beta \cdots \to_\beta M_n \equiv N$ for some $n \ge 0$.*
+
+3. **$\beta$-conversion** ($=_\beta$) is the equivalence closure of $\to_\beta$ — the smallest relation satisfying:
+   $$\begin{gathered}
+   \underbrace{M \to_\beta N \Rightarrow M =_\beta N}_{\text{one step}}, \qquad \underbrace{M =_\beta M}_{\text{reflexivity}}, \\[6pt]
+   \underbrace{M =_\beta N \Rightarrow N =_\beta M}_{\text{symmetry}}, \qquad \text{and} \qquad \underbrace{L =_\beta M,\; M =_\beta N \Rightarrow L =_\beta N}_{\text{transitivity}}.
+   \end{gathered}$$
+
+*Source: Barendregt & Barendsen, Def. 2.7, Ex. 2.10, and Def. 4.1–4.2; Nederpelt & Geuvers, Def. 1.8.1, Def. 1.8.3, and Def. 1.8.5.*
+:::
+
+*Do you see similarities with $\alpha$-equivalence?*
+
+Notice that compatibility allows us to reduce a redex anywhere inside a term, even underneath a $\lambda$. By convention we name four frequently used combinators:
+
+$$\begin{aligned}
+I &\equiv \lambda x.\, x, \\
+K &\equiv \lambda u v.\, u, \\
+K_* &\equiv \lambda u v.\, v, \\
+S &\equiv \lambda f g z.\, f z (g z).
+\end{aligned}$$
+
+::: {.callout-tip title="Worked example" icon=false}
+**Problem.** Show step by step that $S K K x \twoheadrightarrow_\beta x$.
+
+**Solution.** Expand $S \equiv \lambda f g z.\, f z (g z)$ and apply one $\beta$-reduction step at a time (the substituted variable is noted on the right):
+$$\begin{aligned}
+S K K x
+&\equiv (\lambda f.\, \lambda g.\, \lambda z.\, f z (g z))\, K\, K\, x \\
+&\to_\beta (\lambda g.\, \lambda z.\, K z (g z))\, K\, x && \text{(substitute } f := K\text{)} \\
+&\to_\beta (\lambda z.\, K z (K z))\, x && \text{(substitute } g := K\text{)} \\
+&\to_\beta K x (K x) && \text{(substitute } z := x\text{)} \\
+&\equiv (\lambda u.\, \lambda v.\, u)\, x\, (K x) && \text{(expand outer } K\text{)} \\
+&\to_\beta (\lambda v.\, x)\, (K x) && \text{(substitute } u := x\text{)} \\
+&\to_\beta x && \text{(substitute } v := K x\text{)}.
+\end{aligned}$$
+Hence $S K K x \twoheadrightarrow_\beta x$ (in five one-step reductions), so $S K K$ behaves just like the identity combinator $I$ when applied to any term $x$.
+
+*Source: Adapted from Barendregt & Barendsen, Ex. 2.10 and Exercise 2.7(ii).*
+:::
+
+::: {.callout-caution title="Try it" icon=false}
+```{=html}
+<div id="beta-game" class="bg-root">
+  <div class="bg-header">
+    <p class="bg-hint" id="bg-hint">Step 1: click the <code>λ</code> of an abstraction <code>(λx. M)</code>, then click the argument <code>N</code> it is applied to.</p>
+    <div class="bg-meta">
+      <span class="bg-steps" id="bg-steps">β-steps: 0</span>
+      <span class="bg-progress" id="bg-progress"></span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="bg-fullscreen" title="Toggle fullscreen">Fullscreen</button>
+    </div>
+  </div>
+
+  <div class="bg-expr-box" id="bg-expr" aria-label="λ-term with clickable subterms"></div>
+
+  <div class="bg-rules" id="bg-rules" hidden>
+    <span class="bg-rules-label">Apply substitution rule to the highlighted term:</span>
+    <div class="bg-rules-btns">
+      <button type="button" class="btn btn-sm btn-outline-primary bg-rule-btn" data-rule="var" title="Shortcut: 1">1. Variable</button>
+      <button type="button" class="btn btn-sm btn-outline-primary bg-rule-btn" data-rule="app" title="Shortcut: 2">2. Application</button>
+      <button type="button" class="btn btn-sm btn-outline-primary bg-rule-btn" data-rule="lam" title="Shortcut: 3">3. Abstraction</button>
+    </div>
+  </div>
+
+  <div class="bg-actions">
+    <button type="button" class="btn btn-sm btn-primary" id="bg-check" title="Check / Next (Enter)">Done (no redexes)</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="bg-undo" disabled>Undo</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="bg-reset">Reset</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="bg-reveal">Show answer</button>
+    <span class="bg-spacer"></span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="bg-prev" title="Previous (←)">← Prev</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="bg-next" title="Next (→)">Next →</button>
+  </div>
+
+  <div id="bg-feedback" class="bg-feedback" aria-live="polite"></div>
+
+  <div class="bg-trace-wrap" id="bg-trace-wrap" hidden>
+    <div class="bg-trace-title">Reduction trace</div>
+    <ol class="bg-trace" id="bg-trace"></ol>
+  </div>
+</div>
+
+<style>
+  #beta-game {
+    --bg-bg: var(--bs-tertiary-bg, #f6f8fa);
+    --bg-border: var(--bs-border-color, #d0d7de);
+    --bg-text: var(--bs-body-color, #1f2328);
+    --bg-accent: var(--bs-primary, #0d6efd);
+    --bg-accent-bg: rgba(13, 110, 253, 0.14);
+    --bg-arg: #b45309;
+    --bg-arg-bg: rgba(245, 158, 11, 0.18);
+    --bg-sub: #6f42c1;
+    --bg-sub-bg: rgba(111, 66, 193, 0.14);
+    --bg-ok: var(--bs-success, #198754);
+    --bg-err: var(--bs-danger, #dc3545);
+    --bg-warn: var(--bs-warning-text-emphasis, #997404);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.9rem;
+    color: var(--bg-text);
+  }
+  [data-bs-theme="dark"] #beta-game {
+    --bg-accent-bg: rgba(110, 168, 254, 0.2);
+    --bg-arg: #fbbf24;
+    --bg-arg-bg: rgba(251, 191, 36, 0.2);
+    --bg-sub: #c29ffa;
+    --bg-sub-bg: rgba(194, 159, 250, 0.2);
+  }
+  #beta-game .bg-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  #beta-game .bg-hint {
+    margin: 0;
+    font-size: 0.9rem;
+    flex: 1 1 16rem;
+  }
+  #beta-game .bg-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-left: auto;
+  }
+  #beta-game .bg-steps,
+  #beta-game .bg-progress {
+    font-size: 0.85rem;
+    opacity: 0.8;
+    white-space: nowrap;
+  }
+  #beta-game .bg-expr-box {
+    background: var(--bg-bg);
+    border: 1px solid var(--bg-border);
+    border-radius: 0.5rem;
+    padding: 0.9rem 1.05rem;
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 1.15rem;
+    line-height: 1.85;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #beta-game .bg-tok {
+    display: inline-flex;
+    align-items: baseline;
+    padding: 0.04rem 0.28rem;
+    margin: 0 0.03rem;
+    border-radius: 0.3rem;
+    border: 1.5px dashed var(--bg-border);
+    background: var(--bs-body-bg, #fff);
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+    transition: border-color 0.12s, background-color 0.12s;
+  }
+  #beta-game .bg-tok:hover {
+    border-color: var(--bg-accent);
+  }
+  #beta-game .bg-paren {
+    padding: 0.04rem 0.2rem;
+    font-weight: 600;
+  }
+  #beta-game .bg-tok.bg-selected {
+    border-style: solid;
+    border-color: var(--bg-accent);
+    background: var(--bg-accent-bg);
+    color: var(--bg-accent);
+  }
+  #beta-game .bg-tok.bg-selected-arg {
+    border-style: solid;
+    border-color: var(--bg-arg);
+    background: var(--bg-arg-bg);
+    color: var(--bg-arg);
+  }
+  #beta-game .bg-tok.bg-wrong {
+    border-style: solid;
+    border-color: var(--bg-err);
+    color: var(--bg-err);
+    box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.25);
+  }
+  #beta-game .bg-sel-fn {
+    background: var(--bg-accent-bg);
+    border-radius: 0.32rem;
+    padding: 0.08rem 0.14rem;
+    box-shadow: inset 0 0 0 1px var(--bg-accent);
+  }
+  #beta-game .bg-sel-arg {
+    background: var(--bg-arg-bg);
+    border-radius: 0.32rem;
+    padding: 0.08rem 0.14rem;
+    box-shadow: inset 0 0 0 1px var(--bg-arg);
+  }
+  #beta-game .bg-active-sub {
+    background: var(--bg-sub-bg);
+    border: 1.5px solid var(--bg-sub);
+    border-radius: 0.35rem;
+    padding: 0.08rem 0.26rem;
+    color: var(--bg-sub);
+  }
+  #beta-game .bg-sub-pending {
+    opacity: 0.78;
+  }
+  #beta-game .bg-rules {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--bg-sub);
+    background: var(--bg-sub-bg);
+    border-radius: 0.45rem;
+  }
+  #beta-game .bg-rules-label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--bg-sub);
+  }
+  #beta-game .bg-rules-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  #beta-game .bg-rule-btn.bg-rule-selected {
+    background: var(--bg-sub);
+    border-color: var(--bg-sub);
+    color: #fff;
+  }
+  [data-bs-theme="dark"] #beta-game .bg-rule-btn.bg-rule-selected {
+    color: #1f1235;
+    font-weight: 600;
+  }
+  #beta-game .bg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  #beta-game .bg-spacer {
+    flex: 1 1 auto;
+  }
+  #beta-game .bg-feedback {
+    min-height: 1.4rem;
+    font-size: 0.92rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.375rem;
+    display: none;
+  }
+  #beta-game .bg-feedback.bg-ok {
+    display: block;
+    border: 1px solid var(--bg-ok);
+    color: var(--bg-ok);
+  }
+  #beta-game .bg-feedback.bg-warn {
+    display: block;
+    border: 1px solid var(--bg-warn);
+    color: var(--bg-warn);
+  }
+  #beta-game .bg-feedback.bg-err {
+    display: block;
+    border: 1px solid var(--bg-err);
+    color: var(--bg-err);
+  }
+  #beta-game .bg-trace-wrap {
+    border: 1px solid var(--bg-border);
+    border-radius: 0.5rem;
+    padding: 0.6rem 0.85rem;
+    background: var(--bg-bg);
+  }
+  #beta-game .bg-trace-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.72;
+    margin-bottom: 0.35rem;
+  }
+  #beta-game .bg-trace {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.95rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+  }
+  #beta-game .bg-trace li {
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  #beta-game .bg-arrow {
+    opacity: 0.65;
+    margin-right: 0.35rem;
+  }
+  #beta-game .bg-trace-note {
+    font-family: var(--bs-body-font-family, system-ui, sans-serif);
+    font-size: 0.82rem;
+    opacity: 0.72;
+    margin-left: 0.55rem;
+  }
+  #beta-game:fullscreen,
+  #beta-game.bg-fullscreen {
+    background: var(--bs-body-bg, #fff);
+    padding: 2rem clamp(1rem, 6vw, 4rem);
+    overflow-y: auto;
+    justify-content: center;
+    gap: 1rem;
+  }
+  #beta-game.bg-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+  }
+  #beta-game:fullscreen .bg-expr-box,
+  #beta-game.bg-fullscreen .bg-expr-box {
+    font-size: 1.4rem;
+    padding: 1.25rem 1.4rem;
+  }
+</style>
+
+<script>
+(function () {
+  var FRESH_POOL = ['u', 'v', 'w', 't', 's', 'r', 'p', 'q', 'a', 'b', 'c', 'x', 'y', 'z'];
+
+  function tokenize(src) {
+    var out = [];
+    var i = 0;
+    while (i < src.length) {
+      var ch = src[i];
+      if (/\s/.test(ch)) { i++; continue; }
+      if (ch === '(' || ch === ')' || ch === '.' || ch === 'λ' || ch === '\\') {
+        out.push(ch === '\\' ? 'λ' : ch);
+        i++;
+        continue;
+      }
+      if (/[a-zA-Z]/.test(ch)) {
+        var j = i + 1;
+        while (j < src.length && /[0-9]/.test(src[j])) j++;
+        out.push(src.slice(i, j));
+        i = j;
+        continue;
+      }
+      throw new Error('Unexpected character: ' + ch);
+    }
+    return out;
+  }
+
+  function parseTerm(src) {
+    var toks = tokenize(src);
+    var pos = 0;
+    function peek() { return toks[pos]; }
+    function eat() { return toks[pos++]; }
+
+    function parseExpr() {
+      var items = [];
+      while (pos < toks.length && peek() !== ')') {
+        if (peek() === 'λ') {
+          eat();
+          var binders = [];
+          while (pos < toks.length && peek() !== '.' && peek() !== ')' && peek() !== 'λ') {
+            binders.push(eat());
+          }
+          if (peek() === '.') eat();
+          var body = parseExpr();
+          for (var k = binders.length - 1; k >= 0; k--) {
+            body = { t: 'lam', name: binders[k], body: body };
+          }
+          items.push(body);
+          break;
+        }
+        items.push(parseAtom());
+      }
+      if (items.length === 0) throw new Error('Empty expression');
+      var acc = items[0];
+      for (var i = 1; i < items.length; i++) {
+        acc = { t: 'app', fn: acc, arg: items[i] };
+      }
+      return acc;
+    }
+
+    function parseAtom() {
+      var tok = peek();
+      if (tok === '(') {
+        eat();
+        var inner = parseExpr();
+        if (eat() !== ')') throw new Error('Missing )');
+        return inner;
+      }
+      return { t: 'var', name: eat() };
+    }
+
+    var ast = parseExpr();
+    if (pos !== toks.length) throw new Error('Trailing token: ' + toks[pos]);
+    return ast;
+  }
+
+  function clone(node) {
+    if (node.t === 'var') return { t: 'var', name: node.name };
+    if (node.t === 'app') return { t: 'app', fn: clone(node.fn), arg: clone(node.arg) };
+    return { t: 'lam', name: node.name, body: clone(node.body) };
+  }
+
+  function astEqual(a, b) {
+    if (a.t !== b.t) return false;
+    if (a.t === 'var') return a.name === b.name;
+    if (a.t === 'app') return astEqual(a.fn, b.fn) && astEqual(a.arg, b.arg);
+    return a.name === b.name && astEqual(a.body, b.body);
+  }
+
+  function freeVars(node, bound, set) {
+    bound = bound || new Set();
+    set = set || new Set();
+    if (node.t === 'var') {
+      if (!bound.has(node.name)) set.add(node.name);
+      return set;
+    }
+    if (node.t === 'app') {
+      freeVars(node.fn, bound, set);
+      freeVars(node.arg, bound, set);
+      return set;
+    }
+    var next = new Set(bound);
+    next.add(node.name);
+    freeVars(node.body, next, set);
+    return set;
+  }
+
+  function allVars(node, set) {
+    set = set || new Set();
+    if (node.t === 'var') set.add(node.name);
+    else if (node.t === 'app') { allVars(node.fn, set); allVars(node.arg, set); }
+    else { set.add(node.name); allVars(node.body, set); }
+    return set;
+  }
+
+  function pickFresh(avoid) {
+    for (var i = 0; i < FRESH_POOL.length; i++) {
+      if (!avoid.has(FRESH_POOL[i])) return FRESH_POOL[i];
+    }
+    var n = 1;
+    while (avoid.has('v' + n)) n++;
+    return 'v' + n;
+  }
+
+  function subst(node, x, repl) {
+    if (node.t === 'var') return node.name === x ? clone(repl) : clone(node);
+    if (node.t === 'app') return { t: 'app', fn: subst(node.fn, x, repl), arg: subst(node.arg, x, repl) };
+    if (node.name === x) return clone(node);
+    var fvR = freeVars(repl);
+    var fvB = freeVars(node.body);
+    if (fvR.has(node.name) && fvB.has(x)) {
+      var avoid = allVars(node.body);
+      fvR.forEach(function (v) { avoid.add(v); });
+      avoid.add(x);
+      var fresh = pickFresh(avoid);
+      var renamedBody = subst(node.body, node.name, { t: 'var', name: fresh });
+      return { t: 'lam', name: fresh, body: subst(renamedBody, x, repl) };
+    }
+    return { t: 'lam', name: node.name, body: subst(node.body, x, repl) };
+  }
+
+  function format(node) {
+    if (node.t === 'var') return node.name;
+    if (node.t === 'app') {
+      var fnS = (node.fn.t === 'lam' || node.fn.t === 'sub') ? '(' + format(node.fn) + ')' : format(node.fn);
+      var argS = (node.arg.t === 'app' || node.arg.t === 'lam' || node.arg.t === 'sub') ? '(' + format(node.arg) + ')' : format(node.arg);
+      return fnS + ' ' + argS;
+    }
+    if (node.t === 'sub') {
+      var bS = (node.body.t === 'app' || node.body.t === 'lam' || node.body.t === 'sub') ? '(' + format(node.body) + ')' : format(node.body);
+      return bS + '[' + node.x + ' := ' + format(node.arg) + ']';
+    }
+    return 'λ' + node.name + '. ' + format(node.body);
+  }
+
+  function countRedexes(node) {
+    if (node.t === 'var') return 0;
+    if (node.t === 'lam') return countRedexes(node.body);
+    if (node.t === 'sub') return countRedexes(node.body) + countRedexes(node.arg);
+    var self = node.fn.t === 'lam' ? 1 : 0;
+    return self + countRedexes(node.fn) + countRedexes(node.arg);
+  }
+
+  function getNodeAt(node, path) {
+    if (path === '') return node;
+    var dir = path[0];
+    var rest = path.slice(1);
+    if (dir === 'f' && node.t === 'app') return getNodeAt(node.fn, rest);
+    if (dir === 'a' && node.t === 'app') return getNodeAt(node.arg, rest);
+    if (dir === 'b' && node.t === 'lam') return getNodeAt(node.body, rest);
+    return null;
+  }
+
+  function replaceAt(node, path, replacement) {
+    if (path === '') return replacement;
+    var dir = path[0];
+    var rest = path.slice(1);
+    if (dir === 'f' && node.t === 'app') return { t: 'app', fn: replaceAt(node.fn, rest, replacement), arg: cloneFull(node.arg) };
+    if (dir === 'a' && node.t === 'app') return { t: 'app', fn: cloneFull(node.fn), arg: replaceAt(node.arg, rest, replacement) };
+    if (dir === 'b' && node.t === 'lam') return { t: 'lam', name: node.name, body: replaceAt(node.body, rest, replacement) };
+    throw new Error('Invalid path: ' + path);
+  }
+
+  function findLeftmostSub(node, path) {
+    if (node.t === 'sub') return { node: node, path: path };
+    if (node.t === 'var') return null;
+    if (node.t === 'lam') return findLeftmostSub(node.body, path + 'b');
+    var left = findLeftmostSub(node.fn, path + 'f');
+    if (left !== null) return left;
+    return findLeftmostSub(node.arg, path + 'a');
+  }
+
+  function cloneFull(node) {
+    if (node.t === 'var') return { t: 'var', name: node.name };
+    if (node.t === 'app') return { t: 'app', fn: cloneFull(node.fn), arg: cloneFull(node.arg) };
+    if (node.t === 'lam') return { t: 'lam', name: node.name, body: cloneFull(node.body) };
+    return { t: 'sub', body: cloneFull(node.body), x: node.x, arg: cloneFull(node.arg) };
+  }
+
+  function applySubStep(subNode, rule) {
+    var body = subNode.body;
+    if (body.t !== rule) {
+      var kindName = body.t === 'var' ? ('the variable ' + body.name)
+        : body.t === 'app' ? 'an application'
+        : 'an abstraction';
+      var ruleName = rule === 'var' ? 'Variable' : rule === 'app' ? 'Application' : 'Abstraction';
+      return {
+        ok: false,
+        msg: 'Wrong rule: ' + ruleName + ' does not apply — the highlighted term is ' + kindName + '.'
+      };
+    }
+    if (rule === 'var') {
+      if (body.name === subNode.x) {
+        return {
+          ok: true,
+          ast: cloneFull(subNode.arg),
+          msg: 'Variable rule: ' + body.name + ' matches ' + subNode.x + ', replaced with ' + format(subNode.arg) + '.'
+        };
+      }
+      return {
+        ok: true,
+        ast: cloneFull(body),
+        msg: 'Variable rule: ' + body.name + ' ≠ ' + subNode.x + ', left unchanged.'
+      };
+    }
+    if (rule === 'app') {
+      return {
+        ok: true,
+        ast: {
+          t: 'app',
+          fn: { t: 'sub', body: cloneFull(body.fn), x: subNode.x, arg: cloneFull(subNode.arg) },
+          arg: { t: 'sub', body: cloneFull(body.arg), x: subNode.x, arg: cloneFull(subNode.arg) }
+        },
+        msg: 'Application rule: pushed [' + subNode.x + ' := ' + format(subNode.arg) + '] into both parts.'
+      };
+    }
+    if (body.name === subNode.x) {
+      return {
+        ok: true,
+        ast: cloneFull(body),
+        msg: 'Abstraction rule: λ' + body.name + ' binds ' + subNode.x + ', so nothing inside is substituted.'
+      };
+    }
+    var fvR = freeVars(subNode.arg);
+    var fvB = freeVars(body.body);
+    if (fvR.has(body.name) && fvB.has(subNode.x)) {
+      var avoid = allVars(body.body);
+      fvR.forEach(function (v) { avoid.add(v); });
+      avoid.add(subNode.x);
+      var fresh = pickFresh(avoid);
+      var renamed = subst(body.body, body.name, { t: 'var', name: fresh });
+      return {
+        ok: true,
+        ast: {
+          t: 'lam',
+          name: fresh,
+          body: { t: 'sub', body: renamed, x: subNode.x, arg: cloneFull(subNode.arg) }
+        },
+        msg: 'Abstraction rule: α-renamed λ' + body.name + ' → λ' + fresh + ' to avoid capturing free ' + body.name + '.'
+      };
+    }
+    return {
+      ok: true,
+      ast: {
+        t: 'lam',
+        name: body.name,
+        body: { t: 'sub', body: cloneFull(body.body), x: subNode.x, arg: cloneFull(subNode.arg) }
+      },
+      msg: 'Abstraction rule: pushed substitution under λ' + body.name + ' (no capture).'
+    };
+  }
+
+  function contractAtApp(node, appPath) {
+    if (appPath === '') {
+      if (node.t === 'app' && node.fn.t === 'lam') {
+        var note = 'substitute ' + node.fn.name + ' := ' + format(node.arg);
+        var next = subst(node.fn.body, node.fn.name, node.arg);
+        return { ast: next, note: note };
+      }
+      throw new Error('Not a redex at path');
+    }
+    var dir = appPath[0];
+    var rest = appPath.slice(1);
+    if (dir === 'f' && node.t === 'app') {
+      var rf = contractAtApp(node.fn, rest);
+      return { ast: { t: 'app', fn: rf.ast, arg: clone(node.arg) }, note: rf.note };
+    }
+    if (dir === 'a' && node.t === 'app') {
+      var ra = contractAtApp(node.arg, rest);
+      return { ast: { t: 'app', fn: clone(node.fn), arg: ra.ast }, note: ra.note };
+    }
+    if (dir === 'b' && node.t === 'lam') {
+      var rb = contractAtApp(node.body, rest);
+      return { ast: { t: 'lam', name: node.name, body: rb.ast }, note: rb.note };
+    }
+    throw new Error('Invalid path');
+  }
+
+  function findLeftmostOutermost(node, path) {
+    if (node.t === 'var') return null;
+    if (node.t === 'lam') return findLeftmostOutermost(node.body, path + 'b');
+    if (node.fn.t === 'lam') return path;
+    var left = findLeftmostOutermost(node.fn, path + 'f');
+    if (left !== null) return left;
+    return findLeftmostOutermost(node.arg, path + 'a');
+  }
+
+  var puzzles = [
+    '(λx. x) y',
+    'λx. x y',
+    '(λx. x y) z',
+    '(λx. λy. x) a b',
+    'x (λy. (λz. z) y)',
+    '(λx. λy. x y) y',
+    '(λx. x x) ((λy. y) z)',
+    '(λu. λv. u) y ((λx. x x) (λx. x x))'
+  ];
+
+  var elRoot = document.getElementById('beta-game');
+  var elHint = document.getElementById('bg-hint');
+  var elExpr = document.getElementById('bg-expr');
+  var elRules = document.getElementById('bg-rules');
+  var elSteps = document.getElementById('bg-steps');
+  var elProgress = document.getElementById('bg-progress');
+  var elCheck = document.getElementById('bg-check');
+  var elUndo = document.getElementById('bg-undo');
+  var elFeedback = document.getElementById('bg-feedback');
+  var elTraceWrap = document.getElementById('bg-trace-wrap');
+  var elTrace = document.getElementById('bg-trace');
+  var elFullscreen = document.getElementById('bg-fullscreen');
+
+  var idx = 0;
+  var curAst = parseTerm(puzzles[0]);
+  var history = [];
+  var trace = [];
+  var betaSteps = 0;
+  var preBetaAst = null;
+  var activeNote = '';
+  var selFnPath = null;
+  var selArgPath = null;
+  var selRule = null;
+  var levelSolved = false;
+  var wrongPaths = new Set();
+
+  function setFeedback(kind, msg) {
+    elFeedback.className = 'bg-feedback' + (kind ? ' bg-' + kind : '');
+    elFeedback.textContent = msg || '';
+  }
+
+  function snapshot() {
+    return {
+      ast: cloneFull(curAst),
+      traceLen: trace.length,
+      betaSteps: betaSteps,
+      preBetaAst: preBetaAst ? cloneFull(preBetaAst) : null,
+      activeNote: activeNote
+    };
+  }
+
+  function loadPuzzle(i) {
+    idx = (i + puzzles.length) % puzzles.length;
+    curAst = parseTerm(puzzles[idx]);
+    history = [];
+    trace = [{ expr: format(curAst), note: '' }];
+    betaSteps = 0;
+    preBetaAst = null;
+    activeNote = '';
+    selFnPath = null;
+    selArgPath = null;
+    selRule = null;
+    levelSolved = false;
+    wrongPaths.clear();
+    setFeedback('', '');
+    render();
+  }
+
+  function handleSelect(path, nodeType) {
+    if (findLeftmostSub(curAst, '') !== null) return;
+    wrongPaths.clear();
+    levelSolved = false;
+    if (selFnPath === null) {
+      if (nodeType !== 'lam') {
+        wrongPaths.add(path);
+        setFeedback('err', 'First click the λ of the abstraction (λx. M), or press Done if no redexes remain.');
+        render();
+        elCheck.focus({ preventScroll: true });
+        return;
+      }
+      selFnPath = path;
+      selArgPath = null;
+      setFeedback('', '');
+      render();
+      elCheck.focus({ preventScroll: true });
+      return;
+    }
+    if (path === selFnPath) {
+      selFnPath = null;
+      selArgPath = null;
+      setFeedback('', '');
+      render();
+      elCheck.focus({ preventScroll: true });
+      return;
+    }
+    if (path === selArgPath) {
+      selArgPath = null;
+      setFeedback('', '');
+      render();
+      elCheck.focus({ preventScroll: true });
+      return;
+    }
+    selArgPath = path;
+    setFeedback('', '');
+    render();
+    elCheck.focus({ preventScroll: true });
+  }
+
+  function renderInert(node, parent) {
+    if (node.t === 'var') {
+      parent.appendChild(document.createTextNode(node.name));
+      return;
+    }
+    if (node.t === 'app') {
+      if (node.fn.t === 'lam' || node.fn.t === 'sub') parent.appendChild(document.createTextNode('('));
+      renderInert(node.fn, parent);
+      if (node.fn.t === 'lam' || node.fn.t === 'sub') parent.appendChild(document.createTextNode(')'));
+      parent.appendChild(document.createTextNode(' '));
+      var wrapArg = node.arg.t === 'app' || node.arg.t === 'lam' || node.arg.t === 'sub';
+      if (wrapArg) parent.appendChild(document.createTextNode('('));
+      renderInert(node.arg, parent);
+      if (wrapArg) parent.appendChild(document.createTextNode(')'));
+      return;
+    }
+    if (node.t === 'sub') {
+      var wrapB = node.body.t === 'app' || node.body.t === 'lam' || node.body.t === 'sub';
+      if (wrapB) parent.appendChild(document.createTextNode('('));
+      renderInert(node.body, parent);
+      if (wrapB) parent.appendChild(document.createTextNode(')'));
+      parent.appendChild(document.createTextNode('[' + node.x + ' := '));
+      renderInert(node.arg, parent);
+      parent.appendChild(document.createTextNode(']'));
+      return;
+    }
+    parent.appendChild(document.createTextNode('λ' + node.name + '. '));
+    renderInert(node.body, parent);
+  }
+
+  function renderNode(node, path, parent, activeSubPath) {
+    if (activeSubPath !== null) {
+      if (node.t === 'sub') {
+        var wrap = document.createElement('span');
+        wrap.className = path === activeSubPath ? 'bg-active-sub' : 'bg-sub-pending';
+        renderInert(node, wrap);
+        parent.appendChild(wrap);
+        return;
+      }
+      if (node.t === 'var') {
+        parent.appendChild(document.createTextNode(node.name));
+        return;
+      }
+      if (node.t === 'app') {
+        if (node.fn.t === 'lam' || node.fn.t === 'sub') parent.appendChild(document.createTextNode('('));
+        renderNode(node.fn, path + 'f', parent, activeSubPath);
+        if (node.fn.t === 'lam' || node.fn.t === 'sub') parent.appendChild(document.createTextNode(')'));
+        parent.appendChild(document.createTextNode(' '));
+        var wArg = node.arg.t === 'app' || node.arg.t === 'lam' || node.arg.t === 'sub';
+        if (wArg) parent.appendChild(document.createTextNode('('));
+        renderNode(node.arg, path + 'a', parent, activeSubPath);
+        if (wArg) parent.appendChild(document.createTextNode(')'));
+        return;
+      }
+      parent.appendChild(document.createTextNode('λ' + node.name + '. '));
+      renderNode(node.body, path + 'b', parent, activeSubPath);
+      return;
+    }
+
+    if (node.t === 'var') {
+      var vBtn = document.createElement('button');
+      vBtn.type = 'button';
+      vBtn.className = 'bg-tok bg-var';
+      if (selArgPath === path) vBtn.classList.add('bg-selected-arg');
+      if (wrongPaths.has(path)) vBtn.classList.add('bg-wrong');
+      vBtn.textContent = node.name;
+      vBtn.title = selFnPath === null ? 'First click a λ abstraction' : (selArgPath === path ? 'Deselect argument' : ('Select ' + node.name + ' as argument'));
+      vBtn.addEventListener('click', function () { handleSelect(path, 'var'); });
+      parent.appendChild(vBtn);
+      return;
+    }
+    if (node.t === 'app') {
+      if (node.fn.t === 'lam') parent.appendChild(document.createTextNode('('));
+      renderNode(node.fn, path + 'f', parent, null);
+      if (node.fn.t === 'lam') parent.appendChild(document.createTextNode(')'));
+      parent.appendChild(document.createTextNode(' '));
+      if (node.arg.t === 'app') {
+        var argWrap = parent;
+        if (selArgPath === path + 'a') {
+          var aHl = document.createElement('span');
+          aHl.className = 'bg-sel-arg';
+          parent.appendChild(aHl);
+          argWrap = aHl;
+        }
+        var pBtn = document.createElement('button');
+        pBtn.type = 'button';
+        pBtn.className = 'bg-tok bg-paren';
+        if (selArgPath === path + 'a') pBtn.classList.add('bg-selected-arg');
+        if (wrongPaths.has(path + 'a')) pBtn.classList.add('bg-wrong');
+        pBtn.textContent = '(';
+        pBtn.title = selArgPath === path + 'a' ? 'Deselect argument' : ('Select (' + format(node.arg) + ') as argument');
+        pBtn.addEventListener('click', function () { handleSelect(path + 'a', 'app'); });
+        argWrap.appendChild(pBtn);
+        renderNode(node.arg, path + 'a', argWrap, null);
+        argWrap.appendChild(document.createTextNode(')'));
+      } else if (node.arg.t === 'lam') {
+        parent.appendChild(document.createTextNode('('));
+        renderNode(node.arg, path + 'a', parent, null);
+        parent.appendChild(document.createTextNode(')'));
+      } else {
+        renderNode(node.arg, path + 'a', parent, null);
+      }
+      return;
+    }
+    var container = parent;
+    if (selFnPath === path) {
+      var hl = document.createElement('span');
+      hl.className = 'bg-sel-fn';
+      parent.appendChild(hl);
+      container = hl;
+    } else if (selArgPath === path) {
+      var hlArg = document.createElement('span');
+      hlArg.className = 'bg-sel-arg';
+      parent.appendChild(hlArg);
+      container = hlArg;
+    }
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'bg-tok bg-lam';
+    if (selFnPath === path) btn.classList.add('bg-selected');
+    if (selArgPath === path) btn.classList.add('bg-selected-arg');
+    if (wrongPaths.has(path)) btn.classList.add('bg-wrong');
+    btn.textContent = 'λ' + node.name;
+    btn.title = selFnPath === null ? ('Select abstraction λ' + node.name) : (selFnPath === path ? 'Deselect abstraction' : (selArgPath === path ? 'Deselect argument' : ('Select (λ' + node.name + '. ...) as argument')));
+    btn.addEventListener('click', function () { handleSelect(path, 'lam'); });
+    container.appendChild(btn);
+    container.appendChild(document.createTextNode('. '));
+    renderNode(node.body, path + 'b', container, null);
+  }
+
+  function selectRule(rule, toggle) {
+    if (findLeftmostSub(curAst, '') === null) return;
+    if (toggle && selRule === rule) selRule = null;
+    else selRule = rule;
+    setFeedback('', '');
+    render();
+    elCheck.focus({ preventScroll: true });
+  }
+
+  function applyRule(rule) {
+    var active = findLeftmostSub(curAst, '');
+    if (active === null) return;
+    var res = applySubStep(active.node, rule);
+    if (!res.ok) {
+      setFeedback('err', res.msg);
+      return;
+    }
+    history.push(snapshot());
+    curAst = replaceAt(curAst, active.path, res.ast);
+    selRule = null;
+    if (findLeftmostSub(curAst, '') === null) {
+      var looped = preBetaAst !== null && astEqual(preBetaAst, curAst);
+      betaSteps++;
+      trace.push({ expr: format(curAst), note: activeNote + (looped ? ', loops!' : '') });
+      preBetaAst = null;
+      activeNote = '';
+      if (looped) {
+        setFeedback('warn', 'Substitution finished, but this redex reduced to itself (an infinite loop!). Try another redex.');
+      } else {
+        setFeedback('ok', res.msg + ' β-step complete.');
+      }
+    } else {
+      setFeedback('warn', res.msg);
+    }
+    render();
+    elCheck.focus({ preventScroll: true });
+  }
+
+  elRules.querySelectorAll('.bg-rule-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      selectRule(btn.getAttribute('data-rule'), true);
+    });
+  });
+
+  function render() {
+    var active = findLeftmostSub(curAst, '');
+    var inSub = active !== null;
+    elRules.hidden = !inSub;
+    elRules.querySelectorAll('.bg-rule-btn').forEach(function (btn) {
+      var selected = inSub && btn.getAttribute('data-rule') === selRule;
+      btn.classList.toggle('bg-rule-selected', selected);
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+    if (inSub) {
+      elHint.textContent = selRule !== null
+        ? 'Press Apply rule (or Enter) to apply the selected rule.'
+        : 'Step 2: choose a substitution rule (1–3), then press Apply rule (or Enter) to confirm.';
+      elCheck.textContent = 'Apply rule';
+    } else if (selFnPath !== null && selArgPath !== null) {
+      elHint.textContent = 'Press Contract redex (or Enter) to apply β-reduction to the selected pair.';
+      elCheck.textContent = 'Contract redex';
+    } else if (selFnPath !== null) {
+      var fnNode = getNodeAt(curAst, selFnPath);
+      elHint.textContent = 'Now click the argument N that (λ' + fnNode.name + '. ...) is applied to — or click λ' + fnNode.name + ' again to deselect.';
+      elCheck.textContent = 'Done (no redexes)';
+    } else {
+      elHint.innerHTML = 'Step 1: click the <code>λ</code> of an abstraction <code>(λx. M)</code>, then click the argument <code>N</code> it is applied to.';
+      elCheck.textContent = 'Done (no redexes)';
+    }
+    elExpr.innerHTML = '';
+    renderNode(curAst, '', elExpr, inSub ? active.path : null);
+    elSteps.textContent = 'β-steps: ' + betaSteps;
+    elProgress.textContent = (idx + 1) + ' / ' + puzzles.length;
+    elUndo.disabled = history.length === 0;
+    if (trace.length <= 1) {
+      elTraceWrap.hidden = true;
+      elTrace.innerHTML = '';
+    } else {
+      elTraceWrap.hidden = false;
+      elTrace.innerHTML = '';
+      trace.forEach(function (entry, i) {
+        var li = document.createElement('li');
+        if (i > 0) {
+          var arr = document.createElement('span');
+          arr.className = 'bg-arrow';
+          arr.textContent = '→β';
+          li.appendChild(arr);
+        }
+        li.appendChild(document.createTextNode(entry.expr));
+        if (entry.note) {
+          var note = document.createElement('span');
+          note.className = 'bg-trace-note';
+          note.textContent = '(' + entry.note + ')';
+          li.appendChild(note);
+        }
+        elTrace.appendChild(li);
+      });
+    }
+  }
+
+  elCheck.addEventListener('click', function () {
+    if (findLeftmostSub(curAst, '') !== null) {
+      if (selRule === null) {
+        setFeedback('warn', 'Choose a substitution rule (1. Variable, 2. Application, or 3. Abstraction) first.');
+        return;
+      }
+      applyRule(selRule);
+      return;
+    }
+    wrongPaths.clear();
+    if (selFnPath !== null && selArgPath === null) {
+      var onlyFn = getNodeAt(curAst, selFnPath);
+      setFeedback('warn', 'Now click the argument N that (λ' + onlyFn.name + '. ...) is applied to, then press Contract redex.');
+      return;
+    }
+    if (selFnPath !== null && selArgPath !== null) {
+      var fnNode = getNodeAt(curAst, selFnPath);
+      if (!selFnPath.endsWith('f')) {
+        wrongPaths.add(selFnPath);
+        selFnPath = null;
+        selArgPath = null;
+        setFeedback('err', 'Not a β-redex: λ' + fnNode.name + ' is not applied to an argument here.');
+        render();
+        return;
+      }
+      var appPath = selFnPath.slice(0, -1);
+      var expectedArgPath = appPath + 'a';
+      if (selArgPath !== expectedArgPath) {
+        var actualArg = getNodeAt(curAst, expectedArgPath);
+        var pickedArg = getNodeAt(curAst, selArgPath);
+        wrongPaths.add(selArgPath);
+        selArgPath = null;
+        setFeedback('err', 'Almost! (λ' + fnNode.name + '. ' + format(fnNode.body) + ') is applied to ' + format(actualArg) + ', not ' + format(pickedArg) + '. Click the right argument.');
+        render();
+        return;
+      }
+      var appNode = getNodeAt(curAst, appPath);
+      history.push(snapshot());
+      preBetaAst = cloneFull(curAst);
+      activeNote = 'substitute ' + appNode.fn.name + ' := ' + format(appNode.arg);
+      var pendingSub = {
+        t: 'sub',
+        body: cloneFull(appNode.fn.body),
+        x: appNode.fn.name,
+        arg: cloneFull(appNode.arg)
+      };
+      curAst = replaceAt(curAst, appPath, pendingSub);
+      selFnPath = null;
+      selArgPath = null;
+      selRule = null;
+      levelSolved = false;
+      setFeedback('', '');
+      render();
+      return;
+    }
+    var rem = countRedexes(curAst);
+    if (rem === 0) {
+      levelSolved = true;
+      setFeedback('ok', 'Correct! Reached β-normal form in ' + betaSteps + ' β-step' + (betaSteps === 1 ? '' : 's') + '.');
+    } else {
+      levelSolved = false;
+      setFeedback('err', 'Not in β-normal form yet: ' + rem + ' β-redex' + (rem === 1 ? '' : 'es') + ' remain. Select an abstraction and its argument.');
+    }
+    render();
+  });
+
+  elUndo.addEventListener('click', function () {
+    if (history.length === 0) return;
+    var prev = history.pop();
+    curAst = prev.ast;
+    trace = trace.slice(0, prev.traceLen);
+    betaSteps = prev.betaSteps;
+    preBetaAst = prev.preBetaAst;
+    activeNote = prev.activeNote;
+    selFnPath = null;
+    selArgPath = null;
+    selRule = null;
+    levelSolved = false;
+    wrongPaths.clear();
+    setFeedback('', '');
+    render();
+  });
+
+  document.getElementById('bg-reset').addEventListener('click', function () {
+    loadPuzzle(idx);
+  });
+
+  document.getElementById('bg-reveal').addEventListener('click', function () {
+    curAst = parseTerm(puzzles[idx]);
+    history = [];
+    trace = [{ expr: format(curAst), note: '' }];
+    betaSteps = 0;
+    preBetaAst = null;
+    activeNote = '';
+    selFnPath = null;
+    selArgPath = null;
+    selRule = null;
+    levelSolved = false;
+    wrongPaths.clear();
+    var steps = 0;
+    while (steps < 30) {
+      var p = findLeftmostOutermost(curAst, '');
+      if (p === null) break;
+      var res = contractAtApp(curAst, p);
+      history.push(snapshot());
+      curAst = res.ast;
+      betaSteps++;
+      trace.push({ expr: format(curAst), note: res.note });
+      steps++;
+    }
+    setFeedback('warn', 'Answer shown (leftmost-outermost): ' + format(curAst) + ' in ' + steps + ' β-step' + (steps === 1 ? '' : 's') + '.');
+    render();
+  });
+
+  document.getElementById('bg-prev').addEventListener('click', function () { loadPuzzle(idx - 1); });
+  document.getElementById('bg-next').addEventListener('click', function () { loadPuzzle(idx + 1); });
+
+  function isFullscreenActive() {
+    return document.fullscreenElement === elRoot || elRoot.classList.contains('bg-fullscreen');
+  }
+
+  function syncFullscreenButton() {
+    var active = isFullscreenActive();
+    elFullscreen.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
+    elFullscreen.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
+  elFullscreen.addEventListener('click', function () {
+    if (document.fullscreenElement === elRoot) {
+      document.exitFullscreen().catch(function () {});
+      return;
+    }
+    if (elRoot.classList.contains('bg-fullscreen')) {
+      elRoot.classList.remove('bg-fullscreen');
+      syncFullscreenButton();
+      return;
+    }
+    if (elRoot.requestFullscreen) {
+      elRoot.requestFullscreen().catch(function () {
+        elRoot.classList.add('bg-fullscreen');
+        syncFullscreenButton();
+      });
+    } else {
+      elRoot.classList.add('bg-fullscreen');
+      syncFullscreenButton();
+    }
+  });
+
+  document.addEventListener('fullscreenchange', syncFullscreenButton);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && elRoot.classList.contains('bg-fullscreen')) {
+      elRoot.classList.remove('bg-fullscreen');
+      syncFullscreenButton();
+      return;
+    }
+    if ((e.key === '1' || e.key === '2' || e.key === '3') && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      if (!isFullscreenActive() && !elRoot.contains(document.activeElement)) return;
+      if (findLeftmostSub(curAst, '') === null) return;
+      e.preventDefault();
+      selectRule(e.key === '1' ? 'var' : e.key === '2' ? 'app' : 'lam', false);
+      return;
+    }
+    if (e.key === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      var btnTag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      var isBetaControl = e.target && (e.target.id === 'bg-check' || e.target.classList.contains('bg-tok') || e.target.classList.contains('bg-rule-btn'));
+      if (btnTag === 'button' && !isBetaControl) return;
+      if (!isFullscreenActive() && !elRoot.contains(document.activeElement)) return;
+      e.preventDefault();
+      if (levelSolved && findLeftmostSub(curAst, '') === null && selFnPath === null) {
+        document.getElementById('bg-next').click();
+      } else {
+        elCheck.click();
+      }
+      elCheck.focus({ preventScroll: true });
+      return;
+    }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (!isFullscreenActive() && !elRoot.contains(document.activeElement)) return;
+    e.preventDefault();
+    document.getElementById(e.key === 'ArrowLeft' ? 'bg-prev' : 'bg-next').click();
+  });
+
+  loadPuzzle(0);
+})();
+</script>
+```
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.7 and Ex. 4.3; Nederpelt & Geuvers, Def. 1.8.1 and Ex. 1.9.3).*
+:::
+
+## β-normal forms and non-termination
+
+[Required]{.label .required}
+
+Think of a reduction sequence as running a program: each $\to_\beta$ step simplifies one subexpression. A computation finishes when there are no redexes left to simplify. Unlike ordinary arithmetic, however, some λ-terms can be reduced forever—and some can either finish or loop depending on which redex you pick next.
+
+::: {.callout-note title="Definition: β-normal form and reduction paths" icon=false}
+1. **$\beta$-normal form ($\beta$-nf):** a λ-term $M$ is in $\beta$-nf iff
+   $$\underbrace{\text{no subterm of } M \text{ has the form } (\lambda x.\, P) Q}_{\text{contains no }\beta\text{-redex}}.$$
+2. **$\beta$-normalizing (has a $\beta$-nf):** a λ-term $M$ has a $\beta$-nf iff
+   $$\exists\, N \in \Lambda \quad \text{such that} \quad \underbrace{M =_\beta N}_{\beta\text{-convertible}} \quad \text{and} \quad \underbrace{N \text{ is in }\beta\text{-nf}}_{\text{no redexes left}}.$$
+3. **Reduction path:** a finite reduction path from $M$ is a sequence
+   $$\underbrace{M \equiv N_0 \to_\beta N_1 \to_\beta \cdots \to_\beta N_n}_{n \ge 0 \text{ one-step }\beta\text{-reductions}}.$$
+
+*Source: Barendregt & Barendsen, Ex. 4.3, Def. 4.6, and Lem. 4.8; Nederpelt & Geuvers, Def. 1.9.1, Lem. 1.9.2, Ex. 1.9.3, and Def. 1.9.5.*
+:::
+
+If $M$ is in $\beta$-nf, the only term it can reduce to is $M$ itself (in 0 steps). The converse fails.
+
+::: {.callout-tip title="Worked example: Ω and K y Ω" icon=false}
+Define $\omega \equiv \lambda x.\, x x$, $\Omega \equiv \omega \omega$, and $K \equiv \lambda u v.\, u$. Click any highlighted $\beta$-redex below to contract it and explore what happens.
+
+```{=html}
+<div id="omega-demo" class="od-root">
+  <div class="od-tabs" role="tablist" aria-label="Example selector">
+    <button type="button" class="od-tab od-active" data-tab="omega" role="tab" aria-selected="true">1. Ω (no β-nf)</button>
+    <button type="button" class="od-tab" data-tab="kyomega" role="tab" aria-selected="false">2. K y Ω (terminates or loops)</button>
+    <span class="od-steps" id="od-steps">Steps: 0</span>
+  </div>
+
+  <div class="od-badges" id="od-badges" hidden>
+    <span class="od-badge" id="od-badge-term">Terminating path</span>
+    <span class="od-badge" id="od-badge-loop">Looping path</span>
+  </div>
+
+  <div class="od-expr-box" id="od-expr" aria-label="Interactive λ-term with clickable β-redexes"></div>
+
+  <div class="od-actions">
+    <button type="button" class="btn btn-sm btn-primary" id="od-action">Contract Ω</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="od-undo" disabled>Undo</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="od-reset">Reset</button>
+  </div>
+
+  <div id="od-feedback" class="od-feedback" aria-live="polite"></div>
+
+  <div class="od-trace-wrap" id="od-trace-wrap" hidden>
+    <div class="od-trace-title">Reduction trace</div>
+    <ol class="od-trace" id="od-trace"></ol>
+  </div>
+</div>
+
+<style>
+  #omega-demo {
+    --od-bg: var(--bs-tertiary-bg, #f6f8fa);
+    --od-border: var(--bs-border-color, #d0d7de);
+    --od-text: var(--bs-body-color, #1f2328);
+    --od-accent: var(--bs-primary, #0d6efd);
+    --od-accent-bg: rgba(13, 110, 253, 0.14);
+    --od-ok: var(--bs-success, #198754);
+    --od-ok-bg: rgba(25, 135, 84, 0.14);
+    --od-warn: var(--bs-warning-text-emphasis, #997404);
+    --od-warn-bg: rgba(245, 158, 11, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding-top: 0.5rem;
+    color: var(--od-text);
+  }
+  [data-bs-theme="dark"] #omega-demo {
+    --od-accent-bg: rgba(110, 168, 254, 0.2);
+    --od-ok-bg: rgba(25, 135, 84, 0.24);
+    --od-warn-bg: rgba(251, 191, 36, 0.18);
+  }
+  #omega-demo .od-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  #omega-demo .od-tab {
+    border: 1px solid var(--od-border);
+    background: transparent;
+    color: var(--od-text);
+    padding: 0.38rem 0.85rem;
+    border-radius: 0.375rem;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  #omega-demo .od-tab.od-active {
+    background: var(--od-accent);
+    border-color: var(--od-accent);
+    color: #fff;
+  }
+  #omega-demo .od-steps {
+    margin-left: auto;
+    font-size: 0.85rem;
+    opacity: 0.8;
+    white-space: nowrap;
+  }
+  #omega-demo .od-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  #omega-demo .od-badge {
+    font-size: 0.8rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--od-border);
+    opacity: 0.7;
+  }
+  #omega-demo .od-badge.od-done-term {
+    opacity: 1;
+    border-color: var(--od-ok);
+    background: var(--od-ok-bg);
+    color: var(--od-ok);
+    font-weight: 600;
+  }
+  #omega-demo .od-badge.od-done-loop {
+    opacity: 1;
+    border-color: var(--od-warn);
+    background: var(--od-warn-bg);
+    color: var(--od-warn);
+    font-weight: 600;
+  }
+  #omega-demo .od-expr-box {
+    background: var(--od-bg);
+    border: 1px solid var(--od-border);
+    border-radius: 0.5rem;
+    padding: 0.9rem 1.05rem;
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 1.15rem;
+    line-height: 1.85;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #omega-demo .od-redex-span {
+    border-radius: 0.3rem;
+    padding: 0.04rem 0.08rem;
+    transition: background-color 0.12s, box-shadow 0.12s;
+  }
+  #omega-demo .od-redex-span.od-hover {
+    background: var(--od-accent-bg);
+    box-shadow: inset 0 0 0 1px var(--od-accent);
+  }
+  #omega-demo .od-redex-btn {
+    display: inline-flex;
+    align-items: baseline;
+    padding: 0.02rem 0.3rem;
+    margin: 0 0.04rem;
+    border-radius: 0.3rem;
+    border: 1.5px solid var(--od-accent);
+    background: var(--od-accent-bg);
+    color: var(--od-accent);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #omega-demo .od-redex-btn:hover {
+    background: var(--od-accent);
+    color: #fff;
+  }
+  #omega-demo .od-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  #omega-demo .od-feedback {
+    min-height: 1.3rem;
+    font-size: 0.9rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.375rem;
+    display: none;
+  }
+  #omega-demo .od-feedback.od-ok {
+    display: block;
+    border: 1px solid var(--od-ok);
+    background: var(--od-ok-bg);
+    color: var(--od-ok);
+  }
+  #omega-demo .od-feedback.od-warn {
+    display: block;
+    border: 1px solid var(--od-warn);
+    background: var(--od-warn-bg);
+    color: var(--od-warn);
+  }
+  #omega-demo .od-trace-wrap {
+    border: 1px solid var(--od-border);
+    border-radius: 0.5rem;
+    padding: 0.55rem 0.8rem;
+    background: var(--od-bg);
+  }
+  #omega-demo .od-trace-title {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.72;
+    margin-bottom: 0.3rem;
+  }
+  #omega-demo .od-trace {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.94rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  #omega-demo .od-trace li {
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  #omega-demo .od-arrow {
+    opacity: 0.65;
+    margin-right: 0.35rem;
+  }
+  #omega-demo .od-trace-note {
+    font-family: var(--bs-body-font-family, system-ui, sans-serif);
+    font-size: 0.82rem;
+    opacity: 0.75;
+    margin-left: 0.5rem;
+  }
+</style>
+
+<script>
+(function () {
+  function V(n) { return { t: 'var', name: n }; }
+  function A(f, a) { return { t: 'app', fn: f, arg: a }; }
+  function L(n, b) { return { t: 'lam', name: n, body: b }; }
+  function makeOmega() {
+    var w = L('x', A(V('x'), V('x')));
+    return A(w, L('x', A(V('x'), V('x'))));
+  }
+  function makeKyOmega() {
+    return A(A(L('u', L('v', V('u'))), V('y')), makeOmega());
+  }
+
+  function format(node) {
+    if (node.t === 'var') return node.name;
+    if (node.t === 'app') {
+      var fnS = node.fn.t === 'lam' ? '(' + format(node.fn) + ')' : format(node.fn);
+      var argS = (node.arg.t === 'app' || node.arg.t === 'lam') ? '(' + format(node.arg) + ')' : format(node.arg);
+      return fnS + ' ' + argS;
+    }
+    return 'λ' + node.name + '. ' + format(node.body);
+  }
+
+  function makeInitial(tab) {
+    if (tab === 'omega') return { state: 'omega', ast: makeOmega() };
+    return { state: 'kyomega', ast: makeKyOmega() };
+  }
+
+  var elRoot = document.getElementById('omega-demo');
+  var elExpr = document.getElementById('od-expr');
+  var elSteps = document.getElementById('od-steps');
+  var elBadges = document.getElementById('od-badges');
+  var elBadgeTerm = document.getElementById('od-badge-term');
+  var elBadgeLoop = document.getElementById('od-badge-loop');
+  var elAction = document.getElementById('od-action');
+  var elUndo = document.getElementById('od-undo');
+  var elFeedback = document.getElementById('od-feedback');
+  var elTraceWrap = document.getElementById('od-trace-wrap');
+  var elTrace = document.getElementById('od-trace');
+
+  var tab = 'omega';
+  var curState = 'omega';
+  var curAst = makeOmega();
+  var history = [];
+  var trace = [];
+  var foundTerm = false;
+  var foundLoop = false;
+
+  function setFeedback(kind, msg) {
+    elFeedback.className = 'od-feedback' + (kind ? ' od-' + kind : '');
+    elFeedback.textContent = msg || '';
+  }
+
+  function loadTab(nextTab) {
+    tab = nextTab;
+    var init = makeInitial(tab);
+    curState = init.state;
+    curAst = init.ast;
+    history = [];
+    trace = [{ expr: format(curAst), note: '' }];
+    foundTerm = false;
+    foundLoop = false;
+    setFeedback('', '');
+    elRoot.querySelectorAll('.od-tab').forEach(function (b) {
+      var active = b.getAttribute('data-tab') === tab;
+      b.classList.toggle('od-active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    render();
+  }
+
+  function contract(which) {
+    history.push({ state: curState, ast: curAst, traceLen: trace.length });
+    if (curState === 'omega') {
+      curAst = makeOmega();
+      trace.push({ expr: format(curAst), note: 'substitute x := ω → same Ω again!' });
+      setFeedback('warn', 'Step ' + history.length + ': Ω reduced to Ω itself. The only redex is always Ω, so no β-normal form can ever be reached.');
+    } else if (curState === 'kyomega') {
+      if (which === 'outer') {
+        curState = 'vyomega';
+        curAst = A(L('v', V('y')), makeOmega());
+        trace.push({ expr: format(curAst), note: 'outermost redex: substitute u := y' });
+        setFeedback('', '');
+      } else {
+        foundLoop = true;
+        curAst = makeKyOmega();
+        trace.push({ expr: format(curAst), note: 'inner redex Ω →β Ω (loops!)' });
+        setFeedback('warn', 'Contracting the inner Ω leaves the term unchanged! You can repeat this forever — or click λu to take the terminating path.');
+      }
+    } else if (curState === 'vyomega') {
+      if (which === 'outer') {
+        foundTerm = true;
+        curState = 'done';
+        curAst = V('y');
+        trace.push({ expr: format(curAst), note: 'substitute v := Ω (discarded!)' });
+        setFeedback('ok', 'Reached β-normal form y! The looping subterm Ω was discarded by λv. ' + (foundLoop ? 'You found both paths!' : 'Reset and try clicking λx to see the looping path.'));
+      } else {
+        foundLoop = true;
+        curAst = A(L('v', V('y')), makeOmega());
+        trace.push({ expr: format(curAst), note: 'inner redex Ω →β Ω (loops!)' });
+        setFeedback('warn', 'Even after reducing K y, contracting Ω loops forever. Click λv to discard Ω and reach y.');
+      }
+    }
+    render();
+  }
+
+  function makeRedexButton(label, which, spanEl, title) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'od-redex-btn';
+    btn.textContent = label;
+    btn.title = title;
+    btn.addEventListener('mouseenter', function () { spanEl.classList.add('od-hover'); });
+    btn.addEventListener('mouseleave', function () { spanEl.classList.remove('od-hover'); });
+    btn.addEventListener('focus', function () { spanEl.classList.add('od-hover'); });
+    btn.addEventListener('blur', function () { spanEl.classList.remove('od-hover'); });
+    btn.addEventListener('click', function () { contract(which); });
+    return btn;
+  }
+
+  function renderOmegaInto(parent, which) {
+    var span = document.createElement('span');
+    span.className = 'od-redex-span';
+    span.appendChild(document.createTextNode('('));
+    span.appendChild(makeRedexButton('λx', which, span, 'Contract Ω ≡ (λx. x x)(λx. x x)'));
+    span.appendChild(document.createTextNode('. x x) (λx. x x)'));
+    parent.appendChild(span);
+  }
+
+  function renderExpr() {
+    elExpr.innerHTML = '';
+    if (curState === 'omega') {
+      renderOmegaInto(elExpr, 'omega');
+    } else if (curState === 'kyomega') {
+      var outer = document.createElement('span');
+      outer.className = 'od-redex-span';
+      outer.appendChild(document.createTextNode('('));
+      outer.appendChild(makeRedexButton('λu', 'outer', outer, 'Contract outer redex (substitute u := y)'));
+      outer.appendChild(document.createTextNode('. λv. u) y'));
+      elExpr.appendChild(outer);
+      elExpr.appendChild(document.createTextNode(' ('));
+      renderOmegaInto(elExpr, 'inner');
+      elExpr.appendChild(document.createTextNode(')'));
+    } else if (curState === 'vyomega') {
+      var vOuter = document.createElement('span');
+      vOuter.className = 'od-redex-span';
+      vOuter.appendChild(document.createTextNode('('));
+      vOuter.appendChild(makeRedexButton('λv', 'outer', vOuter, 'Contract outer redex (substitute v := Ω, discarding Ω)'));
+      vOuter.appendChild(document.createTextNode('. y) ('));
+      renderOmegaInto(vOuter, 'inner');
+      vOuter.appendChild(document.createTextNode(')'));
+      elExpr.appendChild(vOuter);
+    } else {
+      elExpr.appendChild(document.createTextNode('y'));
+    }
+  }
+
+  function render() {
+    renderExpr();
+    elSteps.textContent = 'Steps: ' + history.length;
+    elUndo.disabled = history.length === 0;
+    elBadges.hidden = tab !== 'kyomega';
+    elBadgeTerm.textContent = foundTerm ? 'Terminating path ✓' : 'Terminating path';
+    elBadgeTerm.classList.toggle('od-done-term', foundTerm);
+    elBadgeLoop.textContent = foundLoop ? 'Looping path ✓' : 'Looping path';
+    elBadgeLoop.classList.toggle('od-done-loop', foundLoop);
+    if (tab === 'omega') {
+      elAction.textContent = 'Contract Ω';
+      elAction.disabled = false;
+    } else {
+      elAction.textContent = 'Show terminating path';
+      elAction.disabled = curState === 'done';
+    }
+    if (trace.length <= 1) {
+      elTraceWrap.hidden = true;
+      elTrace.innerHTML = '';
+    } else {
+      elTraceWrap.hidden = false;
+      elTrace.innerHTML = '';
+      trace.forEach(function (entry, i) {
+        var li = document.createElement('li');
+        if (i > 0) {
+          var arr = document.createElement('span');
+          arr.className = 'od-arrow';
+          arr.textContent = '→β';
+          li.appendChild(arr);
+        }
+        li.appendChild(document.createTextNode(entry.expr));
+        if (entry.note) {
+          var note = document.createElement('span');
+          note.className = 'od-trace-note';
+          note.textContent = '(' + entry.note + ')';
+          li.appendChild(note);
+        }
+        elTrace.appendChild(li);
+      });
+    }
+  }
+
+  elRoot.querySelectorAll('.od-tab').forEach(function (b) {
+    b.addEventListener('click', function () {
+      loadTab(b.getAttribute('data-tab'));
+    });
+  });
+
+  elAction.addEventListener('click', function () {
+    if (tab === 'omega') {
+      contract('omega');
+      return;
+    }
+    var init = makeInitial('kyomega');
+    curState = init.state;
+    curAst = init.ast;
+    history = [];
+    trace = [{ expr: format(curAst), note: '' }];
+    contract('outer');
+    contract('outer');
+  });
+
+  elUndo.addEventListener('click', function () {
+    if (history.length === 0) return;
+    var prev = history.pop();
+    curState = prev.state;
+    curAst = prev.ast;
+    trace = trace.slice(0, prev.traceLen);
+    setFeedback('', '');
+    render();
+  });
+
+  document.getElementById('od-reset').addEventListener('click', function () {
+    loadTab(tab);
+  });
+
+  loadTab('omega');
+})();
+</script>
+```
+
+*(In [lecture 4](04-church-rosser-strategies-scott.qmd), the Church-Rosser theorem shows that if $\Omega =_\beta N$ with $N$ in $\beta$-nf then $\Omega \twoheadrightarrow_\beta N$, completing the proof that $\Omega$ has no $\beta$-normal form.)*
+
+*Source: Adapted from Barendregt & Barendsen, Ex. 4.3; Nederpelt & Geuvers, Ex. 1.9.3(2), (4).*
+:::
+
+The fact that one term can have both a terminating path and a looping path raises two key questions: can a term ever have *two different* $\beta$-normal forms, and is there a fixed order of choosing redexes that always finds a $\beta$-normal form when one exists? Before we answer both in [The Church-Rosser theorem, reduction strategies, Scott's theorem](04-church-rosser-strategies-scott.qmd), we will first put these rules to work in [Programming](02-programming.qmd) to encode booleans, pairs, and numbers using nothing but λ-terms.
+
+## Check yourself
+
+::: {.callout-warning title="Check yourself 1" icon=false}
+Compare the terms $\lambda x.\, x y$ and $(\lambda x.\, x) y$. Restore all parentheses in both and state whether they are the same λ-term.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+- $\lambda x.\, x y \equiv (\lambda x.\, (x y))$: the top-level construct is an **abstraction** over $x$, whose body is the application $(x y)$.
+- $(\lambda x.\, x) y \equiv ((\lambda x.\, x) y)$: the top-level construct is an **application**, whose left part is the abstraction $(\lambda x.\, x)$ and whose right part is the variable $y$.
+
+They are different λ-terms because application binds tighter than abstraction, so the parentheses around $(\lambda x.\, x)$ change the structure completely.
+:::
+
+*Source: Adapted from Barendregt & Barendsen, Conv. 2.3 (p. 10), and Nederpelt & Geuvers, Not. 1.3.10.*
+:::
+
+::: {.callout-warning title="Check yourself 2" icon=false}
+Which of the following terms are combinators (closed λ-terms)? For any term that is not closed, list its free variables.
+
+1. $\lambda x y.\, y x$
+2. $\lambda x.\, x (\lambda y.\, y z)$
+3. $(\lambda x.\, x x)(\lambda y.\, y)$
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. **Closed (combinator).** $\mathrm{FV}(\lambda x.\, (\lambda y.\, y x)) = ((\{y, x\} \setminus \{y\}) \setminus \{x\}) = \{x\} \setminus \{x\} = \emptyset$.
+2. **Not closed.** $\mathrm{FV}(\lambda x.\, x (\lambda y.\, y z)) = (\{x\} \cup (\{y, z\} \setminus \{y\})) \setminus \{x\} = \{x, z\} \setminus \{x\} = \{z\}$.
+3. **Closed (combinator).** $\mathrm{FV}((\lambda x.\, x x)(\lambda y.\, y)) = (\{x\} \setminus \{x\}) \cup (\{y\} \setminus \{y\}) = \emptyset \cup \emptyset = \emptyset$.
+:::
+
+*Source: Course notes (applying Barendregt & Barendsen, Def. 2.4(ii); Nederpelt & Geuvers, Def. 1.4.3).*
+:::
+
+::: {.callout-warning title="Check yourself 3" icon=false}
+Rewrite the term $(\lambda x.\, x (\lambda x.\, x y)) x$ into an $\alpha$-equivalent term that satisfies the Barendregt variable convention.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+First identify the scope of each binding and free occurrence:
+
+- The trailing $x$ and the variable $y$ are **free**.
+- The outer $\lambda x$ binds only the first $x$ in its body (the inner $\lambda x$ shadows $x$ inside $x y$).
+- The inner $\lambda x$ binds the $x$ inside $x y$.
+
+Rename the outer binding variable to $u$ and the inner binding variable to $v$ (both distinct from each other and from the free variables $x, y$):
+$$(\lambda u.\, u (\lambda v.\, v y)) x.$$
+(Any other pair of distinct fresh variable names is equally valid.)
+:::
+
+*Source: Course notes (applying Nederpelt & Geuvers, Conv. 1.7.4).*
+:::
+
+::: {.callout-warning title="Check yourself 4" icon=false}
+Compute the following substitutions:
+
+1. $(\lambda x.\, x y)[x := z]$
+2. $(\lambda y.\, x y)[x := \lambda z.\, z y]$
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $\lambda x.\, x y$ (up to $\alpha$-equivalence). Here $x$ is bound by $\lambda x$, so $\lambda x.\, x y$ has no free occurrence of $x$. Formally, rename $x$ to a fresh $u$: $(\lambda u.\, u y)[x := z] \equiv \lambda u.\, (u[x := z])(y[x := z]) \equiv \lambda u.\, u y \equiv \lambda x.\, x y$.
+2. $\lambda w.\, (\lambda z.\, z y) w$ (for any fresh variable $w \notin \{y, z\}$). Since $\mathrm{FV}(\lambda z.\, z y) = \{y\}$ contains $y$, we must first rename the binding variable $y$ to a fresh $w$:
+   $$(\lambda y.\, x y)[x := \lambda z.\, z y] \equiv (\lambda w.\, x w)[x := \lambda z.\, z y] \equiv \lambda w.\, (\lambda z.\, z y) w.$$
+:::
+
+*Source: Course notes (applying Nederpelt & Geuvers, Def. 1.6.1 and Ex. 1.6.4).*
+:::
+
+::: {.callout-warning title="Check yourself 5" icon=false}
+The term $(\lambda x.\, (\lambda y.\, y x) a) b$ contains two $\beta$-redexes. Write down both possible one-step $\beta$-reductions from this term, and show that each result reduces to $a b$ in one more step.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+The two redexes are the outer application $(\lambda x.\, (\lambda y.\, y x) a) b$ and the inner application $(\lambda y.\, y x) a$.
+
+- **Outer redex first:**
+  $$(\lambda x.\, (\lambda y.\, y x) a) b \to_\beta (\lambda y.\, y b) a \to_\beta a b.$$
+- **Inner redex first** (using compatibility under $\lambda x$ and application):
+  $$(\lambda x.\, (\lambda y.\, y x) a) b \to_\beta (\lambda x.\, a x) b \to_\beta a b.$$
+
+Both paths arrive at the same term $a b$ (and notice that the two intermediate terms $(\lambda y.\, y b) a$ and $(\lambda x.\, a x) b$ are distinct, showing that one-step $\beta$-reduction is not deterministic, while the final outcome agrees).
+:::
+
+*Source: Adapted from Nederpelt & Geuvers, Ex. 1.8.2(2).*
+:::
+
+::: {.callout-warning title="Check yourself 6" icon=false}
+Define $\Delta \equiv \lambda x.\, x x x$. Trace the first two one-step $\beta$-reductions from $\Delta \Delta$ and explain why $\Delta \Delta$ has no $\beta$-normal form.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+Remember that application is left-associative, so $\Delta \Delta \Delta \equiv ((\Delta \Delta) \Delta)$ and $\Delta \Delta \Delta \Delta \equiv (((\Delta \Delta) \Delta) \Delta)$.
+
+1. The only redex in $\Delta \Delta \equiv (\lambda x.\, x x x)\, \Delta$ is the whole term:
+   $$\Delta \Delta \to_\beta (x x x)[x := \Delta] \equiv \Delta \Delta \Delta.$$
+2. In $((\Delta \Delta) \Delta)$, the outer application has $(\Delta \Delta)$ on its left—which is an application, not an abstraction—so the only redex is the inner $(\Delta \Delta)$:
+   $$(\Delta \Delta) \Delta \to_\beta (\Delta \Delta \Delta) \Delta \equiv \Delta \Delta \Delta \Delta.$$
+
+In general, every term $\Delta^n$ ($n \ge 2$, left-associated) has a unique redex—its leftmost pair $(\Delta \Delta)$—and reduces to $\Delta^{n+1}$. Because the unique reduction path grows strictly longer forever and always retains a redex, $\Delta \Delta$ can never reduce to a $\beta$-normal form (and by the Church-Rosser theorem in lecture 4, it has no $\beta$-normal form).
+:::
+
+*Source: Adapted from Nederpelt & Geuvers, Ex. 1.9.3(3).*
+:::
+
+## Mindmap
+
+```{=html}
+<div class="canvas-view" data-src="01-mindmap.canvas" role="region" aria-label="Interactive mindmap of Lecture 1"></div>
+```
+
+## Sources and references
+
+- Barendregt & Barendsen, *Introduction to Lambda Calculus*, sections 1, 2.1–2.10, and 4.1–4.8 (see [track references](index.qmd#sources-and-references)).
+- Nederpelt & Geuvers, *Type Theory and Formal Proof: An Introduction*, sections 1.2–1.9 (see [track references](index.qmd#sources-and-references)).
