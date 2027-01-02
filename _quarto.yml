@@ -68,6 +68,6 @@ format:
     toc-depth: 3
     toc-title: "On this page"
     link-external-newwindow: true
-    include-after-body: diagrams.html
+    include-after-body: [diagrams.html, menu.html]
     mermaid:
       theme: neutral
