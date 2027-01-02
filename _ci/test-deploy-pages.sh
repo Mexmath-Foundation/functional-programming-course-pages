@@ -21,6 +21,8 @@ check "../../etc gives no dots path"  '[ "$(bash "$S" slug "../../etc")" = etc ]
 check "empty name is refused"         '! bash "$S" slug "///" 2>/dev/null'
 
 echo "2. first publish: the branch does not exist yet"
+out=$(bash "$S" remove fix/typo)
+check "remove before the first publish does nothing" 'echo "$out" | grep -q "nothing to change" && ! git -C "$T/remote.git" rev-parse -q --verify gh-pages >/dev/null'
 site main1 "main v1"; echo old > "$T/main1/old-page.html"
 bash "$S" publish "$T/main1" >/dev/null; view
 check "index at the root"   '[ "$(cat $T/view/index.html)" = "main v1" ]'
@@ -30,7 +32,8 @@ check "no branch/ folder"   '[ ! -e $T/view/branch ]'
 
 echo "3. preview of a branch"
 site pr1 "pr1 v1"
-bash "$S" preview "$T/pr1" track/untyped-lambda-calculus >/dev/null; view
+SOURCE_SHA=abcdef1234567 GITHUB_SHA=0000000000000 bash "$S" preview "$T/pr1" track/untyped-lambda-calculus >/dev/null; view
+check "commit message names the built commit" 'git -C $T/view log -1 --format=%s | grep -q "at abcdef1$"'
 check "preview in branch/<name>/" '[ "$(cat $T/view/branch/track-untyped-lambda-calculus/index.html)" = "pr1 v1" ]'
 check "root untouched"            '[ "$(cat $T/view/index.html)" = "main v1" ] && [ -f $T/view/old-page.html ]'
 check "list page names it"        'grep -q "./track-untyped-lambda-calculus/" $T/view/branch/index.html'
@@ -68,12 +71,25 @@ bash "$S" remove track/untyped-lambda-calculus >/dev/null; view
 check "last preview removed: no branch/ at all" '[ ! -e $T/view/branch ]'
 check "root still there"    '[ "$(cat $T/view/index.html)" = "main v2" ]'
 
+out=$(bash "$S" prune </dev/null)
+check "prune without previews does nothing" 'echo "$out" | grep -q "nothing to change"'
+for b in a/one a/one-more b/two; do site p "$b"; bash "$S" preview "$T/p" "$b" >/dev/null; done
+printf 'a/one\nnot/published\n' | bash "$S" prune >/dev/null; view
+check "prune keeps only the named branches" '[ "$(ls $T/view/branch | tr "\n" " ")" = "a-one index.html " ]'
+check "prune updates the list"     '[ "$(grep -c "<li>" $T/view/branch/index.html)" = 1 ]'
+check "prune leaves main alone"    '[ "$(cat $T/view/index.html)" = "main v2" ]'
+echo a/one | bash "$S" prune > "$T/out"
+check "pruning twice is harmless"  'grep -q "nothing to change" $T/out'
+echo "" | bash "$S" prune >/dev/null; view
+check "prune with no open pull request removes all" '[ ! -e $T/view/branch ] && [ -f $T/view/index.html ]'
+
 echo "8. refusals"
 site bad "x"; mkdir "$T/bad/branch"
 check "site with top-level branch/ refused" '! bash "$S" publish "$T/bad" 2>/dev/null'
 mkdir "$T/empty"
 check "folder without index.html refused"   '! bash "$S" publish "$T/empty" 2>/dev/null'
 check "no remote and no token refused"      '! env -u PAGES_REMOTE -u GITHUB_TOKEN bash "$S" remove x 2>/dev/null'
+check "remove fails if the remote cannot be read" '! PAGES_REMOTE="file://$T/no-such.git" bash "$S" remove fix/typo >/dev/null 2>&1'
 
 echo "9. six writers at the same time (five previews and main)"
 pids=()
