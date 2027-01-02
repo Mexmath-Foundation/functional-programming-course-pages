@@ -17,14 +17,23 @@ For the problems of mathematics the first wish came true, with set theory writte
 
 Think for a moment about what they had to do. Whoever claims that there *is* a method can simply present it. Whoever claims that there is *none* has to speak about all methods, also about those that nobody has invented yet. So both of them first had to say what a method is. Turing looked at a person who calculates with pencil and paper, and made a machine of what he saw. Church already had something else: a notation for functions.
 
-You know this notation. Here it is in Python.
+You know this notation. Here it is in our two languages.
+
+**Python**
 
 ```python
 f = lambda x: 2 * x + 1
 print(f(3))                         # 7
 ```
 
-The word `lambda` is the name of the Greek letter λ. On paper, Church's function is $\lambda x.\, 2 \cdot x + 1$: the function that takes $x$ and returns $2 \cdot x + 1$. How do we find its value for the argument $3$? We take what stands after the dot, write $3$ in the place of $x$, and get $2 \cdot 3 + 1$.
+**Lean 4**
+
+```lean
+def f := fun x => 2 * x + 1
+#eval f 3                           -- 7
+```
+
+The word `lambda` is the name of the Greek letter λ, and in Lean 4 you may write `λ` itself in the place of `fun`. On paper, Church's function is $\lambda x.\, 2 \cdot x + 1$: the function that takes $x$ and returns $2 \cdot x + 1$. How do we find its value for the argument $3$? We take what stands after the dot, write $3$ in the place of $x$, and get $2 \cdot 3 + 1$.
 
 That is all there is to it. And Church proposed that this is what *calculating* means. Whatever can be calculated at all can be calculated with functions that are written in this way, and with this one rule.
 
@@ -59,7 +68,9 @@ Remember it. The λ-calculus has only one rule, and this rule says: replace a le
 
 [Required]{.label .required}
 
-Take a small Python function, `lambda x: 2 * x + 1`, and let us remove things from it. First the numbers `2` and `1`. Then `+` and `*`, because without numbers there is nothing to add. What is left? Names such as `x`, the word `lambda`, and one more thing that is easy to forget: a function can be *called*. Here are three functions that need nothing else.
+Take a small function, `lambda x: 2 * x + 1` in Python or `fun x => 2 * x + 1` in Lean 4, and let us remove things from it. First the numbers `2` and `1`. Then `+` and `*`, because without numbers there is nothing to add. What is left? Names such as `x`, the word `lambda` or `fun`, and one more thing that is easy to forget: a function can be *called*. Here are three functions that need nothing else.
+
+**Python**
 
 ```python
 lambda x: x                         # take x and return it
@@ -67,13 +78,26 @@ lambda x: lambda y: x               # take x, then take y, and return x
 lambda g: lambda x: g(g(x))         # take g, then take x, and do g twice
 ```
 
+**Lean 4**
+
+```lean
+-- take x and return it
+example {α : Type} : α → α := fun x => x
+-- take x, then take y, and return x
+example {α β : Type} : α → β → α := fun x => fun y => x
+-- take g, then take x, and do g twice
+example {α : Type} : (α → α) → α → α := fun g => fun x => g (g x)
+```
+
+In Lean 4 the three functions stand after the sign `:=`, and before it stand their types. In this track we throw the types away too. That is why it is called *untyped*. (Lean warns us that the second function does not use its `y`. It is right, and here we want it so.)
+
 So we have three ways to write an expression.
 
-| | In Python | On paper |
-|---|---|---|
-| a **variable** | `x` | $x$ |
-| an **application**: a function is given an argument | `g(x)` | $g\, x$ |
-| an **abstraction**: a function is made | `lambda x: …` | $\lambda x.\, \ldots$ |
+| | In Python | In Lean 4 | On paper |
+|---|---|---|---|
+| a **variable** | `x` | `x` | $x$ |
+| an **application**: a function is given an argument | `g(x)` | `g x` | $g\, x$ |
+| an **abstraction**: a function is made | `lambda x: …` | `fun x => …` | $\lambda x.\, \ldots$ |
 
 And we have one rule for calculating: *to apply a function, replace its variable by the argument.*
 
@@ -100,6 +124,12 @@ The first principle is **application**. $F A$ is the function $F$ applied to the
 
 ```python
 print(callable(callable))           # True
+```
+
+Lean 4 has no such function. There the *type* of a thing says whether it can be applied, and so the question is answered before the program runs. But in Lean 4 too there is a function that can be applied to itself: `id`, which returns whatever it is given. So `id id` is `id` once more.
+
+```lean
+#eval (id id) 5                     -- 5
 ```
 
 The second principle is **abstraction**. If $M$ is a term, then $\lambda x.\, M$ is the function that takes $x$ and returns $M$. The part $M$ is called the **body** of the abstraction. Usually $x$ occurs in it, but this is not necessary.
@@ -279,8 +309,8 @@ def lam(names: str, body: Term) -> Term:        # lam("x y", M) is λxy.M
 
 x, y, z, w = Var("x"), Var("y"), Var("z"), Var("w")
 
-example = app(lam("x y", app(y, x)), z, w)
-print(example == App(App(Abs("x", Abs("y", App(y, x))), z), w))     # True
+sample = app(lam("x y", app(y, x)), z, w)
+print(sample == App(App(Abs("x", Abs("y", App(y, x))), z), w))      # True
 ```
 
 **Lean 4**
@@ -301,6 +331,7 @@ def apps (fn : Term) (args : List Term) : Term := args.foldl app fn
 def lam (names : List String) (body : Term) : Term := names.foldr abs body
 
 def sample := apps (lam ["x", "y"] (app "y" "x")) ["z", "w"]
+#eval sample == app (app (abs "x" (abs "y" (app "y" "x"))) "z") "w"     -- true
 ```
 
 The two small helpers are the two abbreviations of Convention 1.2, and they are old friends. Application is grouped to the left, so it is a fold from the left. Abstraction is grouped to the right, so it is a [fold](../algebraic-data-types/06-lean-3-higher-order-functions.qmd#fold) from the right. (Python's `reduce` folds only from the left. That is why `lam` first turns the list of names round.)
@@ -327,7 +358,7 @@ def show(t: Term) -> str:
         case _:
             assert_never(t)
 
-print(show(example))                                # (λx y. y x) z w
+print(show(sample))                                 # (λx y. y x) z w
 print(show(App(x, App(y, z))))                      # x (y z)
 print(show(App(App(x, y), z)))                      # x y z
 ```
@@ -433,7 +464,11 @@ mypy objects to the last line, but Python itself does not complain yet. Only whe
 **Lean 4**
 
 ```lean
-#check fun x => x + m               -- compilation error: unknown identifier
+def n := 10
+def addN := fun x => x + n
+#eval addN 1                        -- 11
+
+def addM := fun x => x + m          -- compilation error: unknown identifier
 ```
 
 In the λ-calculus a free variable is not a mistake. It stands for something about which we know nothing, like a letter in a formula.
@@ -490,8 +525,8 @@ def free_vars(t: Term) -> frozenset[str]:
         case _:
             assert_never(t)
 
-sample = lam("x", app(x, lam("y", app(y, z)), x))
-print(free_vars(sample))            # frozenset({'z'})
+sample2 = lam("x", app(x, lam("y", app(y, z)), x))
+print(free_vars(sample2))           # frozenset({'z'})
 ```
 
 **Lean 4**
@@ -508,7 +543,9 @@ def sample2 := lam ["x"] (apps "x" [lam ["y"] (app "y" "z"), "x"])
 
 (In Lean 4, `(· != param)` is short for `fun name => name != param`. Here we use a `frozenset`, and in Lean 4 a list in which a name may stand twice. In your homework the sets will be [your own](../algebraic-data-types/05-lean-2-the-set-as-a-tree.qmd).)
 
-And if the same name is bound twice? Then an occurrence belongs to the *nearest* λ with its name that stands around it. Programmers call this *shadowing*, and Python has the same rule:
+And if the same name is bound twice? Then an occurrence belongs to the *nearest* λ with its name that stands around it. Programmers call this *shadowing*, and both of our languages have the same rule.
+
+**Python**
 
 ```python
 def shadow(x: int) -> int:
@@ -516,6 +553,16 @@ def shadow(x: int) -> int:
     return add_one(x * 10)
 
 print(shadow(5))                    # 51
+```
+
+**Lean 4**
+
+```lean
+def shadow (x : Nat) : Nat :=
+  let addOne := fun x => x + 1      -- a new x
+  addOne (x * 10)
+
+#eval shadow 5                      -- 51
 ```
 
 The `x` in `x * 10` is the outer one, $5$. The `x` in `x + 1` is the inner one, $50$. (We shall avoid such terms, and soon we shall have the right to do so.)
@@ -724,6 +771,8 @@ What has happened? The $y$ in $xy$ was a stranger from outside. We have carried 
 
 With numbers the same accident looks like this.
 
+**Python**
+
 ```python
 b = 100
 add = lambda a: lambda b: a + b     # take a, then take b, and add them
@@ -733,7 +782,18 @@ wrong = lambda b: b + b             # the letter a replaced by the letter b
 print(wrong(1))                     # 2
 ```
 
-Python does not fall into this trap. It does not replace letters in a text. It remembers that `a` is $100$. But our rule speaks about replacing, so *we* have to be careful.
+**Lean 4**
+
+```lean
+def b := 100
+def add : Nat → Nat → Nat := fun a => fun b => a + b    -- take a, then b, and add
+#eval add b 1                       -- 101
+
+def wrong : Nat → Nat := fun b => b + b                 -- the letter a replaced by b
+#eval wrong 1                       -- 2
+```
+
+Neither language falls into this trap. When the program runs, no letters are replaced in a text. Both languages remember that `a` is $100$. But our rule speaks about replacing, so *we* have to be careful.
 
 The remedy is the small freedom from the last section. The name of a bound variable does not matter. So before we replace anything, we give the bound $y$ another name, and then there is nothing left that could capture:
 
@@ -1327,13 +1387,17 @@ flowchart TD
 
 *Source: Barendregt and Barendsen, Examples 4.3 and 4.4, p. 24.*
 
-**Python and Lean 4.** As a term, that is, as data, $\Omega$ is as good as any other.
+As a term, that is, as data, $\Omega$ is as good as any other.
+
+**Python**
 
 ```python
 omega = lam("x", app(x, x))
 Omega = app(omega, omega)
 print(show(Omega))                  # (λx. x x) (λx. x x)
 ```
+
+**Lean 4**
 
 ```lean
 def omega := lam ["x"] (app "x" "x")
@@ -1793,9 +1857,10 @@ class Normal:
 class OutOfSteps:
     last: Term
 
+type Result = Normal | OutOfSteps
 type Strategy = Callable[[Term], Term | None]
 
-def normalize(t: Term, max_steps: int, step: Strategy = outermost) -> Normal | OutOfSteps:
+def normalize(t: Term, max_steps: int, step: Strategy = outermost) -> Result:
     steps = 0
     while (new := step(t)) is not None:
         if steps == max_steps:
@@ -1803,40 +1868,59 @@ def normalize(t: Term, max_steps: int, step: Strategy = outermost) -> Normal | O
         t, steps = new, steps + 1
     return Normal(t, steps)
 
-def report(result: Normal | OutOfSteps) -> str:
+def report(result: Result) -> str:
     match result:
         case Normal(term, steps):
-            return f"{show(term)} after {steps} steps"
+            return f"{show(term)} in {steps} steps"
         case OutOfSteps():
             return "not finished"
 
-II = app(I, I)
-for t in (app(S, K, K, x), app(K, I, II), app(omega, II), app(K, I, Omega)):
+def both_ways(t: Term) -> str:
     outer, inner = normalize(t, 1000), normalize(t, 1000, innermost)
-    print(report(outer), "|", report(inner))
-# x after 5 steps | x after 5 steps
-# λx. x after 2 steps | λx. x after 3 steps
-# λx. x after 4 steps | λx. x after 3 steps
-# λx. x after 2 steps | not finished
+    return f"{report(outer)} | {report(inner)}"
+
+II = app(I, I)
+
+print(both_ways(app(S, K, K, x)))   # x in 5 steps | x in 5 steps
+print(both_ways(app(K, I, II)))     # λx. x in 2 steps | λx. x in 3 steps
+print(both_ways(app(omega, II)))    # λx. x in 4 steps | λx. x in 3 steps
+print(both_ways(app(K, I, Omega)))  # λx. x in 2 steps | not finished
 ```
 
 **Lean 4**
 
 ```lean
-def normalize (step : Term → Option Term) (t : Term) : (limit : Nat) → Option Term
-  | 0 => if t.isNormal then some t else none
-  | limit + 1 =>
-      match step t with
-      | none => some t                      -- no redex: this is the normal form
-      | some new => normalize step new limit
+inductive Result where
+  | normal (term : Term) (steps : Nat)
+  | outOfSteps (last : Term)
 
-#eval normalize outermost (apps S [K, K, "x"]) 5            -- some x
-#eval normalize outermost (apps S [K, K, "x"]) 4            -- none
-#eval normalize outermost (apps K [I, Omega]) 1000          -- some λx. x
-#eval normalize innermost (apps K [I, Omega]) 1000          -- none
+def normalize (t : Term) (maxSteps : Nat) (step : Term → Option Term := outermost)
+    (steps : Nat := 0) : Result :=
+  match step t, maxSteps with
+  | none, _ => .normal t steps              -- no redex: this is the normal form
+  | some _, 0 => .outOfSteps t
+  | some new, left + 1 => normalize new left step (steps + 1)
+
+def Result.report : Result → String
+  | normal term steps => s!"{term.toText} in {steps} steps"
+  | outOfSteps _ => "not finished"
+
+def bothWays (t : Term) : String :=
+  let outer := normalize t 1000
+  let inner := normalize t 1000 innermost
+  s!"{outer.report} | {inner.report}"
+
+def II := app I I
+
+#eval bothWays (apps S [K, K, "x"])     -- "x in 5 steps | x in 5 steps"
+#eval bothWays (apps K [I, II])         -- "λx. x in 2 steps | λx. x in 3 steps"
+#eval bothWays (app omega II)           -- "λx. x in 4 steps | λx. x in 3 steps"
+#eval bothWays (apps K [I, Omega])      -- "λx. x in 2 steps | not finished"
 ```
 
-Here are the four terms of the Python program once more, with the number of steps.
+(What is a `while` loop in Python is a recursion in Lean 4. With every step `maxSteps` becomes smaller by one, and `steps` becomes larger by one.)
+
+Here are the four terms once more, with the number of steps.
 
 | Term | Leftmost-outermost | Leftmost-innermost |
 |---|---|---|
@@ -1847,10 +1931,12 @@ Here are the four terms of the Python program once more, with the number of step
 
 Neither of the two is always faster. In the second line the inner strategy calculates an argument that nobody needs. In the third line the outer strategy copies an argument before it is calculated, and then it has to do the same work twice. But the last line is of another kind. There it is not a question of time.
 
-Could it also happen the other way round, that leftmost-outermost runs for ever, and another way would end? No. **If a term has a normal form, leftmost-outermost reduction finds it.** This is the *normalization theorem*, and we shall come back to it in lecture 4. So normal order is the safe choice, and in Python our `normalize` uses it if we do not ask for anything else.
+Could it also happen the other way round, that leftmost-outermost runs for ever, and another way would end? No. **If a term has a normal form, leftmost-outermost reduction finds it.** This is the *normalization theorem*, and we shall come back to it in lecture 4. So normal order is the safe choice, and our `normalize` uses it if we do not ask for anything else.
 
-::: {.callout-note title="And Python itself?" icon=false}
-When Python calls a function, it calculates the argument first. So it behaves much like the inner strategy, and it pays the same price:
+::: {.callout-note title="And our two languages themselves?" icon=false}
+When Python calls a function, it calculates the argument first. So it behaves much like the inner strategy, and it pays the same price.
+
+**Python**
 
 ```python
 def forever() -> object:
@@ -1865,6 +1951,19 @@ except RecursionError:
 ```
 
 The function `ignore` does not need its argument, but it never gets the chance to say so. Yet Python is not exactly leftmost-innermost. It never looks into the body of a function that has not been called. Our `innermost` does: it also reduces under a λ.
+
+In Lean 4 we do not get so far. The function `ignore` is no problem, but Lean does not accept `forever`.
+
+**Lean 4**
+
+```lean
+def forever (u : Unit) : Nat := forever u   -- compilation error: fail to show termination
+
+def ignore (argument : Nat) : String := "done"
+#eval ignore (2 + 2)                        -- "done"
+```
+
+A function that Lean 4 accepts comes to an end, unless we have written `partial` in front of it. So there the order of the steps can cost us time, but not the result.
 :::
 
 ### Why there must be a limit {#the-limit}
@@ -1893,7 +1992,7 @@ One might try to be clever. Before we start, we could ask another program whethe
 ::: {.callout-warning title="Check yourself" icon=false}
 1. With which of the two strategies do you reach $y$ from $(\lambda x.\, y)((\lambda x.\, xx)(\lambda x.\, xx))$?
 2. Reduce $\lambda a.\, (\lambda b.\, (\lambda c.\, c)bb)d((\lambda e.\, \mathsf{I})a)$ to its normal form with the leftmost-outermost strategy, and underline the redex in every line. Which redex would the leftmost-innermost strategy contract first?
-3. Write a property for Hypothesis: if `normalize` returns a normal form, there is no redex in it. You need a generator for terms.
+3. Write a property for Hypothesis, and one for Plausible: if `normalize` returns a normal form, there is no redex in it. You need a generator for terms.
 
 ::: {.callout-note collapse="true" title="Answer" icon=false}
 1. With leftmost-outermost, in one step: the whole term is the leftmost redex, and its argument is thrown away. Leftmost-innermost contracts the redex in the argument, which is $\Omega$, for ever.
@@ -1908,6 +2007,8 @@ One might try to be clever. Before we start, we could ask another program whethe
 
    The leftmost-innermost strategy looks only at the two redexes that contain no other redex. Of these, $(\lambda c.\, c)b$ stands further to the left. (The term is the example in Barendregt's large book, p. 180.)
 3. The generator follows the [shape of the type](../algebraic-data-types/03-property-based-testing.qmd#generators). We take only three names, so that the same name is often bound twice, because this is where mistakes hide.
+
+**Python**
 
 ```python
 from hypothesis import given, reject
@@ -1927,6 +2028,33 @@ def test_no_redex_is_left(t: Term) -> None:
         case OutOfSteps():
             reject()                # this case says nothing, take another one
 ```
+
+**Lean 4**
+
+```lean
+def randomName : Plausible.Gen String :=
+  Plausible.Gen.elements ["x", "y", "z"] (by decide)
+
+def randomTerm : Nat → Plausible.Gen Term
+  | 0 => return var (← randomName)
+  | n + 1 => Plausible.Gen.oneOf #[
+      do return var (← randomName),
+      do return app (← randomTerm n) (← randomTerm n),
+      do return abs (← randomName) (← randomTerm n)] (by simp)
+
+instance : Plausible.Shrinkable Term where
+
+instance : Plausible.Arbitrary Term where
+  arbitrary := randomTerm 5
+
+def Result.noRedexIsLeft : Result → Bool
+  | normal term _ => term.isNormal
+  | outOfSteps _ => true            -- this case says nothing
+
+example : ∀ t : Term, (normalize t 100).noRedexIsLeft = true := by plausible
+```
+
+The Lean 4 file has to begin with `import Plausible`, and [Lean 1](../algebraic-data-types/04-lean-1-functions-and-pattern-matching.qmd#setup) tells how to add this library. `elements` chooses one of the names, and `oneOf` chooses one of the three ways to make a term. Nobody can choose from nothing, so both want a proof that there is something to choose from: `by decide` and `by simp`. The number $5$ says how deep a term may be.
 :::
 :::
 
@@ -1963,4 +2091,4 @@ The definitions and the theorems:
 - R. Nederpelt and H. Geuvers, *Type Theory and Formal Proof: An Introduction*, Cambridge University Press, 2014, chapter 1: the two construction principles and the evaluation rule (p. 2), subterms (Definition 1.3.5, p. 6), the "temporary name" (p. 9), the examples for α-equivalence (1.5.3, p. 11), the wrong substitution (1.6.4, pp. 12 and 13), the substitution lemma reached by repairs (p. 13), the term with two redexes (1.8.2, p. 17), the calculation "in the wrong direction" (p. 19), and the term $\Delta\Delta$ (1.9.3, p. 20).
 - H. P. Barendregt, *The Lambda Calculus: Its Syntax and Semantics*, revised edition, North-Holland, 1984: the leftmost redex and the example for it (Definition 8.4.7, p. 180), the leftmost strategy (Definition 13.2.1, p. 326), Church's result of 1936 about normal forms (p. 145), and from Appendix C the confusion of variables (p. 577), Curry's definition of substitution (C.1, p. 578) and de Bruijn's nameless terms (pp. 579 to 581).
 
-Some statements rest on running the code and not on a page that says so: the messages of Python, mypy and Lean 4, the numbers of steps, and the smallest mistake that Hypothesis found. The code was run with Python 3.13, mypy 2.3.1, Hypothesis 6.179 and Lean 4.37.1.
+Some statements rest on running the code and not on a page that says so: the messages of Python, mypy and Lean 4, the numbers of steps, and the smallest mistake that Hypothesis found. The code was run with Python 3.13, mypy 2.3.1, Hypothesis 6.179, Lean 4.37.1 and Plausible for Lean 4.37.
