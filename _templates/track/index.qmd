@@ -30,7 +30,8 @@ subtitle: "Track"
 ## After this track you can
 
 <!-- The contract for the exam. One line per skill: an action a student performs on paper.
-     Each skill has a label and its own anchor, so that lectures can link to it. -->
+     Each skill has a label and its own anchor, so that lectures can link to it.
+     The theory that the skills need is in the synopsis. -->
 
 1. [Skill one, as an action: "reduce a λ-term to its normal form".]{#skill-one} [Required]{.label .required}
 2. [Skill two.]{#skill-two} [Required]{.label .required}
@@ -45,7 +46,7 @@ subtitle: "Track"
 ## A short history
 
 <!-- Five to seven lines: who, when, what changed. Only what belongs to this track.
-     Link to the historical overview in intro/ for the whole story. -->
+     Link to the historical overview in opening/ for the whole story. -->
 
 ## Lectures
 
@@ -53,6 +54,13 @@ subtitle: "Track"
 
 1. [Title of lecture 1](01-lecture.qmd) [Required]{.label .required}
 2. Title of lecture 2 [Optional]{.label .optional}
+
+## Synopsis
+
+<!-- Always present. The synopsis itself is the page synopsis.qmd (CONTRIBUTING.md, section 5).
+     Until that page exists, replace the link by a TBD mark. -->
+
+[The synopsis](synopsis.qmd) holds all the theory of the track in compact form, without the explanations. Its Required parts are the theory that the exam can ask.
 
 ## Homework
 
@@ -69,14 +77,6 @@ See [the homework of this track](homework.qmd). The rules for homework are in th
 
 <!-- What the fundamentals of the track are used for, in the course and outside it.
      Answer the opening question here. -->
-
-## Summary and notation
-
-<!-- Definitions and notation of the track on one screen. -->
-
-| Notation | Meaning |
-|---|---|
-|  |  |
 
 ## Common mistakes
 

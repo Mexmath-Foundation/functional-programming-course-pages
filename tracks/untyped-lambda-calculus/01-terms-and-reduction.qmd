@@ -13,7 +13,7 @@ In this lecture we define the syntax of the untyped λ-calculus and the rules fo
 
 [Required]{.label .required}
 
-Recall that in logic and computer science—as introduced in [Proofs and computations: a short history](../../intro/02-historical-overview.qmd#let-us-calculate)—a **calculus** does not mean derivatives and integrals: it is a formal system made of a symbolic language together with a fixed set of mechanical rules for rewriting or transforming expressions in that language.
+Recall that in logic and computer science—as introduced in [Proofs and computations: a short history](../../opening/01-historical-overview.qmd#let-us-calculate)—a **calculus** does not mean derivatives and integrals: it is a formal system made of a symbolic language together with a fixed set of mechanical rules for rewriting or transforming expressions in that language.
 
 Recall that Leibniz's goal was to replace informal debate with rule-based calculation: anyone can apply the agreed rules step by step and check whether each move is legal, just as ordinary arithmetic rewrites $(7 + 4) \cdot 3$ to $11 \cdot 3$ and then to $33$.
 

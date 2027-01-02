@@ -1,5 +1,5 @@
-# Not active yet. To switch on automatic publishing, move this file to
-# .github/workflows/publish.yml (see README, "Publishing").
+# Builds the site of main and publishes it, and removes the published branches of closed pull requests.
+# See README, "Publishing".
 
 name: Publish site
 
@@ -8,21 +8,29 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
+# One run at a time. A newer one takes the place of a waiting one, because it builds the same or a newer main.
 concurrency:
-  group: pages
+  group: publish-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
+    name: Build the site of main
+    # "Run workflow" on GitHub can be started on any branch. Only main may become the course site.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # the built site is stored in the branch gh-pages
+      pull-requests: read
     steps:
-      - name: Check out the repository
+      # The newest main, not the commit that started the run: re-running an old run must not bring an old site back.
+      - name: Check out main
         uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
 
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
@@ -30,18 +38,27 @@ jobs:
       - name: Render the site
         run: quarto render
 
-      - name: Upload the site
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: _site
+      - name: Store the site in the root of gh-pages (published branches are kept)
+        run: SOURCE_SHA="$(git rev-parse HEAD)" bash _ci/deploy-pages.sh publish _site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      # If this fails, the course site is published all the same, and the next run tries again.
+      - name: Remove the published branches that have no open pull request
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          open="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100" \
+            --jq '.[] | select(.head.repo.full_name == env.GITHUB_REPOSITORY) | .head.ref')"
+          bash _ci/deploy-pages.sh prune <<< "${open}"
 
   deploy:
+    name: Put it on the web
     needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

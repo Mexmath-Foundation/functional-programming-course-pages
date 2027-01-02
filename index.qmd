@@ -29,6 +29,19 @@ The course is not linear: it consists of eight tracks, and each student decides 
 Eight tracks and 35 lectures, from algebraic data types to λ-calculus, Turing machines and Lean.
 
 [Course structure](syllabus.qmd#course-structure)
+
+Published so far:
+
+- [Algebraic data types](tracks/algebraic-data-types/index.qmd) (draft)
+    1. [Types and Other Animals](tracks/algebraic-data-types/01-types-and-other-animals.qmd)
+    2. [The Algebra of Algebraic Data Types](tracks/algebraic-data-types/02-the-algebra-of-algebraic-data-types.qmd)
+    3. [Property-Based Testing: the Concept](tracks/algebraic-data-types/03-property-based-testing.qmd)
+    4. [Lean 1: Functions and Pattern Matching; a Calendar](tracks/algebraic-data-types/04-lean-1-functions-and-pattern-matching.qmd)
+    5. [Lean 2: Recursive Data; Numerals and the Set as a Tree](tracks/algebraic-data-types/05-lean-2-the-set-as-a-tree.qmd)
+    6. [Lean 3: Higher-Order Functions; map, filter, flatMap, fold](tracks/algebraic-data-types/06-lean-3-higher-order-functions.qmd)
+- [Computability](tracks/computability/index.qmd) (draft)
+    1. [A Yes You Can Wait For](tracks/computability/01-algorithms-decidable-enumerable.qmd)
+    2. [The Table of All Programs](tracks/computability/02-universal-function-halting.qmd)
 :::
 :::
 

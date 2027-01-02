@@ -1,0 +1,41 @@
+<!-- Added to every page of a pull-request preview (see _quarto-preview.yml). Never part of the course site. -->
+<meta name="robots" content="noindex, nofollow">
+<style>
+  .preview-note {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    z-index: 2000;
+    max-width: 100%;
+    padding: 0.35rem 0.75rem;
+    font: 0.8rem/1.35 system-ui, sans-serif;
+    color: #1f1300;
+    background: #ffcf5c;
+    border-top-right-radius: 0.4rem;
+    box-shadow: 0 0 0.4rem rgba(0, 0, 0, 0.3);
+  }
+  .preview-note a { color: #1f1300; text-decoration: underline; }
+  @media print { .preview-note { display: none; } }
+</style>
+<script>
+  // The note is built here, in the page, so the preview needs no other change to the site.
+  // The name of the branch and the address of the course site are read from the address of the page:
+  // .../<repository>/branch/<name>/...
+  document.addEventListener("DOMContentLoaded", function () {
+    var parts = window.location.pathname.split("/branch/");
+    var name = parts.length > 1 ? parts[1].split("/")[0] : "";
+    var note = document.createElement("div");
+    note.className = "preview-note";
+    note.setAttribute("role", "note");
+    note.appendChild(document.createTextNode("Draft preview" + (name ? " of the branch " + name : "") + ". Not the course site"));
+    if (parts.length > 1) {
+      note.appendChild(document.createTextNode(": "));
+      var link = document.createElement("a");
+      link.href = parts[0] + "/";
+      link.textContent = "open the course site";
+      note.appendChild(link);
+    }
+    note.appendChild(document.createTextNode("."));
+    document.body.appendChild(note);
+  });
+</script>

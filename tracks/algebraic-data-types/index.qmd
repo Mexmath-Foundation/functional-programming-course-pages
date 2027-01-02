@@ -1,0 +1,52 @@
+---
+title: "Algebraic data types"
+subtitle: "Track"
+---
+
+::: {.track-card}
+
+|  |  |
+|---|---|
+| **Status** | [Draft]{.status .draft}: the track is being written |
+| **Required** | [Required]{.label .required} |
+| **Lectures** | 6 |
+| **Homework** | Yes. [\[TBD: link to the homework\]]{.tbd} |
+| **Exam** | No |
+| **Capstone Project** | No, but every [Capstone Project](../../syllabus.qmd#capstone-projects) uses the data structures from the homework of this track |
+| **Prerequisites** | None. The opening lecture [Rice's theorem, informally](../../opening/02-rice-theorem-informally.qmd) helps |
+| **Opens** | The practical homework of the later tracks and all Capstone Projects |
+
+: {tbl-colwidths="[24,76]"}
+
+:::
+
+## After this track you can
+
+1. [Give several answers to the question "What is a type?" and say which point of view each of them comes from.]{#skill-what-is-a-type} [Required]{.label .required}
+2. [Say what the static type of a Python expression is and what the class of its value is at run time, and explain why the two can differ.]{#skill-type-and-class} [Required]{.label .required}
+3. [Say how many values a given type has.]{#skill-count} [Required]{.label .required}
+4. [Tell apart a union, an intersection and a sum, and write a value that may be absent as `X | None`.]{#skill-union} [Required]{.label .required}
+5. [Tell a type from a type constructor, write the type of a generic function, and say what this type promises.]{#skill-generic} [Required]{.label .required}
+6. [Redesign a function with several `bool` or `str` parameters so that a checker rejects a swapped call.]{#skill-domain} [Required]{.label .required}
+7. [Recognise a product and a closed sum in Python and in Lean 4.]{#skill-product-sum} [Required]{.label .required}
+
+These are the skills of the first lecture. [\[TBD: the skills of lectures 2 to 6\]]{.tbd}
+
+## The question of this track
+
+A programmer writes a small calendar. A date has three parts, so the program stores three numbers: a day from $1$ to $31$, a month from $1$ to $12$, and a year. It looks perfectly sensible. And then somebody enters the 31st of February, and the program accepts it without a word.
+
+Nobody made a mistake in a calculation. The mistake is in the description: it allows something that does not exist. Could we describe dates in such a way that the 31st of February cannot even be written down? What can we build descriptions from, and how do we see at a glance how many things a description allows?
+
+## Lectures
+
+1. [Types and Other Animals](01-types-and-other-animals.qmd) [Required]{.label .required}
+2. [The Algebra of Algebraic Data Types](02-the-algebra-of-algebraic-data-types.qmd): sums, products, counting, numerals [Required]{.label .required}
+3. [Property-Based Testing: the Concept](03-property-based-testing.qmd) [Required]{.label .required}
+4. [Lean 1: Functions and Pattern Matching; a Calendar](04-lean-1-functions-and-pattern-matching.qmd) [Required]{.label .required}
+5. [Lean 2: Recursive Data; Numerals and the Set as a Tree](05-lean-2-the-set-as-a-tree.qmd) [Required]{.label .required}
+6. [Lean 3: Higher-Order Functions; map, filter, flatMap, fold](06-lean-3-higher-order-functions.qmd) [Required]{.label .required}
+
+## Homework
+
+You build your own data structures, in Python or in Lean 4. The interpreters that you write later in the course may use only these data structures. [\[TBD: link to the homework\]]{.tbd} The rules for homework are in the [syllabus](../../syllabus.qmd#homework).

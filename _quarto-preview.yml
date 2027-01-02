@@ -1,0 +1,8 @@
+# Settings added to _quarto.yml when the site is built as a preview of a pull request:
+#
+#   quarto render --profile preview
+#
+# Every page gets a "do not index" mark for search engines and a small "Draft preview" note.
+format:
+  html:
+    include-in-header: _ci/preview-head.html
