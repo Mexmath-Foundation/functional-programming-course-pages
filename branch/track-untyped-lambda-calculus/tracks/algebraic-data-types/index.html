@@ -1,0 +1,2555 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Algebraic data types – Functional Programming</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../tracks/algebraic-data-types/01-types-and-other-animals.html" rel="next">
+<link href="../../opening/02-rice-theorem-informally.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-ebf6eb003069627826a343437370d14f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0c6d39123a740e659c4e5b0c22e263b8.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-ebf6eb003069627826a343437370d14f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acf63c666e2687ddb1e54ea632a73a13.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-cfb5547d9065ca72d8aa15d2adaca87c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acf63c666e2687ddb1e54ea632a73a13.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<!-- Added to every page of a pull-request preview (see _quarto-preview.yml). Never part of the course site. -->
+<meta name="robots" content="noindex, nofollow">
+<style>
+  .preview-note {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    z-index: 2000;
+    max-width: 100%;
+    padding: 0.35rem 0.75rem;
+    font: 0.8rem/1.35 system-ui, sans-serif;
+    color: #1f1300;
+    background: #ffcf5c;
+    border-top-right-radius: 0.4rem;
+    box-shadow: 0 0 0.4rem rgba(0, 0, 0, 0.3);
+  }
+  .preview-note a { color: #1f1300; text-decoration: underline; }
+  @media print { .preview-note { display: none; } }
+</style>
+<script>
+  // The note is built here, in the page, so the preview needs no other change to the site.
+  // The name of the branch and the address of the course site are read from the address of the page:
+  // .../<repository>/branch/<name>/...
+  document.addEventListener("DOMContentLoaded", function () {
+    var parts = window.location.pathname.split("/branch/");
+    var name = parts.length > 1 ? parts[1].split("/")[0] : "";
+    var note = document.createElement("div");
+    note.className = "preview-note";
+    note.setAttribute("role", "note");
+    note.appendChild(document.createTextNode("Draft preview" + (name ? " of the branch " + name : "") + ". Not the course site"));
+    if (parts.length > 1) {
+      note.appendChild(document.createTextNode(": "));
+      var link = document.createElement("a");
+      link.href = parts[0] + "/";
+      link.textContent = "open the course site";
+      note.appendChild(link);
+    }
+    note.appendChild(document.createTextNode("."));
+    document.body.appendChild(note);
+  });
+</script>
+<meta name="quarto:status" content="draft">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Draft</div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Functional Programming</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../../syllabus.html" aria-current="page"> 
+<span class="menu-text">Syllabus</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../opening/01-historical-overview.html"> 
+<span class="menu-text">Proofs and computations</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../opening/02-rice-theorem-informally.html"> 
+<span class="menu-text">Rice’s theorem</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-tracks" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Tracks</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-tracks">    
+        <li>
+    <a class="dropdown-item" href="../../tracks/algebraic-data-types/index.html">
+ <span class="dropdown-text">Algebraic data types</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../tracks/computability/index.html">
+ <span class="dropdown-text">Computability</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../tracks/algebraic-data-types/index.html">Tracks</a></li><li class="breadcrumb-item"><a href="../../tracks/algebraic-data-types/index.html">Algebraic data types</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Course</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../syllabus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Syllabus</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Opening lectures</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../opening/01-historical-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Proofs and computations: a short history</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../opening/02-rice-theorem-informally.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rice’s theorem, informally</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Tracks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../tracks/algebraic-data-types/index.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Algebraic data types</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="Toggle section: Algebraic data types">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/01-types-and-other-animals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Types and Other Animals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/02-the-algebra-of-algebraic-data-types.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Algebra of Algebraic Data Types</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/03-property-based-testing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Property-Based Testing: the Concept</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/04-lean-1-functions-and-pattern-matching.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lean 1: Functions and Pattern Matching; a Calendar</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/05-lean-2-the-set-as-a-tree.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lean 2: Recursive Data; Numerals and the Set as a Tree</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/06-lean-3-higher-order-functions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lean 3: Higher-Order Functions; map, filter, flatMap, fold</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../tracks/computability/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Computability</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false" aria-label="Toggle section: Computability">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/computability/01-algorithms-decidable-enumerable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A Yes You Can Wait For</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/computability/02-universal-function-halting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Table of All Programs</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../tracks/untyped-lambda-calculus/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Untyped λ-calculus</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false" aria-label="Toggle section: Untyped λ-calculus">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/untyped-lambda-calculus/01-terms-and-reduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Terms and reduction</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/untyped-lambda-calculus/02-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/untyped-lambda-calculus/03-recursion-and-definability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Recursion and definability</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/untyped-lambda-calculus/04-church-rosser-strategies-scott.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Church-Rosser theorem, reduction strategies, Scott’s theorem</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#after-this-track-you-can" id="toc-after-this-track-you-can" class="nav-link active" data-scroll-target="#after-this-track-you-can">After this track you can</a></li>
+  <li><a href="#the-question-of-this-track" id="toc-the-question-of-this-track" class="nav-link" data-scroll-target="#the-question-of-this-track">The question of this track</a></li>
+  <li><a href="#lectures" id="toc-lectures" class="nav-link" data-scroll-target="#lectures">Lectures</a></li>
+  <li><a href="#homework" id="toc-homework" class="nav-link" data-scroll-target="#homework">Homework</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../tracks/algebraic-data-types/index.html">Tracks</a></li><li class="breadcrumb-item"><a href="../../tracks/algebraic-data-types/index.html">Algebraic data types</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Algebraic data types</h1>
+<p class="subtitle lead">Track</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="track-card">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 76%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><strong>Status</strong></td>
+<td><span class="status draft">Draft</span>: the track is being written</td>
+</tr>
+<tr class="even">
+<td><strong>Required</strong></td>
+<td><span class="label required">Required</span></td>
+</tr>
+<tr class="odd">
+<td><strong>Lectures</strong></td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td><strong>Homework</strong></td>
+<td>Yes. <span class="tbd">[TBD: link to the homework]</span></td>
+</tr>
+<tr class="odd">
+<td><strong>Exam</strong></td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td><strong>Capstone Project</strong></td>
+<td>No, but every <a href="../../syllabus.html#capstone-projects">Capstone Project</a> uses the data structures from the homework of this track</td>
+</tr>
+<tr class="odd">
+<td><strong>Prerequisites</strong></td>
+<td>None. The opening lecture <a href="../../opening/02-rice-theorem-informally.html">Rice’s theorem, informally</a> helps</td>
+</tr>
+<tr class="even">
+<td><strong>Opens</strong></td>
+<td>The practical homework of the later tracks and all Capstone Projects</td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="after-this-track-you-can" class="level2">
+<h2 class="anchored" data-anchor-id="after-this-track-you-can">After this track you can</h2>
+<ol type="1">
+<li><span id="skill-what-is-a-type">Give several answers to the question “What is a type?” and say which point of view each of them comes from.</span> <span class="label required">Required</span></li>
+<li><span id="skill-type-and-class">Say what the static type of a Python expression is and what the class of its value is at run time, and explain why the two can differ.</span> <span class="label required">Required</span></li>
+<li><span id="skill-count">Say how many values a given type has.</span> <span class="label required">Required</span></li>
+<li><span id="skill-union">Tell apart a union, an intersection and a sum, and write a value that may be absent as <code>X | None</code>.</span> <span class="label required">Required</span></li>
+<li><span id="skill-generic">Tell a type from a type constructor, write the type of a generic function, and say what this type promises.</span> <span class="label required">Required</span></li>
+<li><span id="skill-domain">Redesign a function with several <code>bool</code> or <code>str</code> parameters so that a checker rejects a swapped call.</span> <span class="label required">Required</span></li>
+<li><span id="skill-product-sum">Recognise a product and a closed sum in Python and in Lean 4.</span> <span class="label required">Required</span></li>
+</ol>
+<p>These are the skills of the first lecture. <span class="tbd">[TBD: the skills of lectures 2 to 6]</span></p>
+</section>
+<section id="the-question-of-this-track" class="level2">
+<h2 class="anchored" data-anchor-id="the-question-of-this-track">The question of this track</h2>
+<p>A programmer writes a small calendar. A date has three parts, so the program stores three numbers: a day from <span class="math inline">\(1\)</span> to <span class="math inline">\(31\)</span>, a month from <span class="math inline">\(1\)</span> to <span class="math inline">\(12\)</span>, and a year. It looks perfectly sensible. And then somebody enters the 31st of February, and the program accepts it without a word.</p>
+<p>Nobody made a mistake in a calculation. The mistake is in the description: it allows something that does not exist. Could we describe dates in such a way that the 31st of February cannot even be written down? What can we build descriptions from, and how do we see at a glance how many things a description allows?</p>
+</section>
+<section id="lectures" class="level2">
+<h2 class="anchored" data-anchor-id="lectures">Lectures</h2>
+<ol type="1">
+<li><a href="../../tracks/algebraic-data-types/01-types-and-other-animals.html">Types and Other Animals</a> <span class="label required">Required</span></li>
+<li><a href="../../tracks/algebraic-data-types/02-the-algebra-of-algebraic-data-types.html">The Algebra of Algebraic Data Types</a>: sums, products, counting, numerals <span class="label required">Required</span></li>
+<li><a href="../../tracks/algebraic-data-types/03-property-based-testing.html">Property-Based Testing: the Concept</a> <span class="label required">Required</span></li>
+<li><a href="../../tracks/algebraic-data-types/04-lean-1-functions-and-pattern-matching.html">Lean 1: Functions and Pattern Matching; a Calendar</a> <span class="label required">Required</span></li>
+<li><a href="../../tracks/algebraic-data-types/05-lean-2-the-set-as-a-tree.html">Lean 2: Recursive Data; Numerals and the Set as a Tree</a> <span class="label required">Required</span></li>
+<li><a href="../../tracks/algebraic-data-types/06-lean-3-higher-order-functions.html">Lean 3: Higher-Order Functions; map, filter, flatMap, fold</a> <span class="label required">Required</span></li>
+</ol>
+</section>
+<section id="homework" class="level2">
+<h2 class="anchored" data-anchor-id="homework">Homework</h2>
+<p>You build your own data structures, in Python or in Lean 4. The interpreters that you write later in the course may use only these data structures. <span class="tbd">[TBD: link to the homework]</span> The rules for homework are in the <a href="../../syllabus.html#homework">syllabus</a>.</p>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script>
+// Keep diagram text readable: never shrink a diagram below 65% of its natural size.
+// A diagram wider than the page then scrolls sideways inside its own box.
+(function () {
+  function fit() {
+    document.querySelectorAll('.cell-output-display svg[id^="mermaid"]').forEach(function (svg) {
+      var box = svg.viewBox && svg.viewBox.baseVal;
+      if (box && box.width) {
+        svg.style.minWidth = Math.round(box.width * 0.65) + 'px';
+      }
+    });
+  }
+  var tries = 0;
+  var timer = setInterval(function () {
+    fit();
+    if (++tries > 20) clearInterval(timer);
+  }, 300);
+  window.addEventListener('load', fit);
+})();
+</script>
+<style>
+  .canvas-view {
+    --cv-bg: var(--bs-body-bg, #ffffff);
+    --cv-surface: var(--bs-tertiary-bg, #f6f8fa);
+    --cv-card: var(--bs-body-bg, #ffffff);
+    --cv-border: var(--bs-border-color, #d0d7de);
+    --cv-text: var(--bs-body-color, #1f2328);
+    --cv-muted: var(--bs-secondary-color, #57606a);
+    --cv-dot: rgba(110, 118, 129, 0.28);
+    --cv-edge: #6e7781;
+    --cv-label-bg: var(--bs-body-bg, #ffffff);
+    --cv-accent: var(--bs-primary, #0d6efd);
+    --cv-c1: #cf222e; --cv-c1-bg: rgba(207, 34, 46, 0.08);
+    --cv-c2: #bc4c00; --cv-c2-bg: rgba(188, 76, 0, 0.08);
+    --cv-c3: #9a6700; --cv-c3-bg: rgba(154, 103, 0, 0.09);
+    --cv-c4: #1a7f37; --cv-c4-bg: rgba(26, 127, 55, 0.08);
+    --cv-c5: #0969da; --cv-c5-bg: rgba(9, 105, 218, 0.08);
+    --cv-c6: #8250df; --cv-c6-bg: rgba(130, 80, 223, 0.08);
+
+    position: relative;
+    width: 100%;
+    height: 480px;
+    border: 1px solid var(--cv-border);
+    border-radius: 0.65rem;
+    overflow: hidden;
+    background-color: var(--cv-surface);
+    background-image: radial-gradient(var(--cv-dot) 1.15px, transparent 1.15px);
+    background-size: 20px 20px;
+    color: var(--cv-text);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    margin: 0.75rem 0 1rem;
+  }
+  [data-bs-theme="dark"] .canvas-view {
+    --cv-dot: rgba(201, 209, 217, 0.22);
+    --cv-edge: #8b949e;
+    --cv-c1: #ff7b72; --cv-c1-bg: rgba(255, 123, 114, 0.12);
+    --cv-c2: #ffa657; --cv-c2-bg: rgba(255, 166, 87, 0.12);
+    --cv-c3: #e3b341; --cv-c3-bg: rgba(227, 179, 65, 0.12);
+    --cv-c4: #56d364; --cv-c4-bg: rgba(86, 211, 100, 0.11);
+    --cv-c5: #79c0ff; --cv-c5-bg: rgba(121, 192, 255, 0.11);
+    --cv-c6: #d2a8ff; --cv-c6-bg: rgba(210, 168, 255, 0.12);
+  }
+  .canvas-view.cv-panning { cursor: grabbing; }
+  .canvas-view:fullscreen,
+  .canvas-view.cv-fullscreen {
+    width: 100vw;
+    height: 100vh;
+    border: none;
+    border-radius: 0;
+    margin: 0;
+  }
+  .canvas-view.cv-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1060;
+  }
+  .cv-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  .cv-edges {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .cv-nodes {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .cv-group {
+    position: absolute;
+    border: 1.5px solid var(--cv-border);
+    border-radius: 14px;
+    background: rgba(128, 128, 128, 0.04);
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+  .canvas-view.cv-edit .cv-group { pointer-events: auto; }
+  .cv-group-label {
+    position: absolute;
+    top: -26px;
+    left: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: var(--cv-surface);
+    color: var(--cv-muted);
+    white-space: nowrap;
+    pointer-events: auto;
+    letter-spacing: 0.01em;
+  }
+  .cv-node {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1.5px solid var(--cv-border);
+    border-radius: 10px;
+    background: var(--cv-card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    padding: 12px 14px;
+    overflow: auto;
+    font-size: 13.5px;
+    line-height: 1.42;
+    cursor: default;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  [data-bs-theme="dark"] .cv-node {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  }
+  .canvas-view.cv-edit .cv-node {
+    cursor: move;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .cv-node-jump {
+    position: absolute;
+    top: 6px;
+    right: 7px;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    font-size: 12px;
+    text-decoration: none;
+    color: var(--cv-muted);
+    border: 1px solid transparent;
+    transition: background-color 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .cv-node-jump:hover {
+    color: var(--cv-accent);
+    background: var(--cv-surface);
+    border-color: var(--cv-border);
+  }
+  .cv-node-body {
+    padding-right: 16px;
+  }
+  .cv-node-body > *:first-child { margin-top: 0; }
+  .cv-node-body > *:last-child { margin-bottom: 0; }
+  .cv-node-body h1,
+  .cv-node-body h2,
+  .cv-node-body h3,
+  .cv-node-body h4 {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    line-height: 1.28;
+  }
+  .cv-node-body p { margin: 0 0 5px; }
+  .cv-node-body ul {
+    margin: 4px 0 0;
+    padding-left: 16px;
+  }
+  .cv-node-body li { margin-bottom: 2px; }
+  .cv-node-body code {
+    font-size: 0.9em;
+    padding: 0.08rem 0.28rem;
+    border-radius: 4px;
+    background: var(--cv-surface);
+  }
+  .cv-node-body a {
+    color: var(--cv-accent);
+    text-decoration: none;
+  }
+  .cv-node-body a:hover { text-decoration: underline; }
+
+  .cv-color-1 { --cv-node-color: var(--cv-c1); --cv-node-tint: var(--cv-c1-bg); }
+  .cv-color-2 { --cv-node-color: var(--cv-c2); --cv-node-tint: var(--cv-c2-bg); }
+  .cv-color-3 { --cv-node-color: var(--cv-c3); --cv-node-tint: var(--cv-c3-bg); }
+  .cv-color-4 { --cv-node-color: var(--cv-c4); --cv-node-tint: var(--cv-c4-bg); }
+  .cv-color-5 { --cv-node-color: var(--cv-c5); --cv-node-tint: var(--cv-c5-bg); }
+  .cv-color-6 { --cv-node-color: var(--cv-c6); --cv-node-tint: var(--cv-c6-bg); }
+
+  .cv-group[class*="cv-color-"] {
+    border-color: var(--cv-node-color);
+    background: var(--cv-node-tint);
+  }
+  .cv-group[class*="cv-color-"] .cv-group-label {
+    color: var(--cv-node-color);
+    border: 1px solid var(--cv-node-color);
+    background: var(--cv-card);
+  }
+  .cv-node[class*="cv-color-"] {
+    border-color: var(--cv-node-color);
+    background: linear-gradient(var(--cv-node-tint), var(--cv-node-tint)), var(--cv-card);
+  }
+  .cv-node[class*="cv-color-"] .cv-node-body h1,
+  .cv-node[class*="cv-color-"] .cv-node-body h2,
+  .cv-node[class*="cv-color-"] .cv-node-body h3,
+  .cv-node[class*="cv-color-"] .cv-node-body h4 {
+    color: var(--cv-node-color);
+  }
+
+  .cv-edge-label {
+    font-family: var(--bs-body-font-family, system-ui, sans-serif);
+    font-size: 11.5px;
+    fill: var(--cv-text);
+  }
+  .cv-edge-pill {
+    fill: var(--cv-label-bg);
+    stroke: var(--cv-border);
+    stroke-width: 1;
+  }
+
+  .cv-resize {
+    display: none;
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 14px;
+    height: 14px;
+    cursor: nwse-resize;
+    border-right: 2.5px solid var(--cv-muted);
+    border-bottom: 2.5px solid var(--cv-muted);
+    border-bottom-right-radius: 3px;
+    opacity: 0.65;
+  }
+  .canvas-view.cv-edit .cv-resize { display: block; }
+
+  .cv-toolbar {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    border: 1px solid var(--cv-border);
+    border-radius: 8px;
+    background: var(--cv-card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    font-size: 12px;
+  }
+  .cv-btn {
+    border: 1px solid var(--cv-border);
+    background: transparent;
+    color: var(--cv-text);
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  .cv-btn:hover { background: var(--cv-surface); }
+  .cv-btn-primary {
+    background: var(--cv-accent);
+    border-color: var(--cv-accent);
+    color: #fff;
+  }
+  .cv-btn-primary:hover { filter: brightness(0.92); background: var(--cv-accent); }
+  .cv-zoom-pct {
+    min-width: 40px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--cv-muted);
+  }
+  .cv-hint {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 5;
+    font-size: 11.5px;
+    color: var(--cv-muted);
+    background: var(--cv-card);
+    border: 1px solid var(--cv-border);
+    border-radius: 6px;
+    padding: 2px 8px;
+    opacity: 0.88;
+    pointer-events: none;
+  }
+  .cv-status {
+    padding: 1.5rem;
+    font-size: 0.92rem;
+    color: var(--cv-muted);
+  }
+  @media (max-width: 600px) {
+    .canvas-view { height: 390px; }
+    .cv-hint { display: none; }
+  }
+</style>
+
+<script>
+(function () {
+  var COLOR_MAP = {
+    '1': '--cv-c1',
+    '2': '--cv-c2',
+    '3': '--cv-c3',
+    '4': '--cv-c4',
+    '5': '--cv-c5',
+    '6': '--cv-c6'
+  };
+  var isEditMode = new URLSearchParams(window.location.search).get('edit') === '1';
+
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function inlineMd(s) {
+    var mathParts = [];
+    var text = String(s).replace(/(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\$[^$\n]+?\$|\\\([\s\S]+?\\\))/g, function (m) {
+      var id = '\u0000MATH' + mathParts.length + '\u0000';
+      if (m.slice(0, 2) === '$$' && m.slice(-2) === '$$') {
+        mathParts.push({ display: true, tex: m.slice(2, -2) });
+      } else if (m.slice(0, 2) === '\\[' && m.slice(-2) === '\\]') {
+        mathParts.push({ display: true, tex: m.slice(2, -2) });
+      } else if (m.slice(0, 2) === '\\(' && m.slice(-2) === '\\)') {
+        mathParts.push({ display: false, tex: m.slice(2, -2) });
+      } else {
+        mathParts.push({ display: false, tex: m.slice(1, -1) });
+      }
+      return id;
+    });
+    text = escHtml(text);
+    text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+    text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    text = text.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, label, href) {
+      var safe = /^(https?:|#|\/|\.)/.test(href) ? href : '#';
+      return '<a href="' + safe + '">' + label + '</a>';
+    });
+    return text.replace(/\u0000MATH(\d+)\u0000/g, function (_, i) {
+      var part = mathParts[Number(i)];
+      var escaped = escHtml(part.tex);
+      if (part.display) {
+        return '<span class="cv-math-display">\\[' + escaped + '\\]</span>';
+      }
+      return '<span class="cv-math-inline">\\(' + escaped + '\\)</span>';
+    });
+  }
+
+  function typesetMath(el, onDone) {
+    var attempts = 0;
+    function tryRun() {
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        var ready = (window.MathJax.startup && window.MathJax.startup.promise)
+          ? window.MathJax.startup.promise
+          : Promise.resolve();
+        ready.then(function () {
+          if (typeof window.MathJax.typesetClear === 'function') {
+            window.MathJax.typesetClear([el]);
+          }
+          return window.MathJax.typesetPromise([el]);
+        }).then(function () {
+          if (onDone) onDone();
+        }).catch(function () {});
+        return;
+      }
+      if (window.katex && typeof window.katex.render === 'function') {
+        el.querySelectorAll('.cv-math-inline, .cv-math-display').forEach(function (span) {
+          var isDisplay = span.classList.contains('cv-math-display');
+          var raw = span.textContent.slice(2, -2);
+          try {
+            window.katex.render(raw, span, { displayMode: isDisplay, throwOnError: false });
+          } catch (_) {}
+        });
+        if (onDone) onDone();
+        return;
+      }
+      if (++attempts < 40) {
+        setTimeout(tryRun, 150);
+      }
+    }
+    tryRun();
+  }
+
+  function renderMd(md) {
+    var lines = String(md || '').split(/\r?\n/);
+    var out = [];
+    var inList = false;
+    function closeList() {
+      if (inList) { out.push('</ul>'); inList = false; }
+    }
+    lines.forEach(function (raw) {
+      var line = raw.trim();
+      if (!line) { closeList(); return; }
+      var h = line.match(/^(#{1,4})\s+(.*)$/);
+      if (h) {
+        closeList();
+        var lvl = h[1].length;
+        out.push('<h' + lvl + '>' + inlineMd(h[2]) + '</h' + lvl + '>');
+        return;
+      }
+      var li = line.match(/^[-*]\s+(.*)$/);
+      if (li) {
+        if (!inList) { out.push('<ul>'); inList = true; }
+        out.push('<li>' + inlineMd(li[1]) + '</li>');
+        return;
+      }
+      closeList();
+      out.push('<p>' + inlineMd(line) + '</p>');
+    });
+    closeList();
+    return out.join('');
+  }
+
+  function anchorPoint(node, side) {
+    var cx = node.x + node.width / 2;
+    var cy = node.y + node.height / 2;
+    if (side === 'left') return { x: node.x, y: cy };
+    if (side === 'right') return { x: node.x + node.width, y: cy };
+    if (side === 'top') return { x: cx, y: node.y };
+    return { x: cx, y: node.y + node.height };
+  }
+
+  function autoSide(from, to) {
+    var fx = from.x + from.width / 2;
+    var fy = from.y + from.height / 2;
+    var tx = to.x + to.width / 2;
+    var ty = to.y + to.height / 2;
+    var dx = tx - fx;
+    var dy = ty - fy;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      return dx >= 0 ? { from: 'right', to: 'left' } : { from: 'left', to: 'right' };
+    }
+    return dy >= 0 ? { from: 'bottom', to: 'top' } : { from: 'top', to: 'bottom' };
+  }
+
+  function ctrlPoint(pt, side, dist) {
+    if (side === 'left') return { x: pt.x - dist, y: pt.y };
+    if (side === 'right') return { x: pt.x + dist, y: pt.y };
+    if (side === 'top') return { x: pt.x, y: pt.y - dist };
+    return { x: pt.x, y: pt.y + dist };
+  }
+
+  function edgeColorValue(container, color) {
+    if (!color) return 'var(--cv-edge)';
+    if (COLOR_MAP[color]) return 'var(' + COLOR_MAP[color] + ')';
+    return color;
+  }
+
+  function applyColorClass(el, color) {
+    if (!color) return;
+    if (COLOR_MAP[color]) {
+      el.classList.add('cv-color-' + color);
+    } else {
+      el.style.borderColor = color;
+    }
+  }
+
+  function mountCanvas(container, data) {
+    container.innerHTML = '';
+    if (isEditMode) container.classList.add('cv-edit');
+
+    var nodes = Array.isArray(data.nodes) ? data.nodes : [];
+    var edges = Array.isArray(data.edges) ? data.edges : [];
+    var nodeMap = {};
+    nodes.forEach(function (n) { nodeMap[n.id] = n; });
+
+    var stage = document.createElement('div');
+    stage.className = 'cv-stage';
+
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', 'cv-edges');
+    var defs = document.createElementNS(svgNS, 'defs');
+    svg.appendChild(defs);
+
+    var markerCache = {};
+    function getMarkerId(colorKey) {
+      if (markerCache[colorKey]) return markerCache[colorKey];
+      var id = 'cv-arrow-' + Math.random().toString(36).slice(2, 8) + '-' + Object.keys(markerCache).length;
+      var marker = document.createElementNS(svgNS, 'marker');
+      marker.setAttribute('id', id);
+      marker.setAttribute('viewBox', '0 0 10 10');
+      marker.setAttribute('refX', '9');
+      marker.setAttribute('refY', '5');
+      marker.setAttribute('markerWidth', '7');
+      marker.setAttribute('markerHeight', '7');
+      marker.setAttribute('orient', 'auto-start-reverse');
+      var path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', 'M 0 1.2 L 9.5 5 L 0 8.8 z');
+      path.setAttribute('fill', edgeColorValue(container, colorKey));
+      marker.appendChild(path);
+      defs.appendChild(marker);
+      markerCache[colorKey] = id;
+      return id;
+    }
+
+    var edgesLayer = document.createElementNS(svgNS, 'g');
+    svg.appendChild(edgesLayer);
+
+    var nodesLayer = document.createElement('div');
+    nodesLayer.className = 'cv-nodes';
+
+    stage.appendChild(svg);
+    stage.appendChild(nodesLayer);
+    container.appendChild(stage);
+
+    var hint = document.createElement('div');
+    hint.className = 'cv-hint';
+    hint.textContent = isEditMode
+      ? 'Edit mode: drag cards/groups · resize bottom-right · Copy JSON'
+      : 'Drag to pan · Ctrl/Cmd + scroll to zoom · Click ↗ to jump';
+    container.appendChild(hint);
+
+    var toolbar = document.createElement('div');
+    toolbar.className = 'cv-toolbar';
+    var btnOut = document.createElement('button');
+    btnOut.type = 'button'; btnOut.className = 'cv-btn'; btnOut.textContent = '−'; btnOut.title = 'Zoom out';
+    var zoomLabel = document.createElement('span');
+    zoomLabel.className = 'cv-zoom-pct'; zoomLabel.textContent = '100%';
+    var btnIn = document.createElement('button');
+    btnIn.type = 'button'; btnIn.className = 'cv-btn'; btnIn.textContent = '+'; btnIn.title = 'Zoom in';
+    var btnFit = document.createElement('button');
+    btnFit.type = 'button'; btnFit.className = 'cv-btn'; btnFit.textContent = 'Fit'; btnFit.title = 'Fit to view';
+    var btnFull = document.createElement('button');
+    btnFull.type = 'button'; btnFull.className = 'cv-btn'; btnFull.textContent = 'Fullscreen';
+    toolbar.appendChild(btnOut);
+    toolbar.appendChild(zoomLabel);
+    toolbar.appendChild(btnIn);
+    toolbar.appendChild(btnFit);
+    toolbar.appendChild(btnFull);
+
+    if (isEditMode) {
+      var btnCopy = document.createElement('button');
+      btnCopy.type = 'button';
+      btnCopy.className = 'cv-btn cv-btn-primary';
+      btnCopy.textContent = 'Copy .canvas JSON';
+      btnCopy.addEventListener('click', function () {
+        var json = JSON.stringify({ nodes: nodes, edges: edges }, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(json).then(function () {
+            btnCopy.textContent = 'Copied!';
+            setTimeout(function () { btnCopy.textContent = 'Copy .canvas JSON'; }, 1400);
+          });
+        } else {
+          window.prompt('Copy JSON Canvas:', json);
+        }
+      });
+      toolbar.appendChild(btnCopy);
+    }
+
+    container.appendChild(toolbar);
+
+    var tx = 0, ty = 0, scale = 1;
+    function applyTransform() {
+      stage.style.transform = 'translate(' + tx + 'px, ' + ty + 'px) scale(' + scale + ')';
+      var grid = Math.max(8, 20 * scale);
+      container.style.backgroundSize = grid + 'px ' + grid + 'px';
+      container.style.backgroundPosition = (tx % grid) + 'px ' + (ty % grid) + 'px';
+      zoomLabel.textContent = Math.round(scale * 100) + '%';
+    }
+
+    function computeBounds() {
+      if (nodes.length === 0) return { x: 0, y: 0, w: 600, h: 400 };
+      var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      nodes.forEach(function (n) {
+        var topOffset = n.type === 'group' && n.label ? 28 : 0;
+        minX = Math.min(minX, n.x);
+        minY = Math.min(minY, n.y - topOffset);
+        maxX = Math.max(maxX, n.x + n.width);
+        maxY = Math.max(maxY, n.y + n.height);
+      });
+      return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+    }
+
+    function fitToView() {
+      var cw = container.clientWidth || 720;
+      var ch = container.clientHeight || 460;
+      var b = computeBounds();
+      var pad = 34;
+      var sx = (cw - pad * 2) / Math.max(1, b.w);
+      var sy = (ch - pad * 2) / Math.max(1, b.h);
+      scale = Math.max(0.25, Math.min(1.35, Math.min(sx, sy)));
+      tx = (cw - b.w * scale) / 2 - b.x * scale;
+      ty = (ch - b.h * scale) / 2 - b.y * scale;
+      applyTransform();
+    }
+
+    function zoomAt(factor, cx, cy) {
+      var next = Math.max(0.2, Math.min(3, scale * factor));
+      var ratio = next / scale;
+      tx = cx - (cx - tx) * ratio;
+      ty = cy - (cy - ty) * ratio;
+      scale = next;
+      applyTransform();
+    }
+
+    var nodeEls = {};
+
+    function drawEdges() {
+      while (edgesLayer.firstChild) edgesLayer.removeChild(edgesLayer.firstChild);
+      edges.forEach(function (e) {
+        var from = nodeMap[e.fromNode];
+        var to = nodeMap[e.toNode];
+        if (!from || !to) return;
+        var auto = autoSide(from, to);
+        var fs = e.fromSide || auto.from;
+        var ts = e.toSide || auto.to;
+        var p1 = anchorPoint(from, fs);
+        var p2 = anchorPoint(to, ts);
+        var dist = Math.max(36, Math.min(120, Math.hypot(p2.x - p1.x, p2.y - p1.y) * 0.45));
+        var c1 = ctrlPoint(p1, fs, dist);
+        var c2 = ctrlPoint(p2, ts, dist);
+
+        var path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', 'M ' + p1.x + ' ' + p1.y + ' C ' + c1.x + ' ' + c1.y + ', ' + c2.x + ' ' + c2.y + ', ' + p2.x + ' ' + p2.y);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', edgeColorValue(container, e.color));
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('stroke-linecap', 'round');
+
+        var toEnd = e.toEnd || 'arrow';
+        if (toEnd === 'arrow') {
+          path.setAttribute('marker-end', 'url(#' + getMarkerId(e.color || '') + ')');
+        }
+        if (e.fromEnd === 'arrow') {
+          path.setAttribute('marker-start', 'url(#' + getMarkerId(e.color || '') + ')');
+        }
+        edgesLayer.appendChild(path);
+
+        if (e.label) {
+          var mx = 0.125 * p1.x + 0.375 * c1.x + 0.375 * c2.x + 0.125 * p2.x;
+          var my = 0.125 * p1.y + 0.375 * c1.y + 0.375 * c2.y + 0.125 * p2.y;
+          var txt = document.createElementNS(svgNS, 'text');
+          txt.setAttribute('class', 'cv-edge-label');
+          txt.setAttribute('x', mx);
+          txt.setAttribute('y', my + 4);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.textContent = e.label;
+          edgesLayer.appendChild(txt);
+          var bbox = txt.getBBox();
+          var pill = document.createElementNS(svgNS, 'rect');
+          pill.setAttribute('class', 'cv-edge-pill');
+          pill.setAttribute('x', bbox.x - 6);
+          pill.setAttribute('y', bbox.y - 2);
+          pill.setAttribute('width', bbox.width + 12);
+          pill.setAttribute('height', bbox.height + 4);
+          pill.setAttribute('rx', '5');
+          edgesLayer.insertBefore(pill, txt);
+        }
+      });
+    }
+
+    function positionNode(n) {
+      var el = nodeEls[n.id];
+      if (!el) return;
+      el.style.left = n.x + 'px';
+      el.style.top = n.y + 'px';
+      el.style.width = n.width + 'px';
+      el.style.height = n.height + 'px';
+    }
+
+    function bindDrag(el, node) {
+      if (!isEditMode) return;
+      el.addEventListener('pointerdown', function (ev) {
+        if (ev.target.closest('a, .cv-resize')) return;
+        ev.stopPropagation();
+        var startX = ev.clientX;
+        var startY = ev.clientY;
+        var origX = node.x;
+        var origY = node.y;
+        var children = [];
+        if (node.type === 'group' && !ev.shiftKey) {
+          nodes.forEach(function (other) {
+            if (other === node) return;
+            var inside = other.x >= node.x && other.y >= node.y &&
+              (other.x + other.width) <= (node.x + node.width) &&
+              (other.y + other.height) <= (node.y + node.height);
+            if (inside) children.push({ n: other, ox: other.x, oy: other.y });
+          });
+        }
+        el.setPointerCapture(ev.pointerId);
+        function onMove(m) {
+          var dx = (m.clientX - startX) / scale;
+          var dy = (m.clientY - startY) / scale;
+          node.x = Math.round(origX + dx);
+          node.y = Math.round(origY + dy);
+          positionNode(node);
+          children.forEach(function (c) {
+            c.n.x = Math.round(c.ox + dx);
+            c.n.y = Math.round(c.oy + dy);
+            positionNode(c.n);
+          });
+          drawEdges();
+        }
+        function onUp() {
+          el.removeEventListener('pointermove', onMove);
+          el.removeEventListener('pointerup', onUp);
+        }
+        el.addEventListener('pointermove', onMove);
+        el.addEventListener('pointerup', onUp);
+      });
+    }
+
+    function bindResize(handle, node) {
+      if (!isEditMode) return;
+      handle.addEventListener('pointerdown', function (ev) {
+        ev.stopPropagation();
+        var startX = ev.clientX;
+        var startY = ev.clientY;
+        var origW = node.width;
+        var origH = node.height;
+        handle.setPointerCapture(ev.pointerId);
+        function onMove(m) {
+          node.width = Math.max(90, Math.round(origW + (m.clientX - startX) / scale));
+          node.height = Math.max(54, Math.round(origH + (m.clientY - startY) / scale));
+          positionNode(node);
+          drawEdges();
+        }
+        function onUp() {
+          handle.removeEventListener('pointermove', onMove);
+          handle.removeEventListener('pointerup', onUp);
+        }
+        handle.addEventListener('pointermove', onMove);
+        handle.addEventListener('pointerup', onUp);
+      });
+    }
+
+    // Render groups first so they sit behind cards
+    var ordered = nodes.filter(function (n) { return n.type === 'group'; })
+      .concat(nodes.filter(function (n) { return n.type !== 'group'; }));
+
+    ordered.forEach(function (n) {
+      var el = document.createElement('div');
+      el.className = n.type === 'group' ? 'cv-group' : 'cv-node';
+      applyColorClass(el, n.color);
+
+      if (n.type === 'group') {
+        if (n.label) {
+          var lbl = document.createElement('div');
+          lbl.className = 'cv-group-label';
+          lbl.innerHTML = inlineMd(n.label);
+          el.appendChild(lbl);
+        }
+      } else {
+        if (n.href) {
+          var jump = document.createElement('a');
+          jump.className = 'cv-node-jump';
+          jump.href = n.href;
+          jump.textContent = '↗';
+          jump.title = 'Jump to section';
+          el.appendChild(jump);
+        }
+        var body = document.createElement('div');
+        body.className = 'cv-node-body';
+        if (n.type === 'link' && n.url) {
+          body.innerHTML = '<p><a href="' + escHtml(n.url) + '">' + escHtml(n.url) + '</a></p>';
+        } else {
+          body.innerHTML = renderMd(n.text || '');
+        }
+        el.appendChild(body);
+      }
+
+      if (isEditMode) {
+        var handle = document.createElement('div');
+        handle.className = 'cv-resize';
+        el.appendChild(handle);
+        bindResize(handle, n);
+      }
+
+      nodeEls[n.id] = el;
+      positionNode(n);
+      bindDrag(el, n);
+      nodesLayer.appendChild(el);
+    });
+
+    // Background panning
+    container.addEventListener('pointerdown', function (ev) {
+      if (ev.target.closest('.cv-toolbar, .cv-node, a, .cv-resize')) return;
+      if (isEditMode && ev.target.closest('.cv-group')) return;
+      var sx = ev.clientX, sy = ev.clientY, ox = tx, oy = ty;
+      container.classList.add('cv-panning');
+      container.setPointerCapture(ev.pointerId);
+      function onMove(m) {
+        tx = ox + (m.clientX - sx);
+        ty = oy + (m.clientY - sy);
+        applyTransform();
+      }
+      function onUp() {
+        container.classList.remove('cv-panning');
+        container.removeEventListener('pointermove', onMove);
+        container.removeEventListener('pointerup', onUp);
+      }
+      container.addEventListener('pointermove', onMove);
+      container.addEventListener('pointerup', onUp);
+    });
+
+    function isFullscreen() {
+      return document.fullscreenElement === container || container.classList.contains('cv-fullscreen');
+    }
+
+    container.addEventListener('wheel', function (ev) {
+      if (!isFullscreen() && !ev.ctrlKey && !ev.metaKey) return;
+      ev.preventDefault();
+      var rect = container.getBoundingClientRect();
+      var factor = ev.deltaY < 0 ? 1.12 : 1 / 1.12;
+      zoomAt(factor, ev.clientX - rect.left, ev.clientY - rect.top);
+    }, { passive: false });
+
+    btnIn.addEventListener('click', function () {
+      zoomAt(1.2, container.clientWidth / 2, container.clientHeight / 2);
+    });
+    btnOut.addEventListener('click', function () {
+      zoomAt(1 / 1.2, container.clientWidth / 2, container.clientHeight / 2);
+    });
+    btnFit.addEventListener('click', fitToView);
+
+    function syncFullBtn() {
+      btnFull.textContent = isFullscreen() ? 'Exit fullscreen' : 'Fullscreen';
+    }
+    btnFull.addEventListener('click', function () {
+      if (document.fullscreenElement === container) {
+        document.exitFullscreen().catch(function () {});
+        return;
+      }
+      if (container.classList.contains('cv-fullscreen')) {
+        container.classList.remove('cv-fullscreen');
+        syncFullBtn();
+        setTimeout(fitToView, 40);
+        return;
+      }
+      if (container.requestFullscreen) {
+        container.requestFullscreen().catch(function () {
+          container.classList.add('cv-fullscreen');
+          syncFullBtn();
+          setTimeout(fitToView, 40);
+        });
+      } else {
+        container.classList.add('cv-fullscreen');
+        syncFullBtn();
+        setTimeout(fitToView, 40);
+      }
+    });
+    document.addEventListener('fullscreenchange', function () {
+      syncFullBtn();
+      setTimeout(fitToView, 40);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && container.classList.contains('cv-fullscreen')) {
+        container.classList.remove('cv-fullscreen');
+        syncFullBtn();
+        setTimeout(fitToView, 40);
+      }
+    });
+    window.addEventListener('resize', fitToView);
+
+    fitToView();
+    requestAnimationFrame(drawEdges);
+
+    typesetMath(nodesLayer, function () {
+      drawEdges();
+      fitToView();
+    });
+  }
+
+  function init() {
+    document.querySelectorAll('.canvas-view').forEach(function (el) {
+      var inline = el.querySelector('script.canvas-data');
+      var src = el.getAttribute('data-src');
+      if (inline) {
+        try { mountCanvas(el, JSON.parse(inline.textContent)); return; } catch (_) {}
+      }
+      if (!src) return;
+      el.innerHTML = '<div class="cv-status">Loading canvas…</div>';
+      fetch(src)
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (data) { mountCanvas(el, data); })
+        .catch(function (err) {
+          el.innerHTML = '<div class="cv-status">Could not load canvas (' + escHtml(err.message) + ').</div>';
+        });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+<style>
+  .beta-stepper {
+    --bs-step-bg: var(--bs-tertiary-bg, #f6f8fa);
+    --bs-step-border: var(--bs-border-color, #d0d7de);
+    --bs-step-text: var(--bs-body-color, #1f2328);
+    --bs-step-accent: var(--bs-primary, #0d6efd);
+    --bs-step-accent-bg: rgba(13, 110, 253, 0.14);
+    --bs-step-exp: #6f42c1;
+    --bs-step-exp-bg: rgba(111, 66, 193, 0.12);
+    --bs-step-ok: var(--bs-success, #198754);
+    --bs-step-ok-bg: rgba(25, 135, 84, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding-top: 0.45rem;
+    color: var(--bs-step-text);
+  }
+  [data-bs-theme="dark"] .beta-stepper {
+    --bs-step-accent-bg: rgba(110, 168, 254, 0.2);
+    --bs-step-exp: #c29ffa;
+    --bs-step-exp-bg: rgba(194, 159, 250, 0.18);
+    --bs-step-ok-bg: rgba(25, 135, 84, 0.24);
+  }
+  .beta-stepper .bs-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .beta-stepper .bs-tab {
+    border: 1px solid var(--bs-step-border);
+    background: transparent;
+    color: var(--bs-step-text);
+    padding: 0.35rem 0.8rem;
+    border-radius: 0.375rem;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .beta-stepper .bs-tab.bs-active {
+    background: var(--bs-step-accent);
+    border-color: var(--bs-step-accent);
+    color: #fff;
+  }
+  .beta-stepper .bs-steps-count {
+    margin-left: auto;
+    font-size: 0.84rem;
+    opacity: 0.8;
+    white-space: nowrap;
+  }
+  .beta-stepper .bs-expr-box {
+    background: var(--bs-step-bg);
+    border: 1px solid var(--bs-step-border);
+    border-radius: 0.5rem;
+    padding: 0.85rem 1.05rem;
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 1.08rem;
+    line-height: 1.85;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .beta-stepper .bs-redex-span {
+    border-radius: 0.3rem;
+    padding: 0.04rem 0.08rem;
+    transition: background-color 0.12s, box-shadow 0.12s;
+  }
+  .beta-stepper .bs-redex-span.bs-hover {
+    background: var(--bs-step-accent-bg);
+    box-shadow: inset 0 0 0 1px var(--bs-step-accent);
+  }
+  .beta-stepper .bs-redex-span.bs-kind-expand.bs-hover {
+    background: var(--bs-step-exp-bg);
+    box-shadow: inset 0 0 0 1px var(--bs-step-exp);
+  }
+  .beta-stepper .bs-redex-btn {
+    display: inline-flex;
+    align-items: baseline;
+    padding: 0.02rem 0.32rem;
+    margin: 0 0.04rem;
+    border-radius: 0.3rem;
+    border: 1.5px solid var(--bs-step-accent);
+    background: var(--bs-step-accent-bg);
+    color: var(--bs-step-accent);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .beta-stepper .bs-redex-btn:hover {
+    background: var(--bs-step-accent);
+    color: #fff;
+  }
+  .beta-stepper .bs-kind-expand .bs-redex-btn {
+    border-style: dashed;
+    border-color: var(--bs-step-exp);
+    background: var(--bs-step-exp-bg);
+    color: var(--bs-step-exp);
+  }
+  .beta-stepper .bs-kind-expand .bs-redex-btn:hover {
+    background: var(--bs-step-exp);
+    color: #fff;
+  }
+  .beta-stepper .bs-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .beta-stepper .bs-feedback {
+    font-size: 0.9rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.375rem;
+    display: none;
+  }
+  .beta-stepper .bs-feedback.bs-ok {
+    display: block;
+    border: 1px solid var(--bs-step-ok);
+    background: var(--bs-step-ok-bg);
+    color: var(--bs-step-ok);
+  }
+  .beta-stepper .bs-trace-wrap {
+    border: 1px solid var(--bs-step-border);
+    border-radius: 0.5rem;
+    padding: 0.55rem 0.8rem;
+    background: var(--bs-step-bg);
+  }
+  .beta-stepper .bs-trace-title {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.72;
+    margin-bottom: 0.3rem;
+  }
+  .beta-stepper .bs-trace {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.93rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .beta-stepper .bs-trace li {
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .beta-stepper .bs-op {
+    display: inline-block;
+    min-width: 1.8em;
+    opacity: 0.7;
+  }
+  .beta-stepper .bs-trace-note {
+    font-family: var(--bs-body-font-family, system-ui, sans-serif);
+    font-size: 0.82rem;
+    opacity: 0.72;
+    margin-left: 0.55rem;
+  }
+</style>
+
+<script>
+(function () {
+  function mountStepper(root, config) {
+    var tabs = Array.isArray(config.tabs) ? config.tabs : [];
+    if (tabs.length === 0) return;
+
+    var tabBar = document.createElement('div');
+    tabBar.className = 'bs-tabs';
+
+    var tabButtons = [];
+    if (tabs.length > 1) {
+      tabs.forEach(function (t, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bs-tab';
+        b.setAttribute('role', 'tab');
+        b.textContent = t.label;
+        b.addEventListener('click', function () { loadTab(i); });
+        tabButtons.push(b);
+        tabBar.appendChild(b);
+      });
+    }
+
+    var countEl = document.createElement('span');
+    countEl.className = 'bs-steps-count';
+    tabBar.appendChild(countEl);
+    root.appendChild(tabBar);
+
+    var exprBox = document.createElement('div');
+    exprBox.className = 'bs-expr-box';
+    exprBox.setAttribute('aria-label', 'Interactive reduction step');
+    root.appendChild(exprBox);
+
+    var actions = document.createElement('div');
+    actions.className = 'bs-actions';
+    var btnStep = document.createElement('button');
+    btnStep.type = 'button';
+    btnStep.className = 'btn btn-sm btn-primary';
+    btnStep.textContent = 'Step';
+    btnStep.title = 'Advance one step (Enter)';
+    var btnAll = document.createElement('button');
+    btnAll.type = 'button';
+    btnAll.className = 'btn btn-sm btn-outline-secondary';
+    btnAll.textContent = 'Run all';
+    var btnUndo = document.createElement('button');
+    btnUndo.type = 'button';
+    btnUndo.className = 'btn btn-sm btn-outline-secondary';
+    btnUndo.textContent = 'Undo';
+    var btnReset = document.createElement('button');
+    btnReset.type = 'button';
+    btnReset.className = 'btn btn-sm btn-outline-secondary';
+    btnReset.textContent = 'Reset';
+    actions.appendChild(btnStep);
+    actions.appendChild(btnAll);
+    actions.appendChild(btnUndo);
+    actions.appendChild(btnReset);
+    root.appendChild(actions);
+
+    var feedback = document.createElement('div');
+    feedback.className = 'bs-feedback';
+    feedback.setAttribute('aria-live', 'polite');
+    root.appendChild(feedback);
+
+    var traceWrap = document.createElement('div');
+    traceWrap.className = 'bs-trace-wrap';
+    var traceTitle = document.createElement('div');
+    traceTitle.className = 'bs-trace-title';
+    traceTitle.textContent = 'Reduction trace';
+    var traceList = document.createElement('ol');
+    traceList.className = 'bs-trace';
+    traceWrap.appendChild(traceTitle);
+    traceWrap.appendChild(traceList);
+    root.appendChild(traceWrap);
+
+    var tabIdx = 0;
+    var stepIdx = 0;
+
+    function stepText(step) {
+      return (step.pre || '') + (step.btn || '') + (step.rest || '') + (step.post || '');
+    }
+
+    function countBetaSteps(tab, upTo) {
+      var n = 0;
+      for (var i = 1; i <= upTo; i++) {
+        var entry = i < tab.steps.length ? tab.steps[i] : tab.done;
+        if (entry && (entry.op === '→β' || entry.op === '↠β')) n++;
+      }
+      return n;
+    }
+
+    function render() {
+      var tab = tabs[tabIdx];
+      var totalBeta = countBetaSteps(tab, tab.steps.length);
+      var doneBeta = countBetaSteps(tab, stepIdx);
+      var isDone = stepIdx >= tab.steps.length;
+
+      tabButtons.forEach(function (b, i) {
+        var active = i === tabIdx;
+        b.classList.toggle('bs-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      countEl.textContent = 'Steps: ' + doneBeta + ' / ' + totalBeta;
+      btnStep.disabled = isDone;
+      btnAll.disabled = isDone;
+      btnUndo.disabled = stepIdx === 0;
+
+      exprBox.innerHTML = '';
+      if (isDone) {
+        exprBox.textContent = tab.done.expr;
+        btnStep.textContent = 'Done';
+        feedback.className = 'bs-feedback bs-ok';
+        feedback.textContent = tab.done.msg || ('Done! Reduced to ' + tab.done.expr + '.');
+      } else {
+        var st = tab.steps[stepIdx];
+        var nextEntry = stepIdx + 1 < tab.steps.length ? tab.steps[stepIdx + 1] : tab.done;
+        var isExpand = st.kind === 'expand' || (nextEntry && nextEntry.op === '≡');
+        btnStep.textContent = isExpand ? 'Expand' : 'Contract redex';
+        feedback.className = 'bs-feedback';
+        feedback.textContent = '';
+
+        if (st.pre) exprBox.appendChild(document.createTextNode(st.pre));
+        var span = document.createElement('span');
+        span.className = 'bs-redex-span' + (isExpand ? ' bs-kind-expand' : '');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bs-redex-btn';
+        btn.textContent = st.btn;
+        btn.title = st.title || (isExpand ? 'Click to expand definition' : 'Click to contract β-redex');
+        btn.addEventListener('mouseenter', function () { span.classList.add('bs-hover'); });
+        btn.addEventListener('mouseleave', function () { span.classList.remove('bs-hover'); });
+        btn.addEventListener('focus', function () { span.classList.add('bs-hover'); });
+        btn.addEventListener('blur', function () { span.classList.remove('bs-hover'); });
+        btn.addEventListener('click', function () {
+          advance();
+          if (stepIdx < tab.steps.length) btnStep.focus({ preventScroll: true });
+        });
+        span.appendChild(btn);
+        if (st.rest) span.appendChild(document.createTextNode(st.rest));
+        exprBox.appendChild(span);
+        if (st.post) exprBox.appendChild(document.createTextNode(st.post));
+      }
+
+      if (stepIdx === 0) {
+        traceWrap.hidden = true;
+        traceList.innerHTML = '';
+      } else {
+        traceWrap.hidden = false;
+        traceList.innerHTML = '';
+        for (var i = 0; i <= stepIdx; i++) {
+          var li = document.createElement('li');
+          var entry = i < tab.steps.length ? tab.steps[i] : tab.done;
+          var txt = i < tab.steps.length ? stepText(entry) : entry.expr;
+          if (i > 0) {
+            var op = document.createElement('span');
+            op.className = 'bs-op';
+            op.textContent = entry.op || '→β';
+            li.appendChild(op);
+          }
+          li.appendChild(document.createTextNode(txt));
+          if (i > 0 && entry.note) {
+            var note = document.createElement('span');
+            note.className = 'bs-trace-note';
+            note.textContent = '(' + entry.note + ')';
+            li.appendChild(note);
+          }
+          traceList.appendChild(li);
+        }
+      }
+    }
+
+    function advance() {
+      var tab = tabs[tabIdx];
+      if (stepIdx < tab.steps.length) {
+        stepIdx++;
+        render();
+      }
+    }
+
+    function loadTab(i) {
+      tabIdx = i;
+      stepIdx = 0;
+      render();
+    }
+
+    btnStep.addEventListener('click', advance);
+    btnAll.addEventListener('click', function () {
+      stepIdx = tabs[tabIdx].steps.length;
+      render();
+    });
+    btnUndo.addEventListener('click', function () {
+      if (stepIdx > 0) { stepIdx--; render(); }
+    });
+    btnReset.addEventListener('click', function () {
+      stepIdx = 0;
+      render();
+    });
+
+    root.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'button' && e.target !== btnStep && !e.target.classList.contains('bs-redex-btn')) return;
+        if (stepIdx < tabs[tabIdx].steps.length) {
+          e.preventDefault();
+          advance();
+          btnStep.focus({ preventScroll: true });
+        }
+      }
+    });
+
+    loadTab(0);
+  }
+
+  function init() {
+    document.querySelectorAll('.beta-stepper').forEach(function (el) {
+      var dataEl = el.querySelector('script.bs-data');
+      if (!dataEl) return;
+      try {
+        var config = JSON.parse(dataEl.textContent);
+        dataEl.remove();
+        mountStepper(el, config);
+      } catch (err) {
+        el.textContent = 'Could not load interactive example: ' + err.message;
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../../opening/02-rice-theorem-informally.html" class="pagination-link" aria-label="Rice's theorem, informally">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Rice’s theorem, informally</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../tracks/algebraic-data-types/01-types-and-other-animals.html" class="pagination-link" aria-label="Types and Other Animals">
+        <span class="nav-page-text">Types and Other Animals</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Igor Wolkov<br>Kyiv School of Economics · Computer Science Department · 2026/2027</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

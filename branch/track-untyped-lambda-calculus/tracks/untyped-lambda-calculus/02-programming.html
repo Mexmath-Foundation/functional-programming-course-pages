@@ -50,9 +50,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-ebf6eb003069627826a343437370d14f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-26a9a6f6ad294088225cf667630ecd44.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-02d8fae31268f1fc715543974fb3c14d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-26a9a6f6ad294088225cf667630ecd44.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-acf63c666e2687ddb1e54ea632a73a13.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-cfb5547d9065ca72d8aa15d2adaca87c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acf63c666e2687ddb1e54ea632a73a13.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -346,13 +346,28 @@ window.Quarto = {
 <span class="menu-text">Syllabus</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../../intro/02-historical-overview.html"> 
+    <a class="nav-link" href="../../opening/01-historical-overview.html"> 
 <span class="menu-text">Proofs and computations</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../../intro/03-rice-theorem-informally.html"> 
+    <a class="nav-link" href="../../opening/02-rice-theorem-informally.html"> 
 <span class="menu-text">Rice’s theorem</span></a>
   </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-tracks" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Tracks</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-tracks">    
+        <li>
+    <a class="dropdown-item" href="../../tracks/algebraic-data-types/index.html">
+ <span class="dropdown-text">Algebraic data types</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../tracks/computability/index.html">
+ <span class="dropdown-text">Computability</span></a>
+  </li>  
+    </ul>
+  </li>
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
@@ -366,7 +381,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../tracks/untyped-lambda-calculus/index.html">Tracks</a></li><li class="breadcrumb-item"><a href="../../tracks/untyped-lambda-calculus/index.html">Untyped λ-calculus</a></li><li class="breadcrumb-item"><a href="../../tracks/untyped-lambda-calculus/02-programming.html">Programming</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../tracks/algebraic-data-types/index.html">Tracks</a></li><li class="breadcrumb-item"><a href="../../tracks/untyped-lambda-calculus/index.html">Untyped λ-calculus</a></li><li class="breadcrumb-item"><a href="../../tracks/untyped-lambda-calculus/02-programming.html">Programming</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -406,13 +421,13 @@ window.Quarto = {
       <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../intro/02-historical-overview.html" class="sidebar-item-text sidebar-link">
+  <a href="../../opening/01-historical-overview.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Proofs and computations: a short history</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../intro/03-rice-theorem-informally.html" class="sidebar-item-text sidebar-link">
+  <a href="../../opening/02-rice-theorem-informally.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Rice’s theorem, informally</span></a>
   </div>
 </li>
@@ -426,13 +441,83 @@ window.Quarto = {
       <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a href="../../tracks/untyped-lambda-calculus/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-4-label">Untyped λ-calculus</span></a>
-            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="Toggle section: Untyped λ-calculus">
+            <a href="../../tracks/algebraic-data-types/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Algebraic data types</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false" aria-label="Toggle section: Algebraic data types">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
-      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth2 show">  
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/01-types-and-other-animals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Types and Other Animals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/02-the-algebra-of-algebraic-data-types.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Algebra of Algebraic Data Types</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/03-property-based-testing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Property-Based Testing: the Concept</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/04-lean-1-functions-and-pattern-matching.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lean 1: Functions and Pattern Matching; a Calendar</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/05-lean-2-the-set-as-a-tree.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lean 2: Recursive Data; Numerals and the Set as a Tree</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/algebraic-data-types/06-lean-3-higher-order-functions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lean 3: Higher-Order Functions; map, filter, flatMap, fold</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../tracks/computability/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Computability</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false" aria-label="Toggle section: Computability">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/computability/01-algorithms-decidable-enumerable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A Yes You Can Wait For</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../tracks/computability/02-universal-function-halting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Table of All Programs</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../tracks/untyped-lambda-calculus/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Untyped λ-calculus</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true" aria-label="Toggle section: Untyped λ-calculus">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth2 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../tracks/untyped-lambda-calculus/01-terms-and-reduction.html" class="sidebar-item-text sidebar-link">
@@ -486,7 +571,7 @@ window.Quarto = {
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../tracks/untyped-lambda-calculus/index.html">Tracks</a></li><li class="breadcrumb-item"><a href="../../tracks/untyped-lambda-calculus/index.html">Untyped λ-calculus</a></li><li class="breadcrumb-item"><a href="../../tracks/untyped-lambda-calculus/02-programming.html">Programming</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../tracks/algebraic-data-types/index.html">Tracks</a></li><li class="breadcrumb-item"><a href="../../tracks/untyped-lambda-calculus/index.html">Untyped λ-calculus</a></li><li class="breadcrumb-item"><a href="../../tracks/untyped-lambda-calculus/02-programming.html">Programming</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">Programming</h1>
 <p class="subtitle lead">Untyped λ-calculus, lecture 2</p>
