@@ -1,16 +1,13 @@
 # The comment "publish branch" in a pull request publishes its branch under branch/<name>/.
-# Closing or merging the pull request removes it. See README, "Publishing a branch".
+# The workflow publish.yml removes it after the pull request is closed. See README, "Publishing a branch".
 #
-# GitHub always takes this file from main, for both events below. A change to it works only after the merge.
+# GitHub always takes this file from main. A change to it works only after the merge.
 
 name: Publish a branch
 
 on:
   issue_comment:
     types: [created]
-  # Used only to remove a published branch. Code of the pull request is never checked out on this event.
-  pull_request_target:
-    types: [closed]
 
 permissions: {}
 
@@ -19,8 +16,7 @@ jobs:
     name: Read the request
     # The comparison ignores the case of the letters.
     if: >-
-      github.event_name == 'issue_comment'
-      && github.event.issue.pull_request
+      github.event.issue.pull_request
       && github.event.issue.state == 'open'
       && startsWith(github.event.comment.body, 'publish branch')
     runs-on: ubuntu-latest
@@ -70,15 +66,14 @@ jobs:
     permissions:
       contents: write # the built site is stored in the branch gh-pages
       pull-requests: read
-    # Building and removing the same branch never overlap, and no removal is dropped from the queue.
+    # One build of a branch at a time. A newer request takes the place of a waiting one.
     concurrency:
       group: publish-branch-${{ github.event.issue.number }}
-      queue: max
+      cancel-in-progress: false
     outputs:
       folder: ${{ steps.store.outputs.folder }}
     steps:
       # It may have been closed since the comment, or this is a re-run of an old run.
-      # Nothing would remove the published branch then.
       - name: Check that the pull request is still open
         env:
           GH_TOKEN: ${{ github.token }}
@@ -125,43 +120,9 @@ jobs:
           bash main/_ci/deploy-pages.sh preview branch/_site "${BRANCH}"
           echo "folder=branch/$(bash main/_ci/deploy-pages.sh slug "${BRANCH}")/" >> "${GITHUB_OUTPUT}"
 
-  remove:
-    name: Remove the branch of a closed pull request
-    if: >-
-      github.event_name == 'pull_request_target'
-      && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write # the folder is deleted from the branch gh-pages
-    concurrency:
-      group: publish-branch-${{ github.event.pull_request.number }}
-      queue: max
-    outputs:
-      removed: ${{ steps.remove.outputs.removed }}
-    steps:
-      - name: Check out main, for the scripts
-        uses: actions/checkout@v6
-        with:
-          ref: main
-          persist-credentials: false
-
-      - name: Delete the folder branch/<name>/ from gh-pages
-        id: remove
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          BRANCH: ${{ github.event.pull_request.head.ref }}
-        run: |
-          result="$(bash _ci/deploy-pages.sh remove "${BRANCH}")"
-          echo "${result}"
-          if ! grep -q "nothing to change" <<< "${result}"; then
-            echo "removed=true" >> "${GITHUB_OUTPUT}"
-          fi
-
   deploy:
     name: Put it on the web
-    needs: [build, remove]
-    # One of the two jobs is always skipped, and without always() this one would be skipped with it.
-    if: always() && (needs.build.result == 'success' || needs.remove.outputs.removed == 'true')
+    needs: build
     permissions:
       contents: read
       pages: write
@@ -171,7 +132,7 @@ jobs:
   reply:
     name: Answer in the pull request
     needs: [request, build, deploy]
-    # No answer if a person cancelled the build.
+    # A build is cancelled when a newer request takes its place: that one answers.
     if: always() && needs.request.outputs.branch != '' && needs.build.result != 'cancelled'
     runs-on: ubuntu-latest
     permissions:
@@ -190,7 +151,7 @@ jobs:
           if [ "${RESULT}" = success ]; then
             body="Published: ${URL}
 
-          Built from ${SHA}. After new commits, comment \"publish branch\" again. The page is removed when the pull request is merged or closed."
+          Built from ${SHA}. After new commits, comment \"publish branch\" again. It is removed after the pull request is merged or closed."
           else
             body="Publishing ${SHA} failed: [see the run](${RUN_URL})."
           fi
