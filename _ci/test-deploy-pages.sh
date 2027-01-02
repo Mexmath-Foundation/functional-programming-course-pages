@@ -71,6 +71,18 @@ bash "$S" remove track/untyped-lambda-calculus >/dev/null; view
 check "last preview removed: no branch/ at all" '[ ! -e $T/view/branch ]'
 check "root still there"    '[ "$(cat $T/view/index.html)" = "main v2" ]'
 
+out=$(bash "$S" prune </dev/null)
+check "prune without previews does nothing" 'echo "$out" | grep -q "nothing to change"'
+for b in a/one a/one-more b/two; do site p "$b"; bash "$S" preview "$T/p" "$b" >/dev/null; done
+printf 'a/one\nnot/published\n' | bash "$S" prune >/dev/null; view
+check "prune keeps only the named branches" '[ "$(ls $T/view/branch | tr "\n" " ")" = "a-one index.html " ]'
+check "prune updates the list"     '[ "$(grep -c "<li>" $T/view/branch/index.html)" = 1 ]'
+check "prune leaves main alone"    '[ "$(cat $T/view/index.html)" = "main v2" ]'
+echo a/one | bash "$S" prune > "$T/out"
+check "pruning twice is harmless"  'grep -q "nothing to change" $T/out'
+echo "" | bash "$S" prune >/dev/null; view
+check "prune with no open pull request removes all" '[ ! -e $T/view/branch ] && [ -f $T/view/index.html ]'
+
 echo "8. refusals"
 site bad "x"; mkdir "$T/bad/branch"
 check "site with top-level branch/ refused" '! bash "$S" publish "$T/bad" 2>/dev/null'

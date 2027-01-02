@@ -4,6 +4,8 @@
 #   deploy-pages.sh publish <site-dir>            the site of main goes to the root; previews are kept
 #   deploy-pages.sh preview <site-dir> <branch>   the site of a branch goes to branch/<name>/
 #   deploy-pages.sh remove  <branch>              deletes branch/<name>/
+#   deploy-pages.sh prune                         deletes every branch/<name>/ except those of the branches
+#                                                 named on the standard input, one per line
 #   deploy-pages.sh slug    <branch>              prints <name>: the branch name as a folder name
 #
 # <name> is the branch name with every run of characters other than letters, digits,
@@ -40,12 +42,20 @@ case "$mode" in
   publish) [ $# -eq 2 ] || die "usage: publish <site-dir>"; src="$2" ;;
   preview) [ $# -eq 3 ] || die "usage: preview <site-dir> <branch>"; src="$2"; branch="$3" ;;
   remove)  [ $# -eq 2 ] || die "usage: remove <branch>"; branch="$2" ;;
+  prune)   [ $# -eq 1 ] || die "usage: prune < list-of-branches-to-keep" ;;
   slug)    [ $# -eq 2 ] || die "usage: slug <branch>"; slug_of "$2"; echo; exit 0 ;;
-  *)       die "usage: publish <site-dir> | preview <site-dir> <branch> | remove <branch> | slug <branch>" ;;
+  *)       die "usage: publish <site-dir> | preview <site-dir> <branch> | remove <branch> | prune | slug <branch>" ;;
 esac
 
 name=""
 [ -z "$branch" ] || name="$(slug_of "$branch")"
+
+keep=$'\n' # the folder names to keep, each between two line ends
+if [ "$mode" = prune ]; then
+  while IFS= read -r line; do
+    [ -z "$line" ] || keep+="$(slug_of "$line")"$'\n'
+  done
+fi
 
 if [ -n "$src" ]; then
   [ -f "$src/index.html" ] || die "'$src' has no index.html: render the site first"
@@ -66,6 +76,7 @@ case "$mode" in
   publish) message="Publish main${sha:+ at ${sha:0:7}}" ;;
   preview) message="Preview of ${branch}${sha:+ at ${sha:0:7}}" ;;
   remove)  message="Remove the preview of ${branch}" ;;
+  prune)   message="Remove the previews without an open pull request" ;;
 esac
 
 tmp="$(mktemp -d)"
@@ -91,6 +102,7 @@ fresh_copy() {
 }
 
 apply_change() {
+  local d
   case "$mode" in
     publish)
       # Everything except the previews is replaced, so a deleted page disappears from the site.
@@ -104,6 +116,11 @@ apply_change() {
       ;;
     remove)
       rm -rf "${work:?}/$PREVIEW_DIR/$name"
+      ;;
+    prune)
+      for d in "$work/$PREVIEW_DIR"/*/; do
+        [[ "$keep" == *$'\n'"$(basename "$d")"$'\n'* ]] || rm -rf "$d"
+      done
       ;;
   esac
   # Without this file GitHub Pages runs Jekyll, which drops some folders.
@@ -146,6 +163,10 @@ for attempt in $(seq 1 "$ATTEMPTS"); do
   fresh_copy
   if [ "$mode" = remove ] && [ ! -d "$work/$PREVIEW_DIR/$name" ]; then
     echo "deploy-pages: nothing to change: there is no preview of $branch"
+    exit 0
+  fi
+  if [ "$mode" = prune ] && [ ! -d "$work/$PREVIEW_DIR" ]; then
+    echo "deploy-pages: nothing to change: there are no previews"
     exit 0
   fi
   apply_change
