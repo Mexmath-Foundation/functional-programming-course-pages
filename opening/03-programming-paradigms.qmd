@@ -142,16 +142,31 @@ Floyd has one more idea that we shall use. What has a *language* to do with a pa
 
 ### A small collection of definitions
 
-In 1994 Diomidis Spinellis finished a doctoral thesis about programming in several paradigms at once, and began it, as one should, by collecting what others had said. Here is the collection, with Spinellis's own definition and one from a textbook added to it. (The first three are quoted from the thesis.)
+In 1994 Diomidis Spinellis finished a doctoral thesis about programming in several paradigms at once, and began it, as one should, by collecting what others had said. The first three sentences are quoted from there. What is a programming paradigm?
 
-| Who | A programming paradigm is … |
-|---|---|
-| Daniel Bobrow, 1984 | "a style of programming expressing the programmer's intent" |
-| Pamela Zave, 1989 | a "way of thinking about computer systems" |
-| Linda Friedman, 1991 | an "approach to solving programming problems" |
-| Peter Wegner, 1990 | in our words: a rule that sorts languages into classes, by conditions that one can test |
-| Diomidis Spinellis, 1994 | "a family of notations, that share a common way for describing program implementations" |
-| Timothy Budd, 1995 | "a way of conceptualizing what it means to perform computation, and how tasks that are to be carried out on a computer should be structured and organized" |
+> \[It is\] a style of programming expressing the programmer's intent.
+>
+> Daniel Bobrow, *If Prolog is the Answer, What is the Question?*, 1984
+
+> \[It is a\] way of thinking about computer systems.
+>
+> Pamela Zave, *A Compositional Approach to Multiparadigm Programming*, 1989
+
+> \[It is an\] approach to solving programming problems.
+>
+> Linda Wieser Friedman, *Comparative Programming Languages*, 1991
+
+Peter Wegner is in the collection too, but not with a quotation. In our words, Wegner says in 1990 that a paradigm is a rule that sorts languages into classes, by conditions that one can test. Spinellis's own definition opens the thesis:
+
+> The word paradigm, is used in computer science to talk about a family of notations, that share a common way for describing program implementations.
+>
+> Diomidis Spinellis, *Programming Paradigms as Object Classes*, 1994
+
+And here is one from a textbook:
+
+> A programming paradigm is a way of conceptualizing what it means to perform computation, and how tasks that are to be carried out on a computer should be structured and organized.
+>
+> Timothy Budd, *Multiparadigm Programming in Leda*, 1995
 
 Do you find your own sentence? Bobrow says *style*, Spinellis says *family of notations*, Zave and Budd say *way of thinking*. They do not contradict each other, but they look at different things: at the program, at the language, and at the person who writes it.
 
