@@ -30,6 +30,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first: the structure of a track, the lab
 | `theme.scss`, `theme-dark.scss` | The look of the site: fonts, colours, menu, tables, labels, home page banner |
 | `styles.css` | Layout rules that do not depend on the colour theme |
 | `diagrams.html` | A short script that keeps diagram text readable on small screens |
+| `menu.html` | A short script for the left menu: the section names are in capitals, but λ stays λ |
 
 ## Preview on your computer
 

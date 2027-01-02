@@ -42,6 +42,8 @@ Published so far:
 - [Computability](tracks/computability/index.qmd) (draft)
     1. [A Yes You Can Wait For](tracks/computability/01-algorithms-decidable-enumerable.qmd)
     2. [The Table of All Programs](tracks/computability/02-universal-function-halting.qmd)
+- [Untyped λ-calculus](tracks/untyped-lambda-calculus/index.qmd) (draft)
+    1. [Three Symbols](tracks/untyped-lambda-calculus/01-terms-and-reduction.qmd)
 :::
 :::
 

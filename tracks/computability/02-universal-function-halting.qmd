@@ -741,7 +741,7 @@ The universal function $U : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ has no 
 
 What do people do in practice? They change the question. Instead of asking "what does this program return?" they ask "what does it return *within a given number of steps*?". This second question always has an answer, and a program can find it. It is our clock.
 
-Every tool that runs other people's programs makes this choice in one form or another. A web server gives up a request after a fixed time. A site that checks solutions of programming tasks stops your program after a fixed time as well. The interpreter for the λ-calculus that you will write in the track [Untyped λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} has a limit on the number of steps. In each case we give up something: when the time is over, we do not know whether the program would have answered a moment later.
+Every tool that runs other people's programs makes this choice in one form or another. A web server gives up a request after a fixed time. A site that checks solutions of programming tasks stops your program after a fixed time as well. The interpreter for the λ-calculus that you will write in the track [Untyped λ-calculus](../untyped-lambda-calculus/index.qmd) has a limit on the number of steps. In each case we give up something: when the time is over, we do not know whether the program would have answered a moment later.
 
 In Lean 4 we can see both sides of the choice in a small example. We cannot write an interpreter for all of Lean. But we can write one for a tiny language with numbers, addition, and an expression `loop` that never finishes.
 

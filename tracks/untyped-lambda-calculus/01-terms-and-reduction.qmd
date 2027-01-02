@@ -1,0 +1,1564 @@
+---
+title: "Three Symbols"
+subtitle: "Untyped λ-calculus, lecture 1: terms and reduction"
+---
+
+[Required]{.label .required} · about 80 minutes · Recording: [\[TBD: link to the recording\]]{.tbd}
+
+**Skills trained:** [terms, free variables and α-equivalence](index.qmd#skill-terms), [substitution](index.qmd#skill-substitution), [reduction by hand](index.qmd#skill-reduction), [the Church–Rosser theorem and its consequences](index.qmd#skill-church-rosser) (the proof of the theorem follows in lecture 4).
+
+## Opening, alternative A: two wishes {#two-wishes}
+
+[Required]{.label .required} · [\[TBD: two alternative openings, A and B. The lecturer chooses one, and the other is removed\]]{.tbd}
+
+The [historical overview](../../opening/01-historical-overview.qmd#let-us-calculate) began with Leibniz, who hoped that two people who disagree would one day take their pens and say: let us calculate. The standard introduction to the subject of this track, by Henk Barendregt and Erik Barendsen, begins with the same man, and it finds two wishes in his plan. The first is a universal language in which every problem can be stated. The second is a method that decides every problem that is stated in it.
+
+For the problems of mathematics the first wish came true, with set theory written in the language of logic. The second one became a question with a long German name, the *Entscheidungsproblem*: is there such a method? In 1936 Alonzo Church and Alan Turing showed, independently of each other, that there is none.
+
+Think for a moment about what they had to do. Whoever claims that there *is* a method can simply present it. Whoever claims that there is *none* has to speak about all methods, also about those that nobody has invented yet. So both of them first had to say what a method is. Turing looked at a person who calculates with pencil and paper, and made a machine of what he saw. Church already had something else: a notation for functions.
+
+You know this notation. Here it is in our two languages.
+
+**Python**
+
+```python
+f = lambda x: 2 * x + 1
+print(f(3))                         # 7
+```
+
+**Lean 4**
+
+```lean
+def f := fun x => 2 * x + 1
+#eval f 3                           -- 7
+```
+
+The word `lambda` is the name of the Greek letter λ, and in Lean 4 you may write `λ` itself in the place of `fun`. On paper, Church's function is $\lambda x.\, 2 \cdot x + 1$: the function that takes $x$ and returns $2 \cdot x + 1$. How do we find its value for the argument $3$? We take what stands after the dot, write $3$ in the place of $x$, and get $2 \cdot 3 + 1$.
+
+That is all there is to it. And Church proposed that this is what *calculating* means. Whatever can be calculated at all can be calculated with functions that are written in this way, and with this one rule.
+
+## Opening, alternative B: a name that does not matter {#a-name-that-does-not-matter}
+
+[Required]{.label .required} · [\[TBD: the alternative to opening A\]]{.tbd}
+
+Here are four texts in four languages.
+
+| Language | Text |
+|---|---|
+| School | $\int_0^1 x^2\, dx$ |
+| Python | `lambda x: x * x` |
+| Lean 4 | `fun x => x * x` |
+| λ-calculus | $\lambda x.\, x \cdot x$ |
+
+The first one is a number, and the other three are functions. (The last one is written in the language of this track, a small language for functions. Read it as "the function that takes $x$ and returns $x \cdot x$".) What they have in common is the letter $x$. In each of them we may replace it by another letter, if we do it everywhere. $\int_0^1 t^2\, dt$ is the same number, $\frac{1}{3}$, and `lambda t: t * t` is the same function. Rob Nederpelt and Herman Geuvers, whose book we shall use in this track, call such a letter "a temporary name for the input value" (p. 9). We need it as long as we speak about the input, and afterwards nobody remembers it.
+
+So the name does not matter, and we may choose any name we like. May we? Let us look at an equation that is true for every number $y$:
+
+$$\int_0^1 (x^2 + y)\, dx = y + \tfrac{1}{3}.$$
+
+If it is true for every $y$, we may put anything in the place of $y$. Let us put $x$ there.
+
+$$\int_0^1 (x^2 + x)\, dx = x + \tfrac{1}{3}$$
+
+This is nonsense. On the left side stands a number, $\frac{5}{6}$. On the right side stands something that depends on $x$. We have only replaced a letter by a letter, and a true equation has become a false one. The example is from Barendregt's large book on the λ-calculus, and there the accident has a name: *confusion of variables* (p. 577).
+
+Remember it. The λ-calculus has only one rule, and this rule says: replace a letter by an expression. We have just seen that this can go wrong even at school.
+
+## Take the numbers away {#take-the-numbers-away}
+
+[Required]{.label .required}
+
+Take a small function, `lambda x: 2 * x + 1` in Python or `fun x => 2 * x + 1` in Lean 4, and let us remove things from it. First the numbers `2` and `1`. Then `+` and `*`, because without numbers there is nothing to add. What is left? Names such as `x`, the word `lambda` or `fun`, and one more thing that is easy to forget: a function can be *called*. Here are three functions that need nothing else.
+
+**Python**
+
+```python
+lambda x: x                         # take x and return it
+lambda x: lambda y: x               # take x, then take y, and return x
+lambda g: lambda x: g(g(x))         # take g, then take x, and do g twice
+```
+
+**Lean 4**
+
+```lean
+-- take x and return it
+example {α : Type} : α → α := fun x => x
+-- take x, then take y, and return x
+example {α β : Type} : α → β → α := fun x => fun y => x
+-- take g, then take x, and do g twice
+example {α : Type} : (α → α) → α → α := fun g => fun x => g (g x)
+```
+
+In Lean 4 the three functions stand after the sign `:=`, and before it stand their types. In this track we throw the types away too. That is why it is called *untyped*. (Lean warns us that the second function does not use its `y`. It is right, and here we want it so.)
+
+So we have three ways to write an expression.
+
+| | In Python | In Lean 4 | On paper |
+|---|---|---|---|
+| a **variable** | `x` | `x` | $x$ |
+| an **application**: a function is given an argument | `g(x)` | `g x` | $g\, x$ |
+| an **abstraction**: a function is made | `lambda x: …` | `fun x => …` | $\lambda x.\, \ldots$ |
+
+And we have one rule for calculating: *to apply a function, replace its variable by the argument.*
+
+This is the whole **λ-calculus**: three symbols and one rule. (A strict reader will say that application has no symbol at all, because we only write two things next to each other, and that parentheses are symbols too. This is true. What there are three of, strictly speaking, is ways to make an expression.)
+
+It looks as if we had thrown away everything that is useful. There are no numbers, no texts, no lists, no `if` and no loops. And yet all of this can be built again from the three things that are left. We shall do it in the next two lectures. In the fourth we shall find questions about such expressions that no program can answer.
+
+Today we learn the language itself, and we want to learn it so exactly that a machine could do our work. (The Capstone Project of this track is to write such a program, an *interpreter* for the λ-calculus. That is why this lecture does not show one. The examples in Python and Lean 4 only compare the λ-calculus with two languages that you know.) Four questions will lead us.
+
+1. What is an expression? ([Terms](#terms))
+2. Which of the names in it matter? ([Free and bound](#free-and-bound))
+3. What does "replace" mean? ([Substitution](#substitution))
+4. What can we do with the rule? We can read it as [an equation](#the-theory), and we can read it as [a step of a calculation](#reduction).
+
+And then a fifth question will come up by itself. An expression may contain several places where the rule can be applied, and the rule does not say where to begin. Does it matter?
+
+## Terms {#terms}
+
+[Required]{.label .required}
+
+The expressions of the λ-calculus are called **λ-terms**, or simply *terms*. To deal with functions, say Nederpelt and Geuvers, one needs "two *construction principles* and one *evaluation rule*" (p. 2). The rule has to wait. First we construct.
+
+The first principle is **application**. $F A$ is the function $F$ applied to the argument $A$. As in Lean 4, we write no brackets around the argument. $F$ and $A$ are both terms, and nothing in them says "I am a function" or "I am a value". So every term may be applied to every term. We may even write $F F$, a function applied to itself. Does this look absurd? Python has a function `callable`, which tells us whether a thing can be called. Is `callable` callable?
+
+```python
+print(callable(callable))           # True
+```
+
+Lean 4 has no such function. There the *type* of a thing says whether it can be applied, and so the question is answered before the program runs. But in Lean 4 too there is a function that can be applied to itself: `id`, which returns whatever it is given. So `id id` is `id` once more.
+
+```lean
+#eval (id id) 5                     -- 5
+```
+
+The second principle is **abstraction**. If $M$ is a term, then $\lambda x.\, M$ is the function that takes $x$ and returns $M$. The part $M$ is called the **body** of the abstraction. Usually $x$ occurs in it, but this is not necessary.
+
+An abstraction takes exactly one argument. What do we do if a function needs two? You have known the answer since [Lean 1](../algebraic-data-types/04-lean-1-functions-and-pattern-matching.qmd#a-function-that-is-still-waiting): a function of two arguments is a function that returns a function. It takes the first argument, and what it returns is still waiting for the second. The idea is Moses Schönfinkel's, and it is called *currying* after Haskell Curry. The [historical overview](../../opening/01-historical-overview.qmd#two-more-roads) tells the story.
+
+In the following definition $x$ stands for any variable, and $M$ and $N$ stand for any terms.
+
+::: {.callout-note title="Definition 1.1: λ-terms" icon=false}
+Let $V = \{v, v', v'', \ldots\}$ be an infinite set of **variables**. The set $\Lambda$ of **λ-terms** is built up from the variables by application and abstraction:
+
+1. if $x \in V$, then $x \in \Lambda$;
+2. if $M \in \Lambda$ and $N \in \Lambda$, then $(M N) \in \Lambda$;
+3. if $M \in \Lambda$ and $x \in V$, then $(\lambda x.\, M) \in \Lambda$.
+
+Nothing else is a λ-term.
+
+*Source: Barendregt and Barendsen, Definition 2.1, p. 9; the dot as in Nederpelt and Geuvers, Definition 1.3.2, pp. 5 and 6.*
+:::
+
+($\Lambda$ is the capital letter of λ, and $x \in V$ means that $x$ is a member of $V$.)
+
+You have seen definitions of this form before, under another name. There is one clause for every way to make a term, and two of the clauses use smaller terms. This is a recursive sum type with three constructors, like the [tree](../algebraic-data-types/05-lean-2-the-set-as-a-tree.qmd#promise) of Lean 2. In the signs of our [algebra of types](../algebraic-data-types/02-the-algebra-of-algebraic-data-types.qmd#signs) it reads $\Lambda = V + \Lambda \cdot \Lambda + V \cdot \Lambda$.
+
+The same definition can be written as a **grammar**. Read `::=` as "is" and the bar as "or".
+
+```text
+V ::= v | V
+Λ ::= V | (Λ Λ) | (λV.Λ)
+```
+
+In the first line $v$ stands for any of the variables $v, v', v'', \ldots$ of the definition. The second line makes the terms. In the place of $V$ we may write any variable, and in the place of $\Lambda$ any λ-term. (The two $\Lambda$ in `(Λ Λ)` may be two different terms.) All other signs are written down exactly as they are: the parentheses, the λ and the dot.
+
+### How we write terms {#notation}
+
+[Required]{.label .required}
+
+The definition gives us the *official syntax*. It is perfectly clear, and it is hard to read. Here is a term with four variables:
+
+$$(((\lambda v.\, (\lambda v'.\, (v' v)))v'')v''')$$
+
+A machine is happy with this. People need something shorter, and so we agree on abbreviations.
+
+::: {.callout-note title="Convention 1.2: how we write terms" icon=false}
+(i)\ The letters $x, y, z, \ldots$ stand for arbitrary variables, and $M, N, L, \ldots$ for arbitrary λ-terms. Outermost parentheses are not written.
+
+(ii)\ $M \equiv N$ means that $M$ and $N$ are the same term. (In the [next section](#same-term) we shall be a little more generous with the word "same".)
+
+(iii)\ We use the abbreviations
+
+$$\begin{aligned}
+F M_1 M_2 \cdots M_n &\equiv (\cdots((F M_1) M_2) \cdots M_n), \\
+\lambda x_1 x_2 \cdots x_n.\, M &\equiv \lambda x_1.\, (\lambda x_2.\, (\cdots(\lambda x_n.\, (M))\cdots)).
+\end{aligned}$$
+
+*Source: Barendregt and Barendsen, Convention 2.3, pp. 9 and 10.*
+:::
+
+So application is grouped to the left, and abstraction to the right. Both follow from currying. If $F$ waits for two arguments, then $F M$ is the function that waits for the second one. So $F M N$ has to mean $(F M) N$. And $\lambda x y.\, M$ takes $x$ and returns a function that takes $y$, so it has to mean $\lambda x.\, (\lambda y.\, M)$. Lean 4 has made exactly the same choices: `f a b` is `(f a) b`, and `fun x y => e` is `fun x => fun y => e`.
+
+| Official syntax | How we write it |
+|---|---|
+| $(yx)$ | $yx$ |
+| $(\lambda x.\, (yx))$ | $\lambda x.\, yx$ |
+| $((\lambda x.\, (yx))z)$ | $(\lambda x.\, yx)z$ |
+| $(((\lambda x.\, (\lambda y.\, (yx)))z)w)$ | $(\lambda xy.\, yx)zw$ |
+
+The last line is the term with the four variables from above, with other letters. (The terms of the table are Example 2.2 of Barendregt and Barendsen.)
+
+There are two places where beginners fall.
+
+- **Where does the body end?** As far to the right as possible. $\lambda x.\, yx$ is $\lambda x.\, (yx)$, and not $(\lambda x.\, y)x$. The first is a function. The second is a function that is applied to $x$.
+- **Which parentheses must stay?** Those around an argument that is not a single variable, as in $x(yz)$ and $x(\lambda y.\, y)$, and those around an abstraction that is applied, as in $(\lambda x.\, x)y$. (Lean 4 is more liberal. It lets you leave out the parentheses around a last argument that is a function. We do not.)
+
+::: {.callout-tip title="Worked example: back to the official syntax" icon=false}
+**Problem.** Write $y(\lambda x.\, xy(\lambda zw.\, yz))$ in official syntax.
+
+**Solution.** In official syntax every application and every abstraction has its own pair of parentheses, and after every λ stands exactly one variable.
+
+1. We give every variable its own λ: $y(\lambda x.\, xy(\lambda z.\, \lambda w.\, yz))$.
+2. We put parentheses around every application. There are four of them: $yz$, and $xy$, and $xy$ applied to the inner function, and $y$ applied to the outer one. This gives $(y(\lambda x.\, ((xy)(\lambda z.\, \lambda w.\, (yz)))))$.
+3. We put parentheses around every abstraction that has none yet. Only $\lambda w$ is missing: $(y(\lambda x.\, ((xy)(\lambda z.\, (\lambda w.\, (yz))))))$.
+
+Now we count. Four applications and three abstractions make seven pairs of parentheses, and there are seven.
+
+*Barendregt and Barendsen, Exercise 2.1 (i), p. 14.*
+:::
+
+### The tree of a term {#tree}
+
+[Required]{.label .required}
+
+The parentheses of the official syntax have only one task. They show in which order the term was built. A tree shows the same thing, and it is easier to read. Here is the third term of the table twice. On the left we build it from below. On the right we take it apart from above.
+
+:::: {.grid}
+
+::: {.g-col-12 .g-col-md-6}
+```{mermaid}
+%%| fig-alt: "Building the term (λx. y x) z from below. The variables y and x are joined by application to y x. Abstraction makes λx. y x of it. Application to the variable z gives the whole term."
+flowchart BT
+    y["y"] -->|"application"| yx["y x"]
+    x["x"] --> yx
+    yx -->|"abstraction"| f["λx. y x"]
+    f -->|"application"| t["(λx. y x) z"]
+    z["z"] --> t
+```
+:::
+
+::: {.g-col-12 .g-col-md-6}
+```{mermaid}
+%%| fig-alt: "Taking the term (λx. y x) z apart from above. It consists of λx. y x and z. The body of λx. y x is y x, and this consists of y and x."
+flowchart TD
+    t["(λx. y x) z"] -->|"function"| f["λx. y x"]
+    t -->|"argument"| z["z"]
+    f -->|"body"| yx["y x"]
+    yx -->|"function"| y["y"]
+    yx -->|"argument"| x["x"]
+```
+:::
+
+::::
+
+The things that we find on the way down are the *subterms*.
+
+::: {.callout-note title="Definition 1.3: subterms" icon=false}
+The collection $\mathrm{Sub}(M)$ of the **subterms** of $M$ is defined by
+
+$$\begin{aligned}
+\mathrm{Sub}(x) &= \{x\}, \\
+\mathrm{Sub}(MN) &= \mathrm{Sub}(M) \cup \mathrm{Sub}(N) \cup \{MN\}, \\
+\mathrm{Sub}(\lambda x.\, M) &= \mathrm{Sub}(M) \cup \{\lambda x.\, M\}.
+\end{aligned}$$
+
+If a term occurs at several places, it is counted several times.
+
+*Source: Nederpelt and Geuvers, Definition 1.3.5, p. 6.*
+:::
+
+The term in the picture has six subterms, one for every box. Notice that the $x$ directly after the λ is not one of them. It is a part of the sign $\lambda x$.
+
+::: {.callout-caution title="Try it" icon=false}
+Which parentheses can go, and which must stay? In the first tab you remove as many as possible without changing the term. In the second one you put all of them back. If an answer is wrong, the game shows you how the computer reads it.
+
+```{=html}
+<div class="lambda-game" data-game="parentheses">This exercise needs JavaScript. The same terms are in the list below.</div>
+```
+
+::: {.callout-note collapse="true" title="The same exercise on paper, with the answers" icon=false}
+Cover one of the two columns. (The game writes every λ separately. So $\lambda x.\, \lambda y.\, M$ there is our $\lambda xy.\, M$.)
+
+| Official syntax | As short as possible |
+|---|---|
+| $(\lambda x.\, (xy))$ | $\lambda x.\, xy$ |
+| $((\lambda x.\, x)y)$ | $(\lambda x.\, x)y$ |
+| $((xy)z)$ | $xyz$ |
+| $(x(yz))$ | $x(yz)$ |
+| $(\lambda x.\, (\lambda y.\, ((x(yz))w)))$ | $\lambda xy.\, x(yz)w$ |
+| $((\lambda x.\, (xx))(\lambda y.\, (yz)))$ | $(\lambda x.\, xx)(\lambda y.\, yz)$ |
+| $(\lambda f.\, (\lambda g.\, (\lambda x.\, ((fx)(gx)))))$ | $\lambda fgx.\, fx(gx)$ |
+| $(((\lambda x.\, (\lambda y.\, (xy)))(\lambda z.\, z))w)$ | $(\lambda xy.\, xy)(\lambda z.\, z)w$ |
+| $(\lambda f.\, ((\lambda x.\, (f(xx)))(\lambda y.\, (f(yy)))))$ | $\lambda f.\, (\lambda x.\, f(xx))(\lambda y.\, f(yy))$ |
+| $((\lambda x.\, ((x(\lambda y.\, (yx)))z))(\lambda u.\, (u(vw))))$ | $(\lambda x.\, x(\lambda y.\, yx)z)(\lambda u.\, u(vw))$ |
+:::
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+1. Write $(\lambda xy.\, x)(\lambda z.\, z)w$ in official syntax. How many pairs of parentheses must there be?
+2. Is $\lambda x.\, xyz$ the same term as $\lambda x.\, x(yz)$?
+3. How many subterms has $(\lambda x.\, xx)(\lambda x.\, xx)$? And how many *different* ones?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $(((\lambda x.\, (\lambda y.\, x))(\lambda z.\, z))w)$. There are two applications and three abstractions, so there must be five pairs.
+2. No. $xyz$ is $(xy)z$: here $x$ gets the argument $y$, and the result gets the argument $z$. In $x(yz)$ the variable $x$ gets only one argument, $yz$.
+3. Nine: the whole term, $\lambda x.\, xx$ twice, $xx$ twice, and $x$ four times. Four of them are different.
+:::
+:::
+
+Now we know which texts are terms. We do not know yet when two different texts mean the same.
+
+## Free and bound {#free-and-bound}
+
+[Required]{.label .required}
+
+In $\lambda x.\, yx$ there are two variables, and they play very different parts. The $x$ is the variable of this function, or as programmers say, its *parameter*. It has a meaning only inside, and outside nobody can speak about it. The $y$ comes from outside, and the function does not tell us what it is. We say that $x$ is **bound** and $y$ is **free**.
+
+This is not special to the λ-calculus. You have met bound variables at school, and you use them in every program.
+
+| | Bound | Free |
+|---|---|---|
+| School: $\int_a^b f(x, y)\, dx$ | $x$ | $y$ (and $a$, $b$ and $f$) |
+| Python: `lambda x: x + n` | `x` | `n` |
+| Lean 4: `fun x => x + n` | `x` | `n` |
+| λ-calculus: $\lambda x.\, yx$ | $x$ | $y$ |
+
+There is a simple test. Put a value in the place of the variable. "It does not make sense to substitute 7 for $x$: $\int_a^b f(7, y)\, d7$," write Barendregt and Barendsen, "but substitution for $y$ makes sense: $\int_a^b f(x, 7)\, dx$" (p. 7). Nobody can say what $d7$ should be.
+
+A free variable gets its meaning from somewhere else. In a program it must get one, and if it does not, this is a mistake. Both of our languages notice it, but not at the same moment.
+
+**Python**
+
+```python
+n = 10
+add_n = lambda x: x + n
+print(add_n(1))                     # 11
+
+add_m = lambda x: x + m             # mypy: error
+```
+
+mypy objects to the last line, but Python itself does not complain yet. Only when somebody calls `add_m(1)` does Python say `NameError: name 'm' is not defined`.
+
+**Lean 4**
+
+```lean
+def n := 10
+def addN := fun x => x + n
+#eval addN 1                        -- 11
+
+def addM := fun x => x + m          -- compilation error: unknown identifier
+```
+
+In the λ-calculus a free variable is not a mistake. It stands for something about which we know nothing, like a letter in a formula.
+
+One variable can play both parts in the same term. In $x(\lambda x.\, xy)$ the first $x$ comes from outside, and the last $x$ is the parameter of the function. They have the same name, and nothing else in common. So "free" and "bound" are not properties of a letter, but of a letter *at a certain place*. We speak of the **occurrences** of a variable. There are three kinds.
+
+- The occurrence directly after a λ is called a **binding** occurrence.
+- An occurrence of $x$ inside the body of a $\lambda x$ is **bound**.
+- All other occurrences are **free**.
+
+::: {.callout-note title="Definition 1.4: free variables, closed terms" icon=false}
+The set $\mathrm{FV}(M)$ of the **free variables** of $M$ is defined by
+
+$$\begin{aligned}
+\mathrm{FV}(x) &= \{x\}, \\
+\mathrm{FV}(MN) &= \mathrm{FV}(M) \cup \mathrm{FV}(N), \\
+\mathrm{FV}(\lambda x.\, M) &= \mathrm{FV}(M) - \{x\}.
+\end{aligned}$$
+
+$M$ is a **closed term**, or a **combinator**, if $\mathrm{FV}(M) = \emptyset$. The set of all closed terms is written $\Lambda^\circ$.
+
+*Source: Barendregt and Barendsen, Definition 2.4 (i) and (ii), p. 10.*
+:::
+
+($A - B$ is the set of all members of $A$ that are not in $B$, and $\emptyset$ is the empty set.) The set $\mathrm{FV}(M)$ collects the variables that are free at least at one place. One line for each constructor: this is a recursion over the tree of the term, and you can calculate it on paper from the leaves up, or from the root down.
+
+::: {.callout-tip title="Worked example: free variables, step by step" icon=false}
+**Problem.** Find $\mathrm{FV}(\lambda x.\, x(\lambda y.\, yz)x)$.
+
+**Solution.**
+
+$$\begin{aligned}
+\mathrm{FV}(\lambda x.\, x(\lambda y.\, yz)x)
+&= \mathrm{FV}(x(\lambda y.\, yz)x) - \{x\} \\
+&= \bigl(\mathrm{FV}(x) \cup \mathrm{FV}(\lambda y.\, yz) \cup \mathrm{FV}(x)\bigr) - \{x\} \\
+&= \bigl(\{x\} \cup (\{y, z\} - \{y\}) \cup \{x\}\bigr) - \{x\} \\
+&= \{x, z\} - \{x\} = \{z\}.
+\end{aligned}$$
+
+The term is not closed, because $z$ comes from outside.
+:::
+
+And if the same name is bound twice? Then an occurrence belongs to the *nearest* λ with its name that stands around it. Programmers call this *shadowing*, and both of our languages have the same rule.
+
+**Python**
+
+```python
+def shadow(x: int) -> int:
+    add_one = lambda x: x + 1       # a new x
+    return add_one(x * 10)
+
+print(shadow(5))                    # 51
+```
+
+**Lean 4**
+
+```lean
+def shadow (x : Nat) : Nat :=
+  let addOne := fun x => x + 1      -- a new x
+  addOne (x * 10)
+
+#eval shadow 5                      -- 51
+```
+
+The `x` in `x * 10` is the outer one, $5$. The `x` in `x + 1` is the inner one, $50$. (We shall avoid such terms, and soon we shall have the right to do so.)
+
+::: {.callout-caution title="Try it" icon=false}
+Mark every occurrence of a variable as free or bound. The second and the third tab ask the same question about Python and Lean 4.
+
+```{=html}
+<div class="lambda-game" data-game="free-variables">This exercise needs JavaScript. The terms of the first tab are in the list below.</div>
+```
+
+::: {.callout-note collapse="true" title="The same exercise on paper, with the answers" icon=false}
+| Term | Free variables |
+|---|---|
+| $\lambda x.\, xy$ | $y$ |
+| $\lambda xy.\, yx$ | none: the term is closed |
+| $(\lambda x.\, xy)x$ | $y$, and the last $x$ |
+| $\lambda x.\, x(\lambda y.\, yz)$ | $z$ |
+| $(\lambda x.\, xy)(\lambda y.\, yz)$ | the $y$ in the first part, and $z$ |
+| $\lambda x.\, x(\lambda x.\, xy)$ | $y$ |
+| $\lambda f.\, (\lambda x.\, f(xx))(\lambda y.\, f(yy))$ | none: the term is closed |
+| $(\lambda x.\, x(\lambda y.\, yx)z)(\lambda u.\, u(vw))$ | $z$, $v$ and $w$ |
+:::
+:::
+
+### When are two terms the same? {#same-term}
+
+[Required]{.label .required}
+
+$\lambda x.\, x$ and $\lambda y.\, y$ are two different texts. But both take an argument and return it, and it would be silly to call them two functions. The name of a bound variable is only a way to say *which* λ we mean. We could just as well draw an arrow.
+
+```{=html}
+<svg viewBox="0 0 546 286" role="img" aria-label="The term λx. x (λy. y z) x, drawn twice. In both pictures an arrow leads from the first x and from the last x to the first λ, and an arrow leads from y to the second λ. No arrow leaves z. In the second picture the names x and y are replaced by dots." style="width:100%;max-width:620px;height:auto;display:block;margin:1rem auto">
+<path d="M 112 98 C 112 63, 46 63, 46 87" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<path d="M 41 86 L 51 86 L 46 97 z" fill="currentColor"/>
+<path d="M 266 98 C 266 63, 200 63, 200 87" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<path d="M 195 86 L 205 86 L 200 97 z" fill="currentColor"/>
+<path d="M 376 98 C 376 -11, 46 -11, 46 87" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<path d="M 41 86 L 51 86 L 46 97 z" fill="currentColor"/>
+<text x="24" y="122" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">λ</text>
+<text x="46" y="122" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">x</text>
+<text x="68" y="122" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">.</text>
+<text x="112" y="122" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">x</text>
+<text x="156" y="122" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">(</text>
+<text x="178" y="122" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">λ</text>
+<text x="200" y="122" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">y</text>
+<text x="222" y="122" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">.</text>
+<text x="266" y="122" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">y</text>
+<text x="310" y="122" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">z</text>
+<text x="332" y="122" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">)</text>
+<text x="376" y="122" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">x</text>
+<text x="406" y="119" font-size="15" fill="currentColor">with names</text>
+<path d="M 112 246 C 112 211, 46 211, 46 235" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<path d="M 41 234 L 51 234 L 46 245 z" fill="currentColor"/>
+<path d="M 266 246 C 266 211, 200 211, 200 235" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<path d="M 195 234 L 205 234 L 200 245 z" fill="currentColor"/>
+<path d="M 376 246 C 376 137, 46 137, 46 235" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<path d="M 41 234 L 51 234 L 46 245 z" fill="currentColor"/>
+<text x="24" y="270" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">λ</text>
+<circle cx="46" cy="263" r="5" fill="currentColor"/>
+<text x="68" y="270" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">.</text>
+<circle cx="112" cy="263" r="5" fill="currentColor"/>
+<text x="156" y="270" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">(</text>
+<text x="178" y="270" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">λ</text>
+<circle cx="200" cy="263" r="5" fill="currentColor"/>
+<text x="222" y="270" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">.</text>
+<circle cx="266" cy="263" r="5" fill="currentColor"/>
+<text x="310" y="270" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">z</text>
+<text x="332" y="270" text-anchor="middle" font-size="25" font-family="ui-monospace, Menlo, Consolas, monospace" fill="currentColor">)</text>
+<circle cx="376" cy="263" r="5" fill="currentColor"/>
+<text x="406" y="267" font-size="15" fill="currentColor">without names</text>
+<text x="310" y="144" text-anchor="middle" font-size="13" fill="currentColor">free</text>
+</svg>
+```
+
+In the upper picture the arrows repeat what the names already say. In the lower one the names of the bound variables have gone, and nothing is missing. But the $z$ had to stay. It has no λ to point to, and its name is all that we know about it.
+
+::: {.callout-note title="Convention 1.5: the same term" icon=false}
+$M \equiv N$ means that $M$ and $N$ are the same term, or that they can be obtained from each other by renaming bound variables. For example,
+
+$$\begin{aligned}
+(\lambda x.\, x)z &\equiv (\lambda y.\, y)z, \\
+(\lambda x.\, x)z &\not\equiv z, \\
+(\lambda x.\, x)z &\not\equiv (\lambda x.\, y)z.
+\end{aligned}$$
+
+*Source: Barendregt and Barendsen, Convention 2.3 (ii), p. 9.*
+:::
+
+Such a renaming is called **α-conversion**, and two terms that differ only in this way are called **α-equivalent**. Look at the second example. $(\lambda x.\, x)z$ is a function that is applied to $z$, and we should expect that the *result* is $z$. But the sign $\equiv$ does not ask about results. It compares the terms as they stand.
+
+Which new names may we take? A name that does not occur in the term is always safe. A name that does occur can make a free variable bound. In $\lambda x.\, xy$ we may write $u$ for $x$, but not $y$: in $\lambda y.\, yy$ the second $y$ is no longer free.
+
+The pictures give us a method for paper.
+
+::: {.callout-important title="Method: are two terms the same?"}
+1. In both terms, draw an arrow from every bound occurrence to its λ.
+2. Forget the names of the bound variables.
+3. The terms are the same if the two pictures are the same, and the same free variables stand at the same places.
+:::
+
+::: {.callout-tip title="Worked example: five candidates" icon=false}
+**Problem.** Which of these terms are the same as $\lambda x.\, x(\lambda y.\, xz)$?
+
+1. $\lambda u.\, u(\lambda y.\, uz)$
+2. $\lambda y.\, y(\lambda x.\, yz)$
+3. $\lambda x.\, x(\lambda x.\, xz)$
+4. $\lambda z.\, z(\lambda y.\, zz)$
+5. $\lambda x.\, x(\lambda y.\, xv)$
+
+**Solution.** In the given term both $x$ point to the *first* λ, nothing points to the second, and $z$ is free.
+
+1. The same. We have only written $u$ for $x$.
+2. The same, although the two names have changed places. Both $y$ point to the first λ.
+3. Not the same. The last $x$ points to the second λ, because this is the nearest one.
+4. Not the same. The last $z$ was free, and now it points to the first λ.
+5. Not the same. A free variable may not be renamed. $z$ and $v$ are two different strangers.
+
+*Modelled on Nederpelt and Geuvers, Examples 1.5.3, p. 11.*
+:::
+
+How do our two languages compare two functions?
+
+**Python**
+
+```python
+print((lambda x: x) == (lambda y: y))       # False
+```
+
+Python does not look inside. It only asks whether the two are one and the same object in its memory.
+
+**Lean 4**
+
+```lean
+example : (fun (x : Nat) => x) = (fun y => y) := rfl
+example : (fun (x y : Nat) => x) = (fun x y => y) := rfl    -- compilation error
+```
+
+Lean does look inside. `rfl` says that the two sides are the same and that nothing has to be proved. Lean accepts the first line, in which only a name is different, and refuses the second. (In fact Lean is more generous than our sign $\equiv$. Before it compares, it also calculates.)
+
+::: {.callout-warning title="Check yourself" icon=false}
+1. Which occurrences of $x$ in $(\lambda x.\, x)x$ are bound?
+2. Is $\lambda x.\, xy$ a closed term?
+3. $x$ does not occur in $y$ at all. What is $\mathrm{FV}(\lambda x.\, y)$, and does the third line of the definition still make sense?
+4. Is $\lambda xyz.\, y \equiv \lambda yxz.\, x$? And is $\lambda xyz.\, y \equiv \lambda xyz.\, z$?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. Only the second one, the body of the abstraction. The first is the binding occurrence, and the last is free.
+2. No, $y$ is free.
+3. $\{y\} - \{x\} = \{y\}$. To remove something that is not there changes nothing.
+4. The first two are the same: both return the second of three arguments. The other two are not: one returns the second argument, and the other returns the third.
+:::
+:::
+
+We know now that a bound name does not matter, as long as it points to the right λ. In a moment this little freedom will save us.
+
+## Substitution {#substitution}
+
+[Required]{.label .required}
+
+Our rule says: to apply a function, replace its variable by the argument. In signs, $(\lambda x.\, M)N$ becomes
+
+$$M[x := N],$$
+
+and we read this as "$M$ with $N$ in the place of $x$". Notice that $M[x := N]$ is not a new kind of term. It is an instruction to us: take $M$, do the work, and write down the term that comes out.
+
+What can be difficult about this? Let us first do it wrong. (Nederpelt and Geuvers do so too, on purpose, and the example is theirs, pp. 12 and 13.)
+
+### How it goes wrong {#capture}
+
+[Required]{.label .required}
+
+Take $\lambda y.\, yx$. This function takes a $y$ and applies it to $x$. The $x$ is free, so it comes from outside. Now we want to put $xy$ in its place. Here the $y$ is free too, and it comes from outside as well. We replace the letter, and get
+
+$$(\lambda y.\, yx)[x := xy] \quad \text{“} {\equiv} \text{”} \quad \lambda y.\, y(xy). \qquad \textbf{Wrong!}$$
+
+What has happened? The $y$ in $xy$ was a stranger from outside. We have carried it into the body of a function whose parameter is called $y$ too. And now it means this parameter. The $\lambda y$ has **captured** it.
+
+With numbers the same accident looks like this.
+
+**Python**
+
+```python
+b = 100
+add = lambda a: lambda b: a + b     # take a, then take b, and add them
+print(add(b)(1))                    # 101: a hundred and one, of course
+
+wrong = lambda b: b + b             # the letter a replaced by the letter b
+print(wrong(1))                     # 2
+```
+
+**Lean 4**
+
+```lean
+def b := 100
+def add : Nat → Nat → Nat := fun a => fun b => a + b    -- take a, then b, and add
+#eval add b 1                       -- 101
+
+def wrong : Nat → Nat := fun b => b + b                 -- the letter a replaced by b
+#eval wrong 1                       -- 2
+```
+
+Neither language falls into this trap. When the program runs, no letters are replaced in a text. Both languages remember that `a` is $100$. But our rule speaks about replacing, so *we* have to be careful.
+
+The remedy is the small freedom from the last section. The name of a bound variable does not matter. So before we replace anything, we give the bound $y$ another name, and then there is nothing left that could capture:
+
+$$(\lambda y.\, yx)[x := xy] \equiv (\lambda z.\, zx)[x := xy] \equiv \lambda z.\, z(xy).$$
+
+### The definition {#substitution-definition}
+
+[Required]{.label .required}
+
+::: {.callout-note title="Definition 1.6: substitution" icon=false}
+$M[x := N]$ is the result of substituting $N$ for the free occurrences of $x$ in $M$:
+
+$$\begin{aligned}
+x[x := N] &\equiv N, \\
+y[x := N] &\equiv y, && \text{if } x \not\equiv y, \\
+(M_1 M_2)[x := N] &\equiv (M_1[x := N])(M_2[x := N]), \\
+(\lambda y.\, M_1)[x := N] &\equiv \lambda y.\, (M_1[x := N]), && \text{if } y \not\equiv x \text{ and } y \notin \mathrm{FV}(N).
+\end{aligned}$$
+
+*Source: Barendregt and Barendsen, Definition 2.4 (iii), p. 10. The condition in the last line is spelled out there in the text after 2.6.*
+:::
+
+The first three lines are no surprise. The last one says: to substitute in a function, substitute in its body. It has two conditions, and each of them keeps out one mistake.
+
+- $y \not\equiv x$. In $(\lambda x.\, x)[x := N]$ there is nothing to do, because this $x$ is bound, and we replace only free occurrences. Without the condition we should get $\lambda x.\, N$.
+- $y \notin \mathrm{FV}(N)$. Otherwise the λ captures a variable of $N$, as we have seen.
+
+And what do we do if a condition does not hold? The definition is silent. Here Barendregt has found a very elegant way out. We agree that this never happens.
+
+::: {.callout-note title="Convention 1.7: the variable convention" icon=false}
+If the terms $M_1, \ldots, M_n$ occur together in some context, for example in a definition or in a proof, then the bound variables in these terms are chosen in such a way that they are different from the free variables.
+
+*Source: Barendregt and Barendsen, Variable Convention 2.6, p. 10.*
+:::
+
+Can one simply agree that an accident does not happen? Here one can. Terms that differ only in the names of bound variables are the same term. So a term with a λ in it can be written in infinitely many ways, and we may take one that makes no trouble. That is why we need infinitely many variables. (Nederpelt and Geuvers call the agreement the *Barendregt convention*, and they also want the variables after the λs to be different from each other, p. 15.)
+
+In practice it means this.
+
+::: {.callout-important title="Method: substitute without an accident"}
+To calculate $M[x := N]$:
+
+1. Mark every free occurrence of $x$ in $M$. If there is none, the result is $M$.
+2. Look at the λs that stand around a marked $x$. If one of them binds a free variable of $N$, give its variable a fresh name, one that occurs nowhere else.
+3. Replace every marked $x$ by $N$.
+:::
+
+::: {.callout-tip title="Worked example: three substitutions" icon=false}
+**Problem.** Calculate (a) $(\lambda y.\, yx)[x := xy]$, (b) $(\lambda x.\, yx)[x := xy]$, (c) $(\lambda yz.\, xyz)[x := yz]$.
+
+**Solution.**
+
+(a)\ The λ binds $y$, and $y$ is free in $xy$. We rename: $(\lambda z.\, zx)[x := xy] \equiv \lambda z.\, z(xy)$.
+
+(b)\ The λ binds $x$ itself. So $x$ is not free in $\lambda x.\, yx$, and there is nothing to mark. The result is $\lambda x.\, yx$.
+
+(c)\ Both λs bind a free variable of $yz$. We rename both: $(\lambda uv.\, xuv)[x := yz] \equiv \lambda uv.\, yzuv$. There are no parentheses around $yz$, because application is grouped to the left: $(yz)uv$ is $yzuv$.
+
+*(a) and (b) are from Nederpelt and Geuvers, Examples 1.6.4, pp. 12 and 13.*
+:::
+
+"These identifications are done in our mind and not on paper," write Barendregt and Barendsen about the renaming of bound variables (p. 11). This is fine for people. But a program has no mind in which it could do it. It has to do the renaming itself. Lean 4 can be caught in the act. Its command `#reduce` calculates with functions as we do on paper. Let us give it the term $\lambda y.\, (\lambda x.\, \lambda y.\, x)y$, in which $y$ has to go under a $\lambda y$.
+
+**Lean 4**
+
+```lean
+#reduce fun (y : Nat) => (fun (x : Nat) => fun (y : Nat) => x) y    -- fun y y_1 => y
+```
+
+The inner variable has got a new name, `y_1`, and the $y$ from outside is still the $y$ from outside.
+
+> **Not possible in Python:** to look at this. Python calculates only when a function is called. And if we print the function that it returns, we see the word `function` and an address in the memory, but not the body.
+
+(Curry wrote the renaming into the definition of substitution itself. You find his version in Barendregt's large book, Definition C.1, p. 578.)
+
+### A law that notices the mistake {#free-variables-law}
+
+[Required]{.label .required}
+
+How could we have noticed that $\lambda y.\, y(xy)$ was wrong, without thinking about what the function means? There is a simple test. In a substitution no free variable may get lost, except the $x$ that we replace.
+
+::: {.callout-important title="Lemma 1.8: the free variables after a substitution"}
+If $x \in \mathrm{FV}(M)$, then $\mathrm{FV}(M[x := N]) = (\mathrm{FV}(M) - \{x\}) \cup \mathrm{FV}(N)$.
+
+If $x \notin \mathrm{FV}(M)$, then $M[x := N] \equiv M$.
+
+*Source: added in this course.*
+:::
+
+In words: $x$ goes away, and everything that is free in $N$ comes in. Let us check the accident. The free variables of $\lambda y.\, yx$ are $\{x\}$, and those of $xy$ are $\{x, y\}$. So the result must have the free variables $x$ and $y$. In $\lambda y.\, y(xy)$ only $x$ is free, and $y$ has disappeared. In $\lambda z.\, z(xy)$ both are there.
+
+**Proof.** By induction on the structure of $M$, as for [every recursive type](../algebraic-data-types/05-lean-2-the-set-as-a-tree.qmd#proof): we show it for a variable, and then for a term, if it holds for its parts. For a variable both statements can be read off the definition. For an application we use the induction hypothesis for both parts. If $x$ is free in only one of them, the other one does not change, by the second statement. The interesting case is an abstraction. By the variable convention we may write it as $M \equiv \lambda y.\, M_1$ with $y \not\equiv x$ and $y \notin \mathrm{FV}(N)$. We assume the lemma for the smaller term $M_1$. If $x$ is free in $M$, it is free in $M_1$, and so
+
+$$\begin{aligned}
+\mathrm{FV}(\lambda y.\, (M_1[x := N]))
+&= \bigl((\mathrm{FV}(M_1) - \{x\}) \cup \mathrm{FV}(N)\bigr) - \{y\} \\
+&= \bigl((\mathrm{FV}(M_1) - \{y\}) - \{x\}\bigr) \cup \mathrm{FV}(N) \\
+&= (\mathrm{FV}(M) - \{x\}) \cup \mathrm{FV}(N).
+\end{aligned}$$
+
+In the second step we have used that $y$ is not in $\mathrm{FV}(N)$. Without this condition the $y$ would be taken out of $\mathrm{FV}(N)$ too, and this is exactly the capture. If $x$ is not free in $M$, it is not free in $M_1$, and nothing changes. $\square$
+
+The lemma is a law "for every $M$, $x$ and $N$", and so it is a [property](../algebraic-data-types/03-property-based-testing.qmd#concept) that a machine can test. I gave Hypothesis a substitution that does not rename. The smallest mistake that it found was $(\lambda x.\, y)[y := x]$, for which the wrong program returns $\lambda x.\, x$. The function that always returns $y$ has become the function that returns its argument. Keep this law in mind for the Capstone Project.
+
+::: {.callout-caution title="Try it" icon=false}
+In the first tab you carry out a substitution: rename a binder where it is necessary, and then replace the free occurrences. In the second tab somebody else has done the work. Find the mistake, or say that there is none.
+
+```{=html}
+<div class="lambda-game" data-game="substitution">This exercise needs JavaScript. The substitutions of the first tab are in the list below.</div>
+```
+
+::: {.callout-note collapse="true" title="The same exercise on paper, with the answers" icon=false}
+Your new names may be different from ours. The game leaves the parentheses around what it has put in, and writes $(yz)u$ where we write $yzu$.
+
+| Substitution | Result |
+|---|---|
+| $(xy)[x := z]$ | $zy$ |
+| $(\lambda y.\, xy)[x := z]$ | $\lambda y.\, zy$ |
+| $((\lambda x.\, x)x)[x := z]$ | $(\lambda x.\, x)z$ |
+| $(\lambda y.\, xy)[x := yz]$ | $\lambda u.\, yzu$ |
+| $(\lambda y.\, x(\lambda x.\, xy))[x := y]$ | $\lambda u.\, y(\lambda x.\, xu)$ |
+| $(\lambda yz.\, xyz)[x := yz]$ | $\lambda uv.\, yzuv$ |
+| $(\lambda y.\, y(\lambda x.\, x))[x := y]$ | $\lambda y.\, y(\lambda x.\, x)$, because no $x$ is free |
+| $(\lambda y.\, (\lambda z.\, xy)z)[x := zw]$ | $\lambda y.\, (\lambda u.\, zwy)z$ |
+:::
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+1. What is $(\lambda y.\, x)[x := y]$?
+2. Why is $(\lambda x.\, M)[x := N] \equiv \lambda x.\, M$ for all $M$ and $N$?
+3. $(\lambda y.\, (\lambda z.\, xy)z)[x := zw] \equiv \lambda y.\, (\lambda u.\, zwy)z$. Here one λ was renamed, and the other was not. Why?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. $\lambda z.\, y$. The function returned $x$, whatever its argument was, and now it returns $y$, whatever its argument is. The wrong answer is $\lambda y.\, y$.
+2. $x$ is not free in $\lambda x.\, M$. By Lemma 1.8 nothing changes.
+3. The inner λ binds $z$, and $z$ is free in $zw$. It would capture. The outer λ binds $y$, and $y$ is not free in $zw$. To rename it too would do no harm, but it is not necessary.
+:::
+:::
+
+### Two substitutions in a row {#substitution-lemma}
+
+[Required]{.label .required}
+
+$M[x := N][y := L]$ means: first put $N$ in the place of $x$, and then, in the result, $L$ in the place of $y$. May we exchange the two? Nederpelt and Geuvers answer this question by making a guess and repairing it twice (p. 13), and this is how one often finds a theorem.
+
+**First try:** $M[x := N][y := L] \equiv M[y := L][x := N]$. The smallest example speaks against it. Take $M \equiv x$, $N \equiv y$ and $L \equiv x$:
+
+$$\begin{aligned}
+x[x := y][y := x] &\equiv y[y := x] \equiv x, \qquad \text{but} \\
+x[y := x][x := y] &\equiv x[x := y] \equiv y.
+\end{aligned}$$
+
+The reason is that $N$ may contain a $y$. On the left side this $y$ is replaced by $L$ as well. On the right side $N$ comes in when the work on $y$ is already done.
+
+**Second try:** we do this work in $N$ beforehand.
+
+$$M[x := N][y := L] \equiv M[y := L][x := N[y := L]]$$
+
+This is better, but it is still wrong. Now $L$ may contain an $x$. Take $M \equiv y$, $N \equiv z$ and $L \equiv x$. On the left side we get $y[x := z][y := x] \equiv x$. On the right side $y[y := x]$ gives $x$, and then this $x$ is replaced too, and we get $z$. The $x$ came in with $L$, and nobody should have touched it.
+
+**Third try:** we forbid this. Now it is right.
+
+::: {.callout-important title="Lemma 1.9 (substitution lemma)"}
+If $x \not\equiv y$ and $x \notin \mathrm{FV}(L)$, then
+
+$$M[x := N][y := L] \equiv M[y := L][x := N[y := L]].$$
+
+*Source: Barendregt and Barendsen, Exercise 2.2, p. 14.*
+:::
+
+Let us see it at work. Take $M \equiv xy$, $N \equiv yz$ and $L \equiv w$. On the left side we get
+
+$$(xy)[x := yz][y := w] \equiv (yzy)[y := w] \equiv wzw,$$
+
+and on the right side, because $(yz)[y := w] \equiv wz$,
+
+$$(xy)[y := w][x := wz] \equiv (xw)[x := wz] \equiv wzw.$$
+
+We shall need this lemma in lecture 4, for the most important proof of the track. Today it is enough to know what it says.
+
+### The proof of the substitution lemma {#substitution-lemma-proof}
+
+[Optional]{.label .optional}
+
+Write $N^*$ for $N[y := L]$. We show by induction on the structure of $M$ that both sides are the same.
+
+**$M$ is a variable.** There are three cases.
+
+- $M \equiv x$. Left: $x[x := N][y := L] \equiv N[y := L] \equiv N^*$. Right: $x[y := L][x := N^*] \equiv x[x := N^*] \equiv N^*$. Here we need $x \not\equiv y$.
+- $M \equiv y$. Left: $y[x := N][y := L] \equiv y[y := L] \equiv L$. Right: $y[y := L][x := N^*] \equiv L[x := N^*] \equiv L$, by Lemma 1.8, because $x \notin \mathrm{FV}(L)$.
+- $M$ is another variable. Then nobody replaces it, and both sides are $M$.
+
+**$M \equiv M_1 M_2$.** All substitutions go into the two parts. The lemma holds for $M_1$ and for $M_2$ by the induction hypothesis, and so it holds for $M$.
+
+**$M \equiv \lambda z.\, M_1$.** By the variable convention $z$ is different from $x$ and $y$, and it is not free in $N$ or $L$. Then it is not free in $N^*$ either, because by Lemma 1.8 every free variable of $N^*$ is free in $N$ or in $L$. So all four substitutions may pass the λ, and
+
+$$\begin{aligned}
+(\lambda z.\, M_1)[x := N][y := L] &\equiv \lambda z.\, (M_1[x := N][y := L]) \\
+&\equiv \lambda z.\, (M_1[y := L][x := N^*]) \\
+&\equiv (\lambda z.\, M_1)[y := L][x := N^*].
+\end{aligned}$$
+
+The step in the middle is the induction hypothesis. $\square$
+
+Nederpelt and Geuvers leave the proof out. It is "not hard, but rather boring" (p. 13).
+
+### Names are for people {#nameless}
+
+[Optional]{.label .optional}
+
+The picture with the arrows suggests a more radical step. If the names of bound variables do not matter, why do we write them at all? N. G. de Bruijn replaced every bound variable by a number. It says how far away its λ is: $1$ is the nearest λ around it, $2$ the next one, and so on. (A free variable gets a number that is larger than the number of λs around it.) The names after the λs are no longer needed. So
+
+$$\lambda x.\, x(\lambda y.\, xyy) \qquad \text{becomes} \qquad \lambda\, 1\, (\lambda\, 2\, 1\, 1).$$
+
+Two terms that are the same up to names now have literally the same text, and no name can be captured, because there are no names. (There is a price. When a term is carried into the body of a λ, the numbers of its free variables have to be adjusted.) De Bruijn made this for a computer program. Barendregt draws the moral in his large book: such *nameless terms* are "good for machine manipulation", but "for the human user they are not very convenient" (p. 581). So we keep our names.
+
+*Source: Barendregt 1984, Appendix C, pp. 579 to 581; the example is on pp. 579 and 580.*
+
+## The rule as an equation {#the-theory}
+
+[Required]{.label .required}
+
+Now we can write down the rule:
+
+$$(\lambda x.\, M)N = M[x := N].$$
+
+Why an equals sign? You may object that a calculation has a direction. We go from $2 \cdot 3 + 1$ to $7$, and never back. This is true, and in the next section we shall write the rule with an arrow. But an equation can do something that an arrow cannot: we may read it from both sides. You have done this at school. What is the smallest value of $x^2 + 6x + 10$? One writes
+
+$$\begin{aligned}
+x^2 + 6x + 10 &= (x^2 + 6x + 9) + 1 \\
+&= (x + 3)^2 + 1.
+\end{aligned}$$
+
+No calculator would do the first step, because it makes things longer. But the equation is true, and now everybody can see the answer: it is $1$. (Nederpelt and Geuvers use this trick for the same purpose, p. 19. One calculates "in the wrong direction".) So let us first collect everything that is *equal* because of our rule.
+
+::: {.callout-note title="Definition 1.10: the theory λ" icon=false}
+(i)\ The axiom scheme of the theory is
+
+$$(\lambda x.\, M)N = M[x := N] \qquad (\beta)$$
+
+for all $M, N \in \Lambda$.
+
+(ii)\ The rules for equality are
+
+$$\begin{aligned}
+& M = M; \\
+M = N \;\Rightarrow\;\; & N = M; \\
+M = N,\; N = L \;\Rightarrow\;\; & M = L,
+\end{aligned}$$
+
+and the compatibility rules are
+
+$$\begin{aligned}
+M = M' \;\Rightarrow\;\; & MZ = M'Z; \\
+M = M' \;\Rightarrow\;\; & ZM = ZM'; \\
+M = M' \;\Rightarrow\;\; & \lambda x.\, M = \lambda x.\, M'. \quad (\xi)
+\end{aligned}$$
+
+(iii)\ If $M = N$ can be proved with these axioms and rules, we write $\boldsymbol{\lambda} \vdash M = N$.
+
+*Source: Barendregt and Barendsen, Definition 2.7, p. 11.*
+:::
+
+Read $\Rightarrow$ like this: if you have what stands on the left, you may write down what stands on the right. A **proof** is a list of equations. Each of them is an axiom, or it follows from earlier ones by a rule. The sign $\vdash$ is read as "proves". And $(\beta)$ is called a *scheme* because it is not one axiom but infinitely many, one for every choice of $x$, $M$ and $N$.
+
+The letters β and ξ (read "beta" and "xi") are only names. And we now have two signs that look alike, so let us keep them apart. $M \equiv N$ says that $M$ and $N$ *are* the same term. $M = N$ says that there is a proof. So $(\lambda x.\, x)y = y$ can be proved, but $(\lambda x.\, x)y \not\equiv y$: on the left there are more signs than on the right.
+
+The compatibility rules say that we may calculate *inside* a term. If two terms are equal, we may replace one by the other at any place of a larger term.
+
+::: {.callout-tip title="Worked example: a proof with four lines" icon=false}
+**Problem.** Show that $\boldsymbol{\lambda} \vdash \lambda x.\, x((\lambda y.\, yy)x)x = \lambda x.\, x(xx)x$.
+
+**Solution.** We begin deep inside and work our way out.
+
+| | Equation | Why |
+|---|---|---|
+| 1 | $(\lambda y.\, yy)x = xx$ | $(\beta)$ |
+| 2 | $x((\lambda y.\, yy)x) = x(xx)$ | from 1, $Z \equiv x$ on the left |
+| 3 | $x((\lambda y.\, yy)x)x = x(xx)x$ | from 2, $Z \equiv x$ on the right |
+| 4 | $\lambda x.\, x((\lambda y.\, yy)x)x = \lambda x.\, x(xx)x$ | from 3, by $(\xi)$ |
+
+: {tbl-colwidths="[8,54,38]"}
+
+*The equation is from Barendregt and Barendsen, p. 11.*
+:::
+
+Nobody writes proofs in such detail for long. We shall write chains, $M = N = L$, and mention the rules only if they matter.
+
+### Several arguments at once {#several-arguments}
+
+[Required]{.label .required}
+
+A function of two arguments takes them one after the other. So we need $(\beta)$ twice, and it is convenient to have both steps in one.
+
+::: {.callout-important title="Lemma 1.11: several arguments"}
+$$\boldsymbol{\lambda} \vdash (\lambda x_1 \cdots x_n.\, M)X_1 \cdots X_n = M[x_1 := X_1] \cdots [x_n := X_n].$$
+
+Here $x_1, \ldots, x_n$ are different variables, and none of them is free in $X_1, \ldots, X_n$. By renaming we can always arrange this.
+
+*Source: Barendregt and Barendsen, Lemma 2.9, p. 11. The condition is added here.*
+:::
+
+The condition is not there for decoration. In $(\lambda xy.\, x)yz$ the bound $y$ is also free in the first argument. So we rename first, and get $(\lambda xu.\, x)yz = y$. Without the renaming the formula would give $x[x := y][y := z] \equiv z$, and this is wrong.
+
+**Proof.** By induction on $n$. For $n = 1$ this is $(\beta)$. Now suppose that it holds for $n$ arguments, and take $n + 1$. By $(\beta)$,
+
+$$\begin{aligned}
+(\lambda x_1.\, (\lambda x_2 \cdots x_{n+1}.\, M))X_1 &= (\lambda x_2 \cdots x_{n+1}.\, M)[x_1 := X_1] \\
+&\equiv \lambda x_2 \cdots x_{n+1}.\, (M[x_1 := X_1]).
+\end{aligned}$$
+
+The last step is allowed, because by our condition the variables $x_2, \ldots, x_{n+1}$ are different from $x_1$ and not free in $X_1$. By the first compatibility rule, used $n$ times, we may write the arguments $X_2, \ldots, X_{n+1}$ behind both sides. So
+
+$$(\lambda x_1 \cdots x_{n+1}.\, M)X_1 \cdots X_{n+1} = (\lambda x_2 \cdots x_{n+1}.\, M[x_1 := X_1])X_2 \cdots X_{n+1},$$
+
+and on the right side there are only $n$ arguments left. The induction hypothesis, for the term $M[x_1 := X_1]$, gives the rest. $\square$
+
+### Four combinators {#combinators}
+
+[Required]{.label .required}
+
+Four closed terms are used so often that they have names.
+
+::: {.callout-note title="Definition 1.12: the standard combinators" icon=false}
+$$\begin{aligned}
+\mathsf{I} &\equiv \lambda x.\, x, & \mathsf{I}M &= M, \\
+\mathsf{K} &\equiv \lambda xy.\, x, & \mathsf{K}MN &= M, \\
+\mathsf{K}_* &\equiv \lambda xy.\, y, & \mathsf{K}_*MN &= N, \\
+\mathsf{S} &\equiv \lambda xyz.\, xz(yz), & \mathsf{S}MNL &= ML(NL).
+\end{aligned}$$
+
+On the left stand the definitions. The equations on the right hold for all terms $M$, $N$ and $L$, by Lemma 1.11.
+
+*Source: Barendregt and Barendsen, Example 2.10, p. 12.*
+:::
+
+$\mathsf{I}$ returns its argument. $\mathsf{K}$ returns the first of two arguments, and $\mathsf{K}_*$ the second. $\mathsf{S}$ gives its third argument to both of the others. You know $\mathsf{K}$ and $\mathsf{S}$ from the [historical overview](../../opening/01-historical-overview.qmd#two-more-roads), where they were Schönfinkel's building blocks. There they were signs with a rule of their own. Here they are ordinary terms, and the rules follow from $(\beta)$.
+
+**Python**
+
+```python
+I = lambda x: x
+K = lambda x: lambda y: x
+K_STAR = lambda x: lambda y: y
+S = lambda x: lambda y: lambda z: x(z)(y(z))
+
+print(K(1)(2), K_STAR(1)(2))        # 1 2
+print(S(K)(K)(5), I(5))             # 5 5
+```
+
+**Lean 4**
+
+```lean
+def I {α : Type} : α → α := fun x => x
+def K {α β : Type} : α → β → α := fun x => fun y => x
+def KStar {α β : Type} : α → β → β := fun x => fun y => y
+def S {α β γ : Type} : (α → β → γ) → (α → β) → α → γ :=
+  fun x => fun y => fun z => x z (y z)
+
+#eval (K 1 2, KStar 1 2)                    -- (1, 2)
+#eval (S K (K : Nat → Nat → Nat) 5, I 5)    -- (5, 5)
+```
+
+(In Lean 4 every function has a type, and for the second `K` in the last line we have to say which one we mean.) $\mathsf{S}\mathsf{K}\mathsf{K}$ gives back its argument, just as $\mathsf{I}$ does, at least if the argument is $5$. Are the two equal as terms? A test cannot tell us, but we can prove it.
+
+::: {.callout-tip title="Worked example: two small theorems" icon=false}
+**Problem.** Show that (a) $\mathsf{K}\mathsf{I} = \mathsf{K}_*$ and (b) $\mathsf{S}\mathsf{K}\mathsf{K} = \mathsf{I}$.
+
+**Solution.**
+
+(a)\ $\mathsf{K}\mathsf{I} \equiv (\lambda x.\, (\lambda y.\, x))\mathsf{I} = \lambda y.\, \mathsf{I} \equiv \lambda y.\, (\lambda x.\, x) \equiv \lambda xy.\, y \equiv \mathsf{K}_*$. There is only one $=$ in this chain, and it is $(\beta)$. In the last steps we have renamed two bound variables.
+
+(b)\ $\mathsf{S}$ waits for three arguments and has only two. Lemma 1.11 with $n = 2$ gives
+
+$$\mathsf{S}\mathsf{K}\mathsf{K} = \lambda z.\, \mathsf{K}z(\mathsf{K}z).$$
+
+Now we look into the body. $\mathsf{K}z(\mathsf{K}z) = z$, because $\mathsf{K}$ returns the first of its two arguments. By $(\xi)$ we may use this under the λ, and $\lambda z.\, \mathsf{K}z(\mathsf{K}z) = \lambda z.\, z \equiv \mathsf{I}$.
+
+*This is Exercise 2.7 of Barendregt and Barendsen, p. 14.*
+:::
+
+With such equations one can also solve puzzles. Is there a term $G$ such that $G X = X X X$ for every term $X$? Yes, and one can simply write it down: $G \equiv \lambda x.\, xxx$. (This is Example 2.11, p. 12.) We ask for a function with a certain behaviour, and the λ gives it to us. In lecture 3 the unknown will stand on both sides of the equation, and then it will become exciting.
+
+::: {.callout-warning title="Check yourself" icon=false}
+1. Simplify $(\lambda xyz.\, zyx)aa(\lambda pq.\, q)$.
+2. Find a term $F$ with $F X Y = Y X$ for all terms $X$ and $Y$.
+3. Suppose that we had forgotten the rule $(\xi)$. Which step in the proof of $\mathsf{S}\mathsf{K}\mathsf{K} = \mathsf{I}$ would not be allowed?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. By Lemma 1.11 it is equal to $(\lambda pq.\, q)aa$, and this is equal to $a$. (Exercise 2.6 (i), p. 14.)
+2. $F \equiv \lambda xy.\, yx$.
+3. The step under the λ, from $\lambda z.\, \mathsf{K}z(\mathsf{K}z)$ to $\lambda z.\, z$. The axiom $(\beta)$ speaks about an abstraction that is *applied* to something, and our function is still waiting for its argument. Without $(\xi)$ we could not use the equation $\mathsf{K}z(\mathsf{K}z) = z$, in which $z$ is free, under the $\lambda z$.
+:::
+:::
+
+## The rule as a step {#reduction}
+
+[Required]{.label .required}
+
+"There is a certain asymmetry" in our rule, say Barendregt and Barendsen (p. 23). Look at their example, $(\lambda x.\, x^2 + 1)3 = 10$. We may say that $10$ is the result of computing $(\lambda x.\, x^2 + 1)3$. But nobody would say that $(\lambda x.\, x^2 + 1)3$ is the result of computing $10$. An interpreter does not wander to and fro between equal terms. It goes forwards. So now we give the rule a direction, and write an arrow.
+
+We want to use the arrow anywhere inside a term, as we did with the equations. Three words help us to speak about this.
+
+::: {.callout-note title="Definition 1.13: compatible relations" icon=false}
+A relation $R$ between terms is **compatible** if $M \mathrel{R} N$ implies
+
+$$\begin{aligned}
+(ZM) &\mathrel{R} (ZN), \\
+(MZ) &\mathrel{R} (NZ) \quad \text{and} \\
+(\lambda x.\, M) &\mathrel{R} (\lambda x.\, N).
+\end{aligned}$$
+
+A **congruence relation** is a compatible relation that is reflexive, symmetric and transitive.
+
+A **reduction relation** is a compatible relation that is reflexive and transitive.
+
+*Source: Barendregt and Barendsen, Definition 4.1, p. 23.*
+:::
+
+(Reflexive: $M \mathrel{R} M$ for every $M$. Symmetric: from $M \mathrel{R} N$ follows $N \mathrel{R} M$. Transitive: from $M \mathrel{R} N$ and $N \mathrel{R} L$ follows $M \mathrel{R} L$.) So a congruence is a kind of equality, and a reduction is a kind of calculation: both may be used inside a term, but only the first one may be turned round.
+
+::: {.callout-note title="Definition 1.14: one step, many steps, conversion" icon=false}
+(i)\ $M \to_\beta N$, "$M$ **β-reduces to $N$ in one step**":
+
+1. $(\lambda x.\, M)N \to_\beta M[x := N]$;
+2. if $M \to_\beta N$, then $ZM \to_\beta ZN$, $MZ \to_\beta NZ$ and $\lambda x.\, M \to_\beta \lambda x.\, N$.
+
+(ii)\ $M \twoheadrightarrow_\beta N$, "$M$ **β-reduces to $N$**":
+
+1. $M \twoheadrightarrow_\beta M$;
+2. if $M \to_\beta N$, then $M \twoheadrightarrow_\beta N$;
+3. if $M \twoheadrightarrow_\beta N$ and $N \twoheadrightarrow_\beta L$, then $M \twoheadrightarrow_\beta L$.
+
+(iii)\ $M =_\beta N$, "$M$ is **β-convertible** to $N$":
+
+1. if $M \twoheadrightarrow_\beta N$, then $M =_\beta N$;
+2. if $M =_\beta N$, then $N =_\beta M$;
+3. if $M =_\beta N$ and $N =_\beta L$, then $M =_\beta L$.
+
+*Source: Barendregt and Barendsen, Definition 4.2, pp. 23 and 24.*
+:::
+
+Each of the three relations is built on the one before. In (i) the first line is our rule, and the second line says: at any place inside a term. In (ii) we may go on for as many steps as we like, and *no step at all* is allowed too. So $M \twoheadrightarrow_\beta N$ means that there is a chain
+
+$$M \equiv M_0 \to_\beta M_1 \to_\beta \cdots \to_\beta M_n \equiv N \qquad \text{with } n \ge 0.$$
+
+In (iii) the arrows of such a chain may point in both directions. You go from $M$ to $N$ along arrows, some of them forwards and some of them backwards.
+
+In the words of Definition 1.13, $\to_\beta$ is compatible, $\twoheadrightarrow_\beta$ is a reduction relation, and $=_\beta$ is a congruence relation.
+
+::: {.callout-tip title="Worked example: five steps" icon=false}
+**Problem.** Show that $\mathsf{S}\mathsf{K}\mathsf{K}x \twoheadrightarrow_\beta x$.
+
+**Solution.** Here $x$ is a free variable. So by the variable convention we choose other names for the bound ones: $\mathsf{S} \equiv \lambda fgz.\, fz(gz)$ and $\mathsf{K} \equiv \lambda uv.\, u$. In every line we underline the part that we work on. On the right stands what we have replaced to get there.
+
+$$\begin{aligned}
+\mathsf{S}\mathsf{K}\mathsf{K}x \equiv{} & \underline{(\lambda f.\, \lambda g.\, \lambda z.\, fz(gz))\,\mathsf{K}}\,\mathsf{K}\,x \\
+\to_\beta{} & \underline{(\lambda g.\, \lambda z.\, \mathsf{K}z(gz))\,\mathsf{K}}\,x && f := \mathsf{K} \\
+\to_\beta{} & \underline{(\lambda z.\, \mathsf{K}z(\mathsf{K}z))\,x} && g := \mathsf{K} \\
+\to_\beta{} & \mathsf{K}x(\mathsf{K}x) \equiv \underline{(\lambda u.\, \lambda v.\, u)\,x}\,(\mathsf{K}x) && z := x \\
+\to_\beta{} & \underline{(\lambda v.\, x)(\mathsf{K}x)} && u := x \\
+\to_\beta{} & x && v := \mathsf{K}x
+\end{aligned}$$
+
+In the last step nothing is replaced, because $v$ does not occur in $x$. The argument $\mathsf{K}x$ is simply thrown away.
+:::
+
+A name such as $\mathsf{K}$ is an abbreviation that *we* have made. To write out what it stands for is not a step of the calculation, and so we write $\equiv$ there and not $\to_\beta$.
+
+### A term that never gets anywhere {#omega}
+
+[Required]{.label .required}
+
+Nobody has forbidden us to apply a function to itself. So let us take the function that applies its argument to itself, and apply it to itself.
+
+::: {.callout-note title="Definition 1.15: ω and Ω" icon=false}
+$$\omega \equiv \lambda x.\, xx, \qquad \Omega \equiv \omega\omega.$$
+
+*Source: Barendregt and Barendsen, Example 4.3, p. 24.*
+:::
+
+What does $\Omega$ reduce to? We have to put $\omega$ in the place of both $x$ in $xx$:
+
+$$\Omega \equiv (\lambda x.\, xx)\,\omega \to_\beta (xx)[x := \omega] \equiv \omega\omega \equiv \Omega.$$
+
+After one step we are where we began, and there is no other step that we could do. This is an endless loop, made of nothing but a function that is applied to itself. You have met it in the [historical overview](../../opening/01-historical-overview.qmd#a-type-is-a-statement), as Russell's paradox without the word *not*.
+
+Now look at $\mathsf{K}\mathsf{I}\Omega$. $\mathsf{K}$ returns its first argument and throws the second one away, and so
+
+$$\mathsf{K}\mathsf{I}\Omega \to_\beta (\lambda y.\, \mathsf{I})\Omega \to_\beta \mathsf{I}.$$
+
+The endless loop was there, and nobody has started it. And because $\mathsf{I}\mathsf{I} \to_\beta \mathsf{I}$ too, we have $\mathsf{K}\mathsf{I}\Omega =_\beta \mathsf{I}\mathsf{I}$. In the picture we go down along the arrows on the left, and then up against the arrow on the right.
+
+```{mermaid}
+%%| fig-alt: "K I Ω reduces to (λy. I) Ω, and this reduces to I. On the other side, I I reduces to I as well."
+flowchart TD
+    a["K I Ω"] --> b["(λy. I) Ω"]
+    b --> c["I"]
+    d["I I"] --> c
+```
+
+*Source: Barendregt and Barendsen, Examples 4.3 and 4.4, p. 24.*
+
+Can we write $\Omega$ as a function of the languages that we know? In Python we can, and then we get what we deserve. Python works for a moment, and gives up.
+
+**Python**
+
+```python
+apply_to_itself = lambda f: f(f)
+
+try:
+    apply_to_itself(apply_to_itself)
+except RecursionError as error:
+    print(error)                    # maximum recursion depth exceeded
+```
+
+Lean 4 does not even let us write the function.
+
+**Lean 4**
+
+```lean
+def applyToItself := fun f => f f   -- compilation error: f is not a function
+```
+
+> **Not possible in Lean 4:** the function `fun f => f f`. As an argument `f` has some type `α`. As a function it needs a type `α → β`. Lean finds no type that is both. (`id id` is accepted, because there the two `id` get different types.) Why this is so, and what it costs us, is a story for the [Typed λ-calculus](#tbd-track-typed-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} track.
+
+### When are we finished? {#normal-forms}
+
+[Required]{.label .required}
+
+We stop when there is no place left where the rule can be applied. Such a place needs a name, and so does a term that has none.
+
+::: {.callout-note title="Definition 1.16: redex and normal form" icon=false}
+(i)\ A term of the form $(\lambda x.\, M)N$ is called a **β-redex**, and $M[x := N]$ is its **contractum**.
+
+(ii)\ A term is a **β-normal form** if none of its subterms is a β-redex.
+
+(iii)\ A term $M$ **has** a β-normal form if $M =_\beta N$ for some β-normal form $N$.
+
+*Source: Barendregt and Barendsen, Definition 4.6, p. 24.*
+:::
+
+*Redex* is short for *reducible expression*. To replace a redex by its contractum is to **contract** it, and a step $\to_\beta$ is the contraction of one redex somewhere in the term. A normal form is a term in which no step is possible any more. It is the *result*. For example, $(\lambda x.\, xx)y$ is not a normal form, but it has one, namely $yy$.
+
+Do not confuse "$M$ *is* a normal form" with "$M$ *has* a normal form". And look carefully at (iii). It says $=_\beta$, and not $\twoheadrightarrow_\beta$. So it does not promise that we can reach the normal form by going forwards only. We should like to know this, of course, and in the next section we shall.
+
+::: {.callout-important title="Lemma 1.17: a normal form stays what it is"}
+If $M$ is a β-normal form and $M \twoheadrightarrow_\beta N$, then $N \equiv M$.
+
+*Source: Barendregt and Barendsen, Lemma 4.8, p. 25.*
+:::
+
+**Proof.** A chain from $M$ to $N$ that is not empty would begin with a step $M \to_\beta M_1$. In this step a redex of $M$ is contracted. But $M$ has no redex. So the chain is empty, and $N \equiv M$. $\square$
+
+But a term that reduces only to itself need not be a normal form. $\Omega$ reduces only to $\Omega$, and it is not a normal form at all. It *is* a redex.
+
+::: {.callout-tip title="Worked example: two redexes" icon=false}
+**Problem.** Find all redexes of $(\lambda x.\, (\lambda y.\, yx)z)w$, and reduce the term to a normal form in two ways.
+
+**Solution.** The whole term is a redex. In its body there is a second one, $(\lambda y.\, yx)z$.
+
+- If we contract the outer one first, $x$ becomes $w$, and we get $(\lambda y.\, yw)z$. This is a redex, and it contracts to $zw$.
+- If we contract the inner one first, $y$ becomes $z$, and we get $(\lambda x.\, zx)w$. This is a redex, and it contracts to $zw$.
+
+```{mermaid}
+%%| fig-alt: "From (λx. (λy. y x) z) w two arrows lead down. The outer redex leads to (λy. y w) z, the inner redex to (λx. z x) w. Both lead to z w."
+flowchart TD
+    m["(λx. (λy. y x) z) w"] -->|"outer redex"| a["(λy. y w) z"]
+    m -->|"inner redex"| b["(λx. z x) w"]
+    a --> n["z w"]
+    b --> n
+```
+
+$zw$ contains no redex: $z$ is a variable, and not an abstraction. So it is a normal form.
+
+*Nederpelt and Geuvers, Example 1.8.2 (2), p. 17, with other letters.*
+:::
+
+::: {.callout-caution title="Try it" icon=false}
+Reduce eight terms to their normal forms. Click on the λ of a redex and then on its argument. After that, the game asks you for every single step of the substitution. You may choose any redex. (The game renames a binder only if it is necessary. So its result may differ from yours in the names of bound variables.)
+
+```{=html}
+<div class="lambda-game" data-game="beta">This exercise needs JavaScript. The same terms are in the list below.</div>
+```
+
+::: {.callout-note collapse="true" title="The same exercise on paper, with the answers" icon=false}
+| Term | Normal form | Steps, if you always begin as far to the left as possible |
+|---|---|---|
+| $(\lambda x.\, x)y$ | $y$ | 1 |
+| $\lambda x.\, xy$ | it is one | 0 |
+| $(\lambda x.\, xy)z$ | $zy$ | 1 |
+| $(\lambda xy.\, x)ab$ | $a$ | 2 |
+| $x(\lambda y.\, (\lambda z.\, z)y)$ | $x(\lambda y.\, y)$ | 1 |
+| $(\lambda xy.\, xy)y$ | $\lambda u.\, yu$ (a renaming is necessary) | 1 |
+| $(\lambda x.\, xx)((\lambda y.\, y)z)$ | $zz$ | 3 |
+| $(\lambda uv.\, u)y((\lambda x.\, xx)(\lambda x.\, xx))$ | $y$ | 2 |
+:::
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+1. Find all redexes of $(\lambda x.\, x)((\lambda y.\, y)z)(\lambda w.\, w)$. Is the whole term a redex?
+2. Which of these terms are normal forms: $x$, $\lambda x.\, x$, $(\lambda x.\, x)y$, $xy$, $x((\lambda y.\, y)z)$?
+3. Let $\Delta \equiv \lambda x.\, xxx$. Write down the first two steps of $\Delta\Delta$. What is different from $\Omega$?
+4. Does $\Omega$ have a normal form?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. There are two: $(\lambda x.\, x)((\lambda y.\, y)z)$ and $(\lambda y.\, y)z$. The whole term is an application whose left part is again an application, and not an abstraction. So it is not a redex.
+2. $x$, $\lambda x.\, x$ and $xy$. In the last term the argument is a redex.
+3. $\Delta\Delta \to_\beta \Delta\Delta\Delta \to_\beta \Delta\Delta\Delta\Delta$. In each term there is only one redex, $\Delta\Delta$ at the very left. $\Omega$ goes round in a circle, and this term grows for ever. (Nederpelt and Geuvers, Example 1.9.3 (3), p. 20.)
+4. It looks as if it had none. We can only walk from $\Omega$ to $\Omega$. But to *have* a normal form is defined with $=_\beta$, and there we may also go backwards. Who tells us that there is no way from $\Omega$ to a normal form, first up and then down again? We cannot answer this yet.
+:::
+:::
+
+### Two ways to say the same {#conversion-is-equality}
+
+[Required]{.label .required}
+
+We have said "equal" in two ways. In the theory λ, $M = N$ means that there is a proof. With the arrows, $M =_\beta N$ means that there is a way from $M$ to $N$, forwards and backwards. It would be strange if the two were different. They are not.
+
+::: {.callout-important title="Proposition 1.18: conversion is provable equality"}
+$M =_\beta N$ if and only if $\boldsymbol{\lambda} \vdash M = N$.
+
+*Source: Barendregt and Barendsen, Proposition 4.5, p. 24.*
+:::
+
+"By an easy induction," say Barendregt and Barendsen, and this is their whole proof. Let us write it out once. Both notions are defined by rules, and we go through the rules one by one.
+
+**Proof, from left to right.** There are three relations, each built on the one before, and so there are three small inductions.
+
+- *If $M \to_\beta N$, then $\boldsymbol{\lambda} \vdash M = N$.* Rule 1 of the definition is the axiom $(\beta)$. Rule 2 corresponds to the three compatibility rules.
+- *If $M \twoheadrightarrow_\beta N$, then $\boldsymbol{\lambda} \vdash M = N$.* Rule 1 is $M = M$. Rule 2 is what we have just shown. Rule 3 is the rule "$M = N$, $N = L \Rightarrow M = L$".
+- *If $M =_\beta N$, then $\boldsymbol{\lambda} \vdash M = N$.* Rule 1 is what we have just shown, and rules 2 and 3 are the other two rules for equality.
+
+**From right to left.** We show that every axiom and every rule of the theory λ holds for $=_\beta$ too.
+
+- The axiom $(\beta)$: $(\lambda x.\, M)N \to_\beta M[x := N]$, and so the two are convertible.
+- $M = M$: we have $M \twoheadrightarrow_\beta M$, and so $M =_\beta M$. The other two rules for equality are rules 2 and 3 for $=_\beta$.
+- The compatibility rules: we have to show that $=_\beta$ is compatible. Suppose that $M =_\beta M'$. Then there is a chain of arrows from $M$ to $M'$, some of them forwards and some of them backwards. Write $Z$ behind every term of this chain. Because $\to_\beta$ is compatible, every arrow is still an arrow. So we have a chain from $MZ$ to $M'Z$. In the same way we can write $Z$ in front of every term, or $\lambda x$. $\square$
+
+So we may go to and fro between the two languages. If we want to show that two terms are equal, we may calculate. And if we want to show that they are *not* equal, we need not speak about all possible proofs. It is enough to speak about arrows. We shall do so now.
+
+## Can two people get different results? {#church-rosser}
+
+[Required]{.label .required}
+
+Two students reduce the same term for their homework. At every step each of them chooses a redex, and they choose differently. So after a few lines their calculations have nothing in common any more. At the end both arrive at a normal form. Must it be the same one?
+
+In arithmetic we never worry about this. In $(7 + 4) \cdot (8 + 5 \cdot 3)$ one may begin with $7 + 4$ or with $5 \cdot 3$, and the result is $253$ both times. (This is the example of Barendregt and Barendsen, p. 6.) In our example with two redexes it went well too. But one example is not a proof, and β-steps are stranger than additions. A step can copy a redex, as in $(\lambda x.\, xx)(\mathsf{I}\mathsf{I})$. It can destroy one, as in $\mathsf{K}\mathsf{I}\Omega$. And it can create new ones. Why should two people who go different ways ever meet again?
+
+Alonzo Church and Barkley Rosser proved that they always can.
+
+::: {.callout-important title="Theorem 1.19 (Church–Rosser)"}
+If $M \twoheadrightarrow_\beta N_1$ and $M \twoheadrightarrow_\beta N_2$, then there is a term $N_3$ such that $N_1 \twoheadrightarrow_\beta N_3$ and $N_2 \twoheadrightarrow_\beta N_3$.
+
+*Source: Barendregt and Barendsen, Theorem 4.9, p. 25.*
+:::
+
+```{=html}
+<svg viewBox="0 0 340 262" role="img" aria-label="Four terms in the form of a diamond. M is at the top. Solid double arrows lead from M down to N1 on the left and to N2 on the right. Dotted double arrows lead from N1 and from N2 down to N3 at the bottom." style="width:100%;max-width:340px;height:auto;display:block;margin:1rem auto">
+<line x1="152" y1="45" x2="70" y2="113" stroke="currentColor" stroke-width="2"/>
+<path d="M 73.6 103.0 L 70.0 113.4 L 80.8 111.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 80.5 97.2 L 76.9 107.6 L 87.8 105.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="188" y1="45" x2="270" y2="113" stroke="currentColor" stroke-width="2"/>
+<path d="M 259.2 111.7 L 270.0 113.4 L 266.4 103.0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 252.2 105.9 L 263.1 107.6 L 259.5 97.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="68" y1="145" x2="150" y2="213" stroke="currentColor" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>
+<path d="M 139.2 211.7 L 150.0 213.4 L 146.4 203.0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 132.2 205.9 L 143.1 207.6 L 139.5 197.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="272" y1="145" x2="190" y2="213" stroke="currentColor" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>
+<path d="M 193.6 203.0 L 190.0 213.4 L 200.8 211.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 200.5 197.2 L 196.9 207.6 L 207.8 205.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="170" y="38" text-anchor="middle" font-size="26" font-family="Georgia, 'Times New Roman', serif" font-style="italic" fill="currentColor">M</text>
+<text x="46" y="138" text-anchor="middle" font-size="26" font-family="Georgia, 'Times New Roman', serif" font-style="italic" fill="currentColor">N<tspan dy="6" font-size="17" font-style="normal">1</tspan></text>
+<text x="286" y="138" text-anchor="middle" font-size="26" font-family="Georgia, 'Times New Roman', serif" font-style="italic" fill="currentColor">N<tspan dy="6" font-size="17" font-style="normal">2</tspan></text>
+<text x="166" y="238" text-anchor="middle" font-size="26" font-family="Georgia, 'Times New Roman', serif" font-style="italic" fill="currentColor">N<tspan dy="6" font-size="17" font-style="normal">3</tspan></text>
+</svg>
+```
+
+The solid arrows are given, and the dotted ones are promised. Wherever the two students are, they can still meet. And if both have already arrived at a normal form? Then they cannot walk any further. By Lemma 1.17 $N_1$ reduces only to itself, and so does $N_2$. So the meeting place must be both of them: $N_1 \equiv N_3 \equiv N_2$. The two students have the same result.
+
+Because of the picture one also says that reduction is *confluent*: the ways flow together again.
+
+We do not prove the theorem today. The proof is the main work of lecture 4. Today we *use* it. We also take from there its first consequence, which speaks about $=_\beta$.
+
+::: {.callout-important title="Corollary 1.20: convertible terms have a common reduct"}
+If $M =_\beta N$, then there is a term $L$ such that $M \twoheadrightarrow_\beta L$ and $N \twoheadrightarrow_\beta L$.
+
+*Source: Barendregt and Barendsen, Corollary 4.10, p. 25. Proved in lecture 4 from the theorem.*
+:::
+
+Think about what this says. Two terms are convertible if there is *some* way between them, perhaps with a hundred changes of direction. The corollary says that then there is also a very simple way: forwards from $M$, forwards from $N$, and there they meet.
+
+### What we get for it {#consequences}
+
+[Required]{.label .required}
+
+::: {.callout-important title="Corollary 1.21: the normal form is unique"}
+(i)\ If $M$ has the β-normal form $N$, then $M \twoheadrightarrow_\beta N$.
+
+(ii)\ A term has at most one β-normal form.
+
+*Source: Barendregt and Barendsen, Corollary 4.11, p. 26.*
+:::
+
+**Proof.** (i) Let $M =_\beta N$, where $N$ is a normal form. By Corollary 1.20 there is an $L$ with $M \twoheadrightarrow_\beta L$ and $N \twoheadrightarrow_\beta L$. But a normal form stays what it is (Lemma 1.17), so $L \equiv N$. Hence $M \twoheadrightarrow_\beta N$.
+
+(ii)\ Suppose that $M$ has the normal forms $N_1$ and $N_2$. Then $N_1 =_\beta M =_\beta N_2$. By Corollary 1.20 there is an $L$ with $N_1 \twoheadrightarrow_\beta L$ and $N_2 \twoheadrightarrow_\beta L$. By Lemma 1.17, $N_1 \equiv L \equiv N_2$. $\square$
+
+Part (i) is the promise that we missed in the last section. If a term has a normal form, we can reach it by going *forwards*. Nobody ever has to go backwards, against an arrow. Part (ii) repeats the answer for our two students, and it says a little more: even somebody who walks backwards on the way will not find another normal form.
+
+Three things follow at once.
+
+::: {.callout-important title="Corollary 1.22: three consequences"}
+(i)\ The theory λ is **consistent**: not every equation can be proved in it. For example, $\boldsymbol{\lambda} \nvdash \mathsf{K} = \mathsf{K}_*$.
+
+(ii)\ $\Omega$ has no β-normal form.
+
+(iii)\ In whatever order we reduce the subterms of a term: if we arrive at a normal form, it is the right one. (Not every order arrives at one.)
+
+*Source: Barendregt and Barendsen, 4.12, p. 26, where $\mathsf{K}$ and $\mathsf{K}_*$ are called* true *and* false.
+:::
+
+**Proof.** (i) $\mathsf{K}$ and $\mathsf{K}_*$ are normal forms, and they are different. If $\mathsf{K} = \mathsf{K}_*$ could be proved, then $\mathsf{K} =_\beta \mathsf{K}_*$ by Proposition 1.18. So $\mathsf{K}$ would have two normal forms, itself and $\mathsf{K}_*$, against Corollary 1.21 (ii).
+
+(ii)\ If $\Omega$ had a normal form $N$, then $\Omega \twoheadrightarrow_\beta N$ by Corollary 1.21 (i). But $\Omega$ reduces only to $\Omega$, and $\Omega$ is not a normal form.
+
+(iii)\ This is Corollary 1.21 (ii) in other words. $\square$
+
+Why do we make so much of the equation $\mathsf{K} = \mathsf{K}_*$? Because it would destroy everything. If it could be proved, then for any two terms $M$ and $N$
+
+$$M = \mathsf{K}MN = \mathsf{K}_*MN = N,$$
+
+and so *every* equation could be proved. Such a theory says nothing at all. This is not an idle fear. Church's first system, a logic, had exactly this fate: two of his own students [proved it inconsistent](../../opening/01-historical-overview.qmd#what-a-computation-is). The λ-calculus is what was left, and now we know that the same cannot happen to it. (In lecture 2 we shall take $\mathsf{K}$ for *true* and $\mathsf{K}_*$ for *false*. Then the forbidden equation reads *true = false*.)
+
+We have also got a method. Until now we could show that two terms are equal. Now we can show that they are not.
+
+::: {.callout-important title="Method: two terms are not convertible"}
+Reduce both terms to normal form. If the normal forms are different, the terms are not convertible. If they are the same, the terms are convertible.
+:::
+
+The method needs two normal forms. About two terms without a normal form it says nothing.
+
+::: {.callout-tip title="Worked example: I is not K" icon=false}
+**Problem.** Show that $\boldsymbol{\lambda} \nvdash \mathsf{I} = \mathsf{K}$.
+
+**Solution.** $\mathsf{I} \equiv \lambda x.\, x$ and $\mathsf{K} \equiv \lambda x.\, \lambda y.\, x$ contain no redex, so they are normal forms. They are not the same term, because one contains one λ and the other contains two, and renaming does not change this. Suppose that $\mathsf{I} = \mathsf{K}$ could be proved. By Proposition 1.18, $\mathsf{I} =_\beta \mathsf{K}$. So $\mathsf{I}$ has the normal form $\mathsf{I}$ and also the normal form $\mathsf{K}$. By Corollary 1.21 (ii) they would have to be the same. They are not.
+:::
+
+::: {.callout-warning title="Check yourself" icon=false}
+1. One student has found the normal form $\lambda xy.\, x$, and another one, for the same term, has found $\lambda ab.\, a$. Has one of them made a mistake? And what if the second one had found $\lambda ab.\, b$?
+2. Can two different terms have the same normal form?
+3. $M$ has the normal form $N$, and somebody makes a clumsy step $M \to_\beta M'$. Can it happen that $N$ can no longer be reached from $M'$?
+4. Show that $\mathsf{S}\mathsf{K}\mathsf{K}$ and $\mathsf{K}\mathsf{I}$ are not convertible.
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. No mistake: $\lambda xy.\, x \equiv \lambda ab.\, a$. In the second case at least one of them has made a mistake, because $\lambda xy.\, x$ and $\lambda ab.\, b$ are two different normal forms, and a term has at most one.
+2. Of course. $\mathsf{I}\mathsf{I}$ and $\mathsf{I}$ are two different terms, and both have the normal form $\mathsf{I}$.
+3. No. $M' =_\beta M =_\beta N$, so $M'$ has the normal form $N$ too, and by Corollary 1.21 (i) we have $M' \twoheadrightarrow_\beta N$. A clumsy step may cost time, but nothing is lost for ever.
+4. We know that $\mathsf{S}\mathsf{K}\mathsf{K} = \mathsf{I}$ and $\mathsf{K}\mathsf{I} = \mathsf{K}_*$. If $\mathsf{S}\mathsf{K}\mathsf{K}$ and $\mathsf{K}\mathsf{I}$ were convertible, then $\mathsf{I} =_\beta \mathsf{K}_*$, and $\mathsf{I}$ would have two different normal forms, $\mathsf{I}$ and $\mathsf{K}_*$. This is impossible by Corollary 1.21 (ii).
+:::
+:::
+
+## Which redex first? {#strategies}
+
+[Required]{.label .required}
+
+The order does not change the result. So it does not matter? Look at $\mathsf{K}\mathsf{I}\Omega$ once more. There are two redexes at the beginning. One of them is $\mathsf{K}\mathsf{I}$, and after two steps it leads to the normal form $\mathsf{I}$. The other one is $\Omega$. If we contract it, we get $\mathsf{K}\mathsf{I}\Omega$ again, and if we always choose it, we shall choose it for ever.
+
+So the order cannot lead us to a *wrong* result. But it decides whether we get a result at all. An interpreter has to choose, and so it needs a rule for choosing. Such a rule is called a **reduction strategy**.
+
+To state the two most important ones, we have to say which of two redexes stands further to the left.
+
+::: {.callout-note title="Definition 1.23: the leftmost redex" icon=false}
+In a redex $(\lambda x.\, A)B$, the first λ is called *the λ of the redex*. One occurrence of a redex in $M$ is **to the left of** another one if the λ of the first stands to the left of the λ of the second. The **leftmost** redex of $M$ is the one that is to the left of all others.
+
+*Source: Barendregt 1984, Definition 8.4.7, p. 180.*
+:::
+
+The leftmost redex is never inside another one. For if it stood inside a redex $(\lambda x.\, A)B$, then the λ of this larger redex would stand still further to the left. That is why it is often called the *leftmost-outermost* redex.
+
+::: {.callout-note title="Definition 1.24: two strategies" icon=false}
+- **Leftmost-outermost** reduction, also called **normal order**: always contract the leftmost redex.
+- **Leftmost-innermost** reduction, also called **applicative order**: look only at the redexes that contain no other redex, and always contract the leftmost of these.
+
+*Source: for the leftmost strategy Barendregt 1984, Definition 13.2.1, p. 326. The second one is worded in this course.*
+:::
+
+To a programmer the two look like this. In normal order a function is called at once, and its argument is handed over as it is, not yet calculated. In applicative order the argument is calculated first, and the function gets the finished result. Barendregt and Barendsen call this *eager* evaluation, and name pure Lisp as an example (p. 30).
+
+::: {.callout-tip title="Worked example: one term, two strategies" icon=false}
+**Problem.** Reduce $\mathsf{K}\mathsf{I}(\mathsf{I}\mathsf{I})$ with both strategies.
+
+**Solution.** Written out, the term is $(\lambda x.\, \lambda y.\, x)\,\mathsf{I}\,((\lambda x.\, x)\,\mathsf{I})$. It has two redexes: $\mathsf{K}\mathsf{I}$ and $\mathsf{I}\mathsf{I}$. Neither of them contains the other, and $\mathsf{K}\mathsf{I}$ is the leftmost one. So both strategies begin with the same step.
+
+In each term we underline the redex that is contracted next.
+
+*Leftmost-outermost:* $\underline{\mathsf{K}\mathsf{I}}(\mathsf{I}\mathsf{I}) \to_\beta \underline{(\lambda y.\, \mathsf{I})(\mathsf{I}\mathsf{I})} \to_\beta \mathsf{I}$. In the second step the whole term is the leftmost redex. The argument $\mathsf{I}\mathsf{I}$ is thrown away, and nobody has calculated it.
+
+*Leftmost-innermost:* $\underline{\mathsf{K}\mathsf{I}}(\mathsf{I}\mathsf{I}) \to_\beta (\lambda y.\, \mathsf{I})(\underline{\mathsf{I}\mathsf{I}}) \to_\beta \underline{(\lambda y.\, \mathsf{I})\mathsf{I}} \to_\beta \mathsf{I}$. Now the whole term has to wait, because it contains the redex $\mathsf{I}\mathsf{I}$. The argument is calculated first, and thrown away after that.
+:::
+
+::: {.callout-caution title="Try it" icon=false}
+Here are four terms, written out with different names for the bound variables. Click on any λ that belongs to a redex, and the redex is contracted. Or let one of the two strategies choose for you. For $\mathsf{K}\mathsf{I}\Omega$, find a way that ends and a way that never ends.
+
+```{=html}
+<div class="lambda-game" data-game="strategies">
+This exercise needs JavaScript. The same terms are in the list below.
+<script type="application/json">
+{ "terms": [
+  { "label": "K I Ω",     "term": "(λx. λy. x) (λz. z) ((λu. u u) (λu. u u))" },
+  { "label": "Ω",         "term": "(λx. x x) (λx. x x)" },
+  { "label": "K I (I I)", "term": "(λx. λy. x) (λz. z) ((λv. v) (λw. w))" },
+  { "label": "ω (I I)",   "term": "(λx. x x) ((λy. y) (λz. z))" }
+] }
+</script>
+</div>
+```
+
+::: {.callout-note collapse="true" title="The same exercise on paper, with the answers" icon=false}
+Reduce each of the four terms with both strategies.
+
+1. $\mathsf{K}\mathsf{I}\Omega$.
+    - Outermost: $\underline{\mathsf{K}\mathsf{I}}\,\Omega \to_\beta \underline{(\lambda y.\, \mathsf{I})\Omega} \to_\beta \mathsf{I}$.
+    - Innermost: $\underline{\mathsf{K}\mathsf{I}}\,\Omega \to_\beta (\lambda y.\, \mathsf{I})\underline{\Omega} \to_\beta (\lambda y.\, \mathsf{I})\underline{\Omega} \to_\beta \cdots$, for ever.
+2. $\Omega$. There is only one redex, so both strategies do the same: $\underline{\Omega} \to_\beta \underline{\Omega} \to_\beta \cdots$, for ever.
+3. $\mathsf{K}\mathsf{I}(\mathsf{I}\mathsf{I})$. This is the worked example above: two steps and three steps.
+4. $\omega(\mathsf{I}\mathsf{I})$, with $\omega \equiv \lambda x.\, xx$.
+    - Outermost: $\underline{\omega(\mathsf{I}\mathsf{I})} \to_\beta \underline{\mathsf{I}\mathsf{I}}(\mathsf{I}\mathsf{I}) \to_\beta \underline{\mathsf{I}(\mathsf{I}\mathsf{I})} \to_\beta \underline{\mathsf{I}\mathsf{I}} \to_\beta \mathsf{I}$.
+    - Innermost: $\omega(\underline{\mathsf{I}\mathsf{I}}) \to_\beta \underline{\omega\mathsf{I}} \to_\beta \underline{\mathsf{I}\mathsf{I}} \to_\beta \mathsf{I}$.
+:::
+:::
+
+### What the order costs {#what-the-order-costs}
+
+[Required]{.label .required}
+
+Here are four terms, and the number of steps that each of the two strategies needs to reach the normal form.
+
+| Term | Leftmost-outermost | Leftmost-innermost |
+|---|---|---|
+| $\mathsf{S}\mathsf{K}\mathsf{K}x$ | 5 | 5 |
+| $\mathsf{K}\mathsf{I}(\mathsf{I}\mathsf{I})$ | 2 | 3 |
+| $(\lambda x.\, xx)(\mathsf{I}\mathsf{I})$ | 4 | 3 |
+| $\mathsf{K}\mathsf{I}\Omega$ | 2 | never ends |
+
+Neither of the two is always faster. In the second line the inner strategy calculates an argument that nobody needs. In the third line the outer strategy copies an argument before it is calculated, and then it has to do the same work twice. But the last line is of another kind. There it is not a question of time.
+
+Could it also happen the other way round, that leftmost-outermost runs for ever, and another way would end? No. **If a term has a normal form, leftmost-outermost reduction finds it.** This is the *normalization theorem*, and we shall come back to it in lecture 4. So normal order is the safe choice.
+
+::: {.callout-note title="And our two languages themselves?" icon=false}
+When Python calls a function, it calculates the argument first. So it behaves much like the inner strategy, and it pays the same price.
+
+**Python**
+
+```python
+def forever() -> object:
+    return apply_to_itself(apply_to_itself)
+
+ignore = lambda argument: "done"
+
+try:
+    print(ignore(forever()))
+except RecursionError:
+    print("Python has given up")    # Python has given up
+```
+
+The function `ignore` does not need its argument, but it never gets the chance to say so. Yet Python is not exactly leftmost-innermost. It never looks into the body of a function that has not been called. Leftmost-innermost reduction does: it also works under a λ.
+
+In Lean 4 we do not get so far. The function `ignore` is no problem, but Lean does not accept `forever`.
+
+**Lean 4**
+
+```lean
+def forever (u : Unit) : Nat := forever u   -- compilation error: fail to show termination
+
+def ignore (argument : Nat) : String := "done"
+#eval ignore (2 + 2)                        -- "done"
+```
+
+A function that Lean 4 accepts comes to an end, unless we have written `partial` in front of it. So there the order of the steps can cost us time, but not the result.
+:::
+
+### Why a program needs a limit {#the-limit}
+
+[Required]{.label .required}
+
+Suppose that a program does this work for us. It contracts one redex after the other, until there is none left. What does it do with $\Omega$? It never stops, and it does not tell us so. We sit in front of it, and we do not know whether the result will come in a minute or never.
+
+So such a program must not promise too much. We give it a limit, and then its honest answer has two forms: here is the normal form, or: the steps were not enough.
+
+Can we get rid of the limit? Lean 4 would ask us for a reason why the calculation comes to an end. A good reason would be that the term becomes smaller with every step. But a β-step can make a term larger, as in $(\lambda x.\, xxx)(\lambda x.\, xxx)$, or leave it as it is, as in $\Omega$. And there cannot be a better reason. For some terms the calculation really does not end, and so *no* proof could ever convince Lean.
+
+One might try to be clever. Before we start, we could ask another program whether the term has a normal form, and start only if the answer is yes. There is no such program. Church showed this in 1936, and it was one of the first questions of which anybody could prove that no method answers it (Barendregt 1984, p. 145). In lecture 4 we shall prove it too.
+
+::: {.callout-warning title="Check yourself" icon=false}
+1. With which of the two strategies do you reach $y$ from $(\lambda x.\, y)((\lambda x.\, xx)(\lambda x.\, xx))$?
+2. Reduce $\lambda a.\, (\lambda b.\, (\lambda c.\, c)bb)d((\lambda e.\, \mathsf{I})a)$ to its normal form with the leftmost-outermost strategy, and underline the redex in every line. Which redex would the leftmost-innermost strategy contract first?
+3. A friend has written an interpreter without a limit. It always uses the leftmost-outermost strategy. It has been working on a term for an hour. What do you know about this term?
+
+::: {.callout-note collapse="true" title="Answer" icon=false}
+1. With leftmost-outermost, in one step: the whole term is the leftmost redex, and its argument is thrown away. Leftmost-innermost contracts the redex in the argument, which is $\Omega$, for ever.
+2. There are three redexes: $(\lambda b.\, (\lambda c.\, c)bb)d$, inside it $(\lambda c.\, c)b$, and $(\lambda e.\, \mathsf{I})a$. The first one is the leftmost.
+
+   $$\begin{aligned}
+   & \lambda a.\, \underline{(\lambda b.\, (\lambda c.\, c)bb)d}((\lambda e.\, \mathsf{I})a) \\
+   \to_\beta{} & \lambda a.\, \underline{(\lambda c.\, c)d}\,d((\lambda e.\, \mathsf{I})a) \\
+   \to_\beta{} & \lambda a.\, dd(\underline{(\lambda e.\, \mathsf{I})a}) \\
+   \to_\beta{} & \lambda a.\, dd\,\mathsf{I}
+   \end{aligned}$$
+
+   The leftmost-innermost strategy looks only at the two redexes that contain no other redex. Of these, $(\lambda c.\, c)b$ stands further to the left. (The term is the example in Barendregt's large book, p. 180.)
+3. Almost nothing. If the term has a normal form, the program will find it, but nobody knows when. If it has none, the program will run for ever. After an hour both cases look the same.
+:::
+:::
+
+## What we have, and what we owe {#summary}
+
+[Required]{.label .required}
+
+Three symbols, and one rule. To make them exact, we needed more than one would expect. The rule says *replace*, and to replace correctly we had to know which names are free, when two terms are the same, and how a λ can capture a stranger. Then we read the rule in two ways. As an equation it gives the theory λ. As a step it gives reduction, and this is something that a program can do. Both describe the same equality.
+
+Here are the signs, side by side. Many mistakes in this subject are made because two of them are confused.
+
+| Sign | We read it | What it says |
+|---|---|---|
+| $M \equiv N$ | is the same term as | they differ at most in the names of bound variables |
+| $M[x := N]$ | $M$ with $N$ in the place of $x$ | an instruction to us, and not a term |
+| $\boldsymbol{\lambda} \vdash M = N$ | λ proves that $M = N$ | there is a proof with the axiom $(\beta)$ and the rules |
+| $M \to_\beta N$ | reduces in one step to | one redex has been contracted |
+| $M \twoheadrightarrow_\beta N$ | reduces to | some number of steps, perhaps none |
+| $M =_\beta N$ | is convertible to | a way from $M$ to $N$, forwards and backwards; the same as $\boldsymbol{\lambda} \vdash M = N$ |
+
+Three times we have used something that we have not proved. Lecture 4 comes back to each of them.
+
+- The **Church–Rosser theorem**: two people who reduce the same term can always meet again. So a term has at most one normal form, and the order of the steps cannot change the result. We shall prove it.
+- The **normalization theorem**: if there is a normal form, leftmost-outermost reduction finds it. We shall put it to work, and say where its proof can be read.
+- The limit: no program can decide, for every term, whether it has a normal form. We shall prove this too.
+
+But first there is something else to do. We have a language in which one can build functions and apply them, and nothing more. We have thrown away the numbers, and `True` and `False`, and the pairs. In the next lecture we make them again, out of nothing.
+
+## Sources and references
+
+The definitions and the theorems:
+
+- H. Barendregt and E. Barendsen, [Introduction to Lambda Calculus](https://www.cse.chalmers.se/research/group/logic/TypesSS05/Extra/geuvers.pdf), revised edition, 2000. This is the main source of the lecture and of the whole track. From chapter 1: Leibniz's two wishes and the work of Church and Turing (p. 5), the calculation with the result $253$ (p. 6), application, abstraction and the integral with $d7$ (p. 7), functions of several arguments (p. 8). From chapter 2: terms, free variables, substitution, the variable convention, the theory λ and the standard combinators (2.1 to 2.11, pp. 9 to 12) and the substitution lemma (Exercise 2.2, p. 14). From chapter 4: reduction, normal forms, the Church–Rosser theorem and its consequences (4.1 to 4.12, pp. 23 to 26), and eager evaluation (p. 30). Except for Definitions 1.3, 1.23 and 1.24 and Lemma 1.8, the definitions and theorems in the boxes above follow this text, and each box names its number there. (Their official syntax has no dot after the variable. We always write it.)
+- R. Nederpelt and H. Geuvers, *Type Theory and Formal Proof: An Introduction*, Cambridge University Press, 2014, chapter 1: the two construction principles and the evaluation rule (p. 2), the definition of terms with the dot, and the grammar (Definition 1.3.2, pp. 5 and 6), subterms (Definition 1.3.5, p. 6), the "temporary name" (p. 9), the examples for α-equivalence (1.5.3, p. 11), the wrong substitution (1.6.4, pp. 12 and 13), the substitution lemma reached by repairs (p. 13), the term with two redexes (1.8.2, p. 17), the calculation "in the wrong direction" (p. 19), and the term $\Delta\Delta$ (1.9.3, p. 20).
+- H. P. Barendregt, *The Lambda Calculus: Its Syntax and Semantics*, revised edition, North-Holland, 1984: the leftmost redex and the example for it (Definition 8.4.7, p. 180), the leftmost strategy (Definition 13.2.1, p. 326), Church's result of 1936 about normal forms (p. 145), and from Appendix C the confusion of variables (p. 577), Curry's definition of substitution (C.1, p. 578) and de Bruijn's nameless terms (pp. 579 to 581).
+
+Some statements rest on running the code and not on a page that says so: the messages of Python, mypy and Lean 4, the numbers of steps, and the smallest mistake that Hypothesis found. The code was run with Python 3.13, mypy 2.3.1, Hypothesis 6.179 and Lean 4.37.1.

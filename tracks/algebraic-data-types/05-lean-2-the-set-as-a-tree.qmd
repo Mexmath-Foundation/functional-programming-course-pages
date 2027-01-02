@@ -271,7 +271,7 @@ $$\ulcorner n + 1 \urcorner = [\text{false},\, \ulcorner n \urcorner]$$
 
 The label answers the question "are you zero?". Now look at the two functions that we have just written. The successor puts a number into a pair. The predecessor takes the second part out again, and this is equally short for every number, however large it is. This is our `succ` and our `pred`!
 
-So our numerals have a relative on each side. They are nested like Church's numerals, and they are opened and closed almost exactly like Barendregt's. (Only almost, because of zero. Barendregt's zero is not a pair, and its predecessor is not a number at all. Our `pred zero` is at least zero.) You will meet both in the [Untyped λ-calculus](#tbd-track-untyped-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} track.
+So our numerals have a relative on each side. They are nested like Church's numerals, and they are opened and closed almost exactly like Barendregt's. (Only almost, because of zero. Barendregt's zero is not a pair, and its predecessor is not a number at all. Our `pred zero` is at least zero.) You will meet both in the [Untyped λ-calculus](../untyped-lambda-calculus/index.qmd) track.
 
 ## Which one is less? {#less}
 

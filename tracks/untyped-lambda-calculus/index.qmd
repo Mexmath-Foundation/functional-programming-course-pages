@@ -1,0 +1,95 @@
+---
+title: "Untyped λ-calculus"
+subtitle: "Track"
+---
+
+::: {.track-card}
+
+|  |  |
+|---|---|
+| **Status** | [Draft]{.status .draft}: the track is being written and is not open for exams yet |
+| **Required** | [Required]{.label .required} |
+| **Lectures** | 4 |
+| **Homework** | Yes. [\[TBD: link to the homework\]]{.tbd} |
+| **Exam** | Yes, up to 20 points for the main part. The rules are in the [syllabus](../../syllabus.qmd) |
+| **Capstone Project** | Yes. [\[TBD: description of the project\]]{.tbd} |
+| **Prerequisites** | [Algebraic data types](../algebraic-data-types/index.qmd). For lecture 3 also [Recursive functions](#tbd-track-recursive-functions){.tbd-link} [\[TBD: link to the track\]]{.tbd}, lectures 1 and 2. The opening lecture [Proofs and computations](../../opening/01-historical-overview.qmd) helps |
+| **Opens** | [Typed λ-calculus](#tbd-track-typed-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd}, and the Capstone Project of this track |
+
+: {tbl-colwidths="[24,76]"}
+
+:::
+
+## After this track you can
+
+1. [Write a term in official and in abbreviated syntax, compute its free variables, and decide whether two terms are α-equivalent.]{#skill-terms} [Required]{.label .required}
+2. [Perform a substitution $M[x := N]$ correctly, renaming bound variables where capture would occur, and state the substitution lemma.]{#skill-substitution} [Required]{.label .required}
+3. [Reduce a given term to its normal form by hand with the leftmost strategy, marking each redex, and prove with the Church–Rosser theorem that two given normal forms are not convertible.]{#skill-reduction} [Required]{.label .required}
+4. [Represent booleans, pairs and natural numbers as terms, and compute with them: successor, addition, multiplication, predecessor, test for zero.]{#skill-data} [Required]{.label .required}
+5. [Write a given algorithm (a primitive recursive function on small numbers) as a closed term by iteration with pairs, and a search as a term with a fixed point combinator.]{#skill-algorithm} [Required]{.label .required}
+6. [State and prove the fixed point theorem, and use $\mathsf{Y}$ or $\Theta$ to solve a recursive equation between terms.]{#skill-fixed-point} [Required]{.label .required}
+7. [State the definition of a λ-definable function and prove that the λ-definable functions are closed under composition, primitive recursion and minimalization.]{#skill-definability} [Required]{.label .required}
+8. [State the Church–Rosser theorem, derive the uniqueness of normal forms and the consistency of the theory λ from it, and prove the Strip Lemma given the lifting lemmas.]{#skill-church-rosser} [Required]{.label .required}
+9. [State the normalization theorem and use it to show that a given term has no normal form.]{#skill-normalization} [Required]{.label .required}
+10. [State Scott's theorem, prove it by the diagonal over the terms applied to their own code, derive the undecidability of convertibility and of having a normal form, and say what it has in common with Rice's theorem.]{#skill-scott} [Required]{.label .required}
+11. [Prove the lifting lemmas behind the Strip Lemma; state and prove the second fixed point theorem and derive Scott's theorem from it; use the translators between the two kinds of numerals.]{#skill-optional-proofs} [Optional]{.label .optional}
+
+## The question of this track
+
+Take a programming language that you know, and throw away everything that you can do without. First the numbers go. Then the texts, the lists, `True` and `False`. Then `if`, and then the loops. Stop when only functions are left. You can make a function, you can give it an argument, and the argument is a function as well, because there is nothing else. In Python you would be left with names, the word `lambda`, and calls.
+
+Nobody would like to write programs in such a language. But there are three questions that one can ask about it. Can it count, although it has no numbers? Can it repeat something, although it has no loops, and although no function has a name by which it could call itself? And can it tell what its own programs will do?
+
+## A short history
+
+- **1930s.** Alonzo Church looks for a new foundation for logic and invents the λ-notation for functions. Two of his students, Stephen Kleene and Barkley Rosser, show that the logic is inconsistent. The functions survive. The [historical overview](../../opening/01-historical-overview.qmd#what-a-computation-is) tells the story.
+- **1936.** Kleene shows that every recursive function can be defined by a λ-term. Church uses the calculus to say what "computable" means, and shows that the decision problem has no solution. Alan Turing does the same with his machines, and proves that the two definitions agree.
+- **1940.** Church publishes a calculus in which every term has a type. $\lambda x.\, xx$ is not a term of it.
+- **1958.** John McCarthy invents Lisp, an early programming language that is built on the calculus.
+- **1963.** Dana Scott finds for λ-terms a theorem like the one that Rice had found for programs. It is the last theorem of this track.
+- **1981.** Henk Barendregt collects what is known in a large book, which has been the standard work ever since.
+
+## Lectures
+
+1. [Three Symbols](01-terms-and-reduction.qmd): terms and reduction [Required]{.label .required}
+2. Programming [Required]{.label .required}
+3. Recursion and definability [Required]{.label .required}
+4. The Church–Rosser theorem, reduction strategies, Scott's theorem [Required]{.label .required}
+
+## Synopsis
+
+[\[TBD: link to the synopsis\]]{.tbd} The synopsis will hold all the theory of the track in compact form, without the explanations.
+
+## Homework
+
+You write programs as λ-terms, and you do reductions and proofs on paper. [\[TBD: link to the homework\]]{.tbd} The rules for homework are in the [syllabus](../../syllabus.qmd#homework).
+
+## Capstone Project
+
+You build an interpreter for the λ-calculus on your own data structures, and you find out with property-based tests whether you can trust it. [\[TBD: description of the project\]]{.tbd} The rules for Capstone Projects are in the [syllabus](../../syllabus.qmd#capstone-projects).
+
+## Applications and where it goes next
+
+The answers to the three questions are *yes*, *yes* and *no*. The language can count: in lecture 2 a number becomes the function that does something so many times. It can repeat: in lecture 3 a term is applied to itself, and this is enough for every recursion. So it can compute everything that can be computed at all. And precisely for this reason it cannot foresee what its own programs will do. This is lecture 4.
+
+Many programming languages have this calculus at their core. Python's `lambda` is a part of it. Lean 4 is, in essence, a λ-calculus with types. The question which redex comes first returns in every language: does a function wait until its argument has been calculated, or not?
+
+What the calculus does not have is any protection. Every term can be applied to every other, and nobody warns us before we start a calculation that never ends. The track [Typed λ-calculus](#tbd-track-typed-lambda-calculus){.tbd-link} [\[TBD: link to the track\]]{.tbd} begins at this point, and asks what we gain and what we lose if we forbid some of the terms.
+
+## Common mistakes
+
+These belong to lecture 1. The list grows with the lectures.
+
+- **Reading $\lambda x.\, yx$ as $(\lambda x.\, y)x$.** The body of an abstraction goes as far to the right as possible. $\lambda x.\, yx$ is $\lambda x.\, (yx)$.
+- **Replacing letters without looking at the λs.** $(\lambda y.\, x)[x := y]$ is not $\lambda y.\, y$. The λ would capture the $y$. Rename first: $\lambda z.\, y$.
+- **Renaming a free variable.** Only bound variables may be renamed. $\lambda x.\, xy$ and $\lambda x.\, xz$ are different terms.
+- **Mixing up "reduces to" and "is convertible to".** $\mathsf{I}\mathsf{I} =_\beta \mathsf{K}\mathsf{I}\mathsf{I}$, because both reduce to $\mathsf{I}$. But neither of the two reduces to the other.
+- **Mixing up "is a normal form" and "has a normal form".** $(\lambda x.\, x)y$ has a normal form, $y$. It is not a normal form itself.
+- **Believing that every order of reduction leads to the normal form.** In $(\lambda x.\, y)\Omega$ you can contract $\Omega$ for ever. The leftmost redex is the safe choice.
+
+## Sources and references
+
+- H. Barendregt and E. Barendsen, [Introduction to Lambda Calculus](https://www.cse.chalmers.se/research/group/logic/TypesSS05/Extra/geuvers.pdf), revised edition, 2000: the work of Church and Turing in 1936 (p. 5), and Kleene's result of 1936 (p. 19).
+- R. Nederpelt and H. Geuvers, *Type Theory and Formal Proof: An Introduction*, Cambridge University Press, 2014: Lisp, and Barendregt's book of 1981 (p. 28).
+- H. P. Barendregt, *The Lambda Calculus: Its Syntax and Semantics*, revised edition, North-Holland, 1984: Scott's theorem of 1963 (p. 144).
+- The opening lecture [Proofs and computations: a short history](../../opening/01-historical-overview.qmd), with its own sources: Church's logic and its end, and the types of 1940.
